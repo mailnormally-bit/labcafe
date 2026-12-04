@@ -182,7 +182,8 @@ const ds=m=>lang==='en'&&m&&m.descEn?m.descEn:(m?m.desc||'':'');
 const NUMRX=/^\s*(\d{1,3})(?:\s*[.)\-–]\s*|\s+)(.+)$/;
 const catList=c=>S.menu.filter(x=>x.cat===c);
 const numOf=m=>{const i=catList(m.cat).findIndex(x=>x.id===m.id);return String(i<0?catList(m.cat).length+1:i+1).padStart(2,'0')};
-const onm=o=>{const m=S.menu.find(x=>x.id===o.itemId);return m?nm(m):o.itemName};
+const nnm=m=>numOf(m)+' '+nm(m);
+const onm=o=>{const m=S.menu.find(x=>x.id===o.itemId);return m?nnm(m):o.itemName};
 const yes=v=>v===true||v==='TRUE'||v==='true';
 const fmtT=ms=>ms?new Date(+ms).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const fmtD=s=>{if(!s)return '';const d=typeof s==='number'?new Date(s):new Date(String(s).slice(0,10)+'T00:00');return isNaN(d)?String(s):d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
@@ -276,14 +277,14 @@ function vMenu(){
   <div id="mg">${menuGrid()}</div>`;
 }
 function menuGrid(){const ql=q.toLowerCase(),its=S.menu.filter(m=>m.cat===cat&&m.active&&(!q||numOf(m)===ql.padStart(2,'0')||m.name.toLowerCase().includes(ql)||String(m.nameEn||'').toLowerCase().includes(ql)));
-  return its.length?`<div class="grid">${its.map(m=>`<a class="pc" href="#p/${esc(m.id)}"><div class="im">${pic(m)}</div><div class="tx"><small class="no">${numOf(m)}</small><b class="${lt(nm(m))}">${esc(nm(m))}</b><span>${baht(m.price)}</span></div></a>`).join('')}</div>`:`<p class="note">${q?L('ไม่พบสินค้าที่ค้นหา'):`${CAT[cat]}: ${L('ยังไม่มีสินค้า เพิ่มได้ในแท็บตั้งค่า')}`}</p>`}
+  return its.length?`<div class="grid">${its.map(m=>`<a class="pc" href="#p/${esc(m.id)}"><div class="im">${pic(m)}</div><div class="tx"><b class="${lt(nm(m))}">${esc(nnm(m))}</b><span>${baht(m.price)}</span></div></a>`).join('')}</div>`:`<p class="note">${q?L('ไม่พบสินค้าที่ค้นหา'):`${CAT[cat]}: ${L('ยังไม่มีสินค้า เพิ่มได้ในแท็บตั้งค่า')}`}</p>`}
 
 function vProduct(){
   const m=item(route.id);if(!m)return `<a class="back" href="#menu">‹ ${L('เมนู')}</a><p class="note">${loaded?L('ไม่พบสินค้านี้'):L('กำลังโหลด…')}</p>`;
   if(P.id!==m.id)P={id:m.id,guest:null,qty:1,note:''};
   const g=guests(),who=g.find(x=>x.id===P.guest),dis=!who||busy||!m.active?'disabled':'';
   return `<a class="back" href="#menu">‹ ${L('เมนู')}</a><div class="pg"><div class="im">${pic(m)}</div><div class="info">
-  <span class="tag ${esc(m.cat)}">${CAT[m.cat]} · ${numOf(m)}</span><h1 class="${lt(nm(m))}">${esc(nm(m))}</h1><div class="price">${baht(m.price)}</div>${ds(m)?`<p class="desc">${esc(ds(m))}</p>`:''}
+  <span class="tag ${esc(m.cat)}">${CAT[m.cat]}</span><h1 class="${lt(nm(m))}">${esc(nnm(m))}</h1><div class="price">${baht(m.price)}</div>${ds(m)?`<p class="desc">${esc(ds(m))}</p>`:''}
   ${!m.active?`<p class="note">${L('สินค้านี้ปิดขายอยู่')}</p>`:''}
   <div class="lab">${L('ใครสั่ง')}</div>${round()?(g.length?`<div class="chips">${g.map(x=>{const o=owe(x.id);return `<button class="chip${x.id===P.guest?' on':''}" data-act="who" data-id="${esc(x.id)}">${esc(x.name)}${o?`<small>${baht(o)}</small>`:''}</button>`}).join('')}</div>`:`<p class="sub">${L('รอบนี้ยังไม่มีรายชื่อ เพิ่มได้ในแท็บตั้งค่า')}</p>`):needRound()}
   <div class="qn"><div><div class="lab">${L('จำนวน')}</div><div class="step"><button data-act="qty" data-id="-1" aria-label="${L('ลด')}" ${P.qty<=1?'disabled':''}>−</button><span>${P.qty}</span><button data-act="qty" data-id="1" aria-label="${L('เพิ่ม')}">+</button></div></div>
