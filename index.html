@@ -80,12 +80,17 @@ h2{font-size:20px;margin-bottom:16px}h3{font-size:15px}
 .pc span{font-family:var(--disp);font-size:15px;letter-spacing:.04em;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
 .im{position:relative;background:var(--peach);overflow:hidden}
 .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:64px}
-.ph.cafe{background:linear-gradient(160deg,var(--peach),var(--peach2));color:var(--cafe)}.ph.store{background:linear-gradient(160deg,var(--sage),var(--fill));color:var(--store)}
+.im{container-type:size}
+.ph{position:absolute;inset:0;display:grid;place-items:start center;padding:22% 9% 9%;text-align:center;color:#2b2622;background:linear-gradient(170deg,#f4e4d6 0%,#ead0bd 55%,#dfbca3 100%)}
+.ph.store{background:linear-gradient(170deg,#eef0e8 0%,#dde2d2 55%,#c9d0bb 100%)}
+.pt b{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(11px,8cqw,42px);line-height:1.3}
+.pt b.lt{letter-spacing:.18em;text-transform:uppercase}
+.pt i{margin-top:5cqw;font-style:normal;font-family:var(--serif);font-size:clamp(9px,4.4cqw,21px);line-height:1.35;color:#5d544c;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ph.sm{padding:4px;place-items:center}.ph.sm b{font-size:15px;letter-spacing:.04em;font-weight:500}
 .back{display:inline-flex;align-items:center;gap:6px;font-size:16px;margin-bottom:16px;min-height:44px}
 .pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .pg .im{aspect-ratio:1;border-radius:16px}
-.pg .ph{font-size:140px}
+.pg .pt b{font-size:clamp(16px,7cqw,40px)}
 .info h1{font-size:clamp(30px,3.8vw,42px);margin:12px 0 6px}
 .price{font-family:var(--disp);font-size:22px;letter-spacing:.04em;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
 .desc{font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--ink);margin:12px 0 0;white-space:pre-line}
@@ -126,7 +131,7 @@ th{font-size:12px;color:var(--mute);font-weight:500}.r{text-align:right;white-sp
 .fl{display:grid;gap:6px;font-size:13px;color:var(--mute)}
 .list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
 .li{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink)}
-.li:last-child{border-bottom:0}.li .im{width:52px;height:52px;border-radius:10px;flex:none}.li .im .ph{font-size:24px}
+.li:last-child{border-bottom:0}.li .im{width:52px;height:52px;border-radius:10px;flex:none}
 .li .n{flex:1}.li .n b{display:block;font-weight:500}.li .chev{color:var(--mute);font-size:22px}
 .photo{display:block;cursor:pointer}.photo .im{aspect-ratio:1;border-radius:16px}
 .photo .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:color-mix(in srgb,#2d2e27 60%,transparent);color:#f3eee4;padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
@@ -241,7 +246,10 @@ const round=()=>S.rounds.find(r=>r.id===roundId);
 const guests=()=>round()?.guests||[];
 const item=id=>S.menu.find(m=>m.id===id);
 const src=v=>!v?'':String(v).startsWith('data:')?String(v):'https://drive.google.com/thumbnail?id='+encodeURIComponent(v)+'&sz=w1000';
-const pic=(m,prev)=>{const s=prev||src(m&&m.img);return s?`<img src="${esc(s)}" alt="" decoding="async">`:`<div class="ph ${esc(m?.cat||'cafe')}">${esc((nm(m)||'?').trim().charAt(0))}</div>`};
+const pic=(m,prev,small)=>{const s=prev||src(m&&m.img);if(s)return `<img src="${esc(s)}" alt="" decoding="async">`;
+  const n=String(nm(m)||'?').trim(),c=esc(m&&m.cat==='store'?'store':'cafe');
+  if(small){const k=(n.match(/^\d+/)||[n.charAt(0)])[0];return `<div class="ph sm ${c}"><b>${esc(k)}</b></div>`}
+  const d=ds(m);return `<div class="ph ${c}"><div class="pt"><b class="${lt(n)}">${esc(n)}</b>${d?`<i>${esc(d)}</i>`:''}</div></div>`};
 const owe=gid=>sum(S.orders.filter(o=>o.guestId===gid&&!o.paid),o=>o.total);
 
 /* ---------- views ---------- */
@@ -333,7 +341,7 @@ function vSetup(){
   <div class="row2" style="margin-top:10px"><button data-act="pick" data-id="${esc(r.id)}" ${r.id===roundId?'disabled':''}>${r.id===roundId?L('กำลังใช้รอบนี้'):L('ใช้รอบนี้')}</button><button data-act="toggle" data-id="${esc(r.id)}" ${dis}>${r.open?L('ปิดรอบ'):L('เปิดรอบอีกครั้ง')}</button></div></div>`).join('')}</div></section>
   <section><div class="bar"><h2 style="margin:0">${L('สินค้า')}</h2><a href="#e/new" class="addbtn">+ ${L('เพิ่มสินค้า')}</a></div>
   <div class="seg" style="margin-bottom:14px">${['cafe','store'].map(c=>`<button class="${c}${setCat===c?' on':''}" data-act="setcat" data-id="${c}">${CAT[c]} (${S.menu.filter(m=>m.cat===c).length})</button>`).join('')}</div>
-  ${its.length?`<div class="list">${its.map(m=>`<a class="li" href="#e/${esc(m.id)}"><div class="im">${pic(m)}</div><div class="n"><b>${esc(nm(m))}</b><span class="sub">${baht(m.price)}${m.active?'':' · '+L('ปิดขาย')}</span></div><span class="chev">›</span></a>`).join('')}</div>`:`<p class="note">${CAT[setCat]}: ${L('ยังไม่มีสินค้า')}</p>`}</section>
+  ${its.length?`<div class="list">${its.map(m=>`<a class="li" href="#e/${esc(m.id)}"><div class="im">${pic(m,null,true)}</div><div class="n"><b>${esc(nm(m))}</b><span class="sub">${baht(m.price)}${m.active?'':' · '+L('ปิดขาย')}</span></div><span class="chev">›</span></a>`).join('')}</div>`:`<p class="note">${CAT[setCat]}: ${L('ยังไม่มีสินค้า')}</p>`}</section>
   <section><h2>PIN</h2><form class="form" id="fPins" style="max-width:560px"><p class="sub" style="margin:0">${L('PIN staff ใช้รับออเดอร์และรับเงิน ส่วน PIN ผู้ดูแลใช้แก้เมนู รอบ และการตั้งค่า ใช้ตัวเลข 4–8 หลัก และห้ามซ้ำกัน')}</p>
   <div class="f2"><label class="fl">${L('PIN staff ใหม่')}<input name="np" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" required></label><label class="fl">${L('PIN ผู้ดูแลใหม่')}<input name="na" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" required></label></div>
   <button class="pri" ${dis}>${L('บันทึก PIN')}</button><p class="sub" style="margin:0">${L('หลังเปลี่ยน PIN staff ทุกเครื่องต้องใส่ PIN ใหม่')}</p></form></section>
@@ -359,7 +367,7 @@ function vEdit(){
   if(!E||E.key!==route.id){const m=route.id==='new'?null:item(route.id);if(route.id!=='new'&&!m)return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><p class="note">${loaded?L('ไม่พบสินค้านี้'):L('กำลังโหลด…')}</p>`;
     E={key:route.id,id:m?m.id:uid(),name:m?m.name:'',price:m?m.price:'',cat:m?m.cat:setCat,desc:m?m.desc||'':'',nameEn:m?m.nameEn||'':'',descEn:m?m.descEn||'':'',img:m?m.img||'':'',active:m?m.active:true,sort:m?m.sort:Date.now(),prev:'',b64:''}}
   const isNew=route.id==='new';
-  return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><div class="pg"><label class="photo"><div class="im">${pic({name:E.name||'?',cat:E.cat,img:E.img},E.prev)}<span class="hint">${E.img||E.prev?L('แตะเพื่อเปลี่ยนรูป'):L('แตะเพื่อใส่รูป')}</span></div><input type="file" id="ephoto" accept="image/*" hidden></label>
+  return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><div class="pg"><label class="photo"><div class="im">${pic({name:E.name||'?',nameEn:E.nameEn,cat:E.cat,img:E.img,desc:E.desc,descEn:E.descEn},E.prev)}<span class="hint">${E.img||E.prev?L('แตะเพื่อเปลี่ยนรูป'):L('แตะเพื่อใส่รูป')}</span></div><input type="file" id="ephoto" accept="image/*" hidden></label>
   <form class="form" id="fEdit"><h2 style="margin:0">${isNew?L('เพิ่มสินค้า'):L('แก้ไขสินค้า')}</h2>
   <div class="f2"><label class="fl">${L('ชื่อ (ไทย)')}<input name="name" data-e="name" value="${esc(E.name)}" required></label><label class="fl">${L('ชื่อ (อังกฤษ)')}<input name="nameEn" data-e="nameEn" value="${esc(E.nameEn)}" placeholder="${L('ไม่ใส่ก็ได้')}"></label></div>
   <label class="fl">${L('ราคา (บาท)')}<input name="price" data-e="price" type="number" min="0" step="any" inputmode="decimal" value="${esc(E.price)}" required></label>
