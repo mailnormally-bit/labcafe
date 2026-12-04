@@ -472,7 +472,7 @@ document.addEventListener('change',async e=>{const t=e.target;
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred)render()},0));
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);document.activeElement?.blur();
-  if(f.id==='fConn'){const url=String(d.get('url')||'').trim(),pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
+  if(f.id==='fConn'){let url=String(d.get('url')||'').trim();try{const a=new URL(url).searchParams.get('api');if(a)url=a}catch(x){}const pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
     cfg=GAS?{gas:true,pin}:{url,pin};busy=true;render();api('load',{roundId:''}).then(()=>{busy=false;cErr='';LS.set('labcafe.cfg',JSON.stringify(cfg));loaded=false;load()}).catch(x=>{busy=false;cErr=x.message;cfg=null;render()})}
   else if(f.id==='fAdmin'){const a=String(d.get('apin')||'').trim(),rem=d.get('remember')==='on';if(!a)return;adminPin=a;adminKeep=rem;lastAct=Date.now();lastSig='';busy=true;api('load',{roundId:roundId||''}).then(x=>{busy=false;if(x.role==='admin'){sheet=null;if(adminKeep)LS.set('labcafe.admin',a);toast(L('เข้าโหมดผู้ดูแลแล้ว'))}else{adminPin=null;adminKeep=false;toast(L('PIN ผู้ดูแลไม่ถูกต้อง'),true)}load()}).catch(x=>{busy=false;adminPin=null;toast(x.message,true);load()})}
   else if(f.id==='fPins'){const np=String(d.get('np')||'').trim(),na=String(d.get('na')||'').trim();if(!/^\d{4,8}$/.test(np)||!/^\d{4,8}$/.test(na)||np===na){toast(L('PIN ต้องเป็นตัวเลข 4–8 หลัก และห้ามซ้ำกัน'),true);return}
