@@ -41,7 +41,8 @@ textarea{resize:vertical}
 .del{color:var(--bad);border-color:transparent}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top)) max(4vw,16px) 12px}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
-header h1{font-size:clamp(20px,2.6vw,26px)}header h1.lt{letter-spacing:.24em}
+header h1{font-size:clamp(22px,2.86vw,28.6px)}
+.top{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:12px}.tools{display:flex;gap:8px;align-items:center;flex:none}header h1.lt{letter-spacing:.24em}
 header select{max-width:260px;width:auto;font-weight:500}
 /*hdr*/
 .hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -51,7 +52,7 @@ header select{max-width:260px;width:auto;font-weight:500}
 .ot{font-weight:500}.oa{text-align:right;display:grid;gap:2px;align-content:start;white-space:nowrap}.oa b{font-family:var(--disp);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
 .ob{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.ob button{min-height:40px;padding:6px 16px;font-size:15px}
 .ob .del{border-color:var(--line)}.ob button{white-space:nowrap}
-@media(max-width:700px){.ob button{flex:1 1 0;min-height:46px;padding:6px 8px}.hr{width:100%}.hr select{flex:1 1 100%;max-width:none;order:-1}.hr .adm{margin-left:auto}}
+@media(max-width:700px){.ob button{flex:1 1 0;min-height:46px;padding:6px 8px}.hr{width:100%;flex-wrap:nowrap}.hr select{flex:1 1 auto;max-width:none}.tools .lsw button{min-width:42px;padding:6px 10px}}
 .ov{position:fixed;inset:0;background:rgba(20,20,18,.45);z-index:20}.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 @media(max-width:700px){.sheet{top:auto;bottom:0;transform:translateX(-50%);border-radius:18px 18px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));width:100vw}}
 .sheet h3{font-size:19px;margin-bottom:4px}.sheet .seg{display:flex}.sheet .seg button{flex:1;min-width:0}
@@ -147,9 +148,9 @@ section+section{margin-top:48px}
 <body>
 <header>
   <div class="hrow">
-    <div class="hl"><h1 id="shop">Lab Café</h1></div>
+    <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
     <nav id="tabs"><a href="#menu" data-t="menu">เมนู</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปรอบ</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
-    <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
+    <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
   </div>
 </header>
 <main id="main"><p class="note">กำลังโหลด…</p></main>
