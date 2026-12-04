@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lab Café">
+<meta name="theme-color" content="#efe9df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171812" media="(prefers-color-scheme: dark)">
+<title>Lab Café</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Trirong:wght@300;400&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, refined café brand; quiet like a printed menu card.
+   IDEA: the Oldlab menu poster: tracked capitals for names, a book serif for ingredients, warm paper ground.
+   PICTURE: large product photos on peach paper; each product gets its own poster-like page.
+   COLOUR and TYPE: cream #efe9df ground, olive #4b5240 for actions and active states, tangerine for Café, sage for Store; Jost tracked caps + Cormorant Garamond / Trirong serif + IBM Plex Sans Thai for UI.
+   LAYOUT: cream header with name, tabs, round picker; product page photo left, details right on iPad landscape; stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#171812);--card:light-dark(#f8f4ed,#22241d);--ink:light-dark(#141412,#f1ece2);--mute:light-dark(#6f6a5e,#a39f91);--line:light-dark(#ddd4c5,#34362d);--fill:light-dark(#e6ded1,#2d3027);--olive:light-dark(#141412,#f1ece2);--on-olive:light-dark(#f3ede3,#141412);--cafe:light-dark(#b25f2e,#e39a68);--store:light-dark(#5f6b4c,#a9b78f);--peach:light-dark(#eed8c6,#3a2c22);--peach2:light-dark(#e2c2a9,#2e231b);--sage:light-dark(#dfe2d3,#2b3025);--ok:light-dark(#4f6b3a,#9ccc7c);--bad:light-dark(#a33a2a,#f08b77);--sh:0 1px 2px rgba(60,50,30,.05),0 6px 20px rgba(60,50,30,.06);
+--disp:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif;--serif:"Cormorant Garamond","Trirong",Georgia,serif;--ui:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-variant-numeric:lining-nums;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1.2;margin:0;text-wrap:balance}
+.lt{letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+a{color:var(--olive);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a,input,select,label{touch-action:manipulation}
+button{cursor:pointer;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 18px;background:transparent;font-weight:500;transition:transform .1s}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;transform:none}
+input,select,textarea{font-size:16px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}
+textarea{resize:vertical}
+.pri{background:var(--olive);color:var(--on-olive);border-color:var(--olive);letter-spacing:.06em}
+.del{color:var(--bad);border-color:transparent}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top)) max(4vw,16px) 12px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+header h1{font-size:clamp(20px,2.6vw,26px)}header h1.lt{letter-spacing:.24em}
+header select{max-width:260px;width:auto;font-weight:500}
+/*hdr*/
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lsw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lsw button{border:0;border-radius:0;min-width:48px;padding:6px 12px;font-family:var(--disp);letter-spacing:.06em;color:var(--mute)}.lsw button.on{background:var(--olive);color:var(--on-olive)}
+.ib{padding:6px 12px;white-space:nowrap}.ib.adm.on{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.ol{display:grid;gap:10px}.oi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ot{font-weight:500}.oa{text-align:right;display:grid;gap:2px;align-content:start;white-space:nowrap}.oa b{font-family:var(--disp);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.ob{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.ob button{min-height:40px;padding:6px 16px;font-size:15px}
+.ob .del{border-color:var(--line)}.ob button{white-space:nowrap}
+@media(max-width:700px){.ob button{flex:1 1 0;min-height:46px;padding:6px 8px}.hr{width:100%}.hr select{flex:1 1 100%;max-width:none;order:-1}.hr .adm{margin-left:auto}}
+.ov{position:fixed;inset:0;background:rgba(20,20,18,.45);z-index:20}.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+@media(max-width:700px){.sheet{top:auto;bottom:0;transform:translateX(-50%);border-radius:18px 18px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));width:100vw}}
+.sheet h3{font-size:19px;margin-bottom:4px}.sheet .seg{display:flex}.sheet .seg button{flex:1;min-width:0}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--olive);color:var(--on-olive)}.hl{display:flex;gap:10px;align-items:center}.lang{min-width:56px;font-family:var(--disp);letter-spacing:.08em}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--mute);padding:8px 16px;border-radius:8px;font-size:15px}
+nav a.on{background:var(--olive);color:var(--on-olive)}
+@media(max-width:860px){nav{order:3;flex-basis:100%}}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 80px}
+.note{padding:14px 18px;border-radius:12px;background:var(--card);color:var(--mute);border:1px solid var(--line);margin-bottom:20px}
+.demo{background:var(--peach);border-color:transparent;color:var(--ink)}
+h2{font-size:20px;margin-bottom:16px}h3{font-size:15px}
+.lab{font-size:13px;color:var(--mute);margin:22px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.bar input{max-width:280px}
+.seg{display:inline-flex;gap:4px}
+.seg button{min-width:96px;min-height:40px;font-size:15px;font-weight:400;color:var(--mute)}
+.seg button.cafe,.seg button.store{min-width:110px;font-family:var(--disp);letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+.seg button.on{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px}
+.pc{display:block;color:var(--ink);background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--sh);transition:transform .15s}
+.pc:active{transform:scale(.98)}
+.pc .im{aspect-ratio:1}.pc .tx{padding:14px 16px 16px;text-align:center}
+.pc b{display:block;font-family:var(--disp);font-weight:500;font-size:16px;line-height:1.35}
+.pc span{font-family:var(--disp);font-size:15px;letter-spacing:.04em;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
+.im{position:relative;background:var(--peach);overflow:hidden}
+.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:64px}
+.ph.cafe{background:linear-gradient(160deg,var(--peach),var(--peach2));color:var(--cafe)}.ph.store{background:linear-gradient(160deg,var(--sage),var(--fill));color:var(--store)}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:16px;margin-bottom:16px;min-height:44px}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pg .im{aspect-ratio:1;border-radius:16px}
+.pg .ph{font-size:140px}
+.info h1{font-size:clamp(30px,3.8vw,42px);margin:12px 0 6px}
+.price{font-family:var(--disp);font-size:22px;letter-spacing:.04em;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}
+.desc{font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--ink);margin:12px 0 0;white-space:pre-line}
+.tag{display:inline-block;font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:3px 10px;border-radius:4px;white-space:nowrap}
+.tag.cafe{color:var(--cafe);background:var(--peach)}.tag.store{color:var(--store);background:var(--sage)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:9px 18px;min-height:46px;font-size:16px;background:var(--card)}
+.chip.on{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
+.chip small{font-weight:400;color:var(--bad);margin-left:6px}.chip.on small{color:inherit;opacity:.75}
+.step{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--card)}
+.step button{min-width:42px;min-height:40px;font-size:20px;padding:0;border:0}
+.step span{min-width:40px;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}
+.qn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}.info .lab{margin:18px 0 8px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;margin:20px 0 12px}
+.tot span:first-child{font-size:15px;color:var(--mute)}
+.tot span:last-child{font-family:var(--disp);font-weight:500;font-size:28px;font-variant-numeric:lining-nums tabular-nums}
+.btns{display:grid;gap:10px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns button{min-height:54px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+.kpi div{font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-family:var(--disp);font-weight:500;font-variant-numeric:lining-nums tabular-nums;font-size:clamp(30px,3.4vw,40px);line-height:1.1;margin:6px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k-c b{color:var(--cafe)}.k-s b{color:var(--store)}.k-o b{color:var(--bad)}.k-r b{color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--line)}
+.card .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+
+.owe{font-family:var(--disp);font-weight:500;font-size:22px;font-variant-numeric:lining-nums tabular-nums;color:var(--bad);white-space:nowrap;font-variant-numeric:tabular-nums}.owe.z{color:var(--ok);font-family:var(--ui);font-size:14px}
+.sub{font-size:14px;color:var(--mute)}
+.tbl{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mute);font-weight:500}.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.paid{color:var(--ok);font-weight:500}.unpaid{color:var(--bad);font-weight:500}
+.sm{min-height:34px;padding:0 12px;font-size:14px}
+.form{display:grid;gap:12px;background:var(--card);padding:20px;border-radius:14px;border:1px solid var(--line)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.li{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink)}
+.li:last-child{border-bottom:0}.li .im{width:52px;height:52px;border-radius:10px;flex:none}.li .im .ph{font-size:24px}
+.li .n{flex:1}.li .n b{display:block;font-weight:500}.li .chev{color:var(--mute);font-size:22px}
+.photo{display:block;cursor:pointer}.photo .im{aspect-ratio:1;border-radius:16px}
+.photo .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:color-mix(in srgb,#2d2e27 60%,transparent);color:#f3eee4;padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);padding:10px 14px;border-radius:8px}
+.sw input{width:52px;height:30px;min-height:0;accent-color:var(--olive)}
+.gchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px}
+.gchip button{min-height:28px;min-width:28px;padding:0;border:0;background:var(--fill);border-radius:999px}
+.addbtn{padding:10px 20px;border-radius:8px;color:var(--on-olive);background:var(--olive);letter-spacing:.06em}
+section+section{margin-top:48px}
+.connect{max-width:520px;margin:6vh auto}.connect h2{font-size:24px}
+.or{text-align:center;color:var(--mute);font-size:14px;margin:14px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--olive);color:var(--on-olive);padding:12px 22px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--bad);color:#fff}
+@media(min-width:900px){.pg .im{aspect-ratio:auto;height:min(580px,calc(100dvh - 190px))}}
+@media(max-width:700px){.pg{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f2{grid-template-columns:1fr}.seg button{min-width:96px}.pc b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="hl"><h1 id="shop">Lab Café</h1></div>
+    <nav id="tabs"><a href="#menu" data-t="menu">เมนู</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปรอบ</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
+    <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
+  </div>
+</header>
+<main id="main"><p class="note">กำลังโหลด…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function LS0(k){try{return localStorage.getItem(k)}catch(e){return null}}
+const baht=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US')+' THB';
+const uid=()=>'x'+Math.random().toString(36).slice(2,10);
+const CAT={cafe:'Café',store:'Store'};
+const EN={"แก้ไข":"Edit","แก้ไขออเดอร์":"Edit order","สถานะการจ่าย":"Payment","ยกเลิก":"Cancel","บันทึกการแก้ไขแล้ว":"Changes saved","ทั้งหมด":"All","เฉพาะค้างจ่าย":"Unpaid only","ไม่มีบิลค้างจ่าย":"No unpaid bills","แอดมิน":"Admin","แอดมิน · ออก":"Admin · Exit","เฉพาะผู้ดูแลเท่านั้น":"Admins only","โหมดผู้ดูแล":"Admin mode","เปิดอยู่ จะปิดเองเมื่อไม่ได้ใช้งาน 5 นาที":"On. Turns off after 5 minutes without use","ออกจากโหมดผู้ดูแล":"Exit admin mode","ใส่ PIN ผู้ดูแลเพื่อแก้เมนู รอบ และการตั้งค่าร้าน":"Enter the admin PIN to edit the menu, rounds and shop settings","เข้าโหมดผู้ดูแล":"Enter admin mode","ออกจากระบบเครื่องนี้":"Sign out this device","การแสดงผล":"Display","ยังไม่ได้ตั้ง PIN ผู้ดูแล ตอนนี้ทุกคนแก้ไขได้หมด ตั้งได้ที่หัวข้อ PIN ด้านล่าง":"No admin PIN yet, so everyone can edit everything. Set one under PIN below","PIN staff ใช้รับออเดอร์และรับเงิน ส่วน PIN ผู้ดูแลใช้แก้เมนู รอบ และการตั้งค่า ใช้ตัวเลข 4–8 หลัก และห้ามซ้ำกัน":"The staff PIN is for taking orders and payments. The admin PIN is for editing the menu, rounds and settings. Use 4–8 digits; the two must differ","PIN staff ใหม่":"New staff PIN","PIN ผู้ดูแลใหม่":"New admin PIN","บันทึก PIN":"Save PINs","หลังเปลี่ยน PIN staff ทุกเครื่องต้องใส่ PIN ใหม่":"After changing the staff PIN, every device must enter the new PIN","ผู้ดูแล":"Admin","ออกจากโหมดผู้ดูแลแล้ว":"Left admin mode","เข้าโหมดผู้ดูแลแล้ว":"Admin mode on","PIN ผู้ดูแลไม่ถูกต้อง":"Wrong admin PIN","PIN ต้องเป็นตัวเลข 4–8 หลัก และห้ามซ้ำกัน":"PINs must be 4–8 digits and different","บันทึก PIN แล้ว":"PINs saved","ร้านและการแสดงผล":"Shop & display","ชื่อร้าน":"Shop name","ภาษา":"Language","โหมดสี":"Appearance","อัตโนมัติ":"Auto","สว่าง":"Light","มืด":"Dark","บันทึกชื่อร้านแล้ว":"Shop name saved","ภาษาและโหมดสีตั้งแยกได้ในแต่ละเครื่อง":"Language and appearance are set separately on each device","ใส่ PIN ของร้านเพื่อเริ่มใช้งาน (ดูได้ในชีต Settings)":"Enter the shop PIN to start (see the Settings sheet)","เริ่มใช้งาน":"Start","PIN ไม่ถูกต้อง": "Wrong PIN", "PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง": "Wrong PIN, please try again", "กลับเป็นค้างจ่ายแล้ว": "Marked as unpaid", "การเชื่อมต่อ": "Connection", "กำลังบันทึก…": "Saving…", "กำลังเชื่อมต่อ…": "Connecting…", "กำลังโหลด…": "Loading…", "กำลังใช้รอบนี้": "In use", "คน": "guests", "ค้นหา": "Search", "ค้างจ่าย": "Unpaid", "จำนวน": "Qty", "จ่ายเลย เงินสด": "Pay now · Cash", "จ่ายเลย โอน": "Pay now · Transfer", "จ่ายแล้ว": "Paid", "ชื่อ (อังกฤษ)": "Name (English)", "ชื่อ (ไทย)": "Name (Thai)", "ชื่อรอบ เช่น Workshop 12–14 ธ.ค.": "Round name, e.g. Workshop 12–14 Dec", "ชื่อลูกค้า บรรทัดละ 1 คน": "Guest names, one per line", "ซ่อนรายการ": "Hide orders", "ดูรายการ": "View orders", "ตั้งค่า": "Settings", "ถึง": "End", "บันทึก": "Save", "บันทึกสินค้าแล้ว": "Item saved", "บันทึกออเดอร์ไม่สำเร็จ ลองใหม่อีกครั้ง": "Order not saved, please try again", "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง": "Could not save, please try again", "บิลรายคน": "Bills", "ปิดขาย": "Off sale", "ปิดรอบ": "Close round", "ปิดแล้ว": "Closed", "พื้นที่ในเครื่องเต็ม ลองใช้รูปน้อยลง": "Device storage full, use fewer photos", "ยกเลิกจ่าย": "Undo payment", "ยอด": "Total", "ยอดค้างทั้งรอบ": "Unpaid this round", "ยังค้างจ่าย": "Unpaid", "ยังไม่มีรอบ": "No rounds yet", "ยังไม่มีรอบ workshop": "No workshop round yet.", "ยังไม่มีสินค้า": "No items yet", "ยังไม่มีสินค้า เพิ่มได้ในแท็บตั้งค่า": "No items yet. Add them in Settings", "ยังไม่มีออเดอร์": "No orders yet", "ยืนยันลบ": "Confirm delete", "รวม": "Total", "รอบ workshop": "Workshop rounds", "รอบนี้ยังไม่มีรายชื่อ เพิ่มได้ในแท็บตั้งค่า": "No guests in this round yet. Add them in Settings", "รอบนี้ยังไม่มีรายชื่อลูกค้า": "No guests in this round yet", "รับ": "Received", "รับเงินสด": "Receive cash", "รับเงินแล้ว": "Received", "รับโอน": "Receive transfer", "ราคา (บาท)": "Price (THB)", "รายการ": "Item", "รายละเอียด (อังกฤษ)": "Description (English)", "รายละเอียด (ไทย)": "Description (Thai)", "ลงบิลของ": "Add to tab:", "ลด": "Decrease", "ลบ": "Delete", "ลบชื่อแล้ว": "Guest removed", "ลบสินค้า": "Delete item", "ลบสินค้าแล้ว": "Item deleted", "ลบออเดอร์แล้ว": "Order deleted", "ลองโหมดทดลอง (เก็บข้อมูลในเครื่องนี้)": "Try demo mode (data stays on this device)", "ลองใหม่อีกครั้ง": "please try again", "ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ตั้งเป็น Anyone": "Apps Script link is wrong, or access is not set to Anyone", "ลิงก์ Web app": "Web app link", "ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/": "The link must start with https://script.google.com/", "ลูกค้า": "Guest", "สถานะ": "Status", "สรุปรอบ": "Summary", "สร้างรอบ": "Create round", "สร้างรอบแล้ว": "Round created", "สร้างรอบใหม่": "New round", "สินค้า": "Items", "สินค้านี้ปิดขายอยู่": "This item is off sale", "หมวด": "Category", "หมายเหตุ": "Note", "หรือ": "or", "ออกจากโหมดทดลอง": "Leave demo mode", "ออเดอร์": "orders", "ออเดอร์ทั้งหมด": "All orders", "อัปเดตรอบแล้ว": "Round updated", "เงินสด": "Cash", "เชื่อมต่อ": "Connect", "เชื่อมต่อ Google Sheets": "Connect Google Sheets", "เชื่อมต่อกับ Google Sheets แล้ว": "Connected to Google Sheets", "เชื่อมต่อไม่ได้: ": "Cannot connect: ", "เช่น หวานน้อย, เย็น": "e.g. less sweet, iced", "เปลี่ยนการเชื่อมต่อ": "Change connection", "เปิดขาย": "On sale", "เปิดรอบอีกครั้ง": "Reopen round", "เปิดรูปนี้ไม่ได้": "Cannot open this photo", "เปิดอยู่": "Open", "เพิ่ม": "Add", "เพิ่มชื่อลูกค้า": "Add guest name", "เพิ่มชื่อแล้ว": "Guest added", "เพิ่มสินค้า": "Add item", "เพื่อสร้างรอบและใส่ชื่อลูกค้า": "to create a round and add guests.", "เมนู": "Menu", "เริ่ม": "Start", "เลือกชื่อลูกค้าก่อน": "Choose a guest first", "เวลา": "Time", "แก้ไขสินค้า": "Edit item", "แตะอีกครั้งเพื่อยืนยัน": "Tap again to confirm", "แตะอีกครั้งเพื่อลบสินค้านี้": "Tap again to delete this item", "แตะเพื่อเปลี่ยนรูป": "Tap to change photo", "แตะเพื่อใส่รูป": "Tap to add photo", "โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น": "Demo mode: data is stored on this device only", "โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น เชื่อม Google Sheets ได้ที่แท็บตั้งค่า": "Demo mode: data is stored on this device only. Connect Google Sheets in Settings", "โอน": "Transfer", "ใครสั่ง": "Who is ordering", "ใช้รอบนี้": "Use this round", "ใส่ชื่อและราคาให้ครบ": "Enter a name and price", "ใส่ลิงก์ Web app จาก Apps Script และ PIN ของร้าน (ดูได้ในชีต Settings)": "Enter the Apps Script Web app link and the shop PIN (see the Settings sheet)", "ไปที่ตั้งค่า": "Go to Settings", "ไม่พบสินค้าที่ค้นหา": "No matching items", "ไม่พบสินค้านี้": "Item not found", "ไม่มียอดค้าง": "Nothing owed", "ไม่ใส่ก็ได้": "Optional"};
+let lang=LS0('labcafe.lang')==='en'?'en':'th';
+let theme=['light','dark'].includes(LS0('labcafe.theme'))?LS0('labcafe.theme'):'auto';
+function applyTheme(){const d=document.documentElement;if(theme==='auto')d.removeAttribute('data-theme');else d.dataset.theme=theme}
+applyTheme();
+const L=s=>lang==='en'&&EN[s]!==undefined?EN[s]:s;
+const PAYN=m=>L({cash:'เงินสด',transfer:'โอน'}[m]||'');
+const loc=()=>lang==='en'?'en-GB':'th-TH';
+const nm=m=>lang==='en'&&m&&m.nameEn?m.nameEn:(m?m.name:'');
+const ds=m=>lang==='en'&&m&&m.descEn?m.descEn:(m?m.desc||'':'');
+const onm=o=>{const m=S.menu.find(x=>x.id===o.itemId);return m?nm(m):o.itemName};
+const yes=v=>v===true||v==='TRUE'||v==='true';
+const fmtT=ms=>ms?new Date(+ms).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const fmtD=s=>{if(!s)return '';const d=typeof s==='number'?new Date(s):new Date(String(s).slice(0,10)+'T00:00');return isNaN(d)?String(s):d.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const lt=s=>/[\u0E00-\u0E7F]/.test(String(s))?'':'lt';
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+
+const GAS=!!(window.google&&google.script&&google.script.run);
+let cfg=null;try{cfg=JSON.parse(LS.get('labcafe.cfg')||'null')}catch(e){}
+if(GAS&&cfg&&!cfg.gas)cfg=null;
+let sheet=null,billF='all',lastHtml='',lastSig='',role='staff',hasAdminPin=true,adminPin=null,lastAct=Date.now();
+const isA=()=>role==='admin';
+const canDel=o=>true;
+let S={shop:'Lab Café',menu:[],rounds:[],orders:[]},roundId=LS.get('labcafe.round'),cat='cafe',setCat='cafe',q='',busy=false,loaded=false,err='',pend=null,openG=null,route={v:'menu'},P={id:null,guest:null,qty:1,note:''},E=null,deferred=false,cErr='';
+
+/* ---------- data ---------- */
+const DRT='';
+function demoDb(){let d=null;try{d=JSON.parse(LS.get('labcafe.demo3')||'null')}catch(e){}
+  if(!d){const m=[['อเมริกาโน่',60,'cafe','กาแฟดำ คั่วกลาง ร้อนหรือเย็น','Americano','Black coffee, medium roast, hot or iced'],['ลาเต้',70,'cafe','เอสเพรสโซ่กับนมสด','Latte','Espresso with fresh milk'],['คาปูชิโน่',70,'cafe','','Cappuccino',''],['มอคค่า',75,'cafe','','Mocha',''],['ชาไทย',60,'cafe','','Thai Tea',''],['มัทฉะลาเต้',75,'cafe','','Matcha Latte',''],['โกโก้',60,'cafe','','Cocoa',''],['น้ำผลไม้ปั่น',65,'cafe','','Fruit Smoothie',''],['น้ำดื่ม',15,'store','','Drinking Water',''],['ขนมขบเคี้ยว',30,'store','','Snacks',''],['บะหมี่กึ่งสำเร็จรูป',25,'store','','Instant Noodles',''],['แปรงสีฟัน',20,'store','','Toothbrush',''],['ยาสีฟันหลอดเล็ก',25,'store','','Travel Toothpaste',''],['ยากันยุง',45,'store','','Mosquito Repellent','']];
+    d={Menu:[{id:'m0',name:'Dr. Tangerine',price:120,cat:'cafe',desc:'espresso / tangerine juices / botanic hydrosol\nsimple syrup / n2',img:DRT,active:true,sort:0},...m.map((r,i)=>({id:'m'+(i+1),name:r[0],price:r[1],cat:r[2],desc:r[3],nameEn:r[4],descEn:r[5],img:'',active:true,sort:i+1}))],Rounds:[{id:'r1',name:'รอบทดลอง · Demo',start:today(),end:'',open:true,guests:['ก้อง','มายด์','เจ','ฟ้า'].map((n,i)=>({id:'g'+i,name:n})),createdAt:Date.now()}],Orders:[]}}
+  return d}
+async function local(action,p){const d=demoDb();const save=()=>{try{localStorage.setItem('labcafe.demo3',JSON.stringify(d))}catch(e){throw new Error(L('พื้นที่ในเครื่องเต็ม ลองใช้รูปน้อยลง'))}};
+  const T=d[p.table];
+  const P0=d.pins||{pin:'1234',adminPin:'0000'};const rl=p.admin===P0.adminPin?'admin':'staff';
+  if(action==='setPins'){d.pins={pin:p.newPin,adminPin:p.newAdmin};save();return{ok:true}}
+  if(action==='setShop'){d.shopName=p.name;save();return{ok:true}}
+  if(action==='load')return JSON.parse(JSON.stringify({role:rl,hasAdminPin:true,shopName:d.shopName||'Lab Café',menu:d.Menu,rounds:d.Rounds,orders:d.Orders.filter(o=>o.roundId===p.roundId)}));
+  if(action==='upsert'){const i=T.findIndex(x=>x.id===p.row.id);if(i>=0)T[i]=p.row;else T.push(p.row);save();return{ok:true}}
+  if(action==='patch'){for(const x of T)if(p.ids.includes(x.id))Object.assign(x,p.fields);save();return{ok:true}}
+  if(action==='remove'){d[p.table]=T.filter(x=>x.id!==p.id);save();return{ok:true}}
+  if(action==='photo')return{id:'data:'+(p.mime||'image/jpeg')+';base64,'+p.data};
+}
+async function api(action,p={}){
+  if(adminPin)p={...p,admin:adminPin};
+  if(cfg.demo)return local(action,p);
+  if(cfg.gas){const d=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(new Error(e&&e.message||String(e)))).api({action,pin:cfg.pin,...p}));
+    if(d&&d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));
+    if(d&&d.error==='pin'){const e=new Error(L('PIN ไม่ถูกต้อง'));e.pin=true;throw e}if(d&&d.error)throw new Error(d.error);return d||{}}
+  let res;
+  if(action==='load'){const u=new URLSearchParams({action,pin:cfg.pin,...p});res=await fetch(cfg.url+(cfg.url.includes('?')?'&':'?')+u)}
+  else res=await fetch(cfg.url,{method:'POST',body:JSON.stringify({action,pin:cfg.pin,...p})});
+  let d;try{d=await res.json()}catch(e){throw new Error(L('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ตั้งเป็น Anyone'))}
+  if(d.error==='pin'){const e=new Error(L('PIN ไม่ถูกต้อง'));e.pin=true;throw e}
+  if(d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));
+  if(d.error)throw new Error(d.error);return d;
+}
+async function load(){
+  if(!cfg)return render();
+  try{const d=await api('load',{roundId:roundId||''});
+    const sig=JSON.stringify(d)+roundId;if(sig===lastSig&&loaded&&!err)return;lastSig=sig;
+    S.shop=d.shopName||'Lab Café';role=d.role||'admin';hasAdminPin=d.hasAdminPin!==false;
+    S.menu=(d.menu||[]).map(m=>({...m,price:+m.price||0,active:m.active===''||m.active==null?true:yes(m.active),cat:m.cat==='store'?'store':'cafe'})).sort((a,b)=>(+a.sort||0)-(+b.sort||0));
+    S.rounds=(d.rounds||[]).map(r=>({...r,open:r.open===''?true:yes(r.open),guests:Array.isArray(r.guests)?r.guests:[]})).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
+    if(S.rounds.length&&!S.rounds.find(r=>r.id===roundId)){roundId=(S.rounds.find(r=>r.open)||S.rounds[0]).id;LS.set('labcafe.round',roundId);return load()}
+    S.orders=(d.orders||[]).map(o=>({...o,paid:yes(o.paid),total:+o.total||0,qty:+o.qty||0,price:+o.price||0})).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
+    err='';loaded=true;
+  }catch(e){if(e.pin){cErr=L('PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง');cfg=null}else err=L('เชื่อมต่อไม่ได้: ')+(e.message||L('ลองใหม่อีกครั้ง'))}
+  render();
+}
+async function write(fn,ok){if(busy)return false;busy=true;render();let good=true;try{await fn();if(ok)toast(ok)}catch(e){good=false;toast(e.message&&e.message.length<80?e.message:L('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'),true)}busy=false;await load();return good}
+function toast(t,bad){const el=$('#toast');el.textContent=t;el.className='show'+(bad?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',2600)}
+
+const round=()=>S.rounds.find(r=>r.id===roundId);
+const guests=()=>round()?.guests||[];
+const item=id=>S.menu.find(m=>m.id===id);
+const src=v=>!v?'':String(v).startsWith('data:')?String(v):'https://drive.google.com/thumbnail?id='+encodeURIComponent(v)+'&sz=w1000';
+const pic=(m,prev)=>{const s=prev||src(m&&m.img);return s?`<img src="${esc(s)}" alt="" decoding="async">`:`<div class="ph ${esc(m?.cat||'cafe')}">${esc((nm(m)||'?').trim().charAt(0))}</div>`};
+const owe=gid=>sum(S.orders.filter(o=>o.guestId===gid&&!o.paid),o=>o.total);
+
+/* ---------- views ---------- */
+function vConnect(){if(GAS)return `<div class="connect"><h2>${esc(S.shop)}</h2><p class="sub">${L('ใส่ PIN ของร้านเพื่อเริ่มใช้งาน (ดูได้ในชีต Settings)')}</p>
+  ${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
+  <form class="form" id="fConn"><label class="fl">PIN<input name="pin" inputmode="numeric" autocomplete="off" required></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
+  <div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div></div>`;
+  return `<div class="connect"><h2>${L('เชื่อมต่อ Google Sheets')}</h2>
+  <p class="sub">${L('ใส่ลิงก์ Web app จาก Apps Script และ PIN ของร้าน (ดูได้ในชีต Settings)')}</p>
+  ${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
+  <form class="form" id="fConn"><label class="fl">${L('ลิงก์ Web app')}<input name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+  <label class="fl">PIN<input name="pin" inputmode="numeric" autocomplete="off" required></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เชื่อมต่อ')}</button></form>
+  <div class="or">${L('หรือ')}</div><button style="width:100%" data-act="demo">${L('ลองโหมดทดลอง (เก็บข้อมูลในเครื่องนี้)')}</button><div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div></div>`}
+
+function needRound(){return `<p class="note">${L('ยังไม่มีรอบ workshop')} <a href="#setup">${L('ไปที่ตั้งค่า')}</a> ${L('เพื่อสร้างรอบและใส่ชื่อลูกค้า')}</p>`}
+
+function vMenu(){
+  return `${round()?'':needRound()}<div class="bar"><div class="seg">${['cafe','store'].map(c=>`<button class="${c}${cat===c?' on':''}" data-act="cat" data-id="${c}">${CAT[c]}</button>`).join('')}</div><input id="q" type="search" placeholder="${L('ค้นหา')}" value="${esc(q)}"></div>
+  <div id="mg">${menuGrid()}</div>`;
+}
+function menuGrid(){const ql=q.toLowerCase(),its=S.menu.filter(m=>m.cat===cat&&m.active&&(!q||m.name.toLowerCase().includes(ql)||String(m.nameEn||'').toLowerCase().includes(ql)));
+  return its.length?`<div class="grid">${its.map(m=>`<a class="pc" href="#p/${esc(m.id)}"><div class="im">${pic(m)}</div><div class="tx"><b class="${lt(nm(m))}">${esc(nm(m))}</b><span>${baht(m.price)}</span></div></a>`).join('')}</div>`:`<p class="note">${q?L('ไม่พบสินค้าที่ค้นหา'):`${CAT[cat]}: ${L('ยังไม่มีสินค้า เพิ่มได้ในแท็บตั้งค่า')}`}</p>`}
+
+function vProduct(){
+  const m=item(route.id);if(!m)return `<a class="back" href="#menu">‹ ${L('เมนู')}</a><p class="note">${loaded?L('ไม่พบสินค้านี้'):L('กำลังโหลด…')}</p>`;
+  if(P.id!==m.id)P={id:m.id,guest:null,qty:1,note:''};
+  const g=guests(),who=g.find(x=>x.id===P.guest),dis=!who||busy||!m.active?'disabled':'';
+  return `<a class="back" href="#menu">‹ ${L('เมนู')}</a><div class="pg"><div class="im">${pic(m)}</div><div class="info">
+  <span class="tag ${esc(m.cat)}">${CAT[m.cat]}</span><h1 class="${lt(nm(m))}">${esc(nm(m))}</h1><div class="price">${baht(m.price)}</div>${ds(m)?`<p class="desc">${esc(ds(m))}</p>`:''}
+  ${!m.active?`<p class="note">${L('สินค้านี้ปิดขายอยู่')}</p>`:''}
+  <div class="lab">${L('ใครสั่ง')}</div>${round()?(g.length?`<div class="chips">${g.map(x=>{const o=owe(x.id);return `<button class="chip${x.id===P.guest?' on':''}" data-act="who" data-id="${esc(x.id)}">${esc(x.name)}${o?`<small>${baht(o)}</small>`:''}</button>`}).join('')}</div>`:`<p class="sub">${L('รอบนี้ยังไม่มีรายชื่อ เพิ่มได้ในแท็บตั้งค่า')}</p>`):needRound()}
+  <div class="qn"><div><div class="lab">${L('จำนวน')}</div><div class="step"><button data-act="qty" data-id="-1" aria-label="${L('ลด')}" ${P.qty<=1?'disabled':''}>−</button><span>${P.qty}</span><button data-act="qty" data-id="1" aria-label="${L('เพิ่ม')}">+</button></div></div>
+  <div><div class="lab">${L('หมายเหตุ')}</div><input id="pnote" placeholder="${L('เช่น หวานน้อย, เย็น')}" value="${esc(P.note)}"></div></div>
+  <div class="tot"><span>${L('รวม')}</span><span>${baht(m.price*P.qty)}</span></div>
+  <div class="btns"><button class="pri" data-act="order" data-id="" ${dis}>${who?`${L('ลงบิลของ')} ${esc(who.name)}`:L('เลือกชื่อลูกค้าก่อน')}</button>
+  <div class="row2"><button data-act="order" data-id="cash" ${dis}>${L('จ่ายเลย เงินสด')}</button><button data-act="order" data-id="transfer" ${dis}>${L('จ่ายเลย โอน')}</button></div></div>
+  </div></div>`;
+}
+
+function ordList(list,name){
+  return `<div class="ol">${list.map(o=>`<div class="oi"><div><div class="ot"><span class="tag ${esc(o.cat)}">${CAT[o.cat]||''}</span> ${esc(onm(o))} ×${esc(o.qty)}</div><div class="sub">${name?esc(o.guestName)+' · ':''}${esc(fmtT(o.createdAt))}${o.note?' · '+esc(o.note):''}</div></div>
+  <div class="oa"><b>${baht(o.total)}</b>${o.paid?`<span class="paid">${L('จ่ายแล้ว')}${PAYN(o.method)?' · '+PAYN(o.method):''}</span>`:`<span class="unpaid">${L('ค้างจ่าย')}</span>`}</div>
+  <div class="ob"><button data-act="eord" data-id="${esc(o.id)}">${L('แก้ไข')}</button>${o.paid?`<button data-act="unpay" data-id="${esc(o.id)}">${L('ยกเลิกจ่าย')}</button>`:''}<button class="del" data-act="delo" data-id="${esc(o.id)}">${pend===o.id?L('ยืนยันลบ'):L('ลบ')}</button></div></div>`).join('')}</div>`;
+}
+
+function vBills(){
+  if(!round())return needRound();
+  const all=sum(S.orders.filter(o=>!o.paid),o=>o.total);
+  const gs=billF==='unpaid'?guests().filter(g=>owe(g.id)>0):guests();
+  return `<div class="bar" style="margin-bottom:8px"><h2 style="margin:0">${L('บิลรายคน')}</h2><div class="seg">${[['all','ทั้งหมด'],['unpaid','เฉพาะค้างจ่าย']].map(([k,t])=>`<button class="${billF===k?'on':''}" data-act="billf" data-id="${k}">${L(t)}</button>`).join('')}</div></div><p class="sub" style="margin:0 0 18px">${esc(round().name)} · ${L('ยอดค้างทั้งรอบ')} <b class="unpaid">${baht(all)}</b></p>${billF==='unpaid'&&!gs.length&&guests().length?`<p class="note">${L('ไม่มีบิลค้างจ่าย')}</p>`:''}<div class="cards">${gs.map(g=>{
+    const mine=S.orders.filter(o=>o.guestId===g.id),up=mine.filter(o=>!o.paid),o=sum(up,x=>x.total);
+    return `<div class="card"><div class="hd"><h3>${esc(g.name)}</h3><span class="owe${o?'':' z'}">${o?baht(o):L('ไม่มียอดค้าง')}</span></div>
+    <p class="sub">Café ${baht(sum(mine.filter(x=>x.cat==='cafe'),x=>x.total))} · Store ${baht(sum(mine.filter(x=>x.cat==='store'),x=>x.total))} · ${L('จ่ายแล้ว')} ${baht(sum(mine.filter(x=>x.paid),x=>x.total))}</p>
+    ${o?`<div class="row2" style="margin-top:10px"><button class="pri" data-act="settle" data-id="${esc(g.id)}" data-m="cash" ${busy?'disabled':''}>${L('รับเงินสด')}</button><button class="pri" data-act="settle" data-id="${esc(g.id)}" data-m="transfer" ${busy?'disabled':''}>${L('รับโอน')}</button></div>`:''}
+    ${mine.length?`<button style="margin-top:8px;width:100%" data-act="openg" data-id="${esc(g.id)}">${openG===g.id?L('ซ่อนรายการ'):L('ดูรายการ')+' ('+mine.length+')'}</button>`:''}
+    ${openG===g.id?`<div style="margin-top:10px">${ordList(billF==='unpaid'?mine.filter(x=>!x.paid):mine,false)}</div>`:''}</div>`}).join('')||(guests().length?'':`<p class="note">${L('รอบนี้ยังไม่มีรายชื่อลูกค้า')}</p>`)}</div>`;
+}
+
+function vSummary(){
+  if(!round())return needRound();
+  const r=round(),O=S.orders,paid=O.filter(o=>o.paid);
+  const top=c=>{const t={};for(const o of O)if(o.cat===c){const k=onm(o);t[k]=t[k]||{q:0,v:0};t[k].q+=o.qty;t[k].v+=o.total}const a=Object.entries(t).sort((x,y)=>y[1].q-x[1].q),mx=a[0]?.[1].q||1;
+    return a.length?`<table><thead><tr><th>${CAT[c]}</th><th class="r">${L('จำนวน')}</th><th class="r">${L('ยอด')}</th></tr></thead><tbody>${a.map(([n,v])=>`<tr><td>${esc(n)}<div style="height:6px;border-radius:3px;margin-top:5px;background:var(--${c});width:${Math.max(4,v.q/mx*100)}%"></div></td><td class="r">${v.q}</td><td class="r">${baht(v.v)}</td></tr>`).join('')}</tbody></table>`:`<p class="sub">${L('ยังไม่มีออเดอร์')} (${CAT[c]})</p>`};
+  return `<h2>${L('สรุปรอบ')}</h2><p class="sub" style="margin:-8px 0 18px">${esc(r.name)} · ${esc(fmtD(r.start))}${r.end?' – '+esc(fmtD(r.end)):''} · ${guests().length} ${L('คน')} · ${O.length} ${L('ออเดอร์')}</p>
+  <div class="kpis"><div class="kpi k-c"><div>${L('ยอด')} Café</div><b>${baht(sum(O.filter(o=>o.cat==='cafe'),o=>o.total))}</b></div><div class="kpi k-s"><div>${L('ยอด')} Store</div><b>${baht(sum(O.filter(o=>o.cat==='store'),o=>o.total))}</b></div>
+  <div class="kpi k-r"><div>${L('รับเงินแล้ว')}</div><b>${baht(sum(paid,o=>o.total))}</b><div>${L('เงินสด')} ${baht(sum(paid.filter(o=>o.method==='cash'),o=>o.total))} · ${L('โอน')} ${baht(sum(paid.filter(o=>o.method==='transfer'),o=>o.total))}</div></div>
+  <div class="kpi k-o"><div>${L('ยังค้างจ่าย')}</div><b>${baht(sum(O.filter(o=>!o.paid),o=>o.total))}</b></div></div>
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:44px"><div class="card">${top('cafe')}</div><div class="card">${top('store')}</div></div>
+  <section><h2>${L('ออเดอร์ทั้งหมด')}</h2>${O.length?ordList(O,true):`<p class="sub">${L('ยังไม่มีออเดอร์')}</p>`}</section>`;
+}
+
+function vSetup(){
+  const its=S.menu.filter(m=>m.cat===setCat),A=isA(),dis=busy?'disabled':'';
+  const disp=`<div class="form"><div class="fl">${L('ภาษา')}<div class="seg">${[['th','ไทย'],['en','English']].map(([k,t])=>`<button type="button" class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>
+  <div class="fl">${L('โหมดสี')}<div class="seg">${[['auto','อัตโนมัติ'],['light','สว่าง'],['dark','มืด']].map(([k,t])=>`<button type="button" class="${theme===k?'on':''}" data-act="theme" data-id="${k}">${L(t)}</button>`).join('')}</div></div><p class="sub" style="margin:0">${L('ภาษาและโหมดสีตั้งแยกได้ในแต่ละเครื่อง')}</p></div>`;
+  const adminCard=A?(adminPin?`<div class="card"><h3>${L('โหมดผู้ดูแล')}</h3><p class="sub">${L('เปิดอยู่ จะปิดเองเมื่อไม่ได้ใช้งาน 5 นาที')}</p><button style="width:100%" data-act="lock">${L('ออกจากโหมดผู้ดูแล')}</button></div>`:'')
+    :`<form class="form" id="fAdmin"><h3>${L('โหมดผู้ดูแล')}</h3><p class="sub" style="margin:0">${L('ใส่ PIN ผู้ดูแลเพื่อแก้เมนู รอบ และการตั้งค่าร้าน')}${cfg.demo?' (demo: 0000)':''}</p><input name="apin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required><button class="pri" ${dis}>${L('เข้าโหมดผู้ดูแล')}</button></form>`;
+  const conn=`<section><h2>${L('การเชื่อมต่อ')}</h2><div class="card"><p style="margin-top:0">${cfg.demo?L('โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น'):L('เชื่อมต่อกับ Google Sheets แล้ว')}</p><button class="del" data-act="disc">${pend==='disc'?L('แตะอีกครั้งเพื่อยืนยัน'):(cfg.demo?L('ออกจากโหมดทดลอง'):L('ออกจากระบบเครื่องนี้'))}</button></div></section>`;
+  if(!A)return `<section><h2>${L('การแสดงผล')}</h2><div class="cards">${disp}${adminCard}</div></section>${conn}`;
+  return `${!hasAdminPin?`<p class="note demo">${L('ยังไม่ได้ตั้ง PIN ผู้ดูแล ตอนนี้ทุกคนแก้ไขได้หมด ตั้งได้ที่หัวข้อ PIN ด้านล่าง')}</p>`:''}<section><h2>${L('ร้านและการแสดงผล')}</h2><div class="cards"><form class="form" id="fShop"><label class="fl">${L('ชื่อร้าน')}<input name="shop" value="${esc(S.shop)}" maxlength="40" required></label><button class="pri" ${dis}>${L('บันทึก')}</button></form>
+  ${disp}${adminCard}</div></section>
+  <section><h2>${L('รอบ workshop')}</h2><div class="cards">
+  <form class="form" id="fRound"><h3>${L('สร้างรอบใหม่')}</h3><input name="name" placeholder="${L('ชื่อรอบ เช่น Workshop 12–14 ธ.ค.')}" required>
+  <div class="f2"><label class="fl">${L('เริ่ม')}<input type="date" name="start" value="${today()}"></label><label class="fl">${L('ถึง')}<input type="date" name="end"></label></div>
+  <textarea name="guests" rows="4" placeholder="${L('ชื่อลูกค้า บรรทัดละ 1 คน')}"></textarea><button class="pri" ${dis}>${L('สร้างรอบ')}</button></form>
+  ${S.rounds.map(r=>`<div class="card"><div class="hd"><h3>${esc(r.name)}</h3><span class="sub">${r.open?L('เปิดอยู่'):L('ปิดแล้ว')}</span></div><p class="sub">${esc(fmtD(r.start))}${r.end?' – '+esc(fmtD(r.end)):''} · ${r.guests.length} ${L('คน')}</p>
+  <div class="chips" style="margin:10px 0">${r.guests.map(g=>`<span class="gchip">${esc(g.name)}<button data-act="rmg" data-r="${esc(r.id)}" data-id="${esc(g.id)}" aria-label="${L('ลบ')} ${esc(g.name)}">×</button></span>`).join('')}</div>
+  <form class="f2" data-addg="${esc(r.id)}"><input name="g" placeholder="${L('เพิ่มชื่อลูกค้า')}"><button ${dis}>${L('เพิ่ม')}</button></form>
+  <div class="row2" style="margin-top:10px"><button data-act="pick" data-id="${esc(r.id)}" ${r.id===roundId?'disabled':''}>${r.id===roundId?L('กำลังใช้รอบนี้'):L('ใช้รอบนี้')}</button><button data-act="toggle" data-id="${esc(r.id)}" ${dis}>${r.open?L('ปิดรอบ'):L('เปิดรอบอีกครั้ง')}</button></div></div>`).join('')}</div></section>
+  <section><div class="bar"><h2 style="margin:0">${L('สินค้า')}</h2><a href="#e/new" class="addbtn">+ ${L('เพิ่มสินค้า')}</a></div>
+  <div class="seg" style="margin-bottom:14px">${['cafe','store'].map(c=>`<button class="${c}${setCat===c?' on':''}" data-act="setcat" data-id="${c}">${CAT[c]} (${S.menu.filter(m=>m.cat===c).length})</button>`).join('')}</div>
+  ${its.length?`<div class="list">${its.map(m=>`<a class="li" href="#e/${esc(m.id)}"><div class="im">${pic(m)}</div><div class="n"><b>${esc(nm(m))}</b><span class="sub">${baht(m.price)}${m.active?'':' · '+L('ปิดขาย')}</span></div><span class="chev">›</span></a>`).join('')}</div>`:`<p class="note">${CAT[setCat]}: ${L('ยังไม่มีสินค้า')}</p>`}</section>
+  <section><h2>PIN</h2><form class="form" id="fPins" style="max-width:560px"><p class="sub" style="margin:0">${L('PIN staff ใช้รับออเดอร์และรับเงิน ส่วน PIN ผู้ดูแลใช้แก้เมนู รอบ และการตั้งค่า ใช้ตัวเลข 4–8 หลัก และห้ามซ้ำกัน')}</p>
+  <div class="f2"><label class="fl">${L('PIN staff ใหม่')}<input name="np" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" required></label><label class="fl">${L('PIN ผู้ดูแลใหม่')}<input name="na" inputmode="numeric" autocomplete="off" pattern="[0-9]{4,8}" required></label></div>
+  <button class="pri" ${dis}>${L('บันทึก PIN')}</button><p class="sub" style="margin:0">${L('หลังเปลี่ยน PIN staff ทุกเครื่องต้องใส่ PIN ใหม่')}</p></form></section>
+  ${conn}`;
+}
+
+function vSheet(){
+  if(!sheet)return '';
+  if(sheet.type==='pin')return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><form class="form" id="fAdmin" style="border:0;padding:0;background:none"><h3>🔒 ${L('แอดมิน')}</h3><p class="sub" style="margin:0">${L('ใส่ PIN ผู้ดูแลเพื่อแก้เมนู รอบ และการตั้งค่าร้าน')}${cfg&&cfg.demo?' (demo: 0000)':''}</p><input name="apin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required autofocus><div class="row2"><button type="button" data-act="close">${L('ยกเลิก')}</button><button class="pri" ${busy?'disabled':''}>${L('เข้าโหมดผู้ดูแล')}</button></div></form></div>`;
+  const o=S.orders.find(x=>x.id===sheet.id);if(!o){sheet=null;return ''}
+  const price=+o.price||(o.qty?o.total/o.qty:0),g=guests();
+  const gl=g.some(x=>x.id===sheet.guestId)?g:[{id:o.guestId,name:o.guestName},...g];
+  return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><h3>${L('แก้ไขออเดอร์')}</h3><p class="sub" style="margin:0">${esc(onm(o))} · ${baht(price)}</p>
+  <div class="lab">${L('ลูกค้า')}</div><div class="chips">${gl.map(x=>`<button class="chip${x.id===sheet.guestId?' on':''}" data-act="eg" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="lab">${L('จำนวน')}</div><div class="step"><button data-act="eq" data-id="-1" ${sheet.qty<=1?'disabled':''}>−</button><span>${sheet.qty}</span><button data-act="eq" data-id="1">+</button></div>
+  <div class="lab">${L('สถานะการจ่าย')}</div><div class="seg">${[['unpaid','ค้างจ่าย'],['cash','เงินสด'],['transfer','โอน']].map(([k,t])=>`<button class="${sheet.status===k?'on':''}" data-act="es" data-id="${k}">${L(t)}</button>`).join('')}</div>
+  <div class="tot"><span>${L('รวม')}</span><span>${baht(price*sheet.qty)}</span></div>
+  <div class="row2"><button data-act="close">${L('ยกเลิก')}</button><button class="pri" data-act="esave" ${busy?'disabled':''}>${L('บันทึก')}</button></div></div>`;
+}
+
+function vEdit(){
+  if(!isA())return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><p class="note">${L('เฉพาะผู้ดูแลเท่านั้น')}</p>`;
+  if(!E||E.key!==route.id){const m=route.id==='new'?null:item(route.id);if(route.id!=='new'&&!m)return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><p class="note">${loaded?L('ไม่พบสินค้านี้'):L('กำลังโหลด…')}</p>`;
+    E={key:route.id,id:m?m.id:uid(),name:m?m.name:'',price:m?m.price:'',cat:m?m.cat:setCat,desc:m?m.desc||'':'',nameEn:m?m.nameEn||'':'',descEn:m?m.descEn||'':'',img:m?m.img||'':'',active:m?m.active:true,sort:m?m.sort:Date.now(),prev:'',b64:''}}
+  const isNew=route.id==='new';
+  return `<a class="back" href="#setup">‹ ${L('ตั้งค่า')}</a><div class="pg"><label class="photo"><div class="im">${pic({name:E.name||'?',cat:E.cat,img:E.img},E.prev)}<span class="hint">${E.img||E.prev?L('แตะเพื่อเปลี่ยนรูป'):L('แตะเพื่อใส่รูป')}</span></div><input type="file" id="ephoto" accept="image/*" hidden></label>
+  <form class="form" id="fEdit"><h2 style="margin:0">${isNew?L('เพิ่มสินค้า'):L('แก้ไขสินค้า')}</h2>
+  <div class="f2"><label class="fl">${L('ชื่อ (ไทย)')}<input name="name" data-e="name" value="${esc(E.name)}" required></label><label class="fl">${L('ชื่อ (อังกฤษ)')}<input name="nameEn" data-e="nameEn" value="${esc(E.nameEn)}" placeholder="${L('ไม่ใส่ก็ได้')}"></label></div>
+  <label class="fl">${L('ราคา (บาท)')}<input name="price" data-e="price" type="number" min="0" step="any" inputmode="decimal" value="${esc(E.price)}" required></label>
+  <div class="fl">${L('หมวด')}<div class="seg">${['cafe','store'].map(c=>`<button type="button" class="${c}${E.cat===c?' on':''}" data-act="ecat" data-id="${c}">${CAT[c]}</button>`).join('')}</div></div>
+  <label class="fl">${L('รายละเอียด (ไทย)')}<textarea name="desc" data-e="desc" rows="2" placeholder="${L('ไม่ใส่ก็ได้')}">${esc(E.desc)}</textarea></label><label class="fl">${L('รายละเอียด (อังกฤษ)')}<textarea name="descEn" data-e="descEn" rows="2" placeholder="${L('ไม่ใส่ก็ได้')}">${esc(E.descEn)}</textarea></label>
+  <label class="sw"><span>${L('เปิดขาย')}</span><input type="checkbox" data-e="active" ${E.active?'checked':''}></label>
+  <button class="pri" ${busy?'disabled':''}>${busy?L('กำลังบันทึก…'):L('บันทึก')}</button>
+  ${isNew?'':`<button type="button" class="del" data-act="delitem">${pend==='item'?L('แตะอีกครั้งเพื่อลบสินค้านี้'):L('ลบสินค้า')}</button>`}</form></div>`;
+}
+
+/* ---------- render & routing ---------- */
+function parseRoute(){const h=decodeURIComponent((location.hash||'#menu').slice(1));const [v,id]=h.split('/');route={v:['menu','p','bills','summary','setup','e'].includes(v)?v:'menu',id};if(route.v!=='e')E=null;pend=null}
+function render(){
+  const a=document.activeElement;
+  if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){deferred=true;return}
+  deferred=false;
+  $('#shop').textContent=S.shop;$('#shop').className=lt(S.shop);const ab=$('#admBtn');ab.hidden=!cfg||!hasAdminPin||(isA()&&!adminPin);ab.textContent=adminPin?'🔓 '+L('แอดมิน · ออก'):'🔒 '+L('แอดมิน');ab.classList.toggle('on',!!adminPin);
+  for(const b of document.querySelectorAll('.lsw button'))b.classList.toggle('on',b.dataset.id===lang);
+  $('#themeBtn').textContent={auto:'◐',light:'☀︎',dark:'☾'}[theme];$('#themeBtn').title=L('โหมดสี')+': '+L({auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[theme]);document.title=S.shop;
+  const tabOf={p:'menu',e:'setup'}[route.v]||route.v;
+  const TAB={menu:'เมนู',bills:'บิลรายคน',summary:'สรุปรอบ',setup:'ตั้งค่า'};for(const l of document.querySelectorAll('#tabs a')){l.classList.toggle('on',l.dataset.t===tabOf);l.textContent=L(TAB[l.dataset.t]);l.hidden=l.dataset.t==='setup'&&cfg&&!isA()}
+  document.documentElement.lang=lang;
+  const sel=$('#roundSel'),o=S.rounds.length?S.rounds.map(r=>`<option value="${esc(r.id)}"${r.id===roundId?' selected':''}>${esc(r.name)}${r.open?'':' ('+L('ปิดแล้ว')+')'}</option>`).join(''):`<option>${L('ยังไม่มีรอบ')}</option>`;
+  if(sel.innerHTML!==o)sel.innerHTML=o;
+  $('header').style.display=cfg?'':'none';
+  const m=$('#main');
+  if(!cfg){m.innerHTML=vConnect();lastHtml='';return}
+  const html=(cfg.demo&&['menu','setup'].includes(route.v)?`<p class="note demo">${L('โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น เชื่อม Google Sheets ได้ที่แท็บตั้งค่า')}</p>`:'')+(err?`<p class="note" style="color:var(--bad)">${esc(err)}</p>`:'')+(!loaded&&!err?`<p class="note">${L('กำลังโหลด…')}</p>`:'')+({menu:vMenu,p:vProduct,bills:vBills,summary:vSummary,setup:vSetup,e:vEdit}[route.v])();
+  const full=html+vSheet();
+  if(full!==lastHtml){m.innerHTML=full;lastHtml=full}
+}
+
+/* ---------- actions ---------- */
+function order(method){
+  const m=item(P.id),r=round(),g=guests().find(x=>x.id===P.guest);if(!m||!r||!g||busy)return;
+  const row={id:uid(),roundId:r.id,guestId:g.id,guestName:g.name,itemId:m.id,itemName:m.name,cat:m.cat,price:m.price,qty:P.qty,total:m.price*P.qty,note:P.note.trim(),paid:!!method,method:method||'',paidAt:method?Date.now():'',createdAt:Date.now()};
+  S.orders.unshift(row);P={id:null,guest:null,qty:1,note:''};location.hash='#menu';toast(L('กำลังบันทึก…'));
+  api('upsert',{table:'Orders',row}).then(()=>{toast(method?`${L('รับ')}${lang==='en'?' ':''}${PAYN(method)} ${baht(row.total)}`:`${L('ลงบิลของ')} ${g.name} ✓`);load()}).catch(e=>{toast(L('บันทึกออเดอร์ไม่สำเร็จ ลองใหม่อีกครั้ง'),true);load()});
+}
+async function shrink(file,max){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>no(new Error(L('เปิดรูปนี้ไม่ได้')));im.src=u})}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,act=b.dataset.act;
+  if(!['delo','delitem','disc'].includes(act))pend=null;
+  if(act==='cat'){cat=id;render()}
+  else if(act==='who'){P.guest=id;render()}
+  else if(act==='qty'){P.qty=Math.max(1,P.qty+(+id));render()}
+  else if(act==='order')order(id||null);
+  else if(act==='settle'){const up=S.orders.filter(o=>o.guestId===id&&!o.paid),t=sum(up,o=>o.total);write(()=>api('patch',{table:'Orders',ids:up.map(o=>o.id),fields:{paid:true,method:b.dataset.m,paidAt:Date.now()}}),`${L('รับ')}${lang==='en'?' ':''}${PAYN(b.dataset.m)} ${baht(t)} ✓`)}
+  else if(act==='openg'){openG=openG===id?null:id;render()}
+  else if(act==='unpay')write(()=>api('patch',{table:'Orders',ids:[id],fields:{paid:false,method:'',paidAt:''}}),L('กลับเป็นค้างจ่ายแล้ว'));
+  else if(act==='delo'){if(pend!==id){pend=id;render();return}pend=null;write(()=>api('remove',{table:'Orders',id}),L('ลบออเดอร์แล้ว'))}
+  else if(act==='setcat'){setCat=id;render()}
+  else if(act==='pick')pickRound(id);
+  else if(act==='toggle'){const r=S.rounds.find(x=>x.id===id);write(()=>api('patch',{table:'Rounds',ids:[id],fields:{open:!r.open}}),L('อัปเดตรอบแล้ว'))}
+  else if(act==='rmg'){const r=S.rounds.find(x=>x.id===b.dataset.r);write(()=>api('upsert',{table:'Rounds',row:{...r,guests:r.guests.filter(g=>g.id!==id)}}),L('ลบชื่อแล้ว'))}
+  else if(act==='ecat'){E.cat=id;render()}
+  else if(act==='delitem'){if(pend!=='item'){pend='item';render();return}pend=null;write(()=>api('remove',{table:'Menu',id:E.id}),L('ลบสินค้าแล้ว')).then(ok=>{if(ok)location.hash='#setup'})}
+  else if(act==='lang'){toggleLang()}
+  else if(act==='setlang'){if(lang!==id)toggleLang()}
+  else if(act==='admin'){if(adminPin){adminPin=null;lastSig='';load();toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}else{sheet={type:'pin'};render();setTimeout(()=>{const i=document.querySelector('.sheet input');if(i)i.focus()},50)}}
+  else if(act==='cycletheme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];LS.set('labcafe.theme',theme);applyTheme();lastHtml='';render();toast(L('โหมดสี')+': '+L({auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[theme]))}
+  else if(act==='close'){sheet=null;render()}
+  else if(act==='billf'){billF=id;render()}
+  else if(act==='eord'){const o=S.orders.find(x=>x.id===id);if(o){sheet={type:'edit',id,guestId:o.guestId,qty:+o.qty||1,status:o.paid?(o.method||'cash'):'unpaid'};render()}}
+  else if(act==='eg'){sheet.guestId=id;render()}
+  else if(act==='eq'){sheet.qty=Math.max(1,sheet.qty+(+id));render()}
+  else if(act==='es'){sheet.status=id;render()}
+  else if(act==='esave'){const o=S.orders.find(x=>x.id===sheet.id);if(!o)return;const g=guests().find(x=>x.id===sheet.guestId)||{id:o.guestId,name:o.guestName};const price=+o.price||(o.qty?o.total/o.qty:0);const pd=sheet.status!=='unpaid';
+    const fields={guestId:g.id,guestName:g.name,qty:sheet.qty,total:price*sheet.qty,paid:pd,method:pd?sheet.status:'',paidAt:pd?(o.paid&&o.method===sheet.status?(o.paidAt||Date.now()):Date.now()):''};sheet=null;
+    write(()=>api('patch',{table:'Orders',ids:[o.id],fields}),L('บันทึกการแก้ไขแล้ว'))}
+  else if(act==='lock'){adminPin=null;lastSig='';load();toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}
+  else if(act==='theme'){theme=id;LS.set('labcafe.theme',id);applyTheme();render()}
+  else if(act==='demo'){cfg={demo:true};LS.set('labcafe.cfg',JSON.stringify(cfg));loaded=false;load()}
+  else if(act==='disc'){if(pend!=='disc'){pend='disc';render();return}pend=null;cfg=null;LS.del('labcafe.cfg');S={shop:'Lab Café',menu:[],rounds:[],orders:[]};loaded=false;render()}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){q=t.value;const g=$('#mg');if(g){g.innerHTML=menuGrid();lastHtml=''}}
+  else if(t.id==='pnote')P.note=t.value;
+  else if(t.dataset.e&&E){E[t.dataset.e]=t.type==='checkbox'?t.checked:t.value}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.e==='active'&&E)E.active=t.checked;
+  if(t.id==='ephoto'&&t.files[0]&&E){try{const d=await shrink(t.files[0],cfg.demo?500:1000);E.prev=d;E.b64=d.split(',')[1];render()}catch(x){toast(x.message,true)}}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred)render()},0));
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);document.activeElement?.blur();
+  if(f.id==='fConn'){const url=String(d.get('url')||'').trim(),pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
+    cfg=GAS?{gas:true,pin}:{url,pin};busy=true;render();api('load',{roundId:''}).then(()=>{busy=false;cErr='';LS.set('labcafe.cfg',JSON.stringify(cfg));loaded=false;load()}).catch(x=>{busy=false;cErr=x.message;cfg=null;render()})}
+  else if(f.id==='fAdmin'){const a=String(d.get('apin')||'').trim();if(!a)return;adminPin=a;lastAct=Date.now();lastSig='';busy=true;api('load',{roundId:roundId||''}).then(x=>{busy=false;if(x.role==='admin'){sheet=null;toast(L('เข้าโหมดผู้ดูแลแล้ว'))}else{adminPin=null;toast(L('PIN ผู้ดูแลไม่ถูกต้อง'),true)}load()}).catch(x=>{busy=false;adminPin=null;toast(x.message,true);load()})}
+  else if(f.id==='fPins'){const np=String(d.get('np')||'').trim(),na=String(d.get('na')||'').trim();if(!/^\d{4,8}$/.test(np)||!/^\d{4,8}$/.test(na)||np===na){toast(L('PIN ต้องเป็นตัวเลข 4–8 หลัก และห้ามซ้ำกัน'),true);return}
+    const viaLogin=!adminPin&&hasAdminPin;write(async()=>{await api('setPins',{newPin:np,newAdmin:na});if(cfg.demo)return;if(viaLogin){cfg.pin=na}else{cfg.pin=np;adminPin=na}LS.set('labcafe.cfg',JSON.stringify(cfg))},L('บันทึก PIN แล้ว')).then(()=>{if(cfg.demo&&adminPin)adminPin=na})}
+  else if(f.id==='fShop'){const n=String(d.get('shop')||'').trim().slice(0,40);if(!n)return;write(()=>api('setShop',{name:n}),L('บันทึกชื่อร้านแล้ว'))}
+  else if(f.id==='fRound'){const name=String(d.get('name')).trim();if(!name)return;const gs=String(d.get('guests')||'').split('\n').map(x=>x.trim()).filter(Boolean).map(n=>({id:uid(),name:n}));const row={id:uid(),name,start:d.get('start')||'',end:d.get('end')||'',open:true,guests:gs,createdAt:Date.now()};
+    write(()=>api('upsert',{table:'Rounds',row}),L('สร้างรอบแล้ว')).then(ok=>{if(ok)pickRound(row.id)})}
+  else if(f.dataset.addg){const n=String(d.get('g')||'').trim();if(!n)return;const r=S.rounds.find(x=>x.id===f.dataset.addg);write(()=>api('upsert',{table:'Rounds',row:{...r,guests:[...r.guests,{id:uid(),name:n}]}}),L('เพิ่มชื่อแล้ว'))}
+  else if(f.id==='fEdit'){const name=String(E.name).trim(),price=+E.price;if(!name||!(price>=0)||E.price===''){toast(L('ใส่ชื่อและราคาให้ครบ'),true);return}
+    write(async()=>{let img=E.img;if(E.b64){img=(await api('photo',{data:E.b64,mime:'image/jpeg'})).id}
+      await api('upsert',{table:'Menu',row:{id:E.id,name,price,cat:E.cat,desc:String(E.desc||'').trim(),nameEn:String(E.nameEn||'').trim(),descEn:String(E.descEn||'').trim(),img,active:!!E.active,sort:E.sort}})},L('บันทึกสินค้าแล้ว')).then(ok=>{if(ok){setCat=E.cat;location.hash='#setup'}})}
+});
+function pickRound(id){roundId=id;LS.set('labcafe.round',id);openG=null;P.guest=null;S.orders=[];render();load()}
+function toggleLang(){lang=lang==='en'?'th':'en';LS.set('labcafe.lang',lang);render()}
+$('#roundSel').addEventListener('change',e=>pickRound(e.target.value));
+addEventListener('hashchange',()=>{parseRoute();render();scrollTo(0,0)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg)load()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}});
+document.addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
+const poll=setInterval(()=>{if(adminPin&&Date.now()-lastAct>300000){adminPin=null;lastSig='';toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}if(cfg&&!document.hidden&&!busy)load()},15000);
+parseRoute();render();load();
+}
+</script>
+</body>
+</html>
