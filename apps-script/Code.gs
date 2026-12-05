@@ -9,6 +9,7 @@
 const TABLES = {
   Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn', 'brand'],
   Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt'],
+  Brands: ['id', 'name', 'gp', 'note', 'sort'],
   Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt'];
@@ -72,8 +73,8 @@ function doPost(e) {
 function ensureHeaders_() {
   const ss = SpreadsheetApp.getActive();
   Object.keys(TABLES).forEach(function (name) {
-    const sh = ss.getSheetByName(name);
-    if (!sh) return;
+    let sh = ss.getSheetByName(name);
+    if (!sh) { sh = ss.insertSheet(name); sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('@'); }
     const want = TABLES[name];
     const have = sh.getRange(1, 1, 1, want.length).getValues()[0];
     for (let i = 0; i < want.length; i++) {
@@ -101,6 +102,7 @@ function run_(p) {
           shopName: s.shopName || 'Lab Café',
           menu: read_('Menu'),
           rounds: read_('Rounds').map(function (r) { r.guests = parse_(r.guests); return r; }),
+          brands: read_('Brands'),
           orders: p.roundId ? read_('Orders').filter(function (o) { return o.roundId === p.roundId; }) : []
         };
       case 'upsert':
