@@ -110,10 +110,10 @@ function run_(p) {
         if (!A && (p.table !== 'Orders' || !p.row || findRow_(sheet_('Orders'), p.row.id) > 0)) return NO;
         return locked_(function () { upsert_(p.table, p.row); return { ok: true }; });
       case 'patch':
-        // staff: แก้ออเดอร์ได้ (ลูกค้า จำนวน สถานะการจ่าย) แต่แก้ราคาหรือสินค้าไม่ได้
+        // staff: แก้ออเดอร์ได้ (ลูกค้า จำนวน สถานะการจ่าย หมายเหตุ) แต่แก้ราคาหรือสินค้าไม่ได้
         if (!A) {
           const f = p.fields || {};
-          const okKeys = Object.keys(f).every(function (k) { return ['paid', 'method', 'paidAt', 'guestId', 'guestName', 'qty', 'total', 'prep', 'doneAt'].indexOf(k) >= 0; });
+          const okKeys = Object.keys(f).every(function (k) { return ['paid', 'method', 'paidAt', 'guestId', 'guestName', 'qty', 'total', 'prep', 'doneAt', 'note'].indexOf(k) >= 0; });
           if (p.table !== 'Orders' || !okKeys) return NO;
         }
         return locked_(function () { patch_(p.table, p.ids, p.fields); return { ok: true }; });
