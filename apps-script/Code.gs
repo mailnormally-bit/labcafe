@@ -7,10 +7,10 @@
  */
 
 const TABLES = {
-  Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn', 'brand'],
+  Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn', 'brand', 'opts'],
   Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt'],
   Brands: ['id', 'name', 'gp', 'note', 'sort'],
-  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand']
+  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand', 'opt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt'];
 
