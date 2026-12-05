@@ -9,9 +9,9 @@
 const TABLES = {
   Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn'],
   Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt'],
-  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt']
+  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt']
 };
-const DATE_COLS = ['createdAt', 'paidAt'];
+const DATE_COLS = ['createdAt', 'paidAt', 'doneAt'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -68,8 +68,23 @@ function doPost(e) {
   return out_(run_(p));
 }
 
+// เพิ่มหัวคอลัมน์ใหม่ต่อท้ายให้ชีตเดิม (ไม่แตะข้อมูลที่มีอยู่)
+function ensureHeaders_() {
+  const ss = SpreadsheetApp.getActive();
+  Object.keys(TABLES).forEach(function (name) {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return;
+    const want = TABLES[name];
+    const have = sh.getRange(1, 1, 1, want.length).getValues()[0];
+    for (let i = 0; i < want.length; i++) {
+      if (have[i] === '' || have[i] === null) sh.getRange(1, i + 1).setValue(want[i]).setFontWeight('bold');
+    }
+  });
+}
+
 function run_(p) {
   try {
+    ensureHeaders_();
     const s = settings_();
     const pin = String(p.pin || ''), adm = String(p.admin || '');
     const hasAdmin = !!s.adminPin;
@@ -96,7 +111,7 @@ function run_(p) {
         // staff: แก้ออเดอร์ได้ (ลูกค้า จำนวน สถานะการจ่าย) แต่แก้ราคาหรือสินค้าไม่ได้
         if (!A) {
           const f = p.fields || {};
-          const okKeys = Object.keys(f).every(function (k) { return ['paid', 'method', 'paidAt', 'guestId', 'guestName', 'qty', 'total'].indexOf(k) >= 0; });
+          const okKeys = Object.keys(f).every(function (k) { return ['paid', 'method', 'paidAt', 'guestId', 'guestName', 'qty', 'total', 'prep', 'doneAt'].indexOf(k) >= 0; });
           if (p.table !== 'Orders' || !okKeys) return NO;
         }
         return locked_(function () { patch_(p.table, p.ids, p.fields); return { ok: true }; });
