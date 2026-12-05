@@ -49,9 +49,9 @@ header select{max-width:260px;width:auto;font-weight:500}
 .sp-bar{width:140px;height:2px;background:var(--line);overflow:hidden;border-radius:2px}.sp-bar i{display:block;width:40%;height:100%;background:var(--ink);animation:spb 1.1s ease-in-out infinite}
 @keyframes spb{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #spMsg{margin:0;color:var(--mute);font-size:15px}#spKeep{border-color:transparent;color:var(--mute);font-size:14px}
-#rlBtn.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#rlBtn{display:inline-grid;place-items:center}#rlBtn .ri{display:block}#rlBtn.spin .ri{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #upd{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--olive);color:var(--on-olive);border:0;border-radius:999px;padding:12px 22px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-weight:500;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.sp-bar i,#rlBtn.spin{animation:none}}
+@media(prefers-reduced-motion:reduce){.sp-bar i,#rlBtn.spin .ri{animation:none}}
 /*queue*/
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
 .qc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
@@ -176,7 +176,7 @@ section+section{margin-top:48px}
 <script>try{var n=localStorage.getItem('labcafe.shop')||'',e=document.getElementById('spName');e.textContent=n;if(n&&!/[\u0E00-\u0E7F]/.test(n))e.className='lt';if(localStorage.getItem('labcafe.lang')==='en')document.getElementById('spMsg').textContent='Loading…';var t=localStorage.getItem('labcafe.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(x){}</script>
 <header>
   <div class="hrow">
-    <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่">↻</button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
+    <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่"><svg class="ri" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.34 5.66"/><path d="M20 4v7h-7"/></svg></button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
     <nav id="tabs"><a href="#menu" data-t="menu">เมนู</a><a href="#queue" data-t="queue">คิว</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปรอบ</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
     <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
   </div>
@@ -539,7 +539,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-05.2';let lastLoad=0;
+const APP_VERSION='2026-12-05.3';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
