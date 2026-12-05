@@ -66,6 +66,11 @@ header select{max-width:260px;width:auto;font-weight:500}
 .qempty{text-align:center;padding:60px 20px;color:var(--mute)}.qempty b{display:block;font-size:56px;font-weight:300;color:var(--ok)}
 /*hdr*/
 .hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lsw2{position:relative;flex:none;align-self:center;min-height:0;min-width:0;width:62px;height:30px;padding:0;border:0;border-radius:15px;background:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lsw2 .k{position:absolute;top:3px;left:3px;width:36px;height:24px;border-radius:12px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;font:500 10.5px/1 var(--disp);letter-spacing:.08em;padding-top:2px;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s cubic-bezier(.3,1.3,.5,1),width .15s}
+.lsw2 .t{position:absolute;top:0;bottom:0;right:6px;display:flex;align-items:center;padding-top:2px;font:500 9.5px/1 var(--disp);letter-spacing:.08em;color:var(--bg);opacity:.8}
+.lsw2.en .k{left:23px}.lsw2.en .t{right:auto;left:6px}
+.lsw2:active .k{width:40px}.lsw2.en:active .k{left:19px}
 .lsw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lsw button{border:0;border-radius:0;min-width:48px;padding:6px 12px;font-family:var(--disp);letter-spacing:.06em;color:var(--mute)}.lsw button.on{background:var(--olive);color:var(--on-olive)}
 .ib{padding:6px 12px;white-space:nowrap}.ib.adm.on{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
 .ol{display:grid;gap:10px}.oi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -179,7 +184,7 @@ section+section{margin-top:48px}
 <script>try{var n=localStorage.getItem('labcafe.shop')||'',e=document.getElementById('spName');e.textContent=n;if(n&&!/[\u0E00-\u0E7F]/.test(n))e.className='lt';if(localStorage.getItem('labcafe.lang')==='en')document.getElementById('spMsg').textContent='Loading…';var t=localStorage.getItem('labcafe.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(x){}</script>
 <header>
   <div class="hrow">
-    <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><div class="lsw" role="group" aria-label="ภาษา / Language"><button data-act="setlang" data-id="th">ไทย</button><button data-act="setlang" data-id="en">EN</button></div><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่"><svg class="ri" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
+    <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><button class="lsw2" id="langSw" data-act="langsw" role="switch" aria-label="ภาษา / Language"><span class="t">EN</span><span class="k">TH</span></button><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่"><svg class="ri" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
     <nav id="tabs"><a href="#menu" data-t="menu">สินค้า</a><a href="#queue" data-t="queue">คิว</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปรอบ</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
     <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
   </div>
@@ -493,6 +498,7 @@ function render(){
   deferred=false;
   $('#shop').textContent=S.shop||'';$('#shop').className=lt(S.shop);const ab=$('#admBtn');ab.hidden=!cfg||!hasAdminPin||(isA()&&!adminPin);ab.textContent=adminPin?'🔓 '+L('แอดมิน · ออก'):'🔒 '+L('แอดมิน');ab.classList.toggle('on',!!adminPin);
   for(const b of document.querySelectorAll('.lsw button'))b.classList.toggle('on',b.dataset.id===lang);
+  {const w=$('#langSw');if(w){w.classList.toggle('en',lang==='en');w.setAttribute('aria-checked',lang==='en'?'true':'false');w.querySelector('.k').textContent=lang==='en'?'EN':'TH';w.querySelector('.t').textContent=lang==='en'?'TH':'EN'}}
   $('#themeBtn').textContent={auto:'◐',light:'☀︎',dark:'☾'}[theme];$('#themeBtn').title=L('โหมดสี')+': '+L({auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[theme]);document.title=S.shop;
   const tabOf={p:'menu',e:'setup'}[route.v]||route.v;
   const TAB={menu:'สินค้า',queue:'คิว',bills:'บิลรายคน',summary:'สรุปรอบ',setup:'ตั้งค่า'};for(const l of document.querySelectorAll('#tabs a')){l.classList.toggle('on',l.dataset.t===tabOf);l.textContent=L(TAB[l.dataset.t])+(l.dataset.t==='queue'&&qWait().length?' ('+qWait().length+')':'');l.hidden=l.dataset.t==='setup'&&cfg&&!isA()}
@@ -565,6 +571,7 @@ document.addEventListener('click',e=>{
   else if(act==='delitem'){if(pend!=='item'){pend='item';render();return}pend=null;write(()=>api('remove',{table:'Menu',id:E.id}),L('ลบสินค้าแล้ว')).then(ok=>{if(ok)location.hash='#setup'})}
   else if(act==='lang'){toggleLang()}
   else if(act==='setlang'){if(lang!==id)toggleLang()}
+  else if(act==='langsw'){toggleLang()}
   else if(act==='admin'){if(adminPin){adminPin=null;adminKeep=false;LS.del('labcafe.admin');lastSig='';load();toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}else{sheet={type:'pin'};render();setTimeout(()=>{const i=document.querySelector('.sheet input');if(i)i.focus()},50)}}
   else if(act==='cycletheme'){theme={auto:'light',light:'dark',dark:'auto'}[theme];LS.set('labcafe.theme',theme);applyTheme();lastHtml='';render();toast(L('โหมดสี')+': '+L({auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[theme]))}
   else if(act==='close'){sheet=null;render()}
@@ -634,7 +641,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-05.14';let lastLoad=0;
+const APP_VERSION='2026-12-05.15';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
