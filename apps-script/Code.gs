@@ -8,7 +8,7 @@
 
 const TABLES = {
   Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn', 'brand', 'opts'],
-  Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt'],
+  Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt', 'kind'],
   Brands: ['id', 'name', 'gp', 'note', 'sort'],
   Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand', 'opt']
 };
@@ -96,6 +96,7 @@ function run_(p) {
     const A = role === 'admin', NO = { error: 'forbidden' };
     switch (p.action) {
       case 'load':
+        ensureShopRound_();
         return {
           role: role,
           hasAdminPin: hasAdmin,
@@ -121,6 +122,21 @@ function run_(p) {
         // staff: ลบออเดอร์ได้ แต่ลบเมนูและรอบไม่ได้
         if (!A && p.table !== 'Orders') return NO;
         return locked_(function () { remove_(p.table, p.id); return { ok: true }; });
+      case 'addGuest': {
+        // staff เพิ่มชื่อลูกค้าใหม่ในรอบได้ (เช่นลูกค้า walk-in หรือสั่งออนไลน์)
+        const g = p.guest || {};
+        const name = String(g.name || '').trim().slice(0, 60), contact = String(g.contact || '').trim().slice(0, 80), gid = String(g.id || '');
+        if (!name || !gid || !p.roundId) return { error: 'bad guest' };
+        return locked_(function () {
+          const sh = sheet_('Rounds'), row = findRow_(sh, p.roundId);
+          if (row < 0) return { error: 'round not found' };
+          const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], col = head.indexOf('guests') + 1;
+          const list = parse_(sh.getRange(row, col).getValue());
+          if (!list.some(function (x) { return x.id === gid; })) list.push(contact ? { id: gid, name: name, contact: contact } : { id: gid, name: name });
+          sh.getRange(row, col).setNumberFormat('@').setValue(JSON.stringify(list));
+          return { ok: true };
+        });
+      }
       case 'photo':
         if (!A) return NO;
         return photo_(p.data, p.mime);
@@ -137,6 +153,15 @@ function run_(p) {
   } catch (err) {
     return { error: String(err && err.message || err) };
   }
+}
+
+// รอบ "หน้าร้าน · ออนไลน์" มีเสมอ 1 รอบ (สร้างให้อัตโนมัติครั้งแรก)
+function ensureShopRound_() {
+  if (read_('Rounds').some(function (r) { return r.kind === 'shop'; })) return;
+  locked_(function () {
+    if (read_('Rounds').some(function (r) { return r.kind === 'shop'; })) return;
+    upsert_('Rounds', { id: 'shop', name: 'หน้าร้าน · Walk-in / Online', start: '', end: '', open: true, guests: [{ id: 'walkin', name: 'Walk-in' }], createdAt: Date.now(), kind: 'shop' });
+  });
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
