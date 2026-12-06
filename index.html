@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="LAB STORE">
+<meta name="apple-mobile-web-app-title" content="LAB/STORE.">
 <meta name="theme-color" content="#efe9df" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171812" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" href="icon-192.png?v=3">
-<title>Lab Café</title>
+<title>LAB/STORE.</title>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Trirong:wght@300;400&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, refined café brand; quiet like a printed menu card.
@@ -322,7 +322,7 @@ function vConnect(){if(GAS)return `<div class="connect"><h2>${esc(S.shop)}</h2><
   <form class="form" id="fConn"><label class="fl">PIN<input name="pin" inputmode="numeric" autocomplete="off" required></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
   <div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div></div>`;
   const langSw=`<div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>`;
-  if(DEFAULT_API&&!showAdv)return `<div class="connect" style="text-align:center"><h2 class="${lt(S.shop||'LAB STORE')}" style="font-size:30px">${esc(S.shop||'LAB STORE')}</h2>
+  if(DEFAULT_API&&!showAdv)return `<div class="connect" style="text-align:center"><h2 class="${lt(S.shop||'LAB/STORE.')}" style="font-size:30px">${esc(S.shop||'LAB/STORE.')}</h2>
   <p class="sub">${L('ใส่ PIN เพื่อเริ่มใช้งาน')}</p>${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
   <form class="form" id="fConn" style="text-align:left"><input type="hidden" name="url" value="${esc(DEFAULT_API)}"><label class="fl">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" required autofocus></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
   ${langSw}<button class="sub" style="border:0;margin-top:18px;font-size:13px;min-height:36px" data-act="adv">${L('ตัวเลือกเพิ่มเติม')}</button></div>`;
@@ -372,7 +372,7 @@ function billSum(g,mine){const up=billGroups(mine.filter(o=>!o.paid)),pd=billGro
   return `<div class="bs">${up.length?`<div class="bsh">${L('ยังไม่จ่าย')}</div>${up.map(x=>row(x)).join('')}<div class="bst"><span>${L('ยอดค้าง')}</span><span class="unpaid">${baht(sum(up,x=>x.total))}</span></div>`:`<p class="paid" style="margin:4px 0 8px">${L('จ่ายครบแล้ว')} ✓</p>`}
   ${pd.length?`<div class="bsh">${L('จ่ายแล้ว')}</div>${pd.map(x=>row(x,'pd')).join('')}<div class="bsr pd"><span>${L('รวมที่จ่ายแล้ว')}</span><span>${baht(sum(pd,x=>x.total))}</span></div>`:''}
 </div>`}
-function billText(g,mine){const r=round(),up=billGroups(mine.filter(o=>!o.paid)),pd=billGroups(mine.filter(o=>o.paid)),ln=x=>`${x.qty} x ${x.name}${x.qty>1?' @ '+baht(x.price).replace(' THB',''):''} = ${baht(x.total)}`,out=[`${S.shop||'LAB STORE'} · ${g.name}`];if(r)out.push(r.name);out.push('');
+function billText(g,mine){const r=round(),up=billGroups(mine.filter(o=>!o.paid)),pd=billGroups(mine.filter(o=>o.paid)),ln=x=>`${x.qty} x ${x.name}${x.qty>1?' @ '+baht(x.price).replace(' THB',''):''} = ${baht(x.total)}`,out=[`${S.shop||'LAB/STORE.'} · ${g.name}`];if(r)out.push(r.name);out.push('');
   if(up.length){out.push(L('ยังไม่จ่าย'),...up.map(ln),'',`${L('ยอดค้าง')} ${baht(sum(up,x=>x.total))}`)}else{out.push(...pd.map(ln),'',`${L('รวม')} ${baht(sum(pd,x=>x.total))} · ${L('จ่ายครบแล้ว')}`)}
   if(up.length&&pd.length)out.push(`(${L('จ่ายแล้ว')} ${baht(sum(pd,x=>x.total))})`);return out.join('\n')}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e2){return false}}}
@@ -383,7 +383,7 @@ function billCanvas(g,mine){const r=round(),up=billGroups(mine.filter(o=>!o.paid
   const hOf=r=>r.h?62:r.x?58:r.t?(r.small?58:84):60,H=P+70+24+56+40+40+34+rows.reduce((a,r)=>a+hOf(r),0)+100,c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
   const INK='#141412',MU='#7a7466',LN='#ddd4c5',RED='#a2412c';x.fillStyle='#f6f1e8';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
   const fit=(t,w,f)=>{x.font=f;if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
-  let y=P+44;x.fillStyle=INK;x.font=`500 40px ${DS}`;if('letterSpacing' in x&&/^[\x00-\x7F\u00C0-\u024F]+$/.test(S.shop||'LAB'))x.letterSpacing='10px';x.fillText((S.shop||'LAB STORE').toUpperCase(),P,y);if('letterSpacing' in x)x.letterSpacing='0px';if(OLDLAB_IMG.complete&&OLDLAB_IMG.naturalWidth){const lh=22,lw=lh*OLDLAB_IMG.naturalWidth/OLDLAB_IMG.naturalHeight;x.globalAlpha=.85;x.drawImage(OLDLAB_IMG,W-P-lw,y-lh+3,lw,lh);x.globalAlpha=1}
+  let y=P+44;x.fillStyle=INK;x.font=`500 40px ${DS}`;if('letterSpacing' in x&&/^[\x00-\x7F\u00C0-\u024F]+$/.test(S.shop||'LAB'))x.letterSpacing='10px';x.fillText((S.shop||'LAB/STORE.').toUpperCase(),P,y);if('letterSpacing' in x)x.letterSpacing='0px';if(OLDLAB_IMG.complete&&OLDLAB_IMG.naturalWidth){const lh=22,lw=lh*OLDLAB_IMG.naturalWidth/OLDLAB_IMG.naturalHeight;x.globalAlpha=.85;x.drawImage(OLDLAB_IMG,W-P-lw,y-lh+3,lw,lh);x.globalAlpha=1}
   y+=26;x.fillStyle=MU;x.font=`400 20px ${UI}`;const d=new Date();x.fillText([r?r.name:'',d.toLocaleDateString(lang==='en'?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'})].filter(Boolean).join(' · '),P,y+16);
   y+=70;x.fillStyle=MU;x.font=`500 16px ${UI}`;if('letterSpacing' in x)x.letterSpacing='3px';x.fillText('CUSTOMER',P,y);const cw=x.measureText('CUSTOMER').width;if('letterSpacing' in x)x.letterSpacing='0px';x.font=`400 17px ${UI}`;x.fillText('  ·  ลูกค้า',P+cw,y);y+=42;x.fillStyle=INK;x.font=`500 29px ${UI}`;x.fillText(fit(g.name,W-2*P,`500 29px ${UI}`),P,y);y+=28;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();y+=12;
   for(const r of rows){const h=hOf(r);
@@ -755,7 +755,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-06.14';let lastLoad=0;
+const APP_VERSION='2026-12-06.15';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
