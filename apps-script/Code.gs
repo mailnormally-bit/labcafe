@@ -137,6 +137,26 @@ function run_(p) {
           return { ok: true };
         });
       }
+      case 'editGuest': {
+        // staff แก้ชื่อ / ช่องทางติดต่อของลูกค้าได้ (ชื่อในออเดอร์เดิมจะเปลี่ยนตาม)
+        const g = p.guest || {};
+        const name = String(g.name || '').trim().slice(0, 60), contact = String(g.contact || '').trim().slice(0, 80), gid = String(g.id || '');
+        if (!name || !gid || !p.roundId) return { error: 'bad guest' };
+        return locked_(function () {
+          const sh = sheet_('Rounds'), row = findRow_(sh, p.roundId);
+          if (row < 0) return { error: 'round not found' };
+          const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], col = head.indexOf('guests') + 1;
+          const list = parse_(sh.getRange(row, col).getValue());
+          const x = list.find(function (y) { return y.id === gid; });
+          if (!x) return { error: 'guest not found' };
+          x.name = name;
+          if (contact) x.contact = contact; else delete x.contact;
+          sh.getRange(row, col).setNumberFormat('@').setValue(JSON.stringify(list));
+          const ids = read_('Orders').filter(function (o) { return o.roundId === p.roundId && String(o.guestId) === gid; }).map(function (o) { return o.id; });
+          if (ids.length) patch_('Orders', ids, { guestName: name });
+          return { ok: true };
+        });
+      }
       case 'photo':
         if (!A) return NO;
         return photo_(p.data, p.mime);
