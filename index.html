@@ -374,7 +374,7 @@ const OLDLAB_IMG=new Image();OLDLAB_IMG.src='data:image/png;base64,iVBORw0KGgoAA
 function billCanvas(g,mine){const r=round(),up=billGroups(mine.filter(o=>!o.paid)),pd=billGroups(mine.filter(o=>o.paid)),W=900,P=64,cs=getComputedStyle(document.documentElement),UI=cs.getPropertyValue('--ui')||'sans-serif',DS=cs.getPropertyValue('--disp')||UI;
   const rows=[];if(up.length){rows.push({h:L('ยังไม่จ่าย')});up.forEach(x=>rows.push({x}));rows.push({t:L('ยอดค้าง'),v:baht(sum(up,x=>x.total)),red:1})}else rows.push({ok:L('จ่ายครบแล้ว')});
   if(pd.length){rows.push({h:L('จ่ายแล้ว')});pd.forEach(x=>rows.push({x,m:1}));rows.push({t:L('รวมที่จ่ายแล้ว'),v:baht(sum(pd,x=>x.total)),m:1,small:1})}
-  const hOf=r=>r.h?62:r.x?58:r.t?(r.small?58:84):60,H=P+70+24+56+40+40+rows.reduce((a,r)=>a+hOf(r),0)+90,c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
+  const hOf=r=>r.h?62:r.x?58:r.t?(r.small?58:84):60,H=P+70+24+56+40+40+rows.reduce((a,r)=>a+hOf(r),0)+170,c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.scale(k,k);
   const INK='#141412',MU='#7a7466',LN='#ddd4c5',RED='#a2412c';x.fillStyle='#f6f1e8';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
   const fit=(t,w,f)=>{x.font=f;if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
   let y=P+44;x.fillStyle=INK;x.font=`500 40px ${DS}`;if('letterSpacing' in x&&/^[\x00-\x7F\u00C0-\u024F]+$/.test(S.shop||'LAB'))x.letterSpacing='10px';x.fillText((S.shop||'LAB STORE').toUpperCase(),P,y);if('letterSpacing' in x)x.letterSpacing='0px';
@@ -388,7 +388,7 @@ function billCanvas(g,mine){const r=round(),up=billGroups(mine.filter(o=>!o.paid
     else if(r.t){const f=r.small?24:34;x.fillStyle=r.m?MU:INK;x.font=`${r.small?400:600} ${f}px ${UI}`;x.fillText(r.t,P,y+h-22);x.fillStyle=r.red?RED:r.m?MU:INK;const vw=x.measureText(r.v).width;x.fillText(r.v,W-P-vw,y+h-22)}
     else if(r.ok){x.fillStyle='#4f6b3a';x.font=`600 28px ${UI}`;x.fillText(r.ok+' ✓',P,y+42)}
     y+=h}
-  x.strokeStyle=LN;x.lineWidth=1;x.beginPath();x.moveTo(P,H-92);x.lineTo(W-P,H-92);x.stroke();x.fillStyle=MU;x.font=`400 18px ${UI}`;x.fillText(L('ขอบคุณค่ะ · Thank you'),P,H-46);if(OLDLAB_IMG.complete&&OLDLAB_IMG.naturalWidth){const lh=28,lw=lh*OLDLAB_IMG.naturalWidth/OLDLAB_IMG.naturalHeight;x.globalAlpha=.85;x.drawImage(OLDLAB_IMG,W-P-lw,H-46-lh+6,lw,lh);x.globalAlpha=1}return c}
+  x.strokeStyle=LN;x.lineWidth=1;x.beginPath();x.moveTo(P,H-170);x.lineTo(W-P,H-170);x.stroke();x.fillStyle=MU;x.font=`400 19px ${UI}`;const ty='ขอบคุณที่สนับสนุนพวกเรา · Thank you for supporting us';x.fillText(ty,(W-x.measureText(ty).width)/2,H-120);if(OLDLAB_IMG.complete&&OLDLAB_IMG.naturalWidth){const lh=20,lw=lh*OLDLAB_IMG.naturalWidth/OLDLAB_IMG.naturalHeight;x.globalAlpha=.8;x.drawImage(OLDLAB_IMG,(W-lw)/2,H-50-lh,lw,lh);x.globalAlpha=1}return c}
 function jpegPdf(c){const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),pw=420,ph=Math.round(420*c.height/c.width),enc=new TextEncoder(),parts=[],off=[];let len=0;
   const add=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length},obj=(n,body)=>{off[n]=len;add(`${n} 0 obj\n`);body();add('\nendobj\n')};
   const img=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);const cnt=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
@@ -704,7 +704,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-06.3';let lastLoad=0;
+const APP_VERSION='2026-12-06.4';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
