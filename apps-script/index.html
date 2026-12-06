@@ -247,7 +247,7 @@ const isA=()=>role==='admin';
 {const k=LS.get('labcafe.admin');if(k){adminPin=k;adminKeep=true}}
 const canDel=o=>true;
 let BR=[];
-let S={shop:LS.get('labcafe.shop')||'',menu:[],rounds:[],orders:[]},roundId=LS.get('labcafe.round'),cat='cafe',setCat='cafe',q='',busy=false,loaded=false,err='',pend=null,openG=null,gView='sum',route={v:'menu'},P={id:null,guest:null,qty:1,note:''},E=null,deferred=false,cErr='';
+let S={shop:LS.get('labcafe.shop')||'',menu:[],rounds:[],orders:[]},roundId=LS.get('labcafe.round'),cat='cafe',setCat='cafe',q='',busy=false,loaded=false,err='',pend=null,openG=null,gView='sum',sumM=null,route={v:'menu'},P={id:null,guest:null,qty:1,note:''},E=null,deferred=false,cErr='';
 
 /* ---------- data ---------- */
 const DRT='';
@@ -434,10 +434,15 @@ function vQueue(){
 
 function vSummary(){
   if(!round())return needRound();
-  const r=round(),O=S.orders,paid=O.filter(o=>o.paid);
+  const r=round(),mk=o=>{const d=new Date(+new Date(o.createdAt)||0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},now=mk({createdAt:Date.now()}),months=[...new Set(S.orders.map(mk))].sort().reverse();
+  if(r.kind==='shop'&&!months.includes(now))months.unshift(now);
+  const showM=r.kind==='shop'||months.length>1,cur=showM?(sumM&&(sumM==='all'||months.includes(sumM))?sumM:(r.kind==='shop'?now:'all')):'all';
+  const mLabel=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString(lang==='en'?'en-GB':'th-TH',{month:'short',year:'numeric'})};
+  const O=cur==='all'?S.orders:S.orders.filter(o=>mk(o)===cur),paid=O.filter(o=>o.paid);
   const top=c=>{const t={};for(const o of O)if(o.cat===c){const k=onm(o);t[k]=t[k]||{q:0,v:0};t[k].q+=o.qty;t[k].v+=o.total}const a=Object.entries(t).sort((x,y)=>y[1].q-x[1].q),mx=a[0]?.[1].q||1;
     return a.length?`<table><thead><tr><th>${CAT[c]}</th><th class="r">${L('จำนวน')}</th><th class="r">${L('ยอด')}</th></tr></thead><tbody>${a.map(([n,v])=>`<tr><td>${esc(n)}<div style="height:6px;border-radius:3px;margin-top:5px;background:var(--${c});width:${Math.max(4,v.q/mx*100)}%"></div></td><td class="r">${v.q}</td><td class="r">${baht(v.v)}</td></tr>`).join('')}</tbody></table>`:`<p class="sub">${L('ยังไม่มีออเดอร์')} (${CAT[c]})</p>`};
-  return `<h2>${L('สรุปรอบ')}</h2><p class="sub" style="margin:-8px 0 18px">${esc(r.name)} · ${esc(fmtD(r.start))}${r.end?' – '+esc(fmtD(r.end)):''} · ${guests().length} ${L('คน')} · ${O.length} ${L('ออเดอร์')}</p>
+  return `<h2>${L('สรุปรอบ')}</h2><p class="sub" style="margin:-8px 0 ${showM?'10':'18'}px">${esc(r.name)}${r.start?' · '+esc(fmtD(r.start)):''}${r.end?' – '+esc(fmtD(r.end)):''} · ${guests().length} ${L('คน')} · ${O.length} ${L('ออเดอร์')}</p>
+  ${showM?`<div class="chips" style="margin:0 0 18px">${months.map(m=>`<button class="chip${cur===m?' on':''}" data-act="summ" data-id="${m}">${esc(mLabel(m))}</button>`).join('')}<button class="chip${cur==='all'?' on':''}" data-act="summ" data-id="all">${L('ทั้งหมด')}</button></div>`:''}
   <div class="kpis"><div class="kpi k-c"><div>${L('ยอด')} ${CAT.cafe}</div><b>${baht(sum(O.filter(o=>o.cat==='cafe'),o=>o.total))}</b></div><div class="kpi k-s"><div>${L('ยอด')} Store</div><b>${baht(sum(O.filter(o=>o.cat==='store'),o=>o.total))}</b></div>
   <div class="kpi k-r"><div>${L('รับเงินแล้ว')}</div><b>${baht(sum(paid,o=>o.total))}</b><div>${L('เงินสด')} ${baht(sum(paid.filter(o=>o.method==='cash'),o=>o.total))} · ${L('โอน')} ${baht(sum(paid.filter(o=>o.method==='transfer'),o=>o.total))}</div></div>
   <div class="kpi k-o"><div>${L('ยังค้างจ่าย')}</div><b>${baht(sum(O.filter(o=>!o.paid),o=>o.total))}</b></div></div>
@@ -595,6 +600,7 @@ document.addEventListener('click',e=>{
   else if(act==='settle'){const up=S.orders.filter(o=>o.guestId===id&&!o.paid),t=sum(up,o=>o.total);write(()=>api('patch',{table:'Orders',ids:up.map(o=>o.id),fields:{paid:true,method:b.dataset.m,paidAt:Date.now()}}),`${L('รับ')}${lang==='en'?' ':''}${PAYN(b.dataset.m)} ${baht(t)} ✓`)}
   else if(act==='openg'){openG=openG===id?null:id;if(openG)gView='sum';render()}
   else if(act==='gview'){gView=id;render()}
+  else if(act==='summ'){sumM=id;render()}
   else if(act==='newg'){if(!round())return;sheet={type:'newg'};render();setTimeout(()=>{const i=document.querySelector('.sheet input');if(i)i.focus()},50)}
   else if(act==='sharebill'){const g=guests().find(x=>x.id===id);if(!g)return;sheet={type:'share',guestId:id,img:''};render();
     Promise.all([document.fonts?document.fonts.ready:0,OLDLAB_IMG.decode?OLDLAB_IMG.decode().catch(()=>0):0]).then(()=>{if(!sheet||sheet.type!=='share'||sheet.guestId!==id)return;const c=billCanvas(g,S.orders.filter(o=>o.guestId===id));sheet.img=c.toDataURL('image/png');sheet.pdf=jpegPdf(c);c.toBlob(b=>{if(sheet&&sheet.type==='share'){sheet.png=b;render()}},'image/png')})}
@@ -699,7 +705,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new
     write(async()=>{let img=E.img;if(E.b64){img=(await api('photo',{data:E.b64,mime:'image/jpeg'})).id}
       await api('upsert',{table:'Menu',row:{id:E.id,name,price,cat:E.cat,desc:String(E.desc||'').trim(),nameEn:String(E.nameEn||'').trim(),descEn:String(E.descEn||'').trim(),img,active:!!E.active,sort,brand:E.cat==='store'?String(E.brand||'').trim():'',opts:OP.length?OP:''}})},L('บันทึกสินค้าแล้ว')).then(ok=>{if(ok){setCat=E.cat;location.hash='#setup'}})}
 });
-function pickRound(id){roundId=id;LS.set('labcafe.round',id);openG=null;P.guest=null;S.orders=[];render();load()}
+function pickRound(id){roundId=id;sumM=null;LS.set('labcafe.round',id);openG=null;P.guest=null;S.orders=[];render();load()}
 function toggleLang(){lang=lang==='en'?'th':'en';LS.set('labcafe.lang',lang);render()}
 $('#roundSel').addEventListener('change',e=>pickRound(e.target.value));
 addEventListener('hashchange',()=>{parseRoute();render();scrollTo(0,0)});
@@ -711,7 +717,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-06.7';let lastLoad=0;
+const APP_VERSION='2026-12-06.8';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
