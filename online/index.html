@@ -136,6 +136,8 @@ async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSO
   if(d.error==='pin'){const e=new Error('PIN ไม่ถูกต้อง');e.pin=true;throw e}if(d.error)throw new Error(d.error);return d}
 function setSync(k){SYNC.label={ok:'✓ บันทึกแล้ว',saving:'กำลังบันทึก…',err:'⚠ ยังไม่ได้บันทึก · แตะเพื่อลองใหม่',load:'กำลังโหลด…'}[k]||'';['#sync','#sync2'].forEach(q=>{const el=$(q);if(el){el.textContent=SYNC.label;el.style.color=k==='err'?'var(--bad)':''}})}
 const H=x=>JSON.stringify(x);
+function toStore(){try{if(window.parent!==window&&window.parent.closeOnline){window.parent.closeOnline();return false}}catch(e){}return true}
+window.SYNC_READY=()=>SYNC.ready&&!UI.sheet;
 function outRows(){const out=[];S.orders.forEach(o=>{const h=H(o);if(SYNC.h['o:'+o.id]!==h)out.push({id:o.id,kind:'order',data:o,k:'o:'+o.id,h})});
   ROUNDS.forEach(r=>{const d={...r,title:WSM[r.ws]?WSM[r.ws].name:''};const h=H(d);if(SYNC.h['r:'+r.id]!==h)out.push({id:r.id,kind:'round',data:d,k:'r:'+r.id,h})});
   const sh=H(S.seq);if(SYNC.h.seq!==sh)out.push({id:'seq',kind:'seq',data:{...S.seq},k:'seq',h:sh});return out}
@@ -156,7 +158,7 @@ function gate(){SYNC.ready=false;PAGE='';try{localStorage.removeItem(PK)}catch(_
   $('#app').innerHTML=`<main class="wrap" style="max-width:360px;padding-top:18vh;text-align:center"><div class="brand" style="justify-content:center"><b>LAB/STORE.</b><span class="test">ออนไลน์</span></div><p class="sub" style="margin:14px 0">สำหรับ admin เพจ · ใส่ PIN</p>
   <input id="gpin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;text-align:center;font-size:22px;letter-spacing:.3em" onkeydown="if(event.key==='Enter')A.gate()">
   <label class="row" style="justify-content:center;gap:8px;margin:12px 0"><input id="gkeep" type="checkbox" checked style="width:18px;height:18px"> จำเครื่องนี้</label>
-  <button class="btn-dark btn-big" data-a="gate">เข้า</button><p class="sub" id="gmsg" style="margin-top:10px"></p><p class="sub" style="margin-top:30px"><a href="../" style="color:inherit">← กลับหน้าร้าน</a></p></main>`;setTimeout(()=>{const e=$('#gpin');if(e)e.focus()},50)}
+  <button class="btn-dark btn-big" data-a="gate">เข้า</button><p class="sub" id="gmsg" style="margin-top:10px"></p><p class="sub" style="margin-top:30px"><a href="../" onclick="return toStore()" style="color:inherit">← กลับหน้าร้าน</a></p></main>`;setTimeout(()=>{const e=$('#gpin');if(e)e.focus()},50)}
 let UI={tab:'shop',cat:'ws',filter:'wait',sheet:null,ws:null,dtab:'rounds',f:null};
 const dispName=o=>o.co&&o.co.name?o.co.name:o.name;
 const blankForm=w=>({follow:0,lodge:[],ws:w.id,opt:'stay',round:(futureRounds(w.id).find(r=>seats(r.id).left>0)||{}).id||'',qty:1,name:'',phone:'',channel:'LINE',handle:'',guests:'',lang:'th',more:false,disc:'',wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'}});
@@ -186,7 +188,7 @@ function render(){
   if(UI.tab==='shop')body=vShop();else if(UI.tab==='orders')body=vOrders();else if(UI.tab==='rounds')body=vRounds();else body=vCust();
   const cartN=S.cart.items.reduce((a,i)=>a+i.qty,0);
   $('#app').innerHTML=`<header><div class="wrap"><div class="brand"><b>LAB/STORE.</b><span id="sync" class="sub" style="font-size:11.5px;margin-left:auto;margin-right:8px" data-a="refresh">${SYNC.label}</span><button class="back" style="width:32px;height:32px" aria-label="ตั้งค่า" data-a="openSet">⋯</button></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:999px;padding:3px;margin:10px 0 4px"><a href="../#menu" style="text-align:center;padding:9px 0;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px">หน้าร้าน</a><span style="text-align:center;padding:9px 0;border-radius:999px;background:var(--ink);color:#f3ede3;font-size:14px">ออนไลน์ · Workshop</span></div><div class="tabs">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}${k==='orders'&&wait?`<span class="cnt">${wait}</span>`:''}</button>`).join('')}</div></div></header>
+  <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:999px;padding:3px;margin:10px 0 4px"><a href="../#menu" onclick="return toStore()" style="text-align:center;padding:9px 0;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px">หน้าร้าน</a><span style="text-align:center;padding:9px 0;border-radius:999px;background:var(--ink);color:#f3ede3;font-size:14px">ออนไลน์ · Workshop</span></div><div class="tabs">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}${k==='orders'&&wait?`<span class="cnt">${wait}</span>`:''}</button>`).join('')}</div></div></header>
   <main class="wrap">${body}</main>
   ${cartN&&UI.tab==='shop'?`<div class="cartbar"><button class="btn-dark" data-a="openCart"><span>ตะกร้า · ${cartN} รายการ</span><span class="num">${f0(calc(S.cart).items)} THB →</span></button></div>`:''}`;
   renderSheet();
@@ -603,7 +605,7 @@ const A={
   rClose:()=>{const r=RM[UI.rf2.id];if(!r.closed&&!confirm('ปิดรอบ '+frange(r,'th',true)+'? จะไม่แสดงในรอบที่เปิดและไม่รับจองเพิ่ม (คนที่จองแล้วยังอยู่)'))return;r.closed=!r.closed;if(!r.closed)delete r.closed;save();UI.sheet=null;render();toast(r.closed?'ปิดรอบแล้ว':'เปิดรอบแล้ว')},
   rDel:()=>{const r=RM[UI.rf2.id];if(!confirm('ลบรอบ '+frange(r,'th',true)+'?'))return;setRounds(ROUNDS.filter(x=>x.id!==r.id));SYNC.del.push(r.id);save();UI.sheet=null;render()},
   rClosedList:()=>{UI.showClosed=!UI.showClosed;render()},
-  openSet:()=>{UI.sheet={t:'set'};renderSheet()},refresh:()=>{pull(true)},goStore:()=>{location.href='../'},
+  openSet:()=>{UI.sheet={t:'set'};renderSheet()},refresh:()=>{pull(true)},goStore:()=>{toStore()&&(location.href='../')},
   logout:()=>{if(!confirm('ออกจากระบบเครื่องนี้?'))return;try{localStorage.removeItem(PK);localStorage.removeItem(KEY)}catch(_){}sessionStorage.removeItem(PK);location.reload()},
   setPage:async()=>{const v=($('#newPage').value||'').trim();if(!/^\d{4,8}$/.test(v))return toast('PIN ต้องเป็นตัวเลข 4–8 หลัก');try{await call('olSetPin',{newPin:v});toast('เปลี่ยน PIN admin เพจแล้ว')}catch(err){toast(err.message)}},
   gate:async()=>{const v=($('#gpin').value||'').trim();if(!v)return;PAGE=v;const keep=$('#gkeep').checked;$('#gmsg').textContent='กำลังเข้า…';try{await pull();if(keep)localStorage.setItem(PK,v);else sessionStorage.setItem(PK,v)}catch(err){PAGE='';$('#gmsg').textContent=err.pin?'PIN ไม่ถูกต้อง':('เชื่อมต่อไม่ได้: '+err.message)}},
