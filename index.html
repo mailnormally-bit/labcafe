@@ -41,6 +41,8 @@ textarea{resize:vertical}
 .del{color:var(--bad);border-color:transparent}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:max(12px,env(safe-area-inset-top)) max(4vw,16px) 12px}
 .hrow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+._mode{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:999px;padding:3px;margin:10px 0 2px;max-width:420px}._mode a{text-align:center;padding:9px 0;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}._mode a.on{background:var(--olive);color:var(--on-olive)}._mode[hidden]{display:none}
+._mbtn{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;margin-bottom:10px}._mbtn.on{border-color:var(--olive);border-width:1.5px}._mbtn.dk{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}._mbtn small{display:block;opacity:.75;font-size:13px}
 header h1{font-size:clamp(22px,2.86vw,28.6px)}
 .top{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:12px}.tools{display:flex;gap:8px;align-items:center;flex:none}header h1.lt{letter-spacing:.24em}
 header select{max-width:260px;width:auto;font-weight:500}
@@ -199,10 +201,12 @@ section+section{margin-top:48px}
 <header>
   <div class="hrow">
     <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><button class="lsw2" id="langSw" data-act="langsw" role="switch" aria-label="ภาษา / Language"><span class="t">EN</span><span class="k">TH</span></button><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่"><svg class="ri" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
+    <div class="_mode" id="modeSw" hidden><a class="on" href="#menu">หน้าร้าน</a><a href="online/">ออนไลน์ · Workshop</a></div>
     <nav id="tabs"><a href="#menu" data-t="menu">สินค้า</a><a href="#queue" data-t="queue">คิว</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปรอบ</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
     <div class="hr"><select id="roundSel" aria-label="รอบ workshop"></select><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
   </div>
 </header>
+<script>try{if(localStorage.getItem('labonline-pin')||sessionStorage.getItem('labonline-pin'))document.getElementById('modeSw').hidden=false}catch(e){}</script>
 <main id="main"><p class="note">กำลังโหลด…</p></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -323,8 +327,10 @@ function vConnect(){if(GAS)return `<div class="connect"><h2>${esc(S.shop)}</h2><
   <div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div></div>`;
   const langSw=`<div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>`;
   if(DEFAULT_API&&!showAdv)return `<div class="connect" style="text-align:center"><h2 class="${lt(S.shop||'LAB/STORE.')}" style="font-size:30px">${esc(S.shop||'LAB/STORE.')}</h2>
-  <p class="sub">${L('ใส่ PIN เพื่อเริ่มใช้งาน')}</p>${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
-  <form class="form" id="fConn" style="text-align:left"><input type="hidden" name="url" value="${esc(DEFAULT_API)}"><label class="fl">PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" required autofocus></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
+  <p class="sub">${L('เข้าใช้งานแบบไหน')}</p>
+  <div class="_mbtn on"><span style="font-size:22px">☕</span><span><b style="font-weight:500">${L('หน้าร้าน')}</b><small>${L('สำหรับ staff · ใส่ PIN ด้านล่าง')}</small></span></div>
+  <a class="_mbtn dk" href="online/"><span style="font-size:22px">⛺</span><span><b style="font-weight:500">${L('ออนไลน์ · Workshop')}</b><small>${L('สำหรับ admin เพจ · ใช้ PIN ของตัวเอง')}</small></span><span style="margin-left:auto">›</span></a>${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
+  <form class="form" id="fConn" style="text-align:left"><input type="hidden" name="url" value="${esc(DEFAULT_API)}"><label class="fl">${L('PIN หน้าร้าน')}<input name="pin" type="password" inputmode="numeric" autocomplete="off" required></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
   ${langSw}<button class="sub" style="border:0;margin-top:18px;font-size:13px;min-height:36px" data-act="adv">${L('ตัวเลือกเพิ่มเติม')}</button></div>`;
   return `<div class="connect"><h2>${L('เชื่อมต่อ Google Sheets')}</h2>
   <p class="sub">${L('ใส่ลิงก์ Web app จาก Apps Script และ PIN ของร้าน (ดูได้ในชีต Settings)')}</p>
@@ -463,7 +469,7 @@ function vSummary(){
 
 function vSetup(){
   const its=S.menu.filter(m=>m.cat===setCat),A=isA(),dis=busy?'disabled':'';
-  const disp=`<a href="online/" style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;margin-bottom:12px"><span><b style="font-weight:500">${L('ออนไลน์ · จอง Workshop / สั่งของ')}</b><br><span class="sub">${L('สำหรับ admin เพจ (ใช้ PIN แยก)')}</span></span><span>›</span></a><div class="form"><div class="fl">${L('ภาษา')}<div class="seg">${[['th','ไทย'],['en','English']].map(([k,t])=>`<button type="button" class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>
+  const disp=`<div class="form"><div class="fl">${L('ภาษา')}<div class="seg">${[['th','ไทย'],['en','English']].map(([k,t])=>`<button type="button" class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>
   <div class="fl">${L('โหมดสี')}<div class="seg">${[['auto','อัตโนมัติ'],['light','สว่าง'],['dark','มืด']].map(([k,t])=>`<button type="button" class="${theme===k?'on':''}" data-act="theme" data-id="${k}">${L(t)}</button>`).join('')}</div></div><p class="sub" style="margin:0">${L('ภาษาและโหมดสีตั้งแยกได้ในแต่ละเครื่อง')}</p></div>`;
   const adminCard=A?(adminPin?`<div class="card"><h3>${L('โหมดผู้ดูแล')}</h3><p class="sub">${adminKeep?L('เครื่องนี้จำโหมดผู้ดูแลไว้แล้ว'):L('เปิดอยู่ จะปิดเองเมื่อไม่ได้ใช้งาน 5 นาที')}</p><button style="width:100%" data-act="lock">${L('ออกจากโหมดผู้ดูแล')}</button></div>`:'')
     :`<form class="form" id="fAdmin"><h3>${L('โหมดผู้ดูแล')}</h3><p class="sub" style="margin:0">${L('ใส่ PIN ผู้ดูแลเพื่อแก้เมนู รอบ และการตั้งค่าร้าน')}${cfg.demo?' (demo: 0000)':''}</p><input name="apin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" required><button class="pri" ${dis}>${L('เข้าโหมดผู้ดูแล')}</button></form>`;
@@ -592,6 +598,7 @@ function render(){
   const tabOf={p:'menu',e:'setup'}[route.v]||route.v;
   const TAB={menu:'สินค้า',queue:'คิว',bills:'บิลรายคน',summary:'สรุปรอบ',setup:'ตั้งค่า'};for(const l of document.querySelectorAll('#tabs a')){l.classList.toggle('on',l.dataset.t===tabOf);l.textContent=L(TAB[l.dataset.t])+(l.dataset.t==='queue'&&qWait().length?' ('+qWait().length+')':'');l.hidden=l.dataset.t==='setup'&&cfg&&!isA()}
   document.documentElement.lang=lang;
+  {const ms=$('#modeSw');let ol=false;try{ol=!!(localStorage.getItem('labonline-pin')||sessionStorage.getItem('labonline-pin'))}catch(e){}if(ms)ms.hidden=!(ol||isA())}
   const sel=$('#roundSel'),o=S.rounds.length?S.rounds.map(r=>`<option value="${esc(r.id)}"${r.id===roundId?' selected':''}>${esc(r.name)}${r.open?'':' ('+L('ปิดแล้ว')+')'}</option>`).join(''):`<option>${L('ยังไม่มีรอบ')}</option>`;
   if(sel.innerHTML!==o)sel.innerHTML=o;
   $('header').style.display=cfg?'':'none';
@@ -755,7 +762,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-09.1';let lastLoad=0;
+const APP_VERSION='2026-12-09.2';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);

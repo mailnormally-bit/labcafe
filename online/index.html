@@ -185,8 +185,8 @@ function render(){
   let body='';
   if(UI.tab==='shop')body=vShop();else if(UI.tab==='orders')body=vOrders();else if(UI.tab==='rounds')body=vRounds();else body=vCust();
   const cartN=S.cart.items.reduce((a,i)=>a+i.qty,0);
-  $('#app').innerHTML=`<header><div class="wrap"><div class="brand"><b>LAB/STORE.</b><span class="test">ออนไลน์</span><span id="sync" class="sub" style="font-size:11.5px;margin-left:auto;margin-right:8px" data-a="refresh">${SYNC.label}</span><button class="back" style="width:32px;height:32px" aria-label="ตั้งค่า" data-a="openSet">⋯</button></div>
-  <div class="tabs">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}${k==='orders'&&wait?`<span class="cnt">${wait}</span>`:''}</button>`).join('')}</div></div></header>
+  $('#app').innerHTML=`<header><div class="wrap"><div class="brand"><b>LAB/STORE.</b><span id="sync" class="sub" style="font-size:11.5px;margin-left:auto;margin-right:8px" data-a="refresh">${SYNC.label}</span><button class="back" style="width:32px;height:32px" aria-label="ตั้งค่า" data-a="openSet">⋯</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:999px;padding:3px;margin:10px 0 4px"><a href="../#menu" style="text-align:center;padding:9px 0;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px">หน้าร้าน</a><span style="text-align:center;padding:9px 0;border-radius:999px;background:var(--ink);color:#f3ede3;font-size:14px">ออนไลน์ · Workshop</span></div><div class="tabs">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}${k==='orders'&&wait?`<span class="cnt">${wait}</span>`:''}</button>`).join('')}</div></div></header>
   <main class="wrap">${body}</main>
   ${cartN&&UI.tab==='shop'?`<div class="cartbar"><button class="btn-dark" data-a="openCart"><span>ตะกร้า · ${cartN} รายการ</span><span class="num">${f0(calc(S.cart).items)} THB →</span></button></div>`:''}`;
   renderSheet();
