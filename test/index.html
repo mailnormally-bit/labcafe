@@ -171,8 +171,8 @@ function vWsDetail(w){const L=w.th,rs=futureRounds(w.id);
   <div class="dtabs">${[['rounds','รอบที่เปิด'],['sched','ตารางกิจกรรม'],['prep','เตรียม / ได้กลับ']].map(([k,l])=>`<button class="${UI.dtab===k?'on':''}" data-a="dtab" data-v="${k}">${l}</button>`).join('')}</div>${tab}`;
 }
 const ST={quote:['เสนอราคา','b-cancel'],unsent:['รอจ่าย · ยังไม่ส่งสรุป','b-wait'],sent:['รอจ่าย · ส่งสรุปแล้ว','b-wait'],paid:['จ่ายแล้ว','b-paid'],cancel:['ยกเลิก','b-cancel']};
-function mainBtn(o){if(o.status==='quote')return `<button class="btn-dark btn-big" data-a="accept" data-v="${o.id}">ลูกค้าตกลง · เปลี่ยนเป็นออเดอร์</button>`;if(o.status==='unsent')return `<button class="btn-dark btn-big" data-a="shareSummary" data-v="${o.id}">แชร์สรุปออเดอร์</button>`;
-  if(o.status==='sent')return `<button class="btn-ok btn-big" data-a="markPaid" data-v="${o.id}">ได้สลิปแล้ว · รับโอน</button>`;
+function mainBtn(o){if(o.status==='quote')return `<button class="btn-dark btn-big" data-a="accept" data-v="${o.id}">ลูกค้าตกลง · เปลี่ยนเป็นออเดอร์</button>`;if(o.status==='unsent')return `<button class="btn-dark btn-big" data-a="shareSummary" data-v="${o.id}">แชร์สรุปออเดอร์</button><button class="btn-big" style="margin-top:8px;padding:11px" data-a="markPaid" data-v="${o.id}">ได้สลิปแล้ว · รับโอน</button>`;
+  if(o.status==='sent')return `<button class="btn-ok btn-big" data-a="markPaid" data-v="${o.id}">ได้สลิปแล้ว · รับโอน</button><button class="btn-big" style="margin-top:8px;padding:11px" data-a="shareSummary" data-v="${o.id}">แชร์สรุปอีกครั้ง</button>`;
   if(o.status==='paid')return `<button class="btn-big" data-a="shareFinal" data-v="${o.id}">แชร์${hasWs(o)?'ใบยืนยัน + ':''}ใบเสร็จ</button>`;return ''}
 function itemsLine(o){return o.items.map(i=>i.type==='ws'?`${WSM[i.ws].name} · ${RM[i.round]?frange(RM[i.round],'th'):''} · ${i.qty} คน`:`${i.name} ×${i.qty}`).join(' / ')}
 function vOrders(){
@@ -233,7 +233,7 @@ function sCart(){
   <div class="card" style="margin-top:14px">
     ${k.ship||k.disc||k.fee?`<div class="row sub"><span>สินค้า</span><span class="num">${f2(k.items)}</span></div>${k.ship?`<div class="row sub"><span>ค่าส่ง</span><span class="num">${f2(k.ship)}</span></div>`:''}${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div><div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}`:''}
     <div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:24px;font-weight:500">${f2(k.net)}</span></div></div>
-  <button class="btn-dark btn-big" data-a="createOrder">สร้างออเดอร์</button>`;
+  <button class="btn-dark btn-big" data-a="createOrder">สร้างออเดอร์</button><button class="btn-big warn" style="margin-top:8px;padding:11px" data-a="clearCart">ล้างตะกร้า</button>`;
 }
 function sOrder(o){
   if(!o)return '';const c=calc(o),en=o.lang==='en',paid=o.status==='paid';
@@ -458,6 +458,7 @@ const A={
   pickName:e=>{const o=[...S.orders].reverse().find(x=>x.name===e.dataset.v);S.cart.name=o.name;S.cart.channel=o.channel;S.cart.handle=o.handle||'';S.cart.phone=o.phone||'';save();renderSheet()},
   chan:e=>{S.cart.channel=e.dataset.v;save();renderSheet()},lang:e=>{S.cart.lang=e.dataset.v;save();renderSheet()},
   more:()=>{S.cart.more=!S.cart.more;save();renderSheet()},
+  clearCart:()=>{if(!confirm('ล้างของในตะกร้าทั้งหมด?'))return;S.cart=blankCart();save();UI.sheet=null;render();toast('ล้างตะกร้าแล้ว')},
   createOrder:()=>{const c=S.cart;if(!c.name.trim())return toast('ใส่ชื่อลูกค้าก่อน');if(!c.items.length)return toast('ตะกร้าว่าง');
     for(const i of c.items){if(i.type==='ws'){if(!i.round)return toast('เลือกรอบของ '+WSM[i.ws].name+' ก่อน');const s=seats(i.round);
       const need=c.items.filter(x=>x.round===i.round).reduce((a,x)=>a+x.qty,0);if(need>s.left)return toast('รอบ '+frange(RM[i.round],'th')+' ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')')}}
