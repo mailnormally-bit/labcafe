@@ -185,11 +185,38 @@ function vOrders(){
     ${mainBtn(o)}</div>`}).join(''):`<div class="empty">ยังไม่มีออเดอร์ในหมวดนี้<br><span class="sub">สร้างได้จากแท็บสินค้า → ใส่ตะกร้า</span></div>`}
   <p class="sub" style="text-align:center">ปุ่มของแต่ละออเดอร์เปลี่ยนเองตามสถานะ: แชร์สรุป → รับโอน → แชร์ใบยืนยัน + ใบเสร็จ<br>แตะที่ออเดอร์เพื่อดูเอกสารทั้งหมด</p>`;
 }
+function rStat(r){const s=seats(r.id);return s.left<=0?'full':s.left<=3?'near':s.paid<MINP?'need':'ok'}
+const RST={full:['เต็ม','b-cancel','#e6e1d8','#6f6a5e'],near:['ใกล้เต็ม','b-paid','#dfe2d3','#3d4a2c'],need:['ขาดคน','b-wait','#eed8c6','#7a3a18'],ok:['เปิดรอบได้','b-paid','#dfe2d3','#3d4a2c']};
+const short=n=>n.split(/[\s\/×]+/)[0].slice(0,6).toUpperCase();
 function vRounds(){
-  return `<p class="sub" style="margin-top:14px">รอบละ ${MINP}–${CAP} คน · ที่ว่างนับจากคนที่จ่ายแล้ว + ที่รอจ่าย</p>`+ROUNDS.filter(r=>r.end>=today()).map(r=>{const s=seats(r.id),w=WSM[r.ws];
-    const st=s.left<=0?'<span class="badge b-cancel">เต็ม</span>':s.paid<MINP?`<span class="badge b-wait">ยังไม่ถึง ${MINP} คน · ขาด ${MINP-s.paid}</span>`:'<span class="badge b-paid">เปิดรอบได้</span>';
-    return `<div class="card"><div class="row"><div><div class="name">${esc(w.name)}</div><div class="sub">${frange(r,'th',true)}</div></div>${st}</div>
-    <div class="sub" style="margin-top:8px">จ่ายแล้ว ${s.paid} · รอจ่าย ${s.hold} · <b style="color:var(--ink)">ว่าง ${Math.max(0,s.left)}</b> จาก ${CAP}</div></div>`}).join('');
+  const all=ROUNDS.filter(r=>r.end>=today()).sort((a,b)=>a.start<b.start?-1:1);
+  const rf=UI.rf||'all',rw=UI.rw||'all';
+  let list=all.filter(r=>(rf==='all'||rStat(r)===rf||(rf==='need'&&rStat(r)==='need'))&&(rw==='all'||r.ws===rw));
+  if(UI.day)list=list.filter(r=>r.start<=UI.day&&r.end>=UI.day);
+  const cnt=k=>all.filter(r=>rStat(r)===k).length;
+  const wsIn=[...new Set(all.map(r=>r.ws))];
+  let cal='';
+  if(UI.cal){const m=UI.calM||today().slice(0,7);const [y,mo]=m.split('-').map(Number);const first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,nd=new Date(y,mo,0).getDate();
+    let cells='';for(let k=0;k<off;k++)cells+='<div></div>';
+    for(let d=1;d<=nd;d++){const ds=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const rs=all.filter(r=>r.start<=ds&&r.end>=ds&&(rw==='all'||r.ws===rw));
+      cells+=`<button data-a="calDay" data-v="${ds}" style="height:52px;padding:3px 1px;border:${UI.day===ds?'1.5px solid var(--ink)':'0'};border-radius:8px;display:flex;flex-direction:column;align-items:stretch;gap:2px;background:${ds===today()?'var(--card)':'transparent'}"><span class="num" style="font-size:12.5px;text-align:center">${d}</span>${rs.slice(0,2).map(r=>{const c=RST[rStat(r)];return `<span style="background:${c[2]};color:${c[3]};font-size:8.5px;border-radius:3px;font-family:var(--disp);letter-spacing:.02em;overflow:hidden;white-space:nowrap">${short(WSM[r.ws].name)}</span>`}).join('')}</button>`}
+    const pm=new Date(y,mo-2,1),nm=new Date(y,mo,1),fm=d=>iso(d).slice(0,7);
+    cal=`<div class="card" style="padding:10px 8px"><div class="row" style="padding:0 4px 6px"><button class="back" style="width:32px;height:32px" aria-label="เดือนก่อน" data-a="calM" data-v="${fm(pm)}">‹</button><b style="font-weight:500">${['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][mo-1]} ${y}</b><button class="back" style="width:32px;height:32px" aria-label="เดือนถัดไป" data-a="calM" data-v="${fm(nm)}">›</button></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute);text-align:center;margin-bottom:2px">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<div>${x}</div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px">${cells}</div>
+    <div class="sub" style="display:flex;gap:12px;flex-wrap:wrap;padding:8px 4px 0;font-size:11.5px">${['ok','need','full'].map(k=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${RST[k][2]}"></span> ${RST[k][0]}</span>`).join('')}</div></div>`}
+  const groups={};list.forEach(r=>{const k=r.start.slice(0,7);(groups[k]=groups[k]||[]).push(r)});
+  const MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const rows=Object.keys(groups).sort().map(k=>{const [y,mo]=k.split('-').map(Number);return `<div class="row" style="margin:14px 0 4px"><b style="font-weight:500">${MF[mo-1]} ${y}</b><span class="sub">${groups[k].length} รอบ</span></div>`+groups[k].map(r=>{const s=seats(r.id),st=rStat(r),a=pd(r.start),w=WSM[r.ws];const lab=st==='need'?'ขาดอีก '+(MINP-s.paid):RST[st][0];
+    return `<div class="row" data-a="roundOpen" data-v="${r.ws}" style="padding:10px 0;border-bottom:1px solid #e6dfd2;cursor:pointer;justify-content:flex-start;gap:12px"><div style="width:44px;text-align:center;flex:none"><div class="num" style="font-size:20px;line-height:1">${a.getDate()}</div><div class="sub" style="font-size:11px">${['อา','จ','อ','พ','พฤ','ศ','ส'][a.getDay()]}.</div></div>
+    <div style="flex:1"><div class="name" style="font-size:14px">${esc(w.name)}</div><div class="sub" style="font-size:12px">${frange(r,'th')} · ${s.paid||s.hold?`จ่ายแล้ว ${s.paid}${s.hold?' · รอจ่าย '+s.hold:''} · `:'ยังไม่มีคนจอง · '}ว่าง ${Math.max(0,s.left)}</div></div><span class="badge ${RST[st][1]}">${lab}</span></div>`}).join('')}).join('');
+  return `<div class="row" style="margin-top:14px"><span class="sub">รอบละ ${MINP}–${CAP} คน</span><button style="padding:6px 12px;font-size:13px" class="${UI.cal?'on':''}" data-a="calToggle">${UI.cal?'ซ่อนปฏิทิน':'ปฏิทิน'}</button></div>
+  ${cal}
+  <div class="chips" style="margin:10px 0 6px;flex-wrap:nowrap;overflow-x:auto">${[['all','ทั้งหมด '+all.length],['need','ขาดคน '+cnt('need')],['near','ใกล้เต็ม '+cnt('near')],['full','เต็ม '+cnt('full')]].map(([k,l])=>`<button class="${rf===k?'on':''}" style="white-space:nowrap;flex:none" data-a="rf" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="chips" style="margin:0 0 4px;flex-wrap:nowrap;overflow-x:auto"><button class="${rw==='all'?'on':''}" style="white-space:nowrap;flex:none" data-a="rw" data-v="all">ทุกเรื่อง</button>${wsIn.map(id=>`<button class="${rw===id?'on':''}" style="white-space:nowrap;flex:none" data-a="rw" data-v="${id}">${esc(WSM[id].name)}</button>`).join('')}</div>
+  ${UI.day?`<div class="row card" style="margin-top:8px;padding:8px 12px"><span class="sub">เฉพาะวันที่ ${fdate(UI.day,'th')}</span><button style="padding:4px 10px;font-size:12px" data-a="calDay" data-v="${UI.day}">ดูทั้งหมด</button></div>`:''}
+  ${rows||'<div class="empty">ไม่มีรอบตามที่เลือก</div>'}
+  <button style="width:100%;margin:14px 0;padding:13px" data-a="allOpen">แชร์รอบที่เปิดทั้งหมด</button>`;
 }
 function vCust(){
   const m={};S.orders.forEach(o=>{if(o.status==='cancel')return;const k=(o.name||'').trim().toLowerCase();if(!k)return;const x=m[k]||(m[k]={name:o.name,channel:o.channel,handle:o.handle,n:0,sum:0,list:[]});x.n++;x.sum+=calc(o).net;x.list.push(o)});
@@ -487,6 +514,8 @@ const A={
   wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
     if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
     busy('กำลังสร้างไฟล์…',async()=>{const html=k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):docWsSched(w,l);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
+  calToggle:()=>{UI.cal=!UI.cal;if(!UI.cal)UI.day=null;render()},calM:e=>{UI.calM=e.dataset.v;render()},calDay:e=>{UI.day=UI.day===e.dataset.v?null:e.dataset.v;render()},
+  rf:e=>{UI.rf=e.dataset.v;render()},rw:e=>{UI.rw=e.dataset.v;render()},roundOpen:e=>{UI.tab='shop';UI.ws=e.dataset.v;UI.dtab='rounds';render();scrollTo(0,0)},
   allOpen:()=>{UI.sheet={t:'all',lang:'th'};renderSheet()},allLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   allImg:()=>{const l=UI.sheet.lang||'th';busy('กำลังสร้างรูป…',async()=>prepare('รอบที่เปิดทั้งหมด',[await makeFile(docAll(l),'รอบที่เปิด Waang pi'+(l==='en'?' EN':''),'png')]))},
   allText:async()=>{const ok=await copyText(allText(UI.sheet.lang||'th'));toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')},
