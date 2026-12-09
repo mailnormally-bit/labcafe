@@ -88,8 +88,10 @@ const CO={
   email:'hello@oldlab.co',phone:'093-134 0974 · 093-317 2111',bankTh:'ธนาคารไทยพาณิชย์ (SCB)',bankEn:'Siam Commercial Bank (SCB)',acct:'596-457349-6',promptpay:''
 };
 const ROUNDS=[['r01','soy','2026-12-18','2026-12-20'],['r02','vc','2026-12-25','2026-12-27'],['r03','wf','2026-12-28','2026-12-30'],['r04','wf','2027-01-08','2027-01-10'],['r05','soy','2027-01-15','2027-01-17'],['r06','coffee','2027-01-19','2027-01-20'],['r07','gin','2027-01-22','2027-01-24'],['r08','gin','2027-02-05','2027-02-07'],['r09','wf','2027-02-12','2027-02-14'],['r10','dairy','2027-02-19','2027-02-21'],['r11','wf','2027-03-05','2027-03-07'],['r12','gin','2027-03-12','2027-03-14'],['r13','honey','2027-03-27','2027-03-28']].map(r=>({id:r[0],ws:r[1],start:r[2],end:r[3]}));
-const LODGE=[{id:'room',th:'ห้องพัก',en:'Room',units:2,cap:4,note:'พักได้ 2–4 คน'},{id:'tent',th:'เต็นท์',en:'Tent',units:2,cap:2,note:'พักได้ 1–2 คน'},{id:'tree',th:'บ้านต้นไม้',en:'Treehouse',units:1,cap:2,note:'พักได้ 1–2 คน'}];
-const LM=Object.fromEntries(LODGE.map(l=>[l.id,l]));
+const LODGE=[{id:'room',th:'ห้องพัก',en:'Room',cap:4,note:'พักได้ 2–4 คน'},{id:'tent',th:'เต็นท์',en:'Tent',cap:2,note:'พักได้ 1–2 คน'},{id:'tree',th:'บ้านต้นไม้',en:'Treehouse',cap:2,note:'พักได้ 1–2 คน'}];
+const UNITS=[{id:'A1',t:'room'},{id:'A2',t:'room'},{id:'B1',t:'tent'},{id:'B2',t:'tent'},{id:'TH',t:'tree',th:'บ้านต้นไม้',en:'Treehouse'}];
+const LM=Object.fromEntries(LODGE.map(l=>[l.id,l])),UM=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+const uName=(id,lang)=>{const u=UM[id];if(!u)return id;const l=LM[u.t];return u.th?(lang==='en'?u.en:u.th):(lang==='en'?l.en:l.th)+' '+u.id};
 const STORE=[{id:'s1',name:'สินค้าตัวอย่าง A',price:450},{id:'s2',name:'สินค้าตัวอย่าง B',price:690},{id:'s3',name:'สินค้าตัวอย่าง C',price:1200}];
 const WSM=Object.fromEntries(WS.map(w=>[w.id,w]));
 const RM=Object.fromEntries(ROUNDS.map(r=>[r.id,r]));
@@ -126,17 +128,19 @@ if(!S||!S.orders)S={orders:[],seq:{},cart:blankCart()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let UI={tab:'shop',cat:'ws',filter:'wait',sheet:null,ws:null,dtab:'rounds',f:null};
 const dispName=o=>o.co&&o.co.name?o.co.name:o.name;
-const blankForm=w=>({lodge:{room:0,tent:0,tree:0},ws:w.id,opt:'stay',round:(futureRounds(w.id).find(r=>seats(r.id).left>0)||{}).id||'',qty:1,name:'',phone:'',channel:'LINE',handle:'',guests:'',lang:'th',more:false,disc:'',wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'}});
+const blankForm=w=>({lodge:[],ws:w.id,opt:'stay',round:(futureRounds(w.id).find(r=>seats(r.id).left>0)||{}).id||'',qty:1,name:'',phone:'',channel:'LINE',handle:'',guests:'',lang:'th',more:false,disc:'',wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'}});
 function nextNo(prefix){const ym=today().slice(2,4)+today().slice(5,7);const k=prefix+ym;S.seq[k]=(S.seq[k]||0)+1;return `${prefix}-${ym}-${String(S.seq[k]).padStart(3,'0')}`}
 function calc(o){const items=o.items.reduce((a,i)=>a+i.price*i.qty,0),ship=+o.ship||0,disc=+o.disc||0,sub=r2(items+ship-disc);
   if(o.wht){const total=r2(sub/0.97),fee=r2(total-sub),w=r2(total*0.03);return{items,ship,disc,sub,fee,total,wht:w,net:r2(total-w)}}
   return{items,ship,disc,sub,fee:0,total:sub,wht:0,net:sub}}
 function seats(rid,exceptId){let paid=0,hold=0;S.orders.forEach(o=>{if(o.id===exceptId||o.status==='cancel'||o.status==='quote')return;o.items.forEach(i=>{if(i.round===rid){if(o.status==='paid')paid+=i.qty;else hold+=i.qty}})});return{paid,hold,left:CAP-paid-hold}}
-function lodgeUsed(rid,exceptId){const u={room:0,tent:0,tree:0};S.orders.forEach(o=>{if(o.id===exceptId||o.status==='cancel'||o.status==='quote')return;o.items.forEach(i=>{if(i.round===rid&&i.lodge)for(const k in i.lodge)u[k]+=i.lodge[k]||0})});return u}
-function lodgeLeft(rid,exceptId){const u=lodgeUsed(rid,exceptId);return Object.fromEntries(LODGE.map(l=>[l.id,l.units-u[l.id]]))}
-const lodgeFull=rid=>Object.values(lodgeLeft(rid)).every(v=>v<=0);
-const lodgeCap=lg=>LODGE.reduce((a,l)=>a+(lg&&lg[l.id]||0)*l.cap,0);
-function lodgeText(lg,lang){if(!lg)return '';return LODGE.filter(l=>lg[l.id]).map(l=>(lang==='en'?l.en:l.th)+' '+lg[l.id]).join(' · ')}
+const LG=lg=>Array.isArray(lg)?lg:[];
+function lodgeUsed(rid,exceptId){const u=new Set();S.orders.forEach(o=>{if(o.id===exceptId||o.status==='cancel'||o.status==='quote')return;o.items.forEach(i=>{if(i.round===rid)LG(i.lodge).forEach(x=>u.add(x))})});return u}
+const freeUnits=(rid,exceptId)=>{const u=lodgeUsed(rid,exceptId);return UNITS.filter(x=>!u.has(x.id))};
+const lodgeFull=rid=>freeUnits(rid).length===0;
+const lodgeCap=lg=>LG(lg).reduce((a,id)=>a+(UM[id]?LM[UM[id].t].cap:0),0);
+function lodgeText(lg,lang){return LG(lg).map(id=>uName(id,lang)).join(' · ')}
+function lodgeSummary(rid){const f=new Set(freeUnits(rid).map(u=>u.id));return lodgeFull(rid)?null:UNITS.filter(u=>f.has(u.id)).map(u=>u.th||u.id).join(' ')}
 const futureRounds=ws=>ROUNDS.filter(r=>r.ws===ws&&r.end>=today());
 const hasWs=o=>o.items.some(i=>i.type==='ws');
 const optLabel=(i,lang)=>i.opt==='stay'?(lang==='en'?'stay with us':'พักกับเรา')+(i.lodge&&lodgeText(i.lodge,lang)?' ('+lodgeText(i.lodge,lang)+')':''):(lang==='en'?'own lodging':'หาที่พักเอง');
@@ -168,7 +172,7 @@ function vWsDetail(w){const L=w.th,rs=futureRounds(w.id);
   const ic={book:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 4h12v10H3zM6 2v3M12 2v3M3 8h12"/></svg>',share:'<svg width="17" height="17" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M7 9V1.5M4 4.2 7 1.3l3 2.9M3 6.5H2v6h10v-6h-1"/></svg>',quote:'<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 2h7l3 3v11H4zM11 2v3h3M6.5 9h5M6.5 12h5"/></svg>'};
   let tab='';
   if(UI.dtab==='rounds')tab=rs.length?rs.map(r=>{const s=seats(r.id);const st=s.left<=0?['เต็ม','b-cancel']:s.paid>=MINP?['เปิดรอบได้','b-paid']:['ขาดอีก '+(MINP-s.paid),'b-wait'];
-      return `<div class="card row"><div><div style="font-weight:500">${frange(r,'th',true)}</div><div class="sub" style="${s.left<=3?'color:var(--bad)':''}">${s.left<=0?'เต็ม':'ว่าง '+s.left}${' · จ่ายแล้ว '+s.paid+' · รอจ่าย '+s.hold}</div><div class="sub" style="font-size:11.5px">ที่พัก: ${(()=>{const lf=lodgeLeft(r.id);return lodgeFull(r.id)?'เต็ม · เสนอพักข้างนอก':LODGE.map(l=>l.th+' '+Math.max(0,lf[l.id])).join(' · ')})()}</div></div><span class="badge ${st[1]}">${st[0]}</span></div>`}).join(''):'<div class="empty">ยังไม่มีรอบที่เปิด</div>';
+      return `<div class="card row"><div><div style="font-weight:500">${frange(r,'th',true)}</div><div class="sub" style="${s.left<=3?'color:var(--bad)':''}">${s.left<=0?'เต็ม':'ว่าง '+s.left}${' · จ่ายแล้ว '+s.paid+' · รอจ่าย '+s.hold}</div><div class="sub" style="font-size:11.5px">ที่พักว่าง: ${lodgeFull(r.id)?'เต็ม · เสนอพักข้างนอก':lodgeSummary(r.id)}</div></div><span class="badge ${st[1]}">${st[0]}</span></div>`}).join(''):'<div class="empty">ยังไม่มีรอบที่เปิด</div>';
   else if(UI.dtab==='sched')tab=L.sched.map((d,ix)=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:12px;align-items:flex-start"><span class="num" style="font-size:26px;line-height:1">${String(ix+1).padStart(2,'0')}</span><div><div style="font-weight:500">${esc(d[0])}</div><div class="sub">${d[1].map(esc).join('<br>')}</div></div></div></div>`).join('');
   else tab=`<div class="card"><div class="sub">สิ่งที่ต้องเตรียม</div>${L.bring.map(esc).join('<br>')}</div><div class="card"><div class="sub">ได้กลับบ้าน</div>${L.take.map(esc).join('<br>')}</div><div class="card sub">${esc(L.incl)}</div>`;
   return `<div class="row" style="justify-content:flex-start;gap:12px;margin-top:14px"><button class="back" aria-label="กลับ" data-a="backWs"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 2 4 7l5 5"/></svg></button><div><div class="name">${esc(w.name)}</div><div class="sub">${durTh(w)} · พักกับเรา ${f0(w.price)} / หาที่พักเอง ${f0(w.price-w.own)}</div></div></div>
@@ -217,7 +221,7 @@ function vRounds(){
   const MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   const rows=Object.keys(groups).sort().map(k=>{const [y,mo]=k.split('-').map(Number);return `<div class="row" style="margin:14px 0 4px"><b style="font-weight:500">${MF[mo-1]} ${y}</b><span class="sub">${groups[k].length} รอบ</span></div>`+groups[k].map(r=>{const s=seats(r.id),st=rStat(r),a=pd(r.start),w=WSM[r.ws];const lab=st==='need'?'ขาดอีก '+(MINP-s.paid):RST[st][0];
     return `<div class="row" data-a="roundOpen" data-v="${r.ws}" style="padding:10px 0;border-bottom:1px solid #e6dfd2;cursor:pointer;justify-content:flex-start;gap:12px"><div style="width:44px;text-align:center;flex:none"><div class="num" style="font-size:20px;line-height:1">${a.getDate()}</div><div class="sub" style="font-size:11px">${['อา','จ','อ','พ','พฤ','ศ','ส'][a.getDay()]}.</div></div>
-    <div style="flex:1"><div class="name" style="font-size:14px">${esc(w.name)}</div><div class="sub" style="font-size:12px">${frange(r,'th')} · ${s.paid||s.hold?`จ่ายแล้ว ${s.paid}${s.hold?' · รอจ่าย '+s.hold:''} · `:'ยังไม่มีคนจอง · '}ว่าง ${Math.max(0,s.left)}</div><div class="sub" style="font-size:11.5px">ที่พัก: ${(()=>{const lf=lodgeLeft(r.id);return lodgeFull(r.id)?'<span style="color:var(--bad)">เต็ม · เสนอพักข้างนอก</span>':LODGE.map(l=>l.th+' '+Math.max(0,lf[l.id])+'/'+l.units).join(' · ')})()}</div></div><span class="badge ${RST[st][1]}">${lab}</span></div>`}).join('')}).join('');
+    <div style="flex:1"><div class="name" style="font-size:14px">${esc(w.name)}</div><div class="sub" style="font-size:12px">${frange(r,'th')} · ${s.paid||s.hold?`จ่ายแล้ว ${s.paid}${s.hold?' · รอจ่าย '+s.hold:''} · `:'ยังไม่มีคนจอง · '}ว่าง ${Math.max(0,s.left)}</div><div class="sub" style="font-size:11.5px">ที่พักว่าง: ${lodgeFull(r.id)?'<span style="color:var(--bad)">เต็ม · เสนอพักข้างนอก</span>':lodgeSummary(r.id)}</div></div><span class="badge ${RST[st][1]}">${lab}</span></div>`}).join('')}).join('');
   return `<div class="row" style="margin-top:14px"><span class="sub">รอบละ ${MINP}–${CAP} คน</span><button style="padding:6px 12px;font-size:13px" class="${UI.cal?'on':''}" data-a="calToggle">${UI.cal?'ซ่อนปฏิทิน':'ปฏิทิน'}</button></div>
   ${cal}
   <div class="chips" style="margin:10px 0 6px;flex-wrap:nowrap;overflow-x:auto">${[['all','ทั้งหมด '+all.length],['need','ขาดคน '+cnt('need')],['near','ใกล้เต็ม '+cnt('near')],['full','เต็ม '+cnt('full')]].map(([k,l])=>`<button class="${rf===k?'on':''}" style="white-space:nowrap;flex:none" data-a="rf" data-v="${k}">${l}</button>`).join('')}</div>
@@ -321,11 +325,11 @@ function sBook(){const f=UI.f,w=WSM[f.ws],known=[...new Set(S.orders.map(o=>o.na
   ${f.more?`<div class="card" style="margin-top:8px"><label class="sub">ส่วนลด (บาท)<input data-g="disc" inputmode="decimal" value="${esc(f.disc)}"></label><label class="row" style="justify-content:flex-start;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท · ลูกค้าหัก ณ ที่จ่าย 3%</label>${f.wht?coFields(f):''}</div>`:''}
   ${totalsBox(formCalc(f))}
   <button class="btn-dark btn-big" data-a="bookCreate">สร้างการจอง แล้วแชร์สรุป</button>`}
-function lodgePicker(f){if(!f.round)return '';const left=lodgeLeft(f.round),cap=lodgeCap(f.lodge),full=Object.values(left).every(v=>v<=0);
-  return `<div class="lab">4 · ที่พัก (รอบนี้เหลือ ${LODGE.map(l=>l.th+' '+Math.max(0,left[l.id])).join(' · ')})</div>
+function lodgePicker(f){if(!f.round)return '';const used=lodgeUsed(f.round),cap=lodgeCap(f.lodge),full=lodgeFull(f.round);
+  return `<div class="lab">4 · ที่พัก</div>
   ${full?`<div class="card warn" style="font-size:13.5px">ที่พักของรอบนี้เต็มแล้ว แนะนำให้เสนอลูกค้า "หาที่พักเอง" (ลด ${f0(WSM[f.ws].own)} บาท/คน)</div>`:
-  LODGE.map(l=>`<div class="row" style="padding:6px 0"><div><div>${l.th}</div><div class="sub">${l.note} · เหลือ ${Math.max(0,left[l.id])}/${l.units}</div></div><div class="qty"><button data-a="fLodge" data-v="${l.id}" data-d="-1">−</button><span class="num">${f.lodge[l.id]}</span><button data-a="fLodge" data-v="${l.id}" data-d="1" ${f.lodge[l.id]>=left[l.id]?'disabled':''}>+</button></div></div>`).join('')+
-  `<div class="sub" style="${cap&&cap<f.qty?'color:var(--bad)':''}">${cap?`พักได้รวม ${cap} คน ${cap<f.qty?'· ไม่พอสำหรับ '+f.qty+' คน':'✓'}`:'ยังไม่ได้เลือกที่พัก (เลือกทีหลังได้)'}</div>`}`}
+  LODGE.map(l=>`<div style="margin-bottom:8px"><div class="sub">${l.th} · ${l.note}</div><div class="rounds" style="margin-top:4px">${UNITS.filter(u=>u.t===l.id).map(u=>{const on=f.lodge.includes(u.id),taken=used.has(u.id);return `<button class="${on?'on':''}" ${taken?'disabled':''} data-a="fLodge" data-v="${u.id}">${u.th||u.id}${taken?' · ไม่ว่าง':''}</button>`}).join('')}</div></div>`).join('')+
+  `<div class="sub" style="${cap&&cap<f.qty?'color:var(--bad)':''}">${cap?`เลือก ${lodgeText(f.lodge,'th')} · พักได้รวม ${cap} คน ${cap<f.qty?'· ไม่พอสำหรับ '+f.qty+' คน':'✓'}`:'ยังไม่ได้เลือกที่พัก (เลือกทีหลังได้)'}</div>`}`}
 function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
   return `<div class="row"><h3>ใบเสนอราคา · ${esc(w.name)}</h3><button data-a="close">ปิด</button></div>
   <div class="optb"><button class="${f.opt==='stay'?'on':''}" data-a="fOpt" data-v="stay">พักกับเรา<span class="num">${f0(w.price)}</span></button><button class="${f.opt==='own'?'on':''}" data-a="fOpt" data-v="own">หาที่พักเอง<span class="num">${f0(w.price-w.own)}</span></button></div>
@@ -540,13 +544,13 @@ const A={
   bookOpen:()=>{UI.f=blankForm(WSM[UI.ws]);UI.sheet={t:'book'};renderSheet()},
   quoteOpen:()=>{UI.f=blankForm(WSM[UI.ws]);UI.f.wht=true;UI.sheet={t:'quote'};renderSheet()},
   shareOpen:()=>{UI.sheet={t:'ws',id:UI.ws,lang:'th'};renderSheet()},
-  fOpt:e=>{UI.f.opt=e.dataset.v;renderSheet()},fLodge:e=>{const k=e.dataset.v,lf=lodgeLeft(UI.f.round);UI.f.lodge[k]=Math.max(0,Math.min(lf[k],UI.f.lodge[k]+ +e.dataset.d));renderSheet()},fRound:e=>{UI.f.round=e.dataset.v;UI.f.lodge={room:0,tent:0,tree:0};if(lodgeFull(e.dataset.v)&&UI.f.opt==='stay')toast('ที่พักรอบนี้เต็ม · เสนอหาที่พักเองได้');renderSheet()},
+  fOpt:e=>{UI.f.opt=e.dataset.v;renderSheet()},fLodge:e=>{const k=e.dataset.v,a=UI.f.lodge;UI.f.lodge=a.includes(k)?a.filter(x=>x!==k):[...a,k];renderSheet()},fRound:e=>{UI.f.round=e.dataset.v;UI.f.lodge=[];if(lodgeFull(e.dataset.v)&&UI.f.opt==='stay')toast('ที่พักรอบนี้เต็ม · เสนอหาที่พักเองได้');renderSheet()},
   fQty:e=>{UI.f.qty=Math.max(1,Math.min(CAP,UI.f.qty+ +e.dataset.d));renderSheet()},
   fChan:e=>{UI.f.channel=e.dataset.v;renderSheet()},fLang:e=>{UI.f.lang=e.dataset.v;renderSheet()},fMore:()=>{UI.f.more=!UI.f.more;renderSheet()},
   fName:e=>{const o=[...S.orders].reverse().find(x=>x.name===e.dataset.v);UI.f.name=o.name;UI.f.channel=o.channel;UI.f.handle=o.handle||'';UI.f.phone=o.phone||'';renderSheet()},
   bookCart:()=>{const f=UI.f,w=WSM[f.ws];if(!f.round)return toast('เลือกรอบก่อน');addToCart({type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round});const it=S.cart.items.find(i=>i.type==='ws'&&i.ws===w.id&&i.opt===f.opt);it.qty+=f.qty-1;it.round=f.round;if(f.name&&!S.cart.name){S.cart.name=f.name;S.cart.channel=f.channel;S.cart.handle=f.handle}save();UI.sheet=null;render()},
   bookCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.name.trim())return toast('ใส่ชื่อคนจองก่อน');if(!f.round)return toast('เลือกรอบก่อน');const s=seats(f.round);if(f.qty>s.left)return toast('ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')');if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty)return toast('ที่พักที่เลือกพักได้ไม่พอ');if(f.wht&&!f.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
-    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,lodge:f.opt==='stay'?{...f.lodge}:null}],ship:0,disc:+f.disc||0,wht:f.wht,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
+    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,lodge:f.opt==='stay'?[...f.lodge]:null}],ship:0,disc:+f.disc||0,wht:f.wht,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
     S.orders.push(o);save();busy('กำลังสร้างรูปสรุปออเดอร์…',async()=>{await prepare('สรุปออเดอร์ '+o.no,await docFiles(o,'sum','png'),()=>{if(o.status==='unsent'){o.status='sent';save()}})})},
   quoteCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.co.name.trim())return toast('ใส่ชื่อบริษัทหรือลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:(f.name.trim()||f.co.name.trim()),channel:f.channel,handle:'',phone:(f.phone||'').trim(),guests:'',items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty}],ship:0,disc:0,wht:f.wht,co:{...f.co,name:f.co.name.trim()},lang:f.lang,status:'quote'};
