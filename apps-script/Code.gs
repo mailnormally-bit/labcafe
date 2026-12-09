@@ -310,7 +310,10 @@ function online_(p, s) {
   if (!okPage && !okAdmin) return { error: 'pin' };
   switch (p.action) {
     case 'olLoad':
-      return { ok: true, admin: okAdmin, hasPagePin: !!s.pagePin, rows: readOnline_(), now: Date.now() };
+      return { ok: true, admin: okAdmin, hasPagePin: !!s.pagePin, rows: readOnline_(), now: Date.now(),
+        menu: read_('Menu').filter(function (m) { return m.cat === 'store' && String(m.active) !== 'false' && m.active !== false; })
+          .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); })
+          .map(function (m) { return { id: m.id, name: m.name, price: m.price, img: m.img, brand: m.brand }; }) };
     case 'olPut': {
       const rows = Array.isArray(p.rows) ? p.rows : [];
       const touched = {};
