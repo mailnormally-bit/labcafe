@@ -253,12 +253,19 @@ function sOrder(o){
   ${o.wht&&paid?`<label class="row card" style="justify-content:flex-start"><input type="checkbox" data-a="w50" data-v="${o.id}" ${o.w50?'checked':''} style="width:20px;height:20px"> ได้หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ) แล้ว</label>`:''}
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${o.status!=='cancel'?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
 }
-function sWs(w){const l=UI.sheet.lang||'th';
-  const O=[['full','รูปรายละเอียดเต็ม','คำอธิบาย ราคา รอบ ตาราง สิ่งที่ต้องเตรียม'],['rounds','รูปรอบที่เปิด','รอบ + ที่ว่าง สั้นๆ ไว้ตอบ "มีรอบไหนบ้าง"'],['sched','รูปตารางกิจกรรม','ตารางทีละวัน'],['text','ข้อความ','คัดลอกไปวางในแชท']];
-  return `<div class="row"><h3>แชร์ ${esc(w.name)}</h3><div class="seg" style="width:130px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>
-  ${O.map(([k,a,b])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsShare" data-v="${w.id}" data-k="${k}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
+function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
+  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา รอบ ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน']};
+  const head=`<div class="row"><h3>${k?`<button class="back" style="display:inline-grid;vertical-align:middle;margin-right:8px;width:32px;height:32px" aria-label="กลับ" data-a="wsPick" data-v="">‹</button>`:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
+  if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
-  <button style="width:100%;margin-top:4px" data-a="close">ปิด</button>`}
+  <button style="width:100%;margin-top:4px" data-a="close">ปิด</button>`;
+  return head+`<div class="lab" style="margin-top:0">${T[k][0]} · ส่งเป็นแบบไหน</div>
+  <div class="acts" style="margin-top:0"><button class="btn-dark" data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="png">รูปภาพ</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="pdf">PDF</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="text">ข้อความ</button></div>
+  <p class="sub">รูปภาพ: ส่งในแชทได้ทุกแอป · PDF: เหมาะกับส่งอีเมลหรือบริษัท · ข้อความ: คัดลอกไปวาง</p>`}
+function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w.id);
+  if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`].join('\n');
+  if(k==='sched')return [w.name.toUpperCase()+(en?' · schedule':' · ตารางกิจกรรม'),'',...L.sched.flatMap((d,ix)=>[`${en?'Day':'วันที่'} ${ix+1}: ${d[0]}`,...d[1].map(x=>'  - '+x)])].join('\n');
+  return wsText(w,lang)}
 function roundChips(f,act){const rs=futureRounds(f.ws);return rs.length?`<div class="rounds">${rs.map(r=>{const s=seats(r.id);return `<button class="${f.round===r.id?'on':''}" ${s.left>=f.qty||f.round===r.id?'':'disabled'} data-a="${act}" data-v="${r.id}">${frange(r,'th')} · ${s.left<=0?'เต็ม':'ว่าง '+s.left}</button>`}).join('')}</div>`:'<div class="sub warn">ยังไม่มีรอบที่เปิด</div>'}
 function formCalc(f){const w=WSM[f.ws];return calc({items:[{price:f.opt==='stay'?w.price:w.price-w.own,qty:f.qty}],ship:0,disc:f.disc,wht:f.wht})}
 function totalsBox(k){return `<div class="card" style="margin-top:12px">${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div><div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}<div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:22px;font-weight:500">${f2(k.net)}</span></div></div>`}
@@ -476,9 +483,10 @@ const A={
   cancel:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ยกเลิกออเดอร์ '+o.no+'? ที่นั่งจะคืนเข้ารอบ'))return;o.status='cancel';save();UI.sheet=null;render()},
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status='unsent';save();render()},
   shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
-  wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k;
-    if(k==='text'){const ok=await copyText(wsText(w,l));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
-    busy('กำลังสร้างรูป…',async()=>{const html=k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):docWsSched(w,l);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),'png')])})},
+  wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
+  wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
+    if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
+    busy('กำลังสร้างไฟล์…',async()=>{const html=k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):docWsSched(w,l);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
   allOpen:()=>{UI.sheet={t:'all',lang:'th'};renderSheet()},allLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   allImg:()=>{const l=UI.sheet.lang||'th';busy('กำลังสร้างรูป…',async()=>prepare('รอบที่เปิดทั้งหมด',[await makeFile(docAll(l),'รอบที่เปิด Waang pi'+(l==='en'?' EN':''),'png')]))},
   allText:async()=>{const ok=await copyText(allText(UI.sheet.lang||'th'));toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')},
