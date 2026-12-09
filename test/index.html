@@ -306,7 +306,7 @@ function docAll(lang){const en=lang==='en',M=en?MEN:MTH,groups={};openRounds().f
 function allText(lang){const en=lang==='en';return [(en?'OPEN ROUNDS · WAANG PI':'รอบที่เปิด · WAANG PI'),'',...openRounds().map(r=>{const t=tagOf(r,en);return `• ${frange(r,lang,true)} · ${WSM[r.ws].name}${t?' ('+t+')':''}`}),'',en?'Message us to book':'สนใจรอบไหน ทักแชทนี้ได้เลย'].join('\n')}
 function sReady(){const r=UI.sheet;return `<div class="row"><h3>${esc(r.title)}</h3><button data-a="close">ปิด</button></div>
   ${r.prev?`<img class="preview" src="${r.prev}" alt="ตัวอย่าง">`:''}<p class="sub" style="text-align:center">${r.files.map(f=>esc(f.name)).join('<br>')}</p>
-  <button class="btn-dark btn-big" data-a="doShare">แชร์ / บันทึก</button>`}
+  <button class="btn-dark btn-big" data-a="doShare">แชร์ / บันทึกรูป</button>${r.after?`<button class="btn-big" style="margin-top:8px;padding:11px" data-a="markSent">บันทึกแล้ว / ส่งเองแล้ว</button>`:''}<p class="sub" style="text-align:center">iPhone: กดแชร์แล้วเลือก "บันทึกรูปภาพ" เพื่อเก็บไว้ส่งใน Messenger / IG เอง</p>`}
 
 /* ---------- documents (HTML → image) ---------- */
 const LOGO='oldlab.png';
@@ -482,6 +482,7 @@ const A={
   allOpen:()=>{UI.sheet={t:'all',lang:'th'};renderSheet()},allLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   allImg:()=>{const l=UI.sheet.lang||'th';busy('กำลังสร้างรูป…',async()=>prepare('รอบที่เปิดทั้งหมด',[await makeFile(docAll(l),'รอบที่เปิด Waang pi'+(l==='en'?' EN':''),'png')]))},
   allText:async()=>{const ok=await copyText(allText(UI.sheet.lang||'th'));toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')},
+  markSent:()=>{const r=UI.sheet;if(r.after)r.after();UI.sheet=null;render();toast('บันทึกสถานะว่าส่งสรุปแล้ว')},
   doShare:()=>{const r=UI.sheet;shareFiles(r.files).then(x=>{if(x!=='cancel'&&r.after)r.after();UI.sheet=null;render();if(x==='saved')toast('บันทึกไฟล์แล้ว')})},
   openWs:e=>{UI.ws=e.dataset.v;UI.dtab='rounds';render();scrollTo(0,0)},backWs:()=>{UI.ws=null;render()},dtab:e=>{UI.dtab=e.dataset.v;render()},
   bookOpen:()=>{UI.f=blankForm(WSM[UI.ws]);UI.sheet={t:'book'};renderSheet()},
