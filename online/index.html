@@ -653,7 +653,7 @@ const A={
   calAdd:e=>{openIcs(icsFile([RM[e.dataset.v]]))},calAll:()=>{openIcs(icsFile(ROUNDS.filter(openR)))},
   staffImg:e=>{const r=RM[e.dataset.v];busy('กำลังสร้างรูป…',async()=>prepare('สรุปสำหรับ staff',[await makeFile(docStaff(r),'Staff '+WSM[r.ws].name+' '+r.start,'png')]))},
   staffText:async e=>{const ok=await copyText(staffText(RM[e.dataset.v]));toast(ok?'คัดลอกแล้ว วางในกลุ่ม staff ได้เลย':'คัดลอกไม่สำเร็จ')},
-  regDone:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.reg=!o.reg;save();renderSheet()},
+  regDone:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(o.reg&&!confirm('เปลี่ยน '+dispName(o)+' กลับเป็น "ยังไม่ลงทะเบียน"?\n(ชื่อไม่หายไปไหน แค่เปลี่ยนสถานะ)')){renderSheet();return}o.reg=!o.reg;save();renderSheet();toast(o.reg?'ลงทะเบียนครบแล้ว':'เปลี่ยนเป็นยังไม่ลงทะเบียน')},
   openOrder2:e=>{UI.sheet={t:'order',id:e.dataset.v};renderSheet()},
   allOpen:()=>{UI.sheet={t:'all',lang:'th'};renderSheet()},allLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   allImg:()=>{const l=UI.sheet.lang||'th';busy('กำลังสร้างรูป…',async()=>prepare('รอบที่เปิดทั้งหมด',[await makeFile(docAll(l),'รอบที่เปิด Waang pi'+(l==='en'?' EN':''),'png')]))},
