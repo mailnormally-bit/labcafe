@@ -10,7 +10,9 @@ const TABLES = {
   Menu:   ['id', 'name', 'price', 'cat', 'desc', 'img', 'active', 'sort', 'nameEn', 'descEn', 'brand', 'opts'],
   Rounds: ['id', 'name', 'start', 'end', 'open', 'guests', 'createdAt', 'kind'],
   Brands: ['id', 'name', 'gp', 'note', 'sort'],
-  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand', 'opt']
+  Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand', 'opt'],
+  // ระบบออนไลน์ (admin เพจ): 1 แถว = ออเดอร์ / รอบ / เลขเอกสาร เก็บเป็น JSON
+  Online: ['id', 'kind', 'data', 'updatedAt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt'];
 
@@ -87,6 +89,7 @@ function run_(p) {
   try {
     ensureHeaders_();
     const s = settings_();
+    if (String(p.action || '').indexOf('ol') === 0) return online_(p, s);
     const pin = String(p.pin || ''), adm = String(p.admin || '');
     const hasAdmin = !!s.adminPin;
     let role = null;
@@ -294,4 +297,145 @@ function photo_(b64, mime) {
   const file = folder_().createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { id: file.getId() };
+}
+
+
+/* =====================================================================
+ * ระบบออนไลน์ (จอง workshop / สั่งสินค้าออนไลน์) — ใช้ PIN admin เพจ
+ * ===================================================================== */
+function online_(p, s) {
+  const key = String(p.page || '');
+  const okPage = !!s.pagePin && key === s.pagePin;
+  const okAdmin = !!s.adminPin && key === s.adminPin;
+  if (!okPage && !okAdmin) return { error: 'pin' };
+  switch (p.action) {
+    case 'olLoad':
+      return { ok: true, admin: okAdmin, hasPagePin: !!s.pagePin, rows: readOnline_(), now: Date.now() };
+    case 'olPut': {
+      const rows = Array.isArray(p.rows) ? p.rows : [];
+      const touched = {};
+      const res = locked_(function () {
+        const cur = {};
+        readOnline_().forEach(function (r) { cur[r.id] = r; });
+        const now = Date.now();
+        rows.forEach(function (r) {
+          if (!r || !r.id || !r.kind) return;
+          let data = r.data;
+          if (r.kind === 'seq' && cur[r.id]) {           // เลขเอกสาร: เอาค่าที่มากกว่าเสมอ กันเลขซ้ำ
+            const old = cur[r.id].data || {};
+            Object.keys(old).forEach(function (k) { data[k] = Math.max(Number(data[k]) || 0, Number(old[k]) || 0); });
+          }
+          upsert_('Online', { id: r.id, kind: r.kind, data: JSON.stringify(data), updatedAt: now });
+          if (r.kind === 'order') ((data && data.items) || []).forEach(function (i) { if (i.round) touched[i.round] = 1; });
+          if (r.kind === 'order' && cur[r.id]) ((cur[r.id].data && cur[r.id].data.items) || []).forEach(function (i) { if (i.round) touched[i.round] = 1; });
+          if (r.kind === 'round') touched[r.id] = 1;
+        });
+        return { ok: true, now: now, seq: (readOnline_().filter(function (r) { return r.id === 'seq'; })[0] || {}).data || {} };
+      });
+      try { syncRounds_(Object.keys(touched)); } catch (e) { res.syncError = String(e.message || e); }
+      return res;
+    }
+    case 'olDel':
+      return locked_(function () { remove_('Online', String(p.id || '')); return { ok: true }; });
+    case 'olSetPin': {
+      if (!okAdmin) return { error: 'forbidden' };
+      const np = String(p.newPin || '');
+      if (!/^\d{4,8}$/.test(np) || np === s.pin || np === s.adminPin) return { error: 'PIN ต้องเป็นตัวเลข 4–8 หลัก และห้ามซ้ำกับ PIN staff / ผู้ดูแล' };
+      return locked_(function () { setSetting_('pagePin', np); return { ok: true }; });
+    }
+    case 'olSync':
+      syncRounds_(readOnline_().filter(function (r) { return r.kind === 'round'; }).map(function (r) { return r.id; }));
+      return { ok: true };
+    default: return { error: 'unknown action' };
+  }
+}
+
+function readOnline_() {
+  return read_('Online').map(function (r) {
+    let d = null; try { d = JSON.parse(r.data); } catch (e) {}
+    return { id: String(r.id), kind: r.kind, data: d, updatedAt: r.updatedAt };
+  });
+}
+
+const LIVE_ = { unsent: 1, sent: 1, paid: 1 };
+
+// อัปเดตรอบที่เกี่ยวข้อง: (1) แขกที่จ่ายแล้วไปโผล่ในรอบของแอปหน้าร้าน (2) ปฏิทิน Oldlab Workshop
+function syncRounds_(ids) {
+  if (!ids.length) return;
+  const all = readOnline_();
+  const rounds = {}, orders = all.filter(function (r) { return r.kind === 'order' && r.data; }).map(function (r) { return r.data; });
+  all.forEach(function (r) { if (r.kind === 'round' && r.data) rounds[r.id] = r.data; });
+  const today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+  let cal = null;
+  try { cal = calendar_(); } catch (e) {}
+  const props = PropertiesService.getScriptProperties();
+  ids.forEach(function (rid) {
+    const r = rounds[rid];
+    if (!r) return;
+    const paid = [], hold = [];
+    orders.forEach(function (o) {
+      if (!LIVE_[o.status]) return;
+      (o.items || []).forEach(function (i) {
+        if (i.round !== rid) return;
+        const x = { o: o, q: Number(i.qty) || 0, f: Number(i.follow) || 0, lodge: i.lodge, opt: i.opt };
+        (o.status === 'paid' ? paid : hold).push(x);
+      });
+    });
+    // (1) รอบในแอปหน้าร้าน
+    if (paid.length && !r.closed) locked_(function () {
+      const sid = 'ol_' + rid, sh = sheet_('Rounds'), row = findRow_(sh, sid);
+      let guests = [], open = false, created = Date.now();
+      if (row > 0) {
+        const ex = read_('Rounds').filter(function (x) { return x.id === sid; })[0] || {};
+        guests = parse_(ex.guests).filter(function (g) { return String(g.id).indexOf('ol_') !== 0; });
+        open = ex.open === true || ex.open === 'TRUE' || ex.open === 'true';
+        created = ex.createdAt || created;
+      }
+      paid.forEach(function (x) {
+        const n = x.q + x.f;
+        for (let k = 0; k < n; k++) guests.push({ id: 'ol_' + x.o.id + '_' + k, name: (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : ''), contact: x.o.phone || '' });
+      });
+      const soon = addDays_(r.start, -2) <= today && today <= r.end;
+      upsert_('Rounds', { id: sid, name: (r.title || 'Workshop') + ' · ' + r.start.slice(8) + '/' + r.start.slice(5, 7), start: r.start, end: r.end, open: open || soon, guests: guests, createdAt: created, kind: 'workshop' });
+    });
+    // (2) ปฏิทิน
+    if (!cal) return;
+    const evKey = 'ev_' + rid, evId = props.getProperty(evKey);
+    let ev = null;
+    if (evId) { try { ev = cal.getEventById(evId); } catch (e) {} }
+    if (r.closed) { if (ev) ev.deleteEvent(); props.deleteProperty(evKey); return; }
+    const n = paid.concat(hold).reduce(function (a, x) { return a + x.q + x.f; }, 0);
+    const title = (r.title || 'Workshop') + ' · ' + n + ' คน';
+    const lines = paid.map(function (x) { return '✓ ' + x.o.name + ' · ' + x.q + ' คน' + (x.f ? ' + ผู้ติดตาม ' + x.f : '') + (x.o.phone ? ' · ' + x.o.phone : '') + (x.opt === 'own' ? ' · พักเอง' : (x.lodge && x.lodge.length ? ' · ' + x.lodge.join(', ') : '')); })
+      .concat(hold.map(function (x) { return '… ' + x.o.name + ' · ' + x.q + ' คน (รอจ่าย)'; }));
+    const desc = (lines.join('\n') || 'ยังไม่มีคนจอง') + '\n\nอัปเดตอัตโนมัติจาก LAB STORE ออนไลน์';
+    const a = toDate_(r.start), b = toDate_(addDays_(r.end, 1));
+    if (ev) { ev.setTitle(title); ev.setAllDayDates(a, b); ev.setDescription(desc); }
+    else { ev = cal.createAllDayEvent(title, a, b, { description: desc }); props.setProperty(evKey, ev.getId()); }
+  });
+}
+
+function calendar_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('calId');
+  if (id) { const c = CalendarApp.getCalendarById(id); if (c) return c; }
+  const c = CalendarApp.createCalendar('Oldlab Workshop', { timeZone: 'Asia/Bangkok', color: CalendarApp.Color.BROWN });
+  props.setProperty('calId', c.getId());
+  return c;
+}
+function toDate_(ymd) { const a = ymd.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+function addDays_(ymd, n) { const d = toDate_(ymd); d.setDate(d.getDate() + n); return Utilities.formatDate(d, 'Asia/Bangkok', 'yyyy-MM-dd'); }
+
+/**
+ * กด Run ฟังก์ชันนี้ 1 ครั้งหลังวางโค้ด: สร้างชีต Online, ตั้ง PIN admin เพจ (เปลี่ยนในแอปได้)
+ * และขอสิทธิ์ใช้ Google Calendar
+ */
+function setupOnline() {
+  ensureHeaders_();
+  const sh = SpreadsheetApp.getActive().getSheetByName('Online');
+  sh.getRange('A:A').setNumberFormat('@');
+  sh.getRange('C:C').setNumberFormat('@');
+  if (!settings_().pagePin) setSetting_('pagePin', String(1000 + Math.floor(Math.random() * 9000)));  // PIN สุ่ม ดูได้ใน Log / ชีต Settings
+  const c = calendar_();
+  Logger.log('พร้อมแล้ว · PIN admin เพจ = ' + settings_().pagePin + ' · ปฏิทิน: ' + c.getName());
 }
