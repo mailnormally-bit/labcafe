@@ -396,10 +396,10 @@ function syncRounds_(ids) {
       }
       paid.forEach(function (x) {
         const n = x.q + x.f;
-        for (let k = 0; k < n; k++) guests.push({ id: 'ol_' + x.o.id + '_' + k, name: (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : ''), contact: x.o.phone || '' });
+        for (let k = 0; k < n; k++) guests.push({ id: 'ol_' + x.o.id + '_' + k, name: (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : '') });
       });
       const soon = addDays_(r.start, -2) <= today && today <= r.end;
-      upsert_('Rounds', { id: sid, name: (r.title || 'Workshop') + ' · ' + r.start.slice(8) + '/' + r.start.slice(5, 7), start: r.start, end: r.end, open: open || soon, guests: guests, createdAt: created, kind: 'workshop' });
+      upsert_('Rounds', { id: sid, name: (r.title || 'Workshop') + ' · ' + shortRange_(r.start, r.end), start: r.start, end: r.end, open: open || soon, guests: guests, createdAt: created, kind: 'workshop' });
     });
     // (2) ปฏิทิน
     if (!cal) return;
@@ -441,4 +441,18 @@ function setupOnline() {
   if (!settings_().pagePin) setSetting_('pagePin', String(1000 + Math.floor(Math.random() * 9000)));  // PIN สุ่ม ดูได้ใน Log / ชีต Settings
   const c = calendar_();
   Logger.log('พร้อมแล้ว · PIN admin เพจ = ' + settings_().pagePin + ' · ปฏิทิน: ' + c.getName());
+}
+
+const MSH_ = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+function shortRange_(a, b) {
+  const A = a.split('-').map(Number), B = (b || a).split('-').map(Number), Y = ' ' + B[0];
+  if (A[0] !== B[0]) return A[2] + ' ' + MSH_[A[1] - 1] + ' ' + A[0] + '–' + B[2] + ' ' + MSH_[B[1] - 1] + Y;
+  if (A[1] === B[1]) return (A[2] === B[2] ? A[2] : A[2] + '–' + B[2]) + ' ' + MSH_[B[1] - 1] + Y;
+  return A[2] + ' ' + MSH_[A[1] - 1] + '–' + B[2] + ' ' + MSH_[B[1] - 1] + Y;
+}
+
+/** Run ครั้งเดียวหลังวางโค้ด: อัปเดตชื่อรอบ workshop ในแอปหน้าร้าน (แบบ 11–13 DEC) และเอาเบอร์โทรลูกค้าออก */
+function อัปเดตรอบหน้าร้าน() {
+  syncRounds_(readOnline_().filter(function (r) { return r.kind === 'round'; }).map(function (r) { return r.id; }));
+  Logger.log('อัปเดตรอบหน้าร้านแล้ว');
 }
