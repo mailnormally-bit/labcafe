@@ -170,6 +170,9 @@ function needH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,n
 function toStore(){try{if(window.parent!==window&&window.parent.closeOnline){const m=document.getElementById('olMode');if(m){m.classList.remove('r');m.children[0].classList.add('on');m.children[1].classList.remove('on')}setTimeout(()=>window.parent.closeOnline(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:340);return false}}catch(e){}return true}
 window.modeReset=()=>{const m=document.getElementById('olMode');if(m){m.classList.add('r');m.children[0].classList.remove('on');m.children[1].classList.add('on')}};
 window.SYNC_READY=()=>SYNC.ready&&!UI.sheet;
+window.goHome=()=>{UI.sheet=null;UI.tab='shop';UI.cat='ws';UI.ws=null;const l=$('#layer');if(l)l.innerHTML='';render();scrollTo(0,0)};
+let lastPtr=0;document.addEventListener('pointerdown',()=>{lastPtr=Date.now()},true);
+function safeRender(){const w=lastPtr+450-Date.now();if(w>0)return setTimeout(safeRender,w);render()}
 function outRows(){const out=[];S.orders.forEach(o=>{const h=H(o);if(SYNC.h['o:'+o.id]!==h)out.push({id:o.id,kind:'order',data:o,k:'o:'+o.id,h})});
   ROUNDS.forEach(r=>{const d={...r,title:WSM[r.ws]?WSM[r.ws].name:''};const h=H(d);if(SYNC.h['r:'+r.id]!==h)out.push({id:r.id,kind:'round',data:d,k:'r:'+r.id,h})});
   const sh=H(S.seq);if(SYNC.h.seq!==sh)out.push({id:'seq',kind:'seq',data:{...S.seq},k:'seq',h:sh});return out}
@@ -185,7 +188,7 @@ async function pull(manual){if(SYNC.ready)await push();setSync('load');const d=a
   orders.forEach(o=>SYNC.h['o:'+o.id]=H(o));rounds.forEach(r=>{const x={...r};delete x.title;SYNC.h['r:'+r.id]=H({...x,title:WSM[r.ws]?WSM[r.ws].name:''});delete r.title});
   S.orders=orders.sort((a,b)=>(a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:a.id<b.id?-1:1);
   S.seq=seq;SYNC.h.seq=H(seq);
-  setRounds(rounds.length?rounds:ROUNDS_SEED);SYNC.ready=true;save();if(manual)toast('อัปเดตข้อมูลล่าสุดแล้ว');render()}
+  setRounds(rounds.length?rounds:ROUNDS_SEED);SYNC.ready=true;save();if(manual)toast('อัปเดตข้อมูลล่าสุดแล้ว');safeRender()}
 function gate(){SYNC.ready=false;PAGE='';try{localStorage.removeItem(PK)}catch(_){}sessionStorage.removeItem(PK);UI.sheet=null;$('#layer').innerHTML='';
   $('#app').innerHTML=`<main class="wrap" style="max-width:360px;padding-top:18vh;text-align:center"><div class="brand" style="justify-content:center"><b>LAB/STORE.</b><span class="test">ออนไลน์</span></div><p class="sub" style="margin:14px 0">สำหรับ admin เพจ · ใส่ PIN</p>
   <input id="gpin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;text-align:center;font-size:22px;letter-spacing:.3em" onkeydown="if(event.key==='Enter')A.gate()">
@@ -897,7 +900,7 @@ document.addEventListener('input',ev=>{if(UI.sheet&&UI.sheet.t==='jobf'){const t
   if(k==='wht'||k==='ship'||k==='disc'){const pos=ev.target.selectionStart;renderSheet();const el=document.querySelector(`[data-f="${k}"]`);if(el&&el.type!=='checkbox'){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}});
 setRounds(S.rounds&&S.rounds.length?S.rounds:ROUNDS_SEED);
 if(!PAGE)gate();else{render();pull().catch(e=>{if(e.pin)gate();else{setSync('err');toast('ออฟไลน์ · แสดงข้อมูลล่าสุดในเครื่อง')}})}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SYNC.ready&&!UI.sheet)pull().catch(()=>setSync('err'))});
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>10*60e3)goHome();hidAt=0;if(SYNC.ready&&!UI.sheet)pull().catch(()=>setSync('err'))});
 </script>
 </body>
 </html>
