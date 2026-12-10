@@ -67,6 +67,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .cartbar button{max-width:688px;margin:0 auto;display:flex;justify-content:space-between;width:100%;padding:14px 18px;border-radius:14px}
 .sheet-bg{position:fixed;inset:0;background:rgba(20,20,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom))}
+.xbar{position:sticky;top:-14px;margin:-14px -18px 8px;padding:14px 16px 10px;background:var(--bg);z-index:5;display:flex;align-items:center;border-bottom:1px solid var(--line)}.xbar .grab{position:absolute;left:50%;top:6px;width:40px;height:5px;border-radius:3px;background:var(--line);transform:translateX(-50%)}.xbar .xp{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--on-ink,var(--bg));font:500 15px var(--ui);cursor:pointer}
 .sheet h3{margin:4px 0 12px;font-size:18px;font-weight:500}
 .lab{font-size:12.5px;color:var(--mute);margin:14px 0 6px}
 .seg{display:flex;gap:6px}.seg button{flex:1}
@@ -340,11 +341,15 @@ function vCust(){const cv=UI.cv||'p';
 }
 
 /* ---------- sheets ---------- */
+const skey=s=>s.t+'|'+(s.id||s.rid||'')+'|'+(s.t==='ws'?(s.k||''):'')+(s.t==='unit'?s.uid:'');
+function sheetBack(){if(UI.stk&&UI.stk.length){UI.sheet={...UI.stk.pop()};UI._lk=skey(UI.sheet);UI._last={...UI.sheet};renderSheet()}else{UI.sheet=null;UI.stk=[];UI._lk=null;render()}}
 function renderSheet(){
-  const s=UI.sheet;if(!s){$('#layer').innerHTML='';return}
+  const s=UI.sheet;UI.stk=UI.stk||[];if(!s){UI.stk=[];UI._lk=null;UI._last=null;$('#layer').innerHTML='';return}
+  {const k=skey(s);if(s.t==='ready')UI.stk=[];else if(UI._lk&&UI._lk!==k){const ix=UI.stk.findIndex(x=>skey(x)===k);if(ix>=0)UI.stk=UI.stk.slice(0,ix);else UI.stk.push(UI._last)}UI._lk=k;UI._last={...s}}
   let h='';if(s.t==='cart')h=sCart();else if(s.t==='order')h=sOrder(S.orders.find(o=>o.id===s.id));else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();
   const prev=document.querySelector('.sheet'),top=prev&&prev.dataset.k===s.t+(s.id||'')?prev.scrollTop:0;
-  $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${h}</div></div>`;
+  const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" data-a="close">‹ กลับ</button>':'<button class="xp" data-a="close">✕ ปิด</button>'}</div>`;
+  $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
   if(top)document.querySelector('.sheet').scrollTop=top;
 }
 function sCart(){
@@ -356,7 +361,7 @@ function sCart(){
       <div class="qty"><button data-a="qty" data-v="${ix}" data-d="-1">−</button><span class="num">${i.qty}</span><button data-a="qty" data-v="${ix}" data-d="1">+</button></div></div>
       <div class="sub" style="margin-top:8px">เลือกรอบ</div><div class="rounds">${rs.length?rs.map(r=>{const s=seats(r.id);const ok=s.left>=i.qty;return `<button class="${i.round===r.id?'on':''}" ${ok||i.round===r.id?'':'disabled'} data-a="pickRound" data-v="${ix}" data-r="${r.id}">${ds(r)} · ว่าง ${Math.max(0,s.left)}</button>`}).join(''):'<span class="sub warn">ยังไม่มีรอบที่เปิด</span>'}</div></div>`}
     return `<div class="card row"><div><div>${esc(i.name)}</div><div class="sub num">${f0(i.price)}</div></div><div class="qty"><button data-a="qty" data-v="${ix}" data-d="-1">−</button><span class="num">${i.qty}</span><button data-a="qty" data-v="${ix}" data-d="1">+</button></div></div>`}).join('');
-  return `<div class="row"><h3>สร้างออเดอร์</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>สร้างออเดอร์</h3></div>
   <div class="lab">1 · ลูกค้า</div>
   <input data-f="name" placeholder="ชื่อลูกค้า" value="${esc(c.name)}">
   ${known.length?`<div class="rounds">${known.map(n=>`<button data-a="pickName" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
@@ -380,7 +385,7 @@ function sOrder(o){
   if(!o)return '';const c=calc(o),en=o.lang==='en',paid=o.status==='paid';
   const D=(done,n,t,sub,btns)=>`<div class="doc"><span class="step ${done?'done':''}">${done?'✓':n}</span><div class="t"><div style="font-weight:500">${t}</div><div class="sub">${sub}</div></div>${btns}</div>`;
   const B=(kind)=>`<button data-a="doc" data-v="${o.id}" data-k="${kind}" data-f="png">รูป</button><button data-a="doc" data-v="${o.id}" data-k="${kind}" data-f="pdf">PDF</button>`;
-  return `<div class="row"><h3 class="num" style="letter-spacing:.1em">${o.no}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3 class="num" style="letter-spacing:.1em">${o.no}</h3></div>
   <div class="card"><div class="row"><b>${esc(o.name)}</b><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></div>
   <div class="sub">${esc(o.channel)}${o.handle?' · '+esc(o.handle):''}${o.phone?' · โทร '+esc(o.phone):''}${o.co&&o.co.name?' · '+esc(o.co.name):''}${o.guests?'<br>'+esc(o.guests):''}</div>
   <div class="sub" style="margin-top:6px">${esc(itemsLine(o))}</div>
@@ -400,10 +405,10 @@ function sOrder(o){
 }
 function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
   const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน']};
-  const head=`<div class="row"><h3>${k?`<button class="back" style="display:inline-grid;vertical-align:middle;margin-right:8px;width:32px;height:32px" aria-label="กลับ" data-a="wsPick" data-v="">‹</button>`:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
+  const head=`<div class="row"><h3>${k?``:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
-  <button style="width:100%;margin-top:4px" data-a="close">ปิด</button>`;
+  `;
   return head+`<div class="lab" style="margin-top:0">${T[k][0]} · ส่งเป็นแบบไหน</div>
   <div class="acts" style="margin-top:0"><button class="btn-dark" data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="png">รูปภาพ</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="pdf">PDF</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="text">ข้อความ</button></div>
   <p class="sub">รูปภาพ: ส่งในแชทได้ทุกแอป · PDF: เหมาะกับส่งอีเมลหรือบริษัท · ข้อความ: คัดลอกไปวาง</p>`}
@@ -418,7 +423,7 @@ function formCalc(f){const w=WSM[f.ws],pr=f.opt==='stay'?w.price:w.price-w.own;r
 function totalsBox(k){return `<div class="card" style="margin-top:12px">${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div>${k.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}`:''}<div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:22px;font-weight:500">${f2(k.net)}</span></div></div>`}
 function coFields(f){return `<input data-g="co.name" placeholder="ชื่อบริษัทลูกค้า" value="${esc(f.co.name)}" style="margin-top:8px"><textarea data-g="co.addr" rows="2" placeholder="ที่อยู่ (ไม่บังคับ)" style="margin-top:6px">${esc(f.co.addr)}</textarea><div class="row" style="gap:8px;margin-top:6px"><input data-g="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี 13 หลัก" value="${esc(f.co.tax)}"><input data-g="co.branch" placeholder="สาขา" value="${esc(f.co.branch)}"></div>`}
 function sBook(){const f=UI.f,w=WSM[f.ws],known=[...new Set(S.orders.map(o=>o.name).filter(Boolean))].slice(-6);
-  return `<div class="row"><h3>จองรอบ · ${esc(w.name)}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>จองรอบ · ${esc(w.name)}</h3></div>
   <div class="lab" style="margin-top:0">1 · ที่พัก</div><div class="optb"><button class="${f.opt==='stay'?'on':''}" data-a="fOpt" data-v="stay">พักกับเรา<span class="num">${f0(w.price)}</span></button><button class="${f.opt==='own'?'on':''}" data-a="fOpt" data-v="own">หาที่พักเอง<span class="num">${f0(w.price-w.own)}</span></button></div>
   <div class="lab">2 · รอบ</div>${roundChips(f,'fRound')}
   <div class="row" style="margin-top:14px"><span class="sub">3 · จำนวนคน</span><div class="qty"><button data-a="fQty" data-d="-1">−</button><span class="num">${f.qty}</span><button data-a="fQty" data-d="1">+</button></div></div>
@@ -440,7 +445,7 @@ function lodgePicker(f){if(!f.round)return '';const used=lodgeUsed(f.round,f._oi
   LODGE.map(l=>`<div style="margin-bottom:8px"><div class="sub">${l.th} · ${l.note}</div><div class="rounds" style="margin-top:4px">${UNITS.filter(u=>u.t===l.id).map(u=>{const on=f.lodge.includes(u.id),taken=used.has(u.id);return `<button class="${on?'on':''}" ${taken?'disabled':''} data-a="fLodge" data-v="${u.id}">${uShort(u.id)}${taken?' · ไม่ว่าง':''}</button>`}).join('')}</div></div>`).join('')+
   `<div class="sub" style="${cap&&cap<f.qty+(f.follow||0)?'color:var(--bad)':''}">${cap?`เลือก ${lodgeText(f.lodge,'th')} · พักได้รวม ${cap} คน ${cap<f.qty+(f.follow||0)?'· ไม่พอสำหรับ '+(f.qty+(f.follow||0))+' คน':'✓'}`:'ยังไม่ได้เลือกที่พัก (เลือกทีหลังได้)'}</div>`}`}
 function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
-  return `<div class="row"><h3>ใบเสนอราคา · ${esc(w.name)}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>ใบเสนอราคา · ${esc(w.name)}</h3></div>
   <div class="optb"><button class="${f.opt==='stay'?'on':''}" data-a="fOpt" data-v="stay">พักกับเรา<span class="num">${f0(w.price)}</span></button><button class="${f.opt==='own'?'on':''}" data-a="fOpt" data-v="own">หาที่พักเอง<span class="num">${f0(w.price-w.own)}</span></button></div>
   <div class="lab">รอบ</div>${roundChips(f,'fRound')}
   <div class="row" style="margin-top:14px"><span class="sub">จำนวนคน</span><div class="qty"><button data-a="fQty" data-d="-1">−</button><span class="num">${f.qty}</span><button data-a="fQty" data-d="1">+</button></div></div>
@@ -455,7 +460,7 @@ function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
   <button class="btn-dark btn-big" data-a="quoteCreate">ออกใบเสนอราคา PDF</button>
   <p class="sub">ระบบเก็บไว้ในแท็บออเดอร์ หมวด "เสนอราคา" ลูกค้าตกลงแล้วกดเปลี่ยนเป็นออเดอร์ได้เลย ไม่ต้องกรอกใหม่</p>`}
 function sAll(){const l=UI.sheet.lang||'th';return `<div class="row"><h3>แชร์รอบที่เปิดทั้งหมด</h3><div class="seg" style="width:130px"><button class="${l==='th'?'on':''}" data-a="allLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="allLang" data-v="en">EN</button></div></div>
-  <button class="btn-dark btn-big" data-a="allImg">รูปตารางรอบทั้งหมด</button><button class="btn-big" style="margin-top:8px" data-a="allText">คัดลอกข้อความ</button><p class="sub">แสดงเฉพาะ "ใกล้เต็ม" / "เต็ม" ไม่บอกจำนวนที่ว่าง</p><button style="width:100%" data-a="close">ปิด</button>`}
+  <button class="btn-dark btn-big" data-a="allImg">รูปตารางรอบทั้งหมด</button><button class="btn-big" style="margin-top:8px" data-a="allText">คัดลอกข้อความ</button><p class="sub">แสดงเฉพาะ "ใกล้เต็ม" / "เต็ม" ไม่บอกจำนวนที่ว่าง</p>`}
 const openRounds=()=>ROUNDS.filter(openR).sort((a,b)=>a.start<b.start?-1:1);
 const tagOf=(r,en)=>{const s=seats(r.id);return s.left<=0?(en?'Full':'เต็ม'):s.left<=3?(en?'Almost full':'ใกล้เต็ม'):''};
 function docAll(lang){const en=lang==='en',M=en?MEN:MTH,groups={};openRounds().forEach(r=>{const d=pd(r.start),k=d.getFullYear()*100+d.getMonth();(groups[k]=groups[k]||[]).push(r)});
@@ -491,7 +496,7 @@ function sRound(r){if(!r)return '';const w=WSM[r.ws],s=seats(r.id),st=rStat(r),u
   const os=S.orders.filter(o=>live(o)&&o.items.some(i=>i.round===r.id));
   const who={},occ={};os.forEach(o=>o.items.forEach(i=>{if(i.round===r.id){const L2=LG(i.lodge);L2.forEach(u=>{(who[u]=who[u]||[]).push(dispName(o));occ[u]=(occ[u]||0)+Math.ceil((i.qty+(i.follow||0))/L2.length)})}}));
   const regN=os.filter(o=>o.reg).reduce((a,o)=>a+o.items.filter(i=>i.round===r.id).reduce((b,i)=>b+i.qty,0),0),tot=s.paid+s.hold;
-  return `<div class="row"><h3>${esc(w.name)}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>${esc(w.name)}</h3></div>
   <div class="sub" style="margin-top:-8px">${ds(r)} · ${durTh(w)}</div>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0">${[['จ่ายแล้ว',s.paid],['รอจ่าย',s.hold],['ว่าง',Math.max(0,s.left)],['ลงทะเบียน',regN+'/'+tot]].map(([a,b])=>`<div class="card" style="margin:0;padding:10px 6px;text-align:center"><div class="num" style="font-size:20px">${b}</div><div class="sub" style="font-size:11.5px">${a}</div></div>`).join('')}</div>
   <div class="row"><span class="badge ${RST[st][1]}">${s.paid+s.hold} / ${CAP} คน${st!=='ok'?' · '+RST[st][0]:''}</span><span class="sub">รอบละ ${MINP}–${CAP} คน</span></div>
@@ -513,24 +518,24 @@ function sRound(r){if(!r)return '';const w=WSM[r.ws],s=seats(r.id),st=rStat(r),u
 
 function sMove(){const o=S.orders.find(x=>x.id===UI.sheet.id),it=o.items.find(i=>i.type==='ws'),need=it.qty;
   const rs=ROUNDS.filter(r=>openR(r)&&r.id!==it.round);const by=[...rs.filter(r=>r.ws===it.ws),...rs.filter(r=>r.ws!==it.ws)];
-  return `<div class="row"><h3>เลือกรอบใหม่ · ${esc(o.name)}</h3><button data-a="close">ปิด</button></div><div class="sub" style="margin-top:-8px">${need} คน${it.follow?' + ผู้ติดตาม '+it.follow:''} · ราคาเดิม ไม่คิดเพิ่ม · ยังไม่เลือกตอนนี้ก็ได้ (สถานะจะเป็น "เลื่อน · รอเลือกรอบใหม่")</div>
+  return `<div class="row"><h3>เลือกรอบใหม่ · ${esc(o.name)}</h3></div><div class="sub" style="margin-top:-8px">${need} คน${it.follow?' + ผู้ติดตาม '+it.follow:''} · ราคาเดิม ไม่คิดเพิ่ม · ยังไม่เลือกตอนนี้ก็ได้ (สถานะจะเป็น "เลื่อน · รอเลือกรอบใหม่")</div>
   ${by.map((r,ix)=>{const s=seats(r.id),ok=s.left>=need;return `${ix===0||(r.ws!==it.ws&&by[ix-1].ws===it.ws)?`<div class="lab">${r.ws===it.ws?esc(WSM[r.ws].name):'เรื่องอื่น'}</div>`:''}<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" ${ok?'':'disabled'} data-a="moveDo" data-v="${r.id}"><span><span style="display:block;font-weight:500">${ds(r)}${r.ws!==it.ws?' · '+esc(WSM[r.ws].name):''}</span><span class="sub">ว่าง ${Math.max(0,s.left)} · ที่พักว่าง: ${lodgeFull(r.id)?'เต็ม':lodgeSummary(r.id)}</span></span><span class="sub">${ok?'›':'ไม่พอ'}</span></button>`}).join('')||'<div class="empty">ยังไม่มีรอบอื่นที่เปิด · เพิ่มรอบได้ที่แท็บรอบ</div>'}`}
 function sOLodge(){const f=UI.f,o=S.orders.find(x=>x.id===f._oid),w=WSM[f.ws],r=RM[f.round];
-  return `<div class="row"><h3>ที่พัก · ${esc(o.name)}</h3><button data-a="lodgeBack">กลับ</button></div><div class="sub" style="margin-top:-8px">${esc(w.name)} · ${r?ds(r):''} · ${f.qty} คน</div>
+  return `<div class="row"><h3>ที่พัก · ${esc(o.name)}</h3></div><div class="sub" style="margin-top:-8px">${esc(w.name)} · ${r?ds(r):''} · ${f.qty} คน</div>
   <div class="lab">ผู้ติดตาม (จ่ายครึ่งราคา ไม่นับที่นั่ง workshop)</div><div class="row" style="justify-content:flex-start;gap:12px"><button style="width:44px" data-a="fFollow" data-d="-1">−</button><span class="num" style="font-size:20px">${f.follow}</span><button style="width:44px" data-a="fFollow" data-d="1">+</button></div>
   <div class="lab">พัก</div><div class="seg"><button class="${f.opt==='stay'?'on':''}" data-a="fOpt" data-v="stay">พักกับเรา</button><button class="${f.opt==='own'?'on':''}" data-a="fOpt" data-v="own">หาที่พักเอง</button></div>
   ${f.opt==='stay'?lodgePicker(f).replace('4 · ที่พัก','เลือกห้อง / เต็นท์'):''}
   <p class="sub">เปลี่ยนตรงนี้ไม่เปลี่ยนยอดเงินที่จ่ายแล้ว ถ้าต้องเก็บเพิ่ม/คืนเงินให้ทำแยก</p>
   <button class="btn-dark btn-big" data-a="lodgeSave">บันทึก</button>`}
 function sREdit(){const f=UI.rf2,ex=f.id&&RM[f.id];const os=f.id?S.orders.filter(o=>live(o)&&o.items.some(i=>i.round===f.id)):[];
-  return `<div class="row"><h3>${ex?'แก้รอบ':'เพิ่มรอบ'}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>${ex?'แก้รอบ':'เพิ่มรอบ'}</h3></div>
   <div class="lab">เรื่อง</div><select data-r="ws" style="width:100%">${WS.map(w=>`<option value="${w.id}" ${f.ws===w.id?'selected':''}>${esc(w.name)} · ${w.days} วัน</option>`).join('')}</select>
   <div class="row" style="gap:10px"><div style="flex:1"><div class="lab">วันเริ่ม</div><input type="date" data-r="start" value="${f.start}" style="width:100%"></div><div style="flex:1"><div class="lab">วันจบ</div><input type="date" data-r="end" value="${f.end}" style="width:100%"></div></div>
   <p class="sub">เลือกวันเริ่มแล้ววันจบจะเติมให้ตามจำนวนวันของเรื่อง · รอบละ ${MINP}–${CAP} คน</p>
   ${os.length?`<div class="card warn" style="font-size:13.5px">รอบนี้มีคนจองแล้ว ${os.length} ออเดอร์ · ถ้าเปลี่ยนวัน อย่าลืมแจ้งลูกค้า</div>`:''}
   <button class="btn-dark btn-big" data-a="rSave">บันทึกรอบ</button>
   ${ex?`<button class="btn-big" style="margin-top:8px;padding:12px" data-a="rClose">${ex.closed?'เปิดรอบนี้อีกครั้ง':'ปิดรอบ (ไม่แสดงในรอบที่เปิด / ไม่รับจองเพิ่ม)'}</button>${!os.length&&!S.orders.some(o=>o.items.some(i=>i.round===f.id))?`<button class="btn-big warn" style="margin-top:8px;padding:12px" data-a="rDel">ลบรอบ</button>`:''}`:''}`}
-function sSet(){return `<div class="row"><h3>ตั้งค่า</h3><button data-a="close">ปิด</button></div>
+function sSet(){return `<div class="row"><h3>ตั้งค่า</h3></div>
   <div class="card"><div class="row"><span>ข้อมูล</span><span class="sub" id="sync2">${SYNC.label}</span></div><div class="sub">เก็บใน Google Sheets (ชีต Online) ทุกเครื่องเห็นข้อมูลเดียวกัน · ปฏิทิน "Oldlab Workshop" อัปเดตเอง</div><button style="width:100%;margin-top:10px" data-a="refresh">อัปเดตข้อมูลล่าสุด</button></div>
   ${SYNC.admin?`<div class="card"><div>เปลี่ยน PIN admin เพจ</div><div class="sub">เข้าด้วย PIN ผู้ดูแลอยู่ จึงเปลี่ยนได้</div><div class="row" style="gap:8px;margin-top:8px"><input id="newPage" inputmode="numeric" placeholder="PIN ใหม่ 4–8 หลัก" style="flex:1"><button data-a="setPage">บันทึก</button></div></div>`:''}
   <button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="goStore">กลับหน้าร้าน (LAB STORE)</button>
@@ -538,7 +543,7 @@ function sSet(){return `<div class="row"><h3>ตั้งค่า</h3><button d
 
 function docLinks(o,pre=''){let h=pre;if(isJob(o)&&(o.pays||[]).length){const ix=o.pays.length-1;h+=`<button class="lk" data-a="doc" data-v="${o.id}" data-k="rc" data-f="png" data-p="${ix}">ใบเสร็จ</button><button class="lk" data-a="doc" data-v="${o.id}" data-k="rc" data-f="pdf" data-p="${ix}">ใบเสร็จ PDF</button>`;return `<div class="lks">${h}</div>`}if(o.status==='paid'){if(hasWs(o))h+=`<button class="lk" data-a="doc" data-v="${o.id}" data-k="tk" data-f="png">ใบยืนยัน</button>`;h+=o.rc?`<button class="lk" data-a="doc" data-v="${o.id}" data-k="rc" data-f="png">ใบเสร็จ</button>`:`<button class="lk" data-a="mkRc" data-v="${o.id}">ออกใบเสร็จ</button>`}return h?`<div class="lks">${h}</div>`:''}
 function sUnit(){const {rid,uid}=UI.sheet,r=RM[rid];const os=S.orders.filter(o=>live(o)&&o.items.some(i=>i.round===rid));const inR=o=>o.items.some(i=>i.round===rid&&LG(i.lodge).includes(uid)),cur=os.filter(inR),cap=LM[UM[uid].t].cap,occ=cur.reduce((a,o)=>{const i=o.items.find(i=>i.round===rid&&LG(i.lodge).includes(uid));return a+Math.ceil((i.qty+(i.follow||0))/LG(i.lodge).length)},0);
-  return `<div class="row"><h3>${uShort(uid)}</h3><button data-a="unitBack">กลับ</button></div><div class="sub" style="margin-top:-8px">${esc(WSM[r.ws].name)} · ${ds(r)} · ${LM[UM[uid].t].th} พักได้ ${LM[UM[uid].t].cap} คน</div>
+  return `<div class="row"><h3>${uShort(uid)}</h3></div><div class="sub" style="margin-top:-8px">${esc(WSM[r.ws].name)} · ${ds(r)} · ${LM[UM[uid].t].th} พักได้ ${LM[UM[uid].t].cap} คน</div>
   <div class="card row" style="margin:12px 0 4px;${occ>cap?'color:var(--bad)':''}"><span>พักแล้ว</span><b class="num">${occ} คน${occ>cap?' · เกินที่พักได้ ('+cap+')':''}</b></div><div class="lab">แตะชื่อเพื่อใส่ / เอาออก · ห้องเดียวใส่ได้หลายออเดอร์</div>
   ${os.length?os.map(o=>{const it=o.items.find(i=>i.round===rid),n=it.qty+(it.follow||0),other=LG(it.lodge).filter(x=>x!==uid);const on=inR(o);return `<button class="card row" style="width:100%;text-align:left;${on?'border:1.5px solid var(--ink)':'border:1px solid var(--line)'}" data-a="unitSet" data-v="${o.id}"><span><span style="display:block;font-weight:500">${esc(dispName(o))}</span><span class="sub">${n} คน${other.length?' · พักอยู่ '+other.map(uShort).join(', '):it.opt==='own'?' · หาที่พักเอง':''}</span></span><span style="${on?'font-weight:500':''}" class="${on?'':'sub'}">${on?'✓ อยู่ห้องนี้':'+ ใส่'}</span></button>`}).join(''):'<div class="empty">ยังไม่มีคนจองรอบนี้</div>'}
   <button class="btn-dark btn-big" style="margin-top:8px" data-a="unitBack">เสร็จ</button>${cur.length?`<button class="btn-big warn" style="margin-top:8px;padding:12px" data-a="unitSet" data-v="">เอาทุกคนออก · ให้ห้องนี้ว่าง</button>`:''}`}
@@ -561,7 +566,7 @@ function custList(){const all=custAll(),q=(UI.cq||'').trim().toLowerCase(),f=UI.
   return (L.length?L.slice(0,150).map(custCard).join(''):'<div class="empty">ไม่พบลูกค้า</div>')+(L.length>150?`<p class="sub" style="text-align:center">แสดง 150 จาก ${L.length} คน · พิมพ์ค้นหาเพื่อหาคนอื่น</p>`:'')}
 function sCust(){const c=custAll().find(x=>x.k===UI.sheet.id);if(!c)return '';const has=new Set([...c.done,...c.next].map(e=>e.ws));
   const ent=(e)=>`<div class="card"><div class="row"><b style="font-weight:500">${esc(wsShort(e.ws))}</b>${e.o?`<span class="badge ${ST[e.o.status][1]}">${ST[e.o.status][0]}</span>`:''}</div><div class="sub">${e.start?ds(RM[(e.o&&e.o.items.find(i=>i.ws===e.ws)||{}).round]||{start:e.start,end:e.start}):''}${e.o?' · '+esc(itemsLine(e.o).split(' · ').slice(2).join(' · ')):''}</div>${e.o?docLinks(e.o,`<button class="lk" data-a="openOrder" data-v="${e.o.id}">เปิดออเดอร์</button>`):''}</div>`;
-  return `<div class="row"><h3>${esc(c.label)}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>${esc(c.label)}</h3></div>
   <div class="sub" style="margin-top:-8px">${esc(c.channel||'')}${c.channel?' · ':''}${c.n?'มาแล้ว '+c.n+' ครั้ง':'ครั้งแรก'}${c.spend?' · รวม '+f0(c.spend)+' บาท':''}</div>
   ${c.phone?`<div class="row" style="gap:8px;margin:12px 0 0;justify-content:flex-start"><a href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,''))}" style="color:inherit"><button>โทร ${esc(c.phone)}</button></a><button data-a="copyTxt" data-v="${esc(c.phone)}">คัดลอกเบอร์</button></div>`:''}
   ${c.pend.length?'<div class="lab">ค้างจ่าย / เสนอราคา</div>'+c.pend.map(ent).join(''):''}
@@ -571,7 +576,7 @@ function sCust(){const c=custAll().find(x=>x.k===UI.sheet.id);if(!c)return '';co
   ${c.jobs.length?'<div class="lab">งานรับผลิต</div>'+c.jobs.map(o=>`<div class="card"><div class="row"><b style="font-weight:500">${esc(o.no)}</b><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></div><div class="sub">${esc(itemsLine(o))} · ${f0(calc(o).net)} บาท</div><div class="lks"><button class="lk" data-a="openOrder" data-v="${o.id}">เปิดงาน</button></div></div>`).join(''):''}
   <div class="lab">ยังไม่เคยมา</div><div class="sub">${WS.filter(w=>!has.has(w.id)).map(w=>esc(w.name)).join(' · ')||'มาครบทุกเรื่องแล้ว'}</div>`}
 function sWsc(){const w=WSM[UI.sheet.id],ex=UI.sheet.ex||'';const L=custAll().filter(c=>[...c.done,...c.next].some(e=>e.ws===w.id)&&(!ex||![...c.done,...c.next,...c.pend].some(e=>e.ws===ex)));
-  return `<div class="row"><h3>${esc(w.name)}</h3><button data-a="close">ปิด</button></div><div class="sub" style="margin-top:-8px">คนที่เคยมา / จองเรื่องนี้ ${L.length} คน</div>
+  return `<div class="row"><h3>${esc(w.name)}</h3></div><div class="sub" style="margin-top:-8px">คนที่เคยมา / จองเรื่องนี้ ${L.length} คน</div>
   <div class="lab">เฉพาะคนที่ยังไม่เคยมาเรื่อง</div><select data-x="1" style="width:100%"><option value="">— ไม่กรอง —</option>${WS.filter(x=>x.id!==w.id).map(x=>`<option value="${x.id}" ${ex===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
   <button class="btn-big" style="margin:12px 0;padding:12px" data-a="wscCopy">คัดลอกรายชื่อ + เบอร์ (${L.length})</button>
   ${L.map(custCard).join('')||'<div class="empty">ไม่มีรายชื่อ</div>'}`}
@@ -585,7 +590,7 @@ function jobBlock(o){const pays=o.pays||[];return `<div class="card" style="marg
 const blankJob=()=>({kind:'job',name:'',phone:'',channel:'LINE',handle:'',lang:DLANG,wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'},items:[{type:'job',name:'',detail:'',qty:1,unit:'ชิ้น',price:''}],dep:'0',due:'',lead:'',disc:'',ship:''});
 function jobTot(){const f=UI.f;const o={items:f.items.map(i=>({...i,qty:+i.qty||0,price:+i.price||0})),ship:f.ship,disc:f.disc,wht:f.wht};const c=calc(o);return `<div class="row"><span>ยอดรวม</span><span class="num">${f2(c.total)}</span></div>${c.wht?`${c.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(c.wht)}</span></div>`:''}`:''}<div class="row" style="font-weight:500"><span>ยอดที่ได้รับ</span><span class="num" style="font-size:18px">${f2(c.net)}</span></div>${+f.dep?`<div class="row sub"><span>มัดจำ ${f.dep}%</span><span class="num">${f2(r2(c.net*f.dep/100))}</span></div>`:''}`}
 function sJobF(){const f=UI.f,ed=!!f._oid;const CH=['LINE','IG','FB','โทร','อื่นๆ'];
-  return `<div class="row"><h3>${ed?'แก้ไขงานรับผลิต':'งานรับผลิต'}</h3><button data-a="close">ปิด</button></div>
+  return `<div class="row"><h3>${ed?'แก้ไขงานรับผลิต':'งานรับผลิต'}</h3></div>
   <div class="lab">ลูกค้า</div><input data-g="name" value="${esc(f.name)}" placeholder="ชื่อลูกค้า / ผู้ติดต่อ">
   <div class="row" style="gap:8px;margin-top:8px"><input data-g="phone" value="${esc(f.phone)}" placeholder="เบอร์โทร" inputmode="tel"><select data-g="channel">${CH.map(c=>`<option ${f.channel===c?'selected':''}>${c}</option>`).join('')}</select></div>
   <label class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> ออกบิลในนามบริษัท · บวก Service fee 7%</label>
@@ -643,7 +648,7 @@ function vSum(){const L=moneyIn(),mk=d=>(d||'').slice(0,7),now=today().slice(0,7
 function sumCsv(){const L=moneyIn(),now=today().slice(0,7),Y=UI.sy||now.slice(0,4),cur=UI.sm||(Y===now.slice(0,4)?now:'year'),X=L.filter(x=>cur==='year'?x.d.startsWith(Y):x.d.slice(0,7)===cur);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['วันที่','เลขที่','ลูกค้า','ประเภท','รายการ','ยอดรับจริง','หัก ณ ที่จ่าย','50 ทวิ']].concat(X.map(x=>[x.d,x.no,dispName(x.o),TYP[x.t],itemsLine(x.o),x.amt,x.wht,x.wht?(x.o.w50?'ได้แล้ว':'รอ'):'']));
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='oldlab-online-'+(cur==='year'?Y:cur)+'.csv';a.click()}
-function sReady(){const r=UI.sheet;return `<div class="row"><h3>${esc(r.title)}</h3><button data-a="close">ปิด</button></div>
+function sReady(){const r=UI.sheet;return `<div class="row"><h3>${esc(r.title)}</h3></div>
   ${r.prev?`<img class="preview" src="${r.prev}" alt="ตัวอย่าง">`:''}<p class="sub" style="text-align:center">${r.files.map(f=>esc(f.name)).join('<br>')}</p>
   <button class="btn-dark btn-big" data-a="doShare">แชร์ / บันทึกรูป</button>${r.after?`<button class="btn-big" style="margin-top:8px;padding:11px" data-a="markSent">บันทึกแล้ว / ส่งเองแล้ว</button>`:''}<p class="sub" style="text-align:center">iPhone: กดแชร์แล้วเลือก "บันทึกรูปภาพ" เพื่อเก็บไว้ส่งใน Messenger / IG เอง</p>`}
 
@@ -846,7 +851,7 @@ const A={
   copyTxt:async e=>{const ok=await copyText(e.dataset.v);toast(ok?'คัดลอกแล้ว':'คัดลอกไม่สำเร็จ')},
   custBook:e=>{const c=custAll().find(x=>x.k===e.dataset.v);UI.prefill={name:c.label,phone:c.phone||'',channel:c.channel||'LINE'};UI.sheet=null;UI.tab='shop';UI.cat='ws';UI.ws=null;render();scrollTo(0,0);toast('เลือก workshop แล้วกด "จองรอบ" · ชื่อกับเบอร์ใส่ให้แล้ว')},
   unitPick:e=>{UI.sheet={t:'unit',rid:e.dataset.r,uid:e.dataset.u};renderSheet()},
-  unitBack:()=>{UI.sheet={t:'round',id:UI.sheet.rid};renderSheet()},
+  unitBack:()=>sheetBack(),
   unitSet:e=>{const {rid,uid}=UI.sheet;
     if(e.dataset.v){const o=S.orders.find(x=>x.id===e.dataset.v),it=o.items.find(i=>i.round===rid);
       if(LG(it.lodge).includes(uid)){it.lodge=LG(it.lodge).filter(x=>x!==uid);save();toast('เอา '+dispName(o)+' ออกจาก '+uShort(uid)+' แล้ว')}
@@ -872,8 +877,8 @@ const A={
   tab:e=>{UI.tab=e.dataset.v;render();scrollTo(0,0)},cat:e=>{UI.cat=e.dataset.v;render()},filter:e=>{UI.filter=e.dataset.v;render()},
   addWs:e=>{const w=WSM[e.dataset.v],o=e.dataset.o;addToCart({type:'ws',ws:w.id,opt:o,price:o==='stay'?w.price:w.price-w.own,round:(futureRounds(w.id)[0]||{}).id||''})},
   addStore:e=>{const p=STORE.find(x=>x.id===e.dataset.v);addToCart({type:'store',pid:p.id,name:p.name,price:p.price})},
-  openCart:()=>{UI.sheet={t:'cart'};renderSheet()},close:()=>{UI.sheet=null;render()},
-  closeBg:(e,ev)=>{if(ev.target===e){UI.sheet=null;render()}},
+  openCart:()=>{UI.sheet={t:'cart'};renderSheet()},close:()=>sheetBack(),
+  closeBg:(e,ev)=>{if(ev.target===e)sheetBack()},
   qty:e=>{const i=S.cart.items[+e.dataset.v];i.qty+= +e.dataset.d;if(i.qty<=0)S.cart.items.splice(+e.dataset.v,1);save();if(!S.cart.items.length){UI.sheet=null;render()}else renderSheet()},
   pickRound:e=>{S.cart.items[+e.dataset.v].round=e.dataset.r;save();renderSheet()},
   pickName:e=>{const o=[...S.orders].reverse().find(x=>x.name===e.dataset.v);S.cart.name=o.name;S.cart.channel=o.channel;S.cart.handle=o.handle||'';S.cart.phone=o.phone||'';save();renderSheet()},
@@ -902,7 +907,7 @@ const A={
   mkRc:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ออกเลขที่ใบเสร็จให้ออเดอร์นี้?'))return;o.rc=nextNo('RC');if(!o.paidAt)o.paidAt=today();save();renderSheet();render()},
   lodgeEdit:e=>{const o=S.orders.find(x=>x.id===e.dataset.v),ix=+e.dataset.i,i=o.items[ix];UI.f={_oid:o.id,_ix:ix,ws:i.ws,round:i.round,qty:i.qty,follow:i.follow||0,opt:i.opt||'stay',lodge:[...LG(i.lodge)]};UI.f._back=UI.sheet&&UI.sheet.t==='round'?{...UI.sheet}:null;UI.sheet={t:'olodge',id:o.id};renderSheet()},
   regToggle:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm(o.reg?'เปลี่ยน '+dispName(o)+' เป็น "ยังไม่ลงทะเบียน"?':'ยืนยันว่า '+dispName(o)+' ลงทะเบียน/ส่งข้อมูลประกันครบแล้ว?'))return;o.reg=!o.reg;save();renderSheet()},
-  lodgeBack:()=>{UI.sheet=UI.f._back||{t:'order',id:UI.f._oid};renderSheet()},
+  lodgeBack:()=>sheetBack(),
   lodgeSave:()=>{const f=UI.f,o=S.orders.find(x=>x.id===f._oid),i=o.items[f._ix];if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty+f.follow&&!confirm('ที่พักที่เลือกพักได้ '+lodgeCap(f.lodge)+' คน แต่มี '+(f.qty+f.follow)+' คน · บันทึกต่อไหม?'))return;const base=i.price;i.follow=f.follow;i.fprice=i.fprice||base/2;i.opt=f.opt;i.lodge=f.opt==='stay'?[...f.lodge]:null;save();UI.sheet=f._back||{t:'order',id:o.id};render();toast('บันทึกแล้ว')},
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status=o.rc?'paid':'unsent';delete o.refundAt;delete o.refundAmt;save();render()},
   shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
