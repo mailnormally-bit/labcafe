@@ -367,7 +367,7 @@ function loadStaff(){api('staffList').then(d=>{CK.list=d.staff||[];if(CK.list.le
 function gps(){return new Promise(ok=>{if(!navigator.geolocation)return ok({});let done=false;const fin=v=>{if(!done){done=true;ok(v)}};setTimeout(()=>fin({}),9000);try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>fin({}),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){fin({})}})}
 const hm=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return lang==='en'?(h?h+' h ':'')+(m%60)+' min':(h?h+' ชม. ':'')+(m%60)+' น.'};
-const place=(dist,rad)=>dist===''||dist==null?`<span class="pl na">${L('ไม่มีตำแหน่ง')}</span>`:+dist<=+(rad||200)?`<span class="pl ok">✓ ${L('ที่ร้าน')}</span>`:`<span class="pl far">⚠ ${L('นอกร้าน')} ${+dist>=1000?(dist/1000).toFixed(1)+' '+L('กม.'):dist+' '+L('ม.')}</span>`;
+const place=(dist,rad)=>dist===''||dist==null?`<span class="pl na">${L('ไม่มีตำแหน่ง')}</span>`:+dist<=+(rad||200)?`<span class="pl ok">✓ ${L('ที่ร้าน')} · ${dist} ${L('ม.')}</span>`:`<span class="pl far">⚠ ${L('นอกร้าน')} ${+dist>=1000?(dist/1000).toFixed(1)+' '+L('กม.'):dist+' '+L('ม.')}</span>`;
 const ini=n=>String(n||'?').trim().charAt(0).toUpperCase();
 function vClock(){const t=new Date(),sel=CK.list&&CK.list.find(x=>x.id===CK.sid),dots=Math.max(4,CK.pin.length);
   const key=k=>`<button type="button" data-act="ckk" data-id="${k}">${k==='del'?'⌫':k}</button>`;
@@ -586,7 +586,7 @@ function vAtt(){if(!isA())return `<p class="note">${L('เฉพาะผู้�
   <section><h2>${L('ตั้งค่าเวลางาน')}</h2><form class="form" id="fAttCfg" style="max-width:560px">
   <label class="fl">${L('ตัดรอบวัน (เด้งทุกคนออก)')}<select name="cutoff">${[0,1,2,3,4,5,6,7,8].map(x=>`<option value="${x}"${+c.cutoff===x?' selected':''}>${String(x).padStart(2,'0')}:00</option>`).join('')}</select></label>
   <label class="fl">${L('รัศมีร้าน')}<select name="radius">${[100,200,300,500,1000,2000].map(x=>`<option value="${x}"${+c.radius===x?' selected':''}>${x>=1000?x/1000+' '+L('กม.'):x+' '+L('ม.')}</option>`).join('')}</select></label>
-  <div class="fl">${L('ตำแหน่งร้าน')}<p class="sub" style="margin:0">${c.lat!=null?`📍 ${(+c.lat).toFixed(5)}, ${(+c.lng).toFixed(5)}`:L('ยังไม่ได้ตั้ง · ป้ายที่ร้าน / นอกร้านจะยังไม่ขึ้น')}</p><button type="button" data-act="atloc">📍 ${L('ใช้ตำแหน่งเครื่องนี้ (กดตอนอยู่ที่ร้าน)')}</button></div>
+  <div class="fl">${L('ตำแหน่งร้าน')}<p class="sub" style="margin:0">${c.lat!=null?`📍 ${(+c.lat).toFixed(5)}, ${(+c.lng).toFixed(5)} · <a href="https://www.google.com/maps?q=${+c.lat},${+c.lng}" target="_blank" rel="noopener" style="text-decoration:underline;color:inherit;font-weight:500">${L('เปิดดูในแผนที่')} ↗</a>`:L('ยังไม่ได้ตั้ง · ป้ายที่ร้าน / นอกร้านจะยังไม่ขึ้น')}</p><button type="button" data-act="atloc">📍 ${L('ใช้ตำแหน่งเครื่องนี้ (กดตอนอยู่ที่ร้าน)')}</button></div>
   <button class="pri" ${busy?'disabled':''}>${L('บันทึก')}</button></form></section>`;
   return h}
 function attCsv(){if(!AT.d)return;const R=atRange(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rs=AT.d.rows.filter(r=>r.day>=R.from&&r.day<=R.to).sort((a,b)=>a.inAt-b.inAt);
@@ -983,7 +983,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-10.11';let lastLoad=0;
+const APP_VERSION='2026-12-10.12';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
