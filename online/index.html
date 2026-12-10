@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#efe9df">
 <title>LAB STORE · ออนไลน์ (ทดลอง)</title>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
-<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pvz,.pvz *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+<style>html:has(.sheet-bg),html:has(.sheet-bg) body{overflow:hidden}.sheet{overscroll-behavior:contain}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pvz,.pvz *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#171812);--card:light-dark(#f8f4ed,#22241d);--ink:light-dark(#141412,#f1ece2);--on-ink:light-dark(#f3ede3,#141412);--mute:light-dark(#6f6a5e,#a39f91);--line:light-dark(#ddd4c5,#34362d);--ok:light-dark(#4f6b3a,#9ccc7c);--bad:light-dark(#a33a2a,#f08b77);--peach:light-dark(#eed8c6,#3a2c22);--sage:light-dark(#dfe2d3,#2b3025);--field:light-dark(#fff,#1d1f19);--disp:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif;--ui:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -1005,5 +1005,12 @@ if(!PAGE)gate();else{render();pull().catch(e=>{if(e.pin)gate();else{setSync('err
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>10*60e3)goHome();hidAt=0;if(SYNC.ready&&!UI.sheet)pull().catch(()=>setSync('err'))});
 </script>
 <script>(()=>{const f=()=>{const h=document.querySelector('header');if(h){let st=document.getElementById('hhs');if(!st){st=document.createElement('style');st.id='hhs';document.head.appendChild(st)}st.textContent=':root{--hh:'+(h.offsetHeight||0)+'px}'}};addEventListener('resize',f);let ro=null;const w=()=>{const h=document.querySelector('header');f();if(h&&h!==ro){ro=h;try{new ResizeObserver(f).observe(h)}catch(e){}}};setInterval(w,700);w()})()</script>
+<script>/* scroll only the front sheet: drags/wheel outside it scroll the sheet, page behind stays still */
+(function(){var y=null,el=null,mv=false;function sh(){var a=document.querySelectorAll('.sheet');return a.length?a[a.length-1]:null}
+document.addEventListener('touchstart',function(e){var s=sh();mv=false;if(!s||e.touches.length>1){el=null;return}y=e.touches[0].clientY;el=s.contains(e.target)?null:s},{passive:true});
+document.addEventListener('touchmove',function(e){var s=sh();if(!s)return;if(!el){if(!s.contains(e.target))e.preventDefault();return}var ny=e.touches[0].clientY;el.scrollTop+=y-ny;y=ny;mv=true;e.preventDefault()},{passive:false});
+document.addEventListener('click',function(e){if(mv){mv=false;var s=sh();if(s&&!s.contains(e.target)){e.stopPropagation();e.preventDefault()}}},true);
+document.addEventListener('wheel',function(e){var s=sh();if(!s||s.contains(e.target))return;s.scrollTop+=e.deltaY;e.preventDefault()},{passive:false})})();
+</script>
 </body>
 </html>
