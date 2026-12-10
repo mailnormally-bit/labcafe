@@ -69,6 +69,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom))}
 .pbar{position:sticky;top:var(--hh,0px);z-index:4;background:var(--bg);padding:10px 0 8px;margin-top:6px}.pbar .xp,.xbar .xp{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--on-ink,var(--bg));font:500 15px var(--ui);cursor:pointer}
 .xbar{position:sticky;top:-14px;margin:-14px -18px 8px;padding:14px 16px 10px;background:var(--bg);z-index:5;display:flex;align-items:center;border-bottom:1px solid var(--line)}.xbar .grab{position:absolute;left:50%;top:6px;width:40px;height:5px;border-radius:3px;background:var(--line);transform:translateX(-50%)}.xbar .xp{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--on-ink,var(--bg));font:500 15px var(--ui);cursor:pointer}
+.pvbox{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:56vh;background:#d9d1c3}.pvz{width:600px}.pvtxt{white-space:pre-wrap;font:14px/1.55 var(--ui);background:var(--card,rgba(255,255,255,.5));border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:56vh;overflow:auto;margin:0}
 .sheet h3{margin:4px 0 12px;font-size:18px;font-weight:500}
 .lab{font-size:12.5px;color:var(--mute);margin:14px 0 6px}
 .seg{display:flex;gap:6px}.seg button{flex:1}
@@ -359,6 +360,7 @@ function renderSheet(){
   const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}</div>`;
   $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
   if(top)document.querySelector('.sheet').scrollTop=top;
+  document.querySelectorAll('.pvbox').forEach(b=>{const z=b.querySelector('.pvz');if(z)z.style.zoom=Math.min(1,(b.clientWidth-2)/600)});
 }
 function sCart(){
   const c=S.cart,k=calc(c);
@@ -417,9 +419,14 @@ function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
   `;
+  const f=UI.sheet.f||'png',F={png:['รูปภาพ','แชร์รูปภาพ','ส่งในแชทได้ทุกแอป'],pdf:['PDF','แชร์ PDF','เหมาะกับส่งอีเมลหรือบริษัท'],text:['ข้อความ','คัดลอกข้อความ','คัดลอกแล้วไปวางในแชท']};
   return head+`<div class="lab" style="margin-top:0">${T[k][0]} · ส่งเป็นแบบไหน</div>
-  <div class="acts" style="margin-top:0"><button class="btn-dark" data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="png">รูปภาพ</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="pdf">PDF</button><button data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="text">ข้อความ</button></div>
-  <p class="sub">รูปภาพ: ส่งในแชทได้ทุกแอป · PDF: เหมาะกับส่งอีเมลหรือบริษัท · ข้อความ: คัดลอกไปวาง</p>`}
+  <div class="seg" style="margin-bottom:12px">${Object.entries(F).map(([key,[a]])=>`<button class="${f===key?'on':''}" data-a="wsFmt" data-v="${key}">${a}</button>`).join('')}</div>
+  <div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง</div>
+  ${f==='text'?`<pre class="pvtxt">${esc(wsTextK(w,l,k))}</pre>`:`<div class="pvbox"><div class="pvz">${wsDoc(w,l,k)}</div></div>`}
+  <button class="btn-dark btn-big" style="margin-top:14px" data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="${f}">${F[f][1]}</button>
+  <p class="sub" style="text-align:center;margin-top:8px">${F[f][2]}</p>`}
+function wsDoc(w,l,k){return k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`].join('\n');
   if(k==='policy')return polText(lang);
@@ -920,9 +927,10 @@ const A={
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status=o.rc?'paid':'unsent';delete o.refundAt;delete o.refundAmt;save();render()},
   shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
+  wsFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
   wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
     if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
-    busy('กำลังสร้างไฟล์…',async()=>{const html=k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
+    busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
   ot:e=>{UI.ot=e.dataset.v;render()},
   calToggle:()=>{UI.cal=!UI.cal;if(!UI.cal)UI.day=null;render()},calM:e=>{UI.calM=e.dataset.v;render()},calDay:e=>{UI.day=UI.day===e.dataset.v?null:e.dataset.v;render()},
   rf:e=>{UI.rf=e.dataset.v;render()},rw:e=>{UI.rw=e.dataset.v;render()},roundOpen:e=>{UI.sheet={t:'round',id:e.dataset.v};renderSheet()},
