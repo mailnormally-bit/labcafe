@@ -38,6 +38,8 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .otabs button{flex:none;border:0;border-radius:8px;padding:8px 16px;line-height:1.55;font-family:inherit;font-size:15px;color:var(--mute);background:none}
 .otabs button.on{background:var(--ink);color:var(--on-ink)}
 .hr2{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:14px;color:var(--mute)}
+@media(min-width:701px){.hr2{flex:0 1 318px}}
+@media(min-width:861px){.otabs{order:1;flex:0 1 auto;-webkit-mask-image:none;mask-image:none}.hr2{order:2;flex:0 1 318px}}
 .lk{border:0;background:none;min-height:0;padding:4px 0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-weight:400;border-radius:0}
 .lks{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:6px}
 .brand{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -165,7 +167,7 @@ let THEME=(()=>{try{return localStorage.getItem('labcafe.theme')||'auto'}catch(e
 function applyTheme(){for(const d of [document.documentElement,(()=>{try{return window.parent!==window?window.parent.document.documentElement:null}catch(e){return null}})()]){if(!d)continue;if(THEME==='auto')d.removeAttribute('data-theme');else d.dataset.theme=THEME}}
 applyTheme();
 function needH2C(){return window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='html2canvas.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('โหลดตัวสร้างรูปไม่ได้ ลองใหม่'));document.head.appendChild(sc)})}
-function toStore(){try{if(window.parent!==window&&window.parent.closeOnline){const m=document.getElementById('olMode');if(m){m.classList.remove('r');m.children[0].classList.add('on');m.children[1].classList.remove('on')}setTimeout(()=>window.parent.closeOnline(),200);return false}}catch(e){}return true}
+function toStore(){try{if(window.parent!==window&&window.parent.closeOnline){const m=document.getElementById('olMode');if(m){m.classList.remove('r');m.children[0].classList.add('on');m.children[1].classList.remove('on')}setTimeout(()=>window.parent.closeOnline(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:340);return false}}catch(e){}return true}
 window.modeReset=()=>{const m=document.getElementById('olMode');if(m){m.classList.add('r');m.children[0].classList.remove('on');m.children[1].classList.add('on')}};
 window.SYNC_READY=()=>SYNC.ready&&!UI.sheet;
 function outRows(){const out=[];S.orders.forEach(o=>{const h=H(o);if(SYNC.h['o:'+o.id]!==h)out.push({id:o.id,kind:'order',data:o,k:'o:'+o.id,h})});
