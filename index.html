@@ -226,6 +226,7 @@ section+section{margin-top:48px}
 .pbar+*{margin-top:54px!important}
 .xbar{margin-bottom:4px!important}.xbar .grab{top:2px!important}
 .pbar .xp,.xbar .xp{background:var(--exit)!important;color:#fff!important}
+.shtxt{white-space:pre-wrap;font:14px/1.55 var(--ui);background:var(--card,rgba(255,255,255,.5));border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:50vh;overflow:auto;margin:0}
 </style>
 </head>
 <body>
@@ -719,8 +720,12 @@ function vSheet0(){
   if(sheet.type==='share'){const g=guests().find(x=>x.id===sheet.guestId);if(!g){sheet=null;return ''}
     const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><h3>${L('แชร์บิล')} · ${esc(g.name)}</h3>
-    ${sheet.img?`<img class="shpv" src="${sheet.img}" alt="${L('ตัวอย่างบิล')}">`:`<p class="sub">${L('กำลังสร้างบิล…')}</p>`}
-    <div class="shg"><button data-act="shareimg" ${sheet.img?'':'disabled'}>${ic('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>')}${L('รูปภาพ')}</button><button data-act="sharepdf" ${sheet.img?'':'disabled'}>${ic('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 14h8M8 17h5"/>')}PDF</button><button data-act="sharetxt">${ic('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11"/>')}${L('คัดลอกข้อความ')}</button></div>
+    
+    <div class="sub" style="margin:2px 0 6px">${L('ส่งเป็นแบบไหน')}</div><div class="seg" style="margin-bottom:12px">${[['png',L('รูปภาพ')],['pdf','PDF'],['text',L('ข้อความ')]].map(([k,t])=>`<button type="button" class="${(sheet.f||'png')===k?'on':''}" data-act="sharef" data-id="${k}">${t}</button>`).join('')}</div>
+    <div class="sub" style="margin:0 0 6px">${(sheet.f||'png')==='text'?L('ตัวอย่างที่จะคัดลอก'):L('ตัวอย่างที่จะส่ง')}</div>
+    ${(sheet.f||'png')==='text'?`<pre class="shtxt">${esc(billText(g,S.orders.filter(o=>o.guestId===g.id)))}</pre>`:''}
+    ${(sheet.f||'png')!=='text'?(sheet.img?`<img class="shpv" src="${sheet.img}" alt="${L('ตัวอย่างบิล')}">`:`<p class="sub">${L('กำลังสร้างบิล…')}</p>`):''}
+    ${(()=>{const f=sheet.f||'png';const lab={png:L('แชร์รูปภาพ'),pdf:L('แชร์ PDF'),text:L('คัดลอกข้อความ')}[f];const act={png:'shareimg',pdf:'sharepdf',text:'sharetxt'}[f];return `<button type="button" class="pri" style="width:100%;min-height:52px;margin-top:12px" data-act="${act}" ${f!=='text'&&!sheet.img?'disabled':''}>${lab}</button>`})()}
     </div>`}
   if(sheet.type==='ship'){const m=sheet.id?S.menu.find(x=>x.id===sheet.id):null;if(sheet.id&&!m){sheet=null;return ''}
     return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><form class="form" id="fShipR" style="border:0;padding:0;background:none"><h3>${m?L('แก้ไขขนาดกล่อง'):L('เพิ่มขนาดกล่อง')}</h3>
@@ -865,6 +870,7 @@ document.addEventListener('click',e=>{
   else if(act==='sharebill'){const g=guests().find(x=>x.id===id);if(!g)return;sheet={type:'share',guestId:id,img:''};render();
     Promise.all([document.fonts?document.fonts.ready:0,OLDLAB_IMG.decode?OLDLAB_IMG.decode().catch(()=>0):0]).then(()=>{if(!sheet||sheet.type!=='share'||sheet.guestId!==id)return;const c=billCanvas(g,S.orders.filter(o=>o.guestId===id));sheet.img=c.toDataURL('image/png');sheet.pdf=jpegPdf(c);c.toBlob(b=>{if(sheet&&sheet.type==='share'){sheet.png=b;render()}},'image/png')})}
   else if(act==='shareimg'||act==='sharepdf'){const g=guests().find(x=>x.id===sheet.guestId),b=act==='shareimg'?sheet.png:sheet.pdf;if(!g||!b)return;shareBlob(b,fileName(g,act==='shareimg'?'png':'pdf')).then(r=>{if(r==='saved')toast(L('บันทึกไฟล์แล้ว'))})}
+  else if(act==='sharef'){sheet.f=id;render()}
   else if(act==='sharetxt'){const g=guests().find(x=>x.id===sheet.guestId);if(!g)return;copyText(billText(g,S.orders.filter(o=>o.guestId===g.id))).then(ok=>toast(ok?L('คัดลอกยอดแล้ว วางในแชทได้เลย'):L('คัดลอกไม่ได้'),!ok))}
   else if(act==='copybill'){const g=guests().find(x=>x.id===id);if(!g)return;copyText(billText(g,S.orders.filter(o=>o.guestId===id))).then(ok=>toast(ok?L('คัดลอกยอดแล้ว วางในแชทได้เลย'):L('คัดลอกไม่ได้'),!ok))}
   else if(act==='unpay')write(()=>api('patch',{table:'Orders',ids:[id],fields:{paid:false,method:'',paidAt:''}}),L('กลับเป็นค้างจ่ายแล้ว'));
@@ -992,7 +998,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-11.6';let lastLoad=0;
+const APP_VERSION='2026-12-11.7';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);

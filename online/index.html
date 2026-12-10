@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#efe9df">
 <title>LAB STORE · ออนไลน์ (ทดลอง)</title>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
-<style>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pvz,.pvz *{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#171812);--card:light-dark(#f8f4ed,#22241d);--ink:light-dark(#141412,#f1ece2);--on-ink:light-dark(#f3ede3,#141412);--mute:light-dark(#6f6a5e,#a39f91);--line:light-dark(#ddd4c5,#34362d);--ok:light-dark(#4f6b3a,#9ccc7c);--bad:light-dark(#a33a2a,#f08b77);--peach:light-dark(#eed8c6,#3a2c22);--sage:light-dark(#dfe2d3,#2b3025);--field:light-dark(#fff,#1d1f19);--disp:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif;--ui:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -350,16 +350,17 @@ function vCust(){const cv=UI.cv||'p';
 }
 
 /* ---------- sheets ---------- */
-const skey=s=>s.t+'|'+(s.id||s.rid||'')+'|'+(s.t==='ws'?(s.k||''):'')+(s.t==='unit'?s.uid:'');
+const skey=s=>s.t+'|'+(s.id||s.rid||'')+'|'+(s.t==='ws'?(s.k||''):'')+(s.t==='unit'?s.uid:'')+(s.t==='shr'?(s.kind||'')+(s.k||''):'');
 function sheetBack(){if(UI.stk&&UI.stk.length){UI.sheet={...UI.stk.pop()};UI._lk=skey(UI.sheet);UI._last={...UI.sheet};renderSheet()}else{UI.sheet=null;UI.stk=[];UI._lk=null;render()}}
 function renderSheet(){
   const s=UI.sheet;UI.stk=UI.stk||[];if(!s){UI.stk=[];UI._lk=null;UI._last=null;$('#layer').innerHTML='';return}
   {const k=skey(s);if(s.t==='ready')UI.stk=[];else if(UI._lk&&UI._lk!==k){const ix=UI.stk.findIndex(x=>skey(x)===k);if(ix>=0)UI.stk=UI.stk.slice(0,ix);else UI.stk.push(UI._last)}UI._lk=k;UI._last={...s}}
-  let h='';if(s.t==='cart')h=sCart();else if(s.t==='order')h=sOrder(S.orders.find(o=>o.id===s.id));else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();
+  let h='';if(s.t==='cart')h=sCart();else if(s.t==='order')h=sOrder(S.orders.find(o=>o.id===s.id));else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();else if(s.t==='shr')h=sShr();
   const prev=document.querySelector('.sheet'),top=prev&&prev.dataset.k===s.t+(s.id||'')?prev.scrollTop:0;
   const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}</div>`;
   $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
   if(top)document.querySelector('.sheet').scrollTop=top;
+  shrPrep();
   document.querySelectorAll('.pvbox').forEach(b=>{const z=b.querySelector('.pvz');if(z)z.style.zoom=Math.min(1,(b.clientWidth-2)/600)});
 }
 function sCart(){
@@ -419,13 +420,7 @@ function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
   `;
-  const f=UI.sheet.f||'png',F={png:['รูปภาพ','แชร์รูปภาพ','ส่งในแชทได้ทุกแอป'],pdf:['PDF','แชร์ PDF','เหมาะกับส่งอีเมลหรือบริษัท'],text:['ข้อความ','คัดลอกข้อความ','คัดลอกแล้วไปวางในแชท']};
-  return head+`<div class="lab" style="margin-top:0">${T[k][0]} · ส่งเป็นแบบไหน</div>
-  <div class="seg" style="margin-bottom:12px">${Object.entries(F).map(([key,[a]])=>`<button class="${f===key?'on':''}" data-a="wsFmt" data-v="${key}">${a}</button>`).join('')}</div>
-  <div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง</div>
-  ${f==='text'?`<pre class="pvtxt">${esc(wsTextK(w,l,k))}</pre>`:`<div class="pvbox"><div class="pvz">${wsDoc(w,l,k)}</div></div>`}
-  <button class="btn-dark btn-big" style="margin-top:14px" data-a="wsShare" data-v="${w.id}" data-k="${k}" data-f="${f}">${F[f][1]}</button>
-  <p class="sub" style="text-align:center;margin-top:8px">${F[f][2]}</p>`}
+  return head+`<div class="sub" style="margin:-4px 0 10px">${T[k][0]}</div>`+shrUI(UI.sheet,shrCfg(UI.sheet))}
 function wsDoc(w,l,k){return k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`].join('\n');
@@ -474,8 +469,7 @@ function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
   <div class="card" style="margin-top:12px"><div class="row sub"><span>${f0(f.opt==='stay'?w.price:w.price-w.own)} × ${f.qty}</span><span class="num">${f2(k.items)}</span></div>${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div>`:''}<div class="row"><span>ยอดในใบเสนอราคา</span><span class="num" style="font-size:20px;font-weight:500">${f2(k.total)}</span></div></div>
   <button class="btn-dark btn-big" data-a="quoteCreate">ออกใบเสนอราคา PDF</button>
   <p class="sub">ระบบเก็บไว้ในแท็บออเดอร์ หมวด "เสนอราคา" ลูกค้าตกลงแล้วกดเปลี่ยนเป็นออเดอร์ได้เลย ไม่ต้องกรอกใหม่</p>`}
-function sAll(){const l=UI.sheet.lang||'th';return `<div class="row"><h3>แชร์รอบที่เปิดทั้งหมด</h3><div class="seg" style="width:130px"><button class="${l==='th'?'on':''}" data-a="allLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="allLang" data-v="en">EN</button></div></div>
-  <button class="btn-dark btn-big" data-a="allImg">รูปตารางรอบทั้งหมด</button><button class="btn-big" style="margin-top:8px" data-a="allText">คัดลอกข้อความ</button><p class="sub">แสดงเฉพาะ "ใกล้เต็ม" / "เต็ม" ไม่บอกจำนวนที่ว่าง</p>`}
+function sAll(){const l=UI.sheet.lang||'th';return `<div class="row"><h3>แชร์รอบที่เปิดทั้งหมด</h3><div class="seg" style="width:130px"><button class="${l==='th'?'on':''}" data-a="allLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="allLang" data-v="en">EN</button></div></div><p class="sub" style="margin:-4px 0 10px">แสดงเฉพาะ "ใกล้เต็ม" / "เต็ม" ไม่บอกจำนวนที่ว่าง</p>`+shrUI(UI.sheet,shrCfg(UI.sheet))}
 const openRounds=()=>ROUNDS.filter(openR).sort((a,b)=>a.start<b.start?-1:1);
 const tagOf=(r,en)=>{const s=seats(r.id);return s.left<=0?(en?'Full':'เต็ม'):s.left<=3?(en?'Almost full':'ใกล้เต็ม'):''};
 function docAll(lang){const en=lang==='en',M=en?MEN:MTH,groups={};openRounds().forEach(r=>{const d=pd(r.start),k=d.getFullYear()*100+d.getMonth();(groups[k]=groups[k]||[]).push(r)});
@@ -529,7 +523,7 @@ function sRound(r){if(!r)return '';const w=WSM[r.ws],s=seats(r.id),st=rStat(r),u
       +grp('<span class="warn">ยังไม่มีห้อง</span>',none.reduce((a,o)=>a+pp(o),0)+' คน · แตะห้องด้านบนเพื่อใส่',none)
       +grp('พักด้านนอก',own.reduce((a,o)=>a+pp(o),0)+' คน',own)})()}
   <p class="sub">สถานะลงทะเบียนแก้ได้ในหน้าออเดอร์ (แตะชื่อลูกค้า)</p>
-  <button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="rEdit" data-v="${r.id}">${r.closed?'รอบนี้ปิดอยู่ · แก้ / เปิดอีกครั้ง':'แก้วันที่ / ปิดรอบ'}</button><button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="calAdd" data-v="${r.id}">เพิ่มลงปฏิทินในมือถือ</button><button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="staffImg" data-v="${r.id}">สรุปรายชื่อแขกสำหรับ staff (รูป)</button><button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="staffText" data-v="${r.id}">คัดลอกสรุปสำหรับ staff (ข้อความ)</button><div class="row" style="gap:8px"><button style="flex:1;padding:13px" data-a="roundShare" data-v="${r.id}">แชร์รอบนี้ให้ลูกค้า</button><button class="btn-dark" style="flex:1;padding:13px" data-a="roundBook" data-v="${r.id}">จองรอบนี้</button></div>`}
+  <button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="rEdit" data-v="${r.id}">${r.closed?'รอบนี้ปิดอยู่ · แก้ / เปิดอีกครั้ง':'แก้วันที่ / ปิดรอบ'}</button><button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="calAdd" data-v="${r.id}">เพิ่มลงปฏิทินในมือถือ</button><button class="btn-big" style="padding:12px;margin-bottom:8px" data-a="staffOpen" data-v="${r.id}">สรุปสำหรับ staff (รูป / ข้อความ)</button><div class="row" style="gap:8px"><button style="flex:1;padding:13px" data-a="roundShare" data-v="${r.id}">แชร์รอบนี้ให้ลูกค้า</button><button class="btn-dark" style="flex:1;padding:13px" data-a="roundBook" data-v="${r.id}">จองรอบนี้</button></div>`}
 
 function sMove(){const o=S.orders.find(x=>x.id===UI.sheet.id),it=o.items.find(i=>i.type==='ws'),need=it.qty;
   const rs=ROUNDS.filter(r=>openR(r)&&r.id!==it.round);const by=[...rs.filter(r=>r.ws===it.ws),...rs.filter(r=>r.ws!==it.ws)];
@@ -590,6 +584,7 @@ function sCust(){const c=custAll().find(x=>x.k===UI.sheet.id);if(!c)return '';co
   ${c.done.length?'<div class="lab">เคยมา</div>'+c.done.slice().sort((a,b)=>a.start<b.start?1:-1).map(e=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(wsShort(e.ws))}</span><span class="sub">${e.start?dd(e.start):''}</span></div>`).join(''):''}
   ${c.jobs.length?'<div class="lab">งานรับผลิต</div>'+c.jobs.map(o=>`<div class="card"><div class="row"><b style="font-weight:500">${esc(o.no)}</b><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></div><div class="sub">${esc(itemsLine(o))} · ${f0(calc(o).net)} บาท</div><div class="lks"><button class="lk" data-a="openOrder" data-v="${o.id}">เปิดงาน</button></div></div>`).join(''):''}
   <div class="lab">ยังไม่เคยมา</div><div class="sub">${WS.filter(w=>!has.has(w.id)).map(w=>esc(w.name)).join(' · ')||'มาครบทุกเรื่องแล้ว'}</div>`}
+function wscList(w,ex){return custAll().filter(c=>[...c.done,...c.next].some(e=>e.ws===w)&&(!ex||![...c.done,...c.next,...c.pend].some(e=>e.ws===ex)))}
 function sWsc(){const w=WSM[UI.sheet.id],ex=UI.sheet.ex||'';const L=custAll().filter(c=>[...c.done,...c.next].some(e=>e.ws===w.id)&&(!ex||![...c.done,...c.next,...c.pend].some(e=>e.ws===ex)));
   return `<div class="row"><h3>${esc(w.name)}</h3></div><div class="sub" style="margin-top:-8px">คนที่เคยมา / จองเรื่องนี้ ${L.length} คน</div>
   <div class="lab">เฉพาะคนที่ยังไม่เคยมาเรื่อง</div><select data-x="1" style="width:100%"><option value="">— ไม่กรอง —</option>${WS.filter(x=>x.id!==w.id).map(x=>`<option value="${x.id}" ${ex===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
@@ -783,6 +778,12 @@ function docWsPolicy(w,lang){const en=lang==='en',M='#6f6a5e',C='#ddd4c5',P=POL[
   <div><div style="font-family:var(--disp);font-size:14px;letter-spacing:.24em;color:${M}">WAANG PI · ${en?'BOOKING TERMS':'<span style="letter-spacing:0">เงื่อนไขการสมัคร</span>'}</div><div style="font-family:var(--disp);font-weight:500;font-size:42px;letter-spacing:.05em;line-height:1.15;margin-top:6px">FLEXIBLE BOOKING</div>${P.sub?`<div style="font-size:22px;margin-top:2px">${P.sub}</div>`:''}</div>
   ${P.sec.map(([h,n,rows,note])=>`<div style="border-top:1px solid ${C};padding-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px"><b style="font-weight:500;font-size:22px">${h}</b>${n?`<span style="font-size:15px;color:${M};text-align:right">${n}</span>`:''}</div>${rows.map(([a,b])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:17px;line-height:1.45;border-bottom:1px dashed ${C}"><span style="color:#3a3833">${a}</span><b style="font-weight:500;text-align:right;white-space:nowrap">${b}</b></div>`).join('')}${note?`<div style="font-size:15px;color:${M};margin-top:8px">* ${note}</div>`:''}</div>`).join('')}
   <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:18px"><span style="font-size:17px">${en?'Questions? Message us in this chat':'มีคำถาม ทักแชทนี้ได้เลย'}</span><img src="${LOGO}" style="height:17px;opacity:.85"></div></div>`}
+function docWsRounds(w,lang){const en=lang==='en',rs=futureRounds(w.id);
+  return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;gap:20px;align-items:center"><div style="width:120px;height:120px;flex:none;border-radius:14px;background:url(img/${w.id}.jpg) center/cover no-repeat"></div><div><div style="font-family:var(--disp);font-size:12px;letter-spacing:.22em;color:#6f6a5e">WAANG PI · ${en?'OPEN ROUNDS':'<span style="letter-spacing:0">รอบที่เปิด</span>'}</div><div style="font-family:var(--disp);font-weight:500;font-size:32px;letter-spacing:.05em;line-height:1.15;text-transform:uppercase;margin-top:4px">${esc(w.name)}</div><div style="font-size:14px;color:#6f6a5e;margin-top:4px">${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:10px">${rs.length?rs.map(r=>{const s=seats(r.id),a=pd(r.start);return `<div style="border:1px solid #ddd4c5;border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;background:#fff"><div><div style="font-family:var(--disp);font-size:24px">${frange(r,'en',true).toUpperCase()}</div><div style="font-size:13px;color:#6f6a5e">${en?'Starts':'เริ่ม'} ${en?DEN[a.getDay()]:'วัน'+DTH[a.getDay()]}</div></div><span style="font-size:15px;color:${s.left<=3?'#a33a2a':'#4f6b3a'}">${s.left<=0?(en?'Full':'เต็ม'):s.left<=3?(en?'Almost full':'ใกล้เต็ม'):''}</span></div>`}).join(''):`<div style="color:#6f6a5e">${en?'No open rounds yet':'ยังไม่มีรอบที่เปิด'}</div>`}</div>
+  <div style="font-size:13px;color:#6f6a5e">${en?`${MINP}–${CAP} people per round`:`รอบละ ${MINP}–${CAP} คน`} · ${en?'stay with us / own lodging':'พักกับเรา / หาที่พักเอง'}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ddd4c5;padding-top:16px"><span style="font-size:15px">${en?'Message us in this chat to apply':'สนใจรอบไหน ทักแชทนี้ได้เลย'}</span><img src="${LOGO}" style="height:16px;opacity:.85"></div></div>`}
 function docWsSched(w,lang){const en=lang==='en',L=en?w.en:w.th;
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:18px">
   <div><div style="font-family:var(--disp);font-size:12px;letter-spacing:.22em;color:#6f6a5e">WAANG PI · ${en?'SCHEDULE':'<span style="letter-spacing:0">ตารางกิจกรรม</span>'}</div><div style="font-family:var(--disp);font-weight:500;font-size:34px;letter-spacing:.05em;text-transform:uppercase;margin-top:4px">${esc(w.name)}</div><div style="font-size:14px;color:#6f6a5e">${en?durEn(w):durTh(w)} · ${esc(L.incl)}</div></div>
@@ -823,6 +824,32 @@ async function docFiles(o,k,fmt){
   if(k==='qt'&&!o.qt){o.qt=nextNo('QT');save()} if(k==='inv'&&!o.inv){o.inv=nextNo('INV');save()}
   return [await makeFile(docA4(o,k),docName(o,k),fmt,true)];
 }
+let GENQ=Promise.resolve();const gen=fn=>{const p=GENQ.then(fn,fn);GENQ=p.catch(()=>{});return p};
+const FMT={png:['รูปภาพ','แชร์รูปภาพ','ส่งในแชทได้ทุกแอป'],pdf:['PDF','แชร์ PDF','เหมาะกับส่งอีเมลหรือบริษัท'],text:['ข้อความ','คัดลอกข้อความ','คัดลอกแล้วไปวางในแชท'],mix:['ไฟล์','แชร์','']};
+const A4K=['qt','inv','rc'];
+function shrCfg(st){if(!st)return null;const l=st.lang||'th';
+  if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
+  if(st.t==='all')return{fmts:['png','text'],html:()=>[{h:docAll(l),name:'รอบที่เปิด Waang pi'+(l==='en'?' EN':'')}],text:()=>allText(l)};
+  if(st.t!=='shr')return null;
+  if(st.kind==='staff'){const r=RM[st.id];if(!r)return null;return{fmts:['png','text'],html:()=>[{h:docStaff(r),name:'Staff '+WSM[r.ws].name+' '+r.start}],text:()=>staffText(r)}}
+  if(st.kind==='wsc'){const L=wscList(st.id,st.ex||'');return{fmts:['text'],text:()=>L.map(c=>c.label+(c.phone?' · '+c.phone:'')).join('\n'),textBtn:'คัดลอก '+L.length+' รายชื่อ'}}
+  const o=S.orders.find(x=>x.id===st.id);if(!o)return null;
+  const tks=()=>o.items.filter(i=>i.type==='ws').map((i,ix,arr)=>({h:docTicket(o,i),name:docName(o,'tk')+(arr.length>1?' '+(ix+1):'')}));
+  if(st.kind==='final')return{fmts:['mix'],html:()=>{PAYIX=null;return [...(hasWs(o)?tks().map(d=>({...d,fmt:'png'})):[]),{h:docA4(o,'rc'),name:docName(o,'rc'),fmt:'pdf',a4:true}]}};
+  const k=st.k,a4=A4K.includes(k);
+  return{fmts:a4?['pdf','png']:['png','pdf'],html:()=>{PAYIX=st.p!=null?+st.p:null;return k==='tk'?tks():[{h:k==='sum'?docSummary(o):docA4(o,k),name:docName(o,k),a4}]},after:k==='sum'?()=>{if(o.status==='unsent'){o.status='sent';save()}}:null}}
+const shrF=(st,c)=>st.f&&c.fmts.includes(st.f)?st.f:c.fmts[0];
+const shrKey=(st,f)=>[st.t,st.kind||'',st.id||'',st.k||'',st.p??'',st.ex||'',st.lang||'th',f].join('|');
+function shrUI(st,c){const f=shrF(st,c);
+  const seg=c.fmts.length>1?`<div class="lab" style="margin-top:0">ส่งเป็นแบบไหน</div><div class="seg" style="margin-bottom:12px">${c.fmts.map(k=>`<button class="${f===k?'on':''}" data-a="shrFmt" data-v="${k}">${FMT[k][0]}</button>`).join('')}</div>`:'';
+  if(f==='text')return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะคัดลอก</div><pre class="pvtxt">${esc(c.text())}</pre><button class="btn-dark btn-big" style="margin-top:14px" data-a="shrGo">${c.textBtn||FMT.text[1]}</button><p class="sub" style="text-align:center;margin-top:8px">${FMT.text[2]}</p>`;
+  const L=c.html(),ready=st.files&&st.fk===shrKey(st,f);
+  return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง${L.length>1?' · '+L.length+' ไฟล์':''}</div>${L.map((d,ix)=>`${L.length>1?`<div class="sub" style="margin:${ix?14:0}px 0 6px">${ix+1}. ${esc(d.name)} · ${(d.fmt||f)==='pdf'?'PDF':'รูปภาพ'}</div>`:''}<div class="pvbox"><div class="pvz">${d.h}</div></div>`).join('')}
+  <button class="btn-dark btn-big" style="margin-top:14px" data-a="shrGo" ${ready?'':'disabled'}>${ready?(L.length>1?'แชร์ทั้ง '+L.length+' ไฟล์':FMT[f][1]):'กำลังเตรียมไฟล์…'}</button>
+  ${FMT[f][2]?`<p class="sub" style="text-align:center;margin-top:8px">${FMT[f][2]}</p>`:''}${c.after?`<button class="btn-big" style="margin-top:4px;padding:11px" data-a="shrSent">ส่งเองแล้ว (บันทึกว่าส่งสรุปแล้ว)</button>`:''}`}
+function shrPrep(){const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);if(f==='text')return;const key=shrKey(st,f);if(st.fk===key)return;st.fk=key;st.files=null;
+  gen(async()=>{const fs=[];for(const d of c.html())fs.push(await makeFile(d.h,d.name,d.fmt||f,d.a4));return fs}).then(fs=>{if(UI.sheet===st&&st.fk===key){st.files=fs;renderSheet()}}).catch(e=>{toast('สร้างไฟล์ไม่สำเร็จ: '+(e.message||e))})}
+function sShr(){const st=UI.sheet,c=shrCfg(st);if(!c)return '<p class="sub">ไม่พบข้อมูล</p>';return `<div class="row"><h3>${esc(st.title||'แชร์')}</h3></div>`+shrUI(st,c)}
 async function prepare(title,files,after){const png=files.find(f=>f.type==='image/png');UI.sheet={t:'ready',title,files,after,prev:png?URL.createObjectURL(png):''};renderSheet()}
 async function busy(msg,fn){const b=document.createElement('div');b.className='busy';b.textContent=msg;document.body.appendChild(b);try{return await fn()}catch(e){console.error(e);toast('เกิดข้อผิดพลาด: '+(e.message||e))}finally{b.remove()}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -853,7 +880,7 @@ const A={
     let o;if(f._oid){o=S.orders.find(x=>x.id===f._oid);Object.assign(o,data);if(o.pays&&o.pays.length)o.status=dueNow(o)>0.004?'dep':'paid'}
     else{o={id:'o'+Date.now().toString(36),no:nextNo('JB'),date:today(),...data,status:m==='quote'?'quote':'unsent',pays:[]};S.orders.push(o)}
     save();UI.tab='orders';UI.ot='job';UI.filter=o.status==='quote'?'quote':['paid'].includes(o.status)?'paid':'wait';
-    if(m==='quote')return busy('กำลังสร้างใบเสนอราคา…',async()=>{render();await prepare('ใบเสนอราคา '+(o.qt||''),await docFiles(o,'qt','pdf'));UI.sheet.title='ใบเสนอราคา '+o.qt;renderSheet()});
+    if(m==='quote'){if(!o.qt){o.qt=nextNo('QT');save()}render();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'qt',title:'ใบเสนอราคา '+o.qt};UI.stk=[];UI._lk=null;return renderSheet()}
     UI.sheet={t:'order',id:o.id};render();toast(f._oid?'บันทึกแล้ว':'สร้างงาน '+o.no+' แล้ว')},
 
   theme:()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('labcafe.theme',THEME)}catch(e){}applyTheme();render();toast('โหมดสี: '+{auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[THEME])},
@@ -862,7 +889,7 @@ const A={
   cv:e=>{UI.cv=e.dataset.v;render()},cf:e=>{UI.cf=e.dataset.v;render()},
   custOpen:e=>{UI.sheet={t:'cust',id:e.dataset.v};renderSheet()},
   wscOpen:e=>{UI.sheet={t:'wsc',id:e.dataset.v,ex:''};renderSheet()},
-  wscCopy:async()=>{const w=UI.sheet.id,ex=UI.sheet.ex;const L=custAll().filter(c=>[...c.done,...c.next].some(e=>e.ws===w)&&(!ex||![...c.done,...c.next,...c.pend].some(e=>e.ws===ex)));const ok=await copyText(L.map(c=>c.label+(c.phone?' · '+c.phone:'')).join('\n'));toast(ok?'คัดลอก '+L.length+' รายชื่อแล้ว':'คัดลอกไม่สำเร็จ')},
+  wscCopy:()=>{UI.sheet={t:'shr',kind:'wsc',id:UI.sheet.id,ex:UI.sheet.ex||'',title:'คัดลอกรายชื่อ · '+WSM[UI.sheet.id].name};renderSheet()},
   copyTxt:async e=>{const ok=await copyText(e.dataset.v);toast(ok?'คัดลอกแล้ว':'คัดลอกไม่สำเร็จ')},
   custBook:e=>{const c=custAll().find(x=>x.k===e.dataset.v);UI.prefill={name:c.label,phone:c.phone||'',channel:c.channel||'LINE'};UI.sheet=null;UI.tab='shop';UI.cat='ws';UI.ws=null;render();scrollTo(0,0);toast('เลือก workshop แล้วกด "จองรอบ" · ชื่อกับเบอร์ใส่ให้แล้ว')},
   unitPick:e=>{UI.sheet={t:'unit',rid:e.dataset.r,uid:e.dataset.u};renderSheet()},
@@ -908,10 +935,10 @@ const A={
     S.orders.push(o);S.cart=blankCart();save();UI.tab='orders';UI.filter='wait';UI.sheet={t:'order',id:o.id};render();toast('สร้างออเดอร์ '+o.no+' แล้ว')},
   openOrder:e=>{UI.sheet={t:'order',id:e.dataset.v};renderSheet()},
   olang:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.lang=e.dataset.l;save();renderSheet()},
-  shareSummary:e=>busy('กำลังสร้างรูปสรุปออเดอร์…',async()=>{const o=S.orders.find(x=>x.id===e.dataset.v);await prepare('สรุปออเดอร์ '+o.no,await docFiles(o,'sum','png'),()=>{if(o.status==='unsent'){o.status='sent';save()}})}),
+  shareSummary:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};renderSheet()},
   markPaid:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(o.wht&&o.feeRate!=='legacy'){UI.sheet={t:'pay',id:o.id};renderSheet();return}if(isJob(o)){const amt=dueNow(o),first=!(o.pays||[]).length,k=first&&+o.dep?'dep':first?'full':'bal';if(!confirm('ยืนยันว่าได้รับเงินโอน'+(k==='dep'?'มัดจำ':k==='bal'?'ยอดที่เหลือ':'')+' '+f2(amt)+' บาท แล้ว?'))return;o.pays=[...(o.pays||[]),{gross:amt,amt,wht:0,date:today(),rc:nextNo('RC'),k}];o.paidAt=today();o.rc=o.pays[o.pays.length-1].rc;o.status=dueNow(o)>0.004?'dep':'paid';if(!o.stage)o.stage='make';save();UI.sheet={t:'order',id:o.id};render();toast('รับโอนแล้ว · ใบเสร็จ '+o.rc);return}if(!confirm('ยืนยันว่าได้รับเงินโอน '+f2(calc(o).net)+' บาท แล้ว?'))return;o.status='paid';o.paidAt=today();if(!o.rc)o.rc=nextNo('RC');save();UI.sheet={t:'order',id:o.id};render();toast('รับโอนแล้ว · ออกใบเสร็จ '+o.rc)},
-  shareFinal:e=>busy('กำลังสร้างใบยืนยันและใบเสร็จ…',async()=>{const o=S.orders.find(x=>x.id===e.dataset.v);const f=[...(hasWs(o)?await docFiles(o,'tk','png'):[]),...await docFiles(o,'rc','pdf')];await prepare((hasWs(o)?'ใบยืนยัน + ':'')+'ใบเสร็จ '+o.no,f)}),
-  doc:e=>busy('กำลังสร้างเอกสาร…',async()=>{const o=S.orders.find(x=>x.id===e.dataset.v);const k=e.dataset.k;PAYIX=e.dataset.p!=null?+e.dataset.p:null;await prepare('เอกสาร '+o.no,await docFiles(o,k,e.dataset.f),()=>{if(k==='sum'&&o.status==='unsent'){o.status='sent';save()}})}),
+  shareFinal:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);UI.sheet={t:'shr',kind:'final',id:o.id,title:(hasWs(o)?'ใบยืนยัน + ':'')+'ใบเสร็จ '+o.no};renderSheet()},
+  doc:e=>{const o=S.orders.find(x=>x.id===e.dataset.v),k=e.dataset.k;if(k==='qt'&&!o.qt){o.qt=nextNo('QT');save()}if(k==='inv'&&!o.inv){o.inv=nextNo('INV');save()}UI.sheet={t:'shr',kind:'doc',id:o.id,k,p:e.dataset.p!=null?e.dataset.p:null,f:e.dataset.f,title:docName(o,k)+' '+o.no};renderSheet()},
   w50:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.w50=e.checked;save()},
   unpay:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ยกเลิกการรับโอน'+(isJob(o)?'ครั้งล่าสุด':'')+'? (เลขใบเสร็จเดิมจะเก็บไว้)'))return;if(isJob(o)&&(o.pays||[]).length){o.pays=o.pays.slice(0,-1);o.status=o.pays.length?'dep':'sent';save();render();return}o.status='sent';delete o.whtTaken;save();render()},
   cancel:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ยกเลิกออเดอร์ '+o.no+'?'+(hasWs(o)?' ที่นั่งและที่พักจะคืนเข้ารอบ':isJob(o)?' งานผลิตนี้จะย้ายไปหมวดยกเลิก':' ออเดอร์จะย้ายไปหมวดยกเลิก')))return;if(o.status==='paid'||o.status==='postpone'||o.status==='dep'){o.status=confirm('ลูกค้าจ่ายเงินแล้ว ต้องคืนเงินไหม?\nOK = รอคืนเงิน · Cancel = ไม่ต้องคืน')?'refund':'cancel'}else o.status='cancel';save();UI.sheet=null;render();toast(ST[o.status][0])},
@@ -927,7 +954,11 @@ const A={
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status=o.rc?'paid':'unsent';delete o.refundAt;delete o.refundAmt;save();render()},
   shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
-  wsFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
+  shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
+  shrGo:async()=>{const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);
+    if(f==='text'){const ok=await copyText(c.text());return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
+    if(!st.files)return;const x=await shareFiles(st.files);if(x!=='cancel'&&c.after)c.after();if(x==='saved')toast('บันทึกไฟล์แล้ว');sheetBack()},
+  shrSent:()=>{const c=shrCfg(UI.sheet);if(c&&c.after)c.after();toast('บันทึกสถานะว่าส่งสรุปแล้ว');sheetBack()},
   wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
     if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
     busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
@@ -937,6 +968,7 @@ const A={
   roundBook:e=>{const r=RM[e.dataset.v];UI.ws=r.ws;UI.f=blankForm(WSM[r.ws]);UI.f.round=r.id;UI.sheet={t:'book'};UI.tab='shop';render()},
   roundShare:e=>{const r=RM[e.dataset.v];UI.ws=UI.ws||null;UI.sheet={t:'ws',id:r.ws,lang:'th',k:'rounds'};renderSheet()},
   calAdd:e=>{openIcs(icsFile([RM[e.dataset.v]]))},calAll:()=>{openIcs(icsFile(ROUNDS.filter(openR)))},
+  staffOpen:e=>{UI.sheet={t:'shr',kind:'staff',id:e.dataset.v,title:'สรุปสำหรับ staff · '+WSM[RM[e.dataset.v].ws].name};renderSheet()},
   staffImg:e=>{const r=RM[e.dataset.v];busy('กำลังสร้างรูป…',async()=>prepare('สรุปสำหรับ staff',[await makeFile(docStaff(r),'Staff '+WSM[r.ws].name+' '+r.start,'png')]))},
   staffText:async e=>{const ok=await copyText(staffText(RM[e.dataset.v]));toast(ok?'คัดลอกแล้ว วางในกลุ่ม staff ได้เลย':'คัดลอกไม่สำเร็จ')},
   regDone:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(o.reg&&!confirm('เปลี่ยน '+dispName(o)+' กลับเป็น "ยังไม่ลงทะเบียน"?\n(ชื่อไม่หายไปไหน แค่เปลี่ยนสถานะ)')){renderSheet();return}o.reg=!o.reg;save();renderSheet();toast(o.reg?'ลงทะเบียนครบแล้ว':'เปลี่ยนเป็นยังไม่ลงทะเบียน')},
@@ -957,10 +989,10 @@ const A={
   bookCart:()=>{const f=UI.f,w=WSM[f.ws];if(!f.round)return toast('เลือกรอบก่อน');addToCart({type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round});const it=S.cart.items.find(i=>i.type==='ws'&&i.ws===w.id&&i.opt===f.opt);it.qty+=f.qty-1;it.round=f.round;if(f.name&&!S.cart.name){S.cart.name=f.name;S.cart.channel=f.channel;S.cart.handle=f.handle}save();UI.sheet=null;render()},
   bookCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.name.trim())return toast('ใส่ชื่อคนจองก่อน');if(!f.round)return toast('เลือกรอบก่อน');const s=seats(f.round);if(f.qty>s.left)return toast('ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')');if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty+(f.follow||0))return toast('ที่พักที่เลือกพักได้ไม่พอ');if(f.wht&&!f.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,follow:f.follow||0,fprice:(f.opt==='stay'?w.price:w.price-w.own)/2,lodge:f.opt==='stay'?[...f.lodge]:null}],ship:0,disc:+f.disc||0,wht:f.wht,feeRate:FEE,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
-    S.orders.push(o);save();busy('กำลังสร้างรูปสรุปออเดอร์…',async()=>{await prepare('สรุปออเดอร์ '+o.no,await docFiles(o,'sum','png'),()=>{if(o.status==='unsent'){o.status='sent';save()}})})},
+    S.orders.push(o);save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};UI.stk=[];UI._lk=null;renderSheet()},
   quoteCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.co.name.trim())return toast('ใส่ชื่อบริษัทหรือลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:(f.name.trim()||f.co.name.trim()),channel:f.channel,handle:'',phone:(f.phone||'').trim(),guests:'',items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty}],ship:0,disc:0,wht:f.wht,feeRate:FEE,co:{...f.co,name:f.co.name.trim()},lang:f.lang,status:'quote'};
-    S.orders.push(o);save();busy('กำลังสร้างใบเสนอราคา…',async()=>{await prepare('ใบเสนอราคา '+(o.qt||''),await docFiles(o,'qt','pdf'));UI.sheet.title='ใบเสนอราคา '+o.qt;renderSheet()})},
+    S.orders.push(o);o.qt=nextNo('QT');save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'qt',title:'ใบเสนอราคา '+o.qt};UI.stk=[];UI._lk=null;renderSheet()},
   accept:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);for(const i of o.items){if(i.type==='ws'){if(!i.round)return toast('ออเดอร์นี้ยังไม่ได้เลือกรอบ');if(seats(i.round).left<i.qty)return toast('รอบนี้ที่ไม่พอแล้ว')}}o.status='unsent';save();UI.filter='wait';render();toast('เปลี่ยนเป็นออเดอร์แล้ว')},
 };
 document.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e)return;if(e.tagName==='INPUT'&&e.type==='checkbox'&&!['w50','regDone'].includes(e.dataset.a))return;const f=A[e.dataset.a];if(f)f(e,ev)});
