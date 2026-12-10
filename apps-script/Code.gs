@@ -12,9 +12,12 @@ const TABLES = {
   Brands: ['id', 'name', 'gp', 'note', 'sort'],
   Orders: ['id', 'roundId', 'guestId', 'guestName', 'itemId', 'itemName', 'cat', 'price', 'qty', 'total', 'note', 'paid', 'method', 'paidAt', 'createdAt', 'prep', 'doneAt', 'brand', 'opt'],
   // ระบบออนไลน์ (admin เพจ): 1 แถว = ออเดอร์ / รอบ / เลขเอกสาร เก็บเป็น JSON
-  Online: ['id', 'kind', 'data', 'updatedAt']
+  Online: ['id', 'kind', 'data', 'updatedAt'],
+  // เวลางาน staff: PIN รายคน + บันทึกเข้า–ออกงาน
+  Staff: ['id', 'name', 'pin', 'active', 'sort'],
+  Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note']
 };
-const DATE_COLS = ['createdAt', 'paidAt', 'doneAt'];
+const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -97,10 +100,76 @@ function run_(p) {
     else if (pin && pin === String(s.pin || '')) role = hasAdmin ? 'staff' : 'admin';
     if (!role) return { error: 'pin' };
     const A = role === 'admin', NO = { error: 'forbidden' };
+    if (p.action === 'staffList' || p.action === 'staffIn') return staffGate_(p, s);
+    // เมื่อมีรายชื่อ staff แล้ว staff ต้อง "เข้างาน" ด้วย PIN ของตัวเองก่อนใช้แอป
+    const crew = staffOn_(), attOn = crew.length > 0, ac = attCfg_(s);
+    let me = null;
+    if (!A && attOn) {
+      me = meOf_(String(p.stok || ''), ac);
+      if (!me) return { error: 'clock' };
+    }
     switch (p.action) {
+      case 'staffOut':
+        if (!me) return { error: 'clock' };
+        return locked_(function () {
+          const g = geo_(p, ac), f = { outAt: Date.now(), outLat: g.lat, outLng: g.lng, outDist: g.dist, tok: '' };
+          patch_('Attendance', [me.id], f);
+          return { ok: true, row: pub_(Object.assign({}, me, f)), radius: ac.radius };
+        });
+      case 'attList': {
+        if (!A) return NO;
+        locked_(function () { closeStale_(ac); });
+        const from = String(p.from || ''), to = String(p.to || '');
+        return {
+          rows: read_('Attendance').map(pub_).filter(function (r) { return r.day >= from && r.day <= to; }),
+          staff: read_('Staff').map(function (x) { return { id: x.id, name: x.name, active: yes_(x.active), sort: x.sort }; }),
+          cfg: ac, today: bizDay_(Date.now(), ac)
+        };
+      }
+      case 'attEdit': {
+        if (!A) return NO;
+        const f = { flag: 'edited', note: String(p.note || '').slice(0, 120) };
+        if (p.inAt) f.inAt = Number(p.inAt);
+        f.outAt = p.outAt ? Number(p.outAt) : '';
+        if (f.outAt) f.tok = '';
+        return locked_(function () { patch_('Attendance', [p.id], f); return { ok: true }; });
+      }
+      case 'attDel':
+        if (!A) return NO;
+        return locked_(function () { remove_('Attendance', p.id); return { ok: true }; });
+      case 'staffSave': {
+        if (!A) return NO;
+        const x = p.staff || {}, name = String(x.name || '').trim().slice(0, 40), pin = String(x.pin || '').trim();
+        if (!name) return { error: 'ใส่ชื่อ staff' };
+        if (pin && !/^\d{4,6}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4–6 หลัก' };
+        return locked_(function () {
+          const sh = sheet_('Staff');
+          sh.getRange('C:C').setNumberFormat('@');
+          const old = x.id ? read_('Staff').filter(function (y) { return y.id === x.id; })[0] : null;
+          if (!old && !pin) return { error: 'ตั้ง PIN ให้ staff ใหม่ด้วย' };
+          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now() };
+          upsert_('Staff', row);
+          if (!row.active) {   // ปิดใช้งาน = เด้งออกทุกเครื่อง
+            const ids = read_('Attendance').filter(function (r) { return r.staffId === row.id && r.tok; }).map(function (r) { return r.id; });
+            if (ids.length) patch_('Attendance', ids, { tok: '' });
+          }
+          return { ok: true };
+        });
+      }
+      case 'attSet': {
+        if (!A) return NO;
+        return locked_(function () {
+          if (p.cutoff !== undefined) setSetting_('attCutoff', Math.min(12, Math.max(0, Math.round(Number(p.cutoff) || 0))));
+          if (p.radius !== undefined) setSetting_('attRadius', Math.max(50, Math.round(Number(p.radius) || 200)));
+          if (p.lat !== undefined) { setSetting_('shopLat', p.lat === '' ? '' : Number(p.lat)); setSetting_('shopLng', p.lng === '' ? '' : Number(p.lng)); }
+          return { ok: true };
+        });
+      }
       case 'load':
         ensureShopRound_();
         return {
+          attOn: attOn,
+          me: me ? { name: me.name, inAt: me.inAt, inDist: me.inDist, radius: ac.radius } : null,
           role: role,
           hasAdminPin: hasAdmin,
           shopName: s.shopName || 'Lab Café',
@@ -185,6 +254,59 @@ function run_(p) {
   } catch (err) {
     return { error: String(err && err.message || err) };
   }
+}
+
+// ---------- เวลางาน staff ----------
+function yes_(v) { return v === true || v === 1 || /^(true|1|yes)$/i.test(String(v)); }
+function staffOn_() { return read_('Staff').filter(function (x) { return x.name && yes_(x.active); }); }
+function attCfg_(s) {
+  const c = s.attCutoff === undefined || s.attCutoff === '' ? 5 : Number(s.attCutoff);
+  return { cutoff: Math.min(12, Math.max(0, c || 0)), radius: Number(s.attRadius) || 200,
+    lat: s.shopLat ? Number(s.shopLat) : null, lng: s.shopLng ? Number(s.shopLng) : null };
+}
+// วันทำงาน: ก่อนเวลาตัดรอบ (เช่น ตี 5) นับเป็นวันก่อนหน้า
+function bizDay_(t, c) { return Utilities.formatDate(new Date(t - c.cutoff * 3600e3), 'Asia/Bangkok', 'yyyy-MM-dd'); }
+function dayStr_(v) { return v instanceof Date ? Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd') : typeof v === 'number' ? Utilities.formatDate(new Date(v), 'Asia/Bangkok', 'yyyy-MM-dd') : String(v || ''); }
+function pub_(r) { const o = Object.assign({}, r); delete o.tok; o.day = dayStr_(o.day); return o; }
+function geo_(p, c) {
+  const lat = Number(p.lat), lng = Number(p.lng);
+  if (!p.lat || !p.lng || isNaN(lat) || isNaN(lng)) return { lat: '', lng: '', dist: '' };
+  if (c.lat == null || c.lng == null) return { lat: lat, lng: lng, dist: '' };
+  const R = 6371000, r = Math.PI / 180, dLa = (lat - c.lat) * r, dLo = (lng - c.lng) * r;
+  const a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(c.lat * r) * Math.cos(lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return { lat: lat, lng: lng, dist: Math.round(2 * R * Math.asin(Math.sqrt(a))) };
+}
+function meOf_(tok, c) {
+  if (!tok) return null;
+  const day = bizDay_(Date.now(), c);
+  return read_('Attendance').filter(function (r) { return r.tok === tok && !r.outAt && dayStr_(r.day) === day; })[0] || null;
+}
+// ลืมออกงาน: ข้ามเวลาตัดรอบแล้ว = ปิดให้และติดป้าย
+function closeStale_(c) {
+  const day = bizDay_(Date.now(), c);
+  const ids = read_('Attendance').filter(function (r) { return !r.outAt && dayStr_(r.day) !== day && r.flag !== 'forgot'; }).map(function (r) { return r.id; });
+  if (ids.length) patch_('Attendance', ids, { flag: 'forgot', tok: '' });
+}
+function staffGate_(p, s) {
+  const crew = staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); });
+  if (p.action === 'staffList') return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }) };
+  const x = crew.filter(function (y) { return y.id === p.sid; })[0];
+  if (!x) return { error: 'ไม่พบชื่อ staff นี้' };
+  if (String(x.pin) !== String(p.spin || '')) return { error: 'PIN ไม่ถูกต้อง' };
+  const c = attCfg_(s);
+  return locked_(function () {
+    closeStale_(c);
+    const sh = sheet_('Attendance');
+    sh.getRange('D:D').setNumberFormat('@');
+    const day = bizDay_(Date.now(), c);
+    const open = read_('Attendance').filter(function (r) { return r.staffId === x.id && !r.outAt && dayStr_(r.day) === day && r.tok; })[0];
+    if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius } };
+    const g = geo_(p, c), now = Date.now();
+    const row = { id: 'a' + now + Math.floor(Math.random() * 1000), staffId: x.id, name: x.name, day: day, inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist,
+      outAt: '', outLat: '', outLng: '', outDist: '', flag: '', tok: Utilities.getUuid(), note: '' };
+    upsert_('Attendance', row);
+    return { tok: row.tok, me: { name: row.name, inAt: now, inDist: g.dist, radius: c.radius } };
+  });
 }
 
 // รอบ "หน้าร้าน · ออนไลน์" มีเสมอ 1 รอบ (สร้างให้อัตโนมัติครั้งแรก)

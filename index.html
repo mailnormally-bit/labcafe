@@ -198,6 +198,21 @@ section+section{margin-top:48px}
 .rpick{display:flex;flex-direction:column;gap:6px;margin-top:6px}.rpick button{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;padding:10px 12px;cursor:pointer}.rpick button.on{border-color:var(--olive);border-width:1.5px}.rpick .nm{flex:1 1 auto;min-width:0}.rpick .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.rpick .ct{font-size:13px;color:var(--mute);white-space:nowrap}.rpick .more{font-size:13px;color:var(--mute);padding:4px 2px}.rpick .tg{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--fill);color:var(--ink);white-space:nowrap}.rpick h4{margin:10px 0 2px;font-size:13px;font-weight:500;color:var(--mute)}.tools .lsw button{min-width:42px;padding:6px 10px}
 .rcard{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--olive);border-radius:12px;background:var(--card);color:inherit;font:inherit;padding:12px 14px;margin:0 0 18px;cursor:pointer}.rcard small{display:block;font-size:13px;color:var(--mute)}.rcard b{font-weight:500;font-size:16px}.rcard .rr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.rcard .tg{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--peach);color:var(--ink);white-space:nowrap}.rcard .tg.off{background:var(--fill);color:var(--mute)}
 .sumnav{display:flex;align-items:center;justify-content:space-between;max-width:420px;border:1px solid var(--line);border-radius:10px;padding:4px;margin:0 0 18px}.sumnav b{font-weight:500}.sumnav button{border:0;background:none;font-size:22px;min-width:44px;min-height:40px;color:inherit;cursor:pointer}.sumnav button:disabled{opacity:.3}.sumbig{background:var(--olive);color:var(--on-olive);border-radius:14px;padding:16px 18px;margin-bottom:14px}.sumbig b{display:block;font-size:30px;font-weight:500;font-family:var(--disp);margin:2px 0}.sumbig div{font-size:13px;opacity:.85}
+.clk #tabs,.clk .hr,.clk #modeSw{display:none!important}
+.clock{max-width:420px;margin:3vh auto 40px}.clock h2{font-size:24px;margin:0 0 2px}.clock>.sub{margin:0}
+.ckg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin:18px 0}
+.ckg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer}.ckg button.on{border:2px solid var(--ink);padding:13px 5px}.ckg .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.av{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex:none}
+.ckt{text-align:center;font-weight:500;margin:8px 0 0}.ckd{display:flex;gap:14px;justify-content:center;margin:12px 0 18px}.ckd i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.ckd i.f{background:var(--ink)}
+.ckp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ckp button{height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:400 22px var(--disp);cursor:pointer}.ckp .ka{font:15px var(--ui)}
+.ckgo{width:100%;margin-top:14px;min-height:52px}.ckgps{margin-top:16px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:13px;color:var(--mute)}
+.mebar{flex:1 1 100%;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px;background:var(--card);margin:6px 0 0}.mebar[hidden]{display:none}
+.mebar .av{width:30px;height:30px;font-size:13px}.mebar .mi{flex:1;display:flex;flex-direction:column;line-height:1.35;font-size:14px}.mebar .mi>span{font-size:12.5px;color:var(--mute)}
+.mout{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:500 14px var(--ui);cursor:pointer;flex:none}
+.pl{white-space:nowrap}.pl.ok{color:var(--ok)}.pl.far{color:var(--cafe)}.pl.na{color:var(--mute)}
+.atr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit}button.atr{cursor:pointer}.card>.atr:first-child{border-top:0;padding-top:0}.card>.atr:last-child{padding-bottom:0}
+.atr .nm{flex:1;display:flex;flex-direction:column;line-height:1.4}.atr .nm .sub{font-size:13px}.atr .tg{display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;gap:2px}.atr .hrs{min-width:84px;text-align:right;font-weight:500}
+.ftag{font-size:11.5px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -206,6 +221,7 @@ section+section{margin-top:48px}
 <header>
   <div class="hrow">
     <div class="top"><h1 id="shop">Lab Café</h1><div class="tools"><button class="lsw2" id="langSw" data-act="langsw" role="switch" aria-label="ภาษา / Language"><span class="t">EN</span><span class="k">TH</span></button><button id="rlBtn" class="ib" data-act="reload" aria-label="โหลดข้อมูลใหม่"><svg class="ri" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/></svg></button><button id="themeBtn" class="ib" data-act="cycletheme" aria-label="โหมดสี">◐</button></div></div>
+    <div id="meBar" class="mebar" hidden></div>
     <div class="_mode" id="modeSw" hidden><a class="on" href="#menu">หน้าร้าน</a><a href="online/" onclick="return openOnline()">ออนไลน์ · Workshop</a></div>
     <nav id="tabs"><a href="#menu" data-t="menu">สินค้า</a><a href="#queue" data-t="queue">คิว</a><a href="#bills" data-t="bills">บิลรายคน</a><a href="#summary" data-t="summary">สรุปยอด</a><a href="#setup" data-t="setup">ตั้งค่า</a></nav>
     <div class="hr"><div id="ctx" class="ctx" hidden></div><select id="roundSel" aria-label="รอบ workshop"></select><button id="admBtn" class="ib adm" data-act="admin">🔒 แอดมิน</button></div>
@@ -268,6 +284,7 @@ const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc
 let brandF='all';
 let prefillUrl=(()=>{try{const u=new URLSearchParams(location.search).get('api')||'';return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:''}catch(e){return ''}})(),pinOpen=false,adminKeep=false,sheet=null,billF='all',lastHtml='',lastSig='',role='staff',hasAdminPin=true,adminPin=null,lastAct=Date.now();
 const isA=()=>role==='admin';
+let stok=LS.get('labcafe.stok')||'',ME=null,attOn=false,needClock=false,CK={list:null,sid:'',pin:'',busy:false,err:''},AT={key:'',d:null,err:'',p:'day',dt:null,busy:false};
 {const k=LS.get('labcafe.admin');if(k){adminPin=k;adminKeep=true}}
 const canDel=o=>true;
 let BR=[];
@@ -282,6 +299,20 @@ function demoDb(){let d=null;try{d=JSON.parse(LS.get('labcafe.demo7')||'null')}c
 async function local(action,p){const d=demoDb();const save=()=>{try{localStorage.setItem('labcafe.demo7',JSON.stringify(d))}catch(e){throw new Error(L('พื้นที่ในเครื่องเต็ม ลองใช้รูปน้อยลง'))}};
   if(p.table==='Brands')d.Brands=d.Brands||[];const T=d[p.table];
   const P0=d.pins||{pin:'1234',adminPin:'0000'};const rl=p.admin===P0.adminPin?'admin':'staff';
+  d.Staff=d.Staff||[];d.Att=d.Att||[];d.ac=d.ac||{cutoff:5,radius:200,lat:null,lng:null};const ac=d.ac,bday=t=>dstr(new Date(t-ac.cutoff*3600e3)),tday=bday(Date.now());
+  const geo=q=>{if(!q.lat)return{lat:'',lng:'',dist:''};if(ac.lat==null)return{lat:q.lat,lng:q.lng,dist:''};const r=Math.PI/180,a=Math.sin((q.lat-ac.lat)*r/2)**2+Math.cos(ac.lat*r)*Math.cos(q.lat*r)*Math.sin((q.lng-ac.lng)*r/2)**2;return{lat:q.lat,lng:q.lng,dist:Math.round(12742000*Math.asin(Math.sqrt(a)))}};
+  for(const r of d.Att)if(!r.outAt&&r.day!==tday&&r.flag!=='forgot'){r.flag='forgot';r.tok=''}
+  const crew=d.Staff.filter(x=>x.active);
+  if(action==='staffList')return{staff:crew.map(x=>({id:x.id,name:x.name}))};
+  if(action==='staffIn'){const x=crew.find(y=>y.id===p.sid);if(!x)return{error:'ไม่พบชื่อ staff นี้'};if(String(x.pin)!==String(p.spin))return{error:'PIN ไม่ถูกต้อง'};let o=d.Att.find(r=>r.staffId===x.id&&!r.outAt&&r.day===tday&&r.tok);if(!o){const g=geo(p);o={id:'a'+Date.now(),staffId:x.id,name:x.name,day:tday,inAt:Date.now(),inLat:g.lat,inLng:g.lng,inDist:g.dist,outAt:'',outLat:'',outLng:'',outDist:'',flag:'',tok:uid(),note:''};d.Att.push(o);save()}return{tok:o.tok,me:{name:o.name,inAt:o.inAt,inDist:o.inDist,radius:ac.radius}}}
+  let me=null;if(rl!=='admin'&&crew.length){me=d.Att.find(r=>r.tok&&r.tok===p.stok&&!r.outAt&&r.day===tday);if(!me)return{error:'clock'}}
+  if(action==='staffOut'){const g=geo(p);Object.assign(me,{outAt:Date.now(),outLat:g.lat,outLng:g.lng,outDist:g.dist,tok:''});save();return{ok:true,row:{...me},radius:ac.radius}}
+  if(['attList','attEdit','attDel','staffSave','attSet'].includes(action)&&rl!=='admin')return{error:'forbidden'};
+  if(action==='attList')return JSON.parse(JSON.stringify({rows:d.Att.filter(r=>r.day>=p.from&&r.day<=p.to).map(r=>({...r,tok:undefined})),staff:d.Staff.map(x=>({id:x.id,name:x.name,active:x.active,sort:x.sort})),cfg:ac,today:tday}));
+  if(action==='attEdit'){const r=d.Att.find(x=>x.id===p.id);if(r){Object.assign(r,{inAt:+p.inAt||r.inAt,outAt:p.outAt?+p.outAt:'',note:p.note,flag:'edited'});if(r.outAt)r.tok=''}save();return{ok:true}}
+  if(action==='attDel'){d.Att=d.Att.filter(x=>x.id!==p.id);save();return{ok:true}}
+  if(action==='staffSave'){const x=p.staff,o=x.id&&d.Staff.find(y=>y.id===x.id);if(!o&&!x.pin)return{error:'ตั้ง PIN ให้ staff ใหม่ด้วย'};if(o){o.name=x.name;if(x.pin)o.pin=x.pin;o.active=x.active!==false;if(!o.active)for(const r of d.Att)if(r.staffId===o.id)r.tok=''}else d.Staff.push({id:'st'+Date.now(),name:x.name,pin:x.pin,active:true,sort:Date.now()});save();return{ok:true}}
+  if(action==='attSet'){if(p.cutoff!==undefined)ac.cutoff=p.cutoff;if(p.radius!==undefined)ac.radius=p.radius;if(p.lat!==undefined){ac.lat=p.lat;ac.lng=p.lng}save();return{ok:true}}
   if(action==='setPins'){d.pins={pin:p.newPin,adminPin:p.newAdmin};save();return{ok:true}}
   if(action==='setShop'){d.shopName=p.name;save();return{ok:true}}
   d.Brands=d.Brands||[];
@@ -289,16 +320,17 @@ async function local(action,p){const d=demoDb();const save=()=>{try{localStorage
   if(action==='editGuest'){const r=d.Rounds.find(x=>x.id===p.roundId),x=r&&r.guests.find(y=>y.id===p.guest.id);if(!x)return{error:'guest not found'};x.name=p.guest.name;if(p.guest.contact)x.contact=p.guest.contact;else delete x.contact;for(const o of d.Orders)if(o.roundId===p.roundId&&o.guestId===x.id)o.guestName=x.name;save();return{ok:true}}
   if(action==='addGuest'){const r=d.Rounds.find(x=>x.id===p.roundId);if(!r)return{error:'round not found'};if(!r.guests.some(x=>x.id===p.guest.id))r.guests.push(p.guest.contact?p.guest:{id:p.guest.id,name:p.guest.name});save();return{ok:true}}
   if(action==='sumAll'){if(rl!=='admin'&&(+p.to-+p.from)>26*3600e3)return{error:'forbidden'};return JSON.parse(JSON.stringify({orders:d.Orders.filter(o=>+o.createdAt>=+p.from&&+o.createdAt<+p.to),rounds:d.Rounds.map(r=>({id:r.id,name:r.name,kind:r.kind}))}))}
-  if(action==='load')return JSON.parse(JSON.stringify({brands:d.Brands,role:rl,hasAdminPin:true,shopName:d.shopName||'Lab Café',menu:d.Menu,rounds:d.Rounds,orders:d.Orders.filter(o=>o.roundId===p.roundId)}));
+  if(action==='load')return JSON.parse(JSON.stringify({attOn:crew.length>0,me:me?{name:me.name,inAt:me.inAt,inDist:me.inDist,radius:ac.radius}:null,brands:d.Brands,role:rl,hasAdminPin:true,shopName:d.shopName||'Lab Café',menu:d.Menu,rounds:d.Rounds,orders:d.Orders.filter(o=>o.roundId===p.roundId)}));
   if(action==='upsert'){const i=T.findIndex(x=>x.id===p.row.id);if(i>=0)T[i]=p.row;else T.push(p.row);save();return{ok:true}}
   if(action==='patch'){for(const x of T)if(p.ids.includes(x.id))Object.assign(x,p.fields);save();return{ok:true}}
   if(action==='remove'){d[p.table]=T.filter(x=>x.id!==p.id);save();return{ok:true}}
   if(action==='photo')return{id:'data:'+(p.mime||'image/jpeg')+';base64,'+p.data};
 }
 async function api(action,p={}){
-  if(adminPin)p={...p,admin:adminPin};
-  if(cfg.demo)return local(action,p);
+  if(adminPin)p={...p,admin:adminPin};if(stok&&!p.stok)p={...p,stok};
+  if(cfg.demo){const d=await local(action,p);if(d&&d.error==='clock'){const e=new Error(L('ต้องเข้างานก่อน'));e.clock=true;throw e}if(d&&d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));if(d&&d.error)throw new Error(L(d.error));return d}
   if(cfg.gas){const d=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(new Error(e&&e.message||String(e)))).api({action,pin:cfg.pin,...p}));
+    if(d&&d.error==='clock'){const e=new Error(L('ต้องเข้างานก่อน'));e.clock=true;throw e}
     if(d&&d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));
     if(d&&d.error==='pin'){const e=new Error(L('PIN ไม่ถูกต้อง'));e.pin=true;throw e}if(d&&d.error)throw new Error(d.error);return d||{}}
   let res;
@@ -306,14 +338,15 @@ async function api(action,p={}){
   else res=await fetch(cfg.url,{method:'POST',body:JSON.stringify({action,pin:cfg.pin,...p})});
   let d;try{d=await res.json()}catch(e){throw new Error(L('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ตั้งเป็น Anyone'))}
   if(d.error==='pin'){const e=new Error(L('PIN ไม่ถูกต้อง'));e.pin=true;throw e}
+  if(d.error==='clock'){const e=new Error(L('ต้องเข้างานก่อน'));e.clock=true;throw e}
   if(d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));
-  if(d.error)throw new Error(d.error);return d;
+  if(d.error)throw new Error(L(d.error));return d;
 }
 async function load(){
   if(!cfg)return render();
   try{const d=await api('load',{roundId:roundId||''});
     const sig=JSON.stringify(d)+roundId;if(sig===lastSig&&loaded&&!err)return;lastSig=sig;
-    S.shop=d.shopName||'Lab Café';role=d.role||'admin';if(adminPin&&adminKeep&&role!=='admin'){adminPin=null;adminKeep=false;LS.del('labcafe.admin')}hasAdminPin=d.hasAdminPin!==false;
+    S.shop=d.shopName||'Lab Café';role=d.role||'admin';ME=d.me||null;attOn=!!d.attOn;needClock=false;if(adminPin&&adminKeep&&role!=='admin'){adminPin=null;adminKeep=false;LS.del('labcafe.admin')}hasAdminPin=d.hasAdminPin!==false;
     BR=(d.brands||[]).map(b=>({...b,name:String(b.name||'').trim(),gp:b.gp===''||b.gp==null?'':+b.gp})).filter(b=>b.name).sort((a,b)=>(+a.sort||0)-(+b.sort||0));
     S.menu=(d.menu||[]).map(m=>({...m,opts:optsOf(m),price:+m.price||0,active:m.active===''||m.active==null?true:yes(m.active),cat:m.cat==='store'||m.cat==='ship'?m.cat:'cafe'})).sort((a,b)=>(+a.sort||0)-(+b.sort||0));
     S.rounds=(d.rounds||[]).map(r=>({...r,open:r.open===''?true:yes(r.open),guests:Array.isArray(r.guests)?r.guests:[]})).sort((a,b)=>((b.kind==='shop')-(a.kind==='shop'))||(+b.createdAt||0)-(+a.createdAt||0));
@@ -321,10 +354,35 @@ async function load(){
     if(S.rounds.length&&!S.rounds.find(r=>r.id===roundId)){roundId=(S.rounds.find(r=>r.open)||S.rounds[0]).id;LS.set('labcafe.round',roundId);return load()}
     S.orders=(d.orders||[]).map(o=>({...o,paid:yes(o.paid),total:+o.total||0,qty:+o.qty||0,price:+o.price||0})).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
     err='';loaded=true;LS.set('labcafe.shop',S.shop);hideSplash();lastLoad=Date.now();
-  }catch(e){if(e.pin){cErr=L('PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง');cfg=null}else{err=/fetch|network|load failed/i.test(e.message||'')?L('ไม่มีอินเทอร์เน็ต หรือเชื่อมต่อ Google ไม่ได้'):L('เชื่อมต่อไม่ได้: ')+(e.message||L('ลองใหม่อีกครั้ง'));splashErr()}}
+  }catch(e){if(e.clock){needClock=true;role='staff';ME=null;stok='';LS.del('labcafe.stok');hideSplash();if(!CK.list)loadStaff()}else if(e.pin){cErr=L('PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง');cfg=null}else{err=/fetch|network|load failed/i.test(e.message||'')?L('ไม่มีอินเทอร์เน็ต หรือเชื่อมต่อ Google ไม่ได้'):L('เชื่อมต่อไม่ได้: ')+(e.message||L('ลองใหม่อีกครั้ง'));splashErr()}}
   render();
 }
 async function write(fn,ok){if(busy)return false;busy=true;render();let good=true;try{await fn();if(ok)toast(ok)}catch(e){good=false;toast(e.message&&e.message.length<80?e.message:L('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'),true)}busy=false;await load();return good}
+function loadStaff(){api('staffList').then(d=>{CK.list=d.staff||[];if(CK.list.length===1)CK.sid=CK.list[0].id;render()}).catch(e=>{CK.err=e.message;render()})}
+function gps(){return new Promise(ok=>{if(!navigator.geolocation)return ok({});let done=false;const fin=v=>{if(!done){done=true;ok(v)}};setTimeout(()=>fin({}),9000);try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>fin({}),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){fin({})}})}
+const hm=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return lang==='en'?(h?h+' h ':'')+(m%60)+' min':(h?h+' ชม. ':'')+(m%60)+' น.'};
+const place=(dist,rad)=>dist===''||dist==null?`<span class="pl na">${L('ไม่มีตำแหน่ง')}</span>`:+dist<=+(rad||200)?`<span class="pl ok">✓ ${L('ที่ร้าน')}</span>`:`<span class="pl far">⚠ ${L('นอกร้าน')} ${+dist>=1000?(dist/1000).toFixed(1)+' '+L('กม.'):dist+' '+L('ม.')}</span>`;
+const ini=n=>String(n||'?').trim().charAt(0).toUpperCase();
+function vClock(){const t=new Date(),sel=CK.list&&CK.list.find(x=>x.id===CK.sid),dots=Math.max(4,CK.pin.length);
+  const key=k=>`<button type="button" data-act="ckk" data-id="${k}">${k==='del'?'⌫':k}</button>`;
+  return `<div class="clock"><h2>${L('เข้างาน')}</h2><p class="sub">${t.getDate()} ${MSHS[t.getMonth()]} ${t.getFullYear()} · ${hm(t)}</p>
+  ${CK.err?`<p class="note" style="color:var(--bad)">${esc(CK.err)}</p>`:''}
+  ${!CK.list?`<p class="note">${L('กำลังโหลด…')}</p>`:`<div class="ckg">${CK.list.map(x=>`<button type="button" class="${CK.sid===x.id?'on':''}" data-act="cksel" data-id="${esc(x.id)}"><span class="av">${esc(ini(x.name))}</span><span class="nm">${esc(x.name)}</span></button>`).join('')}</div>`}
+  ${sel?`<p class="ckt">PIN ${L('ของ')} ${esc(sel.name)}</p><div class="ckd" aria-hidden="true">${Array.from({length:dots},(_,i)=>`<i class="${i<CK.pin.length?'f':''}"></i>`).join('')}</div>
+  <div class="ckp">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<button type="button" class="ka" data-act="admin">${L('แอดมิน')}</button>${key(0)}${key('del')}</div>
+  <button class="pri ckgo" data-act="ckgo" ${CK.pin.length<4||CK.busy?'disabled':''}>${CK.busy?L('กำลังเข้างาน…'):L('เข้างาน')}</button>`
+  :CK.list?`<p class="sub" style="text-align:center">${L('แตะชื่อตัวเองเพื่อเข้างาน')}</p><div style="text-align:center"><button type="button" data-act="admin">🔒 ${L('แอดมิน')}</button></div>`:''}
+  <p class="ckgps">📍 ${L('ระบบเก็บตำแหน่งตอนเข้า–ออกงานเท่านั้น')}</p></div>`}
+async function clockIn(){const sel=CK.list&&CK.list.find(x=>x.id===CK.sid);if(!sel||CK.pin.length<4||CK.busy)return;CK.busy=true;CK.err='';render();const g=await gps();
+  try{const d=await api('staffIn',{sid:sel.id,spin:CK.pin,...g});stok=d.tok;LS.set('labcafe.stok',stok);ME=d.me;CK.pin='';CK.busy=false;needClock=false;allMode=false;sheet=null;
+    toast(`${L('เข้างานแล้ว')} · ${hm(d.me.inAt)}`);if(location.hash!=='#menu')location.hash='#menu';lastSig='';load()}
+  catch(e){CK.busy=false;CK.pin='';CK.err=e.message;render()}}
+async function clockOut(){if(busy)return;busy=true;render();const g=await gps();
+  try{const d=await api('staffOut',g);const r=d.row||{};stok='';LS.del('labcafe.stok');ME=null;needClock=true;role='staff';sheet=null;CK={list:null,sid:'',pin:'',busy:false,err:''};busy=false;allMode=false;
+    toast(`${L('ออกงานแล้ว')} · ${L('รวม')} ${dur((+r.outAt||Date.now())-(+r.inAt||Date.now()))}`);loadStaff();render()}
+  catch(e){busy=false;toast(e.message,true);load()}}
+function meBar(){if(!ME||isA()||needClock)return '';return `<span class="av">${esc(ini(ME.name))}</span><div class="mi"><b>${esc(ME.name)} · ${L('เข้างาน')} ${hm(ME.inAt)}</b><span>${place(ME.inDist,ME.radius)} · ${L('ทำงานมาแล้ว')} ${dur(Date.now()-ME.inAt)}</span></div><button class="mout" data-act="ckout">${L('ออกงาน')}</button>`}
 function toast(t,bad){const el=$('#toast');el.textContent=t;el.className='show'+(bad?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',2600)}
 
 const round=()=>S.rounds.find(r=>r.id===roundId);
@@ -496,6 +554,39 @@ function vSumAll(){if(!isA())sumP='day';const R=sumRange(),key=R.a+'-'+R.b;
   <div class="card" style="margin-bottom:18px"><h3 style="margin:0 0 4px">${L('แยกตามแหล่ง')}</h3>${B('Walk-in',sum(wk,o=>o.total))}${Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([id,v])=>B(rn(id),v)).join('')}</div>
   ${sumCore(O,{list:sumP==='day'})}
   <p style="text-align:center"><button class="ib" data-act="sumcsv">${L('ดาวน์โหลด CSV')}</button></p>`}
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dlab=k=>{const [y,m,d]=String(k).split('-');return +d+' '+MSHS[+m-1]+' '+y};
+function atRange(){const c=AT.d&&AT.d.cfg?AT.d.cfg.cutoff:5,d=AT.dt?new Date(AT.dt):new Date(Date.now()-c*3600e3);
+  if(AT.p==='day'){const k=dstr(d);return{from:k,to:k,lab:dlab(k)}}
+  const a=new Date(d.getFullYear(),d.getMonth(),1),b=new Date(d.getFullYear(),d.getMonth()+1,0);return{from:dstr(a),to:dstr(b),lab:MSHS[a.getMonth()]+' '+a.getFullYear()}}
+function vAtt(){if(!isA())return `<p class="note">${L('เฉพาะผู้ดูแลเท่านั้น')}</p>`;
+  const R=atRange(),key=AT.p+R.from+R.to;
+  if(AT.key!==key&&!AT.busy){AT.key=key;AT.busy=true;api('attList',{from:R.from,to:R.to}).then(d=>{AT.d=d;AT.err='';AT.busy=false;render()}).catch(e=>{AT.err=e.message;AT.busy=false;render()})}
+  const D=AT.d&&AT.key===key&&!AT.busy?AT.d:AT.d,c=D?D.cfg:{radius:200,cutoff:5},isNow=D&&R.to>=D.today,now=Date.now();
+  let h=`<div class="bar"><h2 style="margin:0">${L('เวลางาน staff')}</h2><button type="button" class="addbtn" data-act="go" data-id="#setup">‹ ${L('ตั้งค่า')}</button></div>
+  <div class="seg" style="max-width:420px;margin:12px 0">${[['day','วัน'],['month','เดือน']].map(([k,t])=>`<button type="button" class="${AT.p===k?'on':''}" data-act="atp" data-id="${k}">${L(t)}</button>`).join('')}</div>
+  <div class="sumnav"><button data-act="atnav" data-id="-1" aria-label="${L('ก่อนหน้า')}">‹</button><b>${R.lab}</b><button data-act="atnav" data-id="1" ${isNow?'disabled':''} aria-label="${L('ถัดไป')}">›</button></div>`;
+  if(AT.err)h+=`<p class="note" style="color:var(--bad)">${esc(AT.err)}</p>`;
+  if(!D)return h+`<p class="note">${L('กำลังโหลด…')}</p>`;
+  const rows=D.rows.filter(r=>r.day>=R.from&&r.day<=R.to).sort((a,b)=>(+b.inAt||0)-(+a.inAt||0)),crew=D.staff.filter(x=>x.active);
+  const fl=r=>r.flag==='forgot'?`<span class="ftag">${L('ลืมออก · แตะเพื่อแก้')}</span>`:r.flag==='edited'?`<span class="sub">${L('แก้โดยแอดมิน')}</span>`:'';
+  const row=(r,showDay)=>`<button type="button" class="atr" data-act="atedit" data-id="${esc(r.id)}"><span class="nm"><b>${esc(r.name)}</b><span class="sub">${showDay?dlab(r.day)+' · ':''}${hm(r.inAt)} → ${r.outAt?hm(r.outAt):r.flag==='forgot'?'?':L('ยังทำงาน')}</span></span><span class="tg">${place(r.inDist,c.radius)}${r.outAt&&r.outDist!==r.inDist?place(r.outDist,c.radius):''}${fl(r)}</span><b class="hrs">${r.outAt?dur(r.outAt-r.inAt):r.flag==='forgot'?'—':dur(now-r.inAt)}</b></button>`;
+  if(AT.p==='day'){const none=crew.filter(x=>!rows.some(r=>r.staffId===x.id));
+    h+=`<div class="card">${rows.map(r=>row(r)).join('')}${none.map(x=>`<div class="atr"><span class="nm"><b>${esc(x.name)}</b><span class="sub">${L('ไม่ได้เข้างาน')}</span></span><span class="sub">—</span></div>`).join('')}${!rows.length&&!none.length?`<p class="sub" style="margin:0">${L('ยังไม่มี staff · เพิ่มได้ด้านล่าง')}</p>`:''}</div>`}
+  else{const per=D.staff.map(x=>{const rs=rows.filter(r=>r.staffId===x.id);return{x,days:new Set(rs.map(r=>r.day)).size,ms:sum(rs.filter(r=>r.outAt),r=>r.outAt-r.inAt),far:rs.filter(r=>r.inDist!==''&&+r.inDist>c.radius||r.outDist!==''&&r.outDist!=null&&+r.outDist>c.radius).length,fg:rs.filter(r=>r.flag==='forgot').length}}).filter(o=>o.days||o.x.active);
+    h+=`<div class="card">${per.map(o=>`<div class="atr"><span class="nm"><b>${esc(o.x.name)}</b><span class="sub">${o.days} ${L('วัน')}${o.far?' · ⚠ '+L('นอกร้าน')+' '+o.far:''}${o.fg?' · '+L('ลืมออก')+' '+o.fg:''}</span></span><b class="hrs">${dur(o.ms)}</b></div>`).join('')||`<p class="sub" style="margin:0">${L('ยังไม่มีข้อมูล')}</p>`}</div>
+    ${rows.length?`<h3 style="margin:18px 0 8px">${L('รายการทั้งหมด')}</h3><div class="card">${rows.map(r=>row(r,true)).join('')}</div>`:''}`}
+  h+=`<div class="row2" style="margin:14px 0 26px;max-width:560px"><button data-act="atcsv" ${rows.length?'':'disabled'}>${L('ดาวน์โหลด CSV')}</button><button data-act="stedit" data-id="">+ ${L('เพิ่ม staff')}</button></div>`;
+  h+=`<section><h2>${L('รายชื่อ staff')}</h2><div class="card">${D.staff.map(x=>`<button type="button" class="atr" data-act="stedit" data-id="${esc(x.id)}"><span class="av" style="width:34px;height:34px;font-size:14px">${esc(ini(x.name))}</span><span class="nm"><b>${esc(x.name)}</b><span class="sub">${x.active?L('ใช้งานอยู่'):L('ปิดใช้งาน')}</span></span><span class="sub">${L('แก้ไข')} ›</span></button>`).join('')||`<p class="sub" style="margin:0">${L('ยังไม่มี staff · พอเพิ่มคนแรก staff ทุกเครื่องต้องเข้างานด้วย PIN ของตัวเอง')}</p>`}</div></section>
+  <section><h2>${L('ตั้งค่าเวลางาน')}</h2><form class="form" id="fAttCfg" style="max-width:560px">
+  <label class="fl">${L('ตัดรอบวัน (เด้งทุกคนออก)')}<select name="cutoff">${[0,1,2,3,4,5,6,7,8].map(x=>`<option value="${x}"${+c.cutoff===x?' selected':''}>${String(x).padStart(2,'0')}:00</option>`).join('')}</select></label>
+  <label class="fl">${L('รัศมีร้าน')}<select name="radius">${[100,200,300,500,1000,2000].map(x=>`<option value="${x}"${+c.radius===x?' selected':''}>${x>=1000?x/1000+' '+L('กม.'):x+' '+L('ม.')}</option>`).join('')}</select></label>
+  <div class="fl">${L('ตำแหน่งร้าน')}<p class="sub" style="margin:0">${c.lat!=null?`📍 ${(+c.lat).toFixed(5)}, ${(+c.lng).toFixed(5)}`:L('ยังไม่ได้ตั้ง · ป้ายที่ร้าน / นอกร้านจะยังไม่ขึ้น')}</p><button type="button" data-act="atloc">📍 ${L('ใช้ตำแหน่งเครื่องนี้ (กดตอนอยู่ที่ร้าน)')}</button></div>
+  <button class="pri" ${busy?'disabled':''}>${L('บันทึก')}</button></form></section>`;
+  return h}
+function attCsv(){if(!AT.d)return;const R=atRange(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rs=AT.d.rows.filter(r=>r.day>=R.from&&r.day<=R.to).sort((a,b)=>a.inAt-b.inAt);
+  const rows=[['ชื่อ','วันที่','เข้างาน','ออกงาน','ชั่วโมง','ระยะตอนเข้า (ม.)','ระยะตอนออก (ม.)','สถานะ','หมายเหตุ']].concat(rs.map(r=>[r.name,r.day,hm(r.inAt),r.outAt?hm(r.outAt):'',r.outAt?((r.outAt-r.inAt)/3600e3).toFixed(2):'',r.inDist,r.outDist,r.flag==='forgot'?'ลืมออก':r.flag==='edited'?'แก้โดยแอดมิน':'',r.note||'']));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='staff-time-'+R.lab.replace(/\s+/g,'-')+'.csv';a.click()}
 function sumCsv(){if(!SA.o)return;const R=sumRange(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rn=id=>{const r=(SA.r||[]).find(x=>x.id===id)||S.rounds.find(x=>x.id===id);return r?r.name:id};
   const rows=[['วันเวลา','รอบ','ลูกค้า','รายการ','หมวด','จำนวน','ยอด','จ่ายแล้ว','วิธีจ่าย']].concat(SA.o.map(o=>[new Date(+o.createdAt).toLocaleString('th-TH'),rn(o.roundId),o.guestName,o.itemName+(o.opt?' · '+o.opt:''),o.cat,o.qty,o.total,yes(o.paid)?'จ่ายแล้ว':'ค้าง',o.method||'']));
   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lab-store-'+R.lab.replace(/\s+/g,'-')+'.csv';a.click()}
@@ -534,6 +625,7 @@ function vSetup(){
   if(!A)return `<section><h2>${L('การแสดงผล')}</h2><div class="cards">${disp}${adminCard}</div></section>${conn}`;
   return `${!hasAdminPin?`<p class="note demo">${L('ยังไม่ได้ตั้ง PIN ผู้ดูแล ตอนนี้ทุกคนแก้ไขได้หมด ตั้งได้ที่หัวข้อ PIN ด้านล่าง')}</p>`:''}<section><h2>${L('ร้านและการแสดงผล')}</h2><div class="cards"><form class="form" id="fShop"><label class="fl">${L('ชื่อร้าน')}<input name="shop" value="${esc(S.shop)}" maxlength="40" required></label><button class="pri" ${dis}>${L('บันทึก')}</button></form>
   ${disp}${adminCard}</div></section>
+  <section><h2>${L('เวลางาน staff')}</h2><div class="cards"><div class="card"><p style="margin-top:0">${attOn?L('เปิดใช้อยู่ · staff ต้องเข้างานด้วย PIN ของตัวเองทุกวัน'):L('ยังไม่เปิด · เพิ่ม staff อย่างน้อย 1 คนเพื่อเริ่มใช้')}</p><button class="pri" style="width:100%" data-act="go" data-id="#att">${L('ดูเวลางาน / จัดการ staff')}</button></div></div></section>
   <section><h2>${L('รอบ workshop')}</h2><div class="cards">
   <form class="form" id="fRound"><h3>${L('สร้างรอบใหม่')}</h3><input name="name" placeholder="${L('ชื่อรอบ เช่น Workshop 12–14 ธ.ค.')}" required>
   <div class="f2"><label class="fl">${L('เริ่ม')}<input type="date" name="start" value="${today()}"></label><label class="fl">${L('ถึง')}<input type="date" name="end"></label></div>
@@ -559,6 +651,22 @@ function vSetup(){
 
 function vSheet(){
   if(!sheet)return '';
+  const dtl=t=>{if(!t)return '';const d=new Date(+t);return dstr(d)+'T'+hm(d)};
+  if(sheet.type==='ckout'&&ME){const now=Date.now();return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><h3>${L('ออกงาน?')}</h3><p class="sub" style="margin:0 0 12px">${esc(ME.name)} · ${L('ระบบจะออกจากแอปในเครื่องนี้')}</p>
+    <div class="card"><div class="atr"><span class="nm">${L('เข้างาน')}</span><b>${hm(ME.inAt)}</b> ${place(ME.inDist,ME.radius)}</div><div class="atr"><span class="nm">${L('ออกงาน')}</span><b>${hm(now)}</b></div><div class="atr"><span class="nm">${L('รวม')}</span><b>${dur(now-ME.inAt)}</b></div></div>
+    <div class="row2" style="margin-top:14px"><button data-act="close">${L('ยกเลิก')}</button><button class="pri" data-act="ckout2" ${busy?'disabled':''}>${busy?L('กำลังบันทึก…'):L('ยืนยันออกงาน')}</button></div></div>`}
+  if(sheet.type==='attedit'){const r=sheet.r;return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><form class="form" id="fAttE" style="border:0;padding:0;background:none"><h3>${esc(r.name)} · ${dlab(r.day)}</h3>
+    <label class="fl">${L('เข้างาน')}<input type="datetime-local" name="inAt" value="${dtl(r.inAt)}" required></label>
+    <label class="fl">${L('ออกงาน')}<input type="datetime-local" name="outAt" value="${dtl(r.outAt)}"></label>
+    <label class="fl">${L('หมายเหตุ')}<input name="note" value="${esc(r.note||'')}" maxlength="120"></label>
+    <p class="sub" style="margin:0">${L('ตอนเข้า')}: ${place(r.inDist,(AT.d&&AT.d.cfg||{}).radius)}${r.outAt?` · ${L('ตอนออก')}: ${place(r.outDist,(AT.d&&AT.d.cfg||{}).radius)}`:''}</p>
+    <div class="row2"><button type="button" data-act="close">${L('ยกเลิก')}</button><button class="pri" ${busy?'disabled':''}>${L('บันทึก')}</button></div>
+    <button type="button" class="del" data-act="atdel">${pend==='atdel'?L('แตะอีกครั้งเพื่อยืนยัน'):L('ลบรายการนี้')}</button></form></div>`}
+  if(sheet.type==='staff'){const x=sheet.x;return `<div class="ov" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"><form class="form" id="fStaff" style="border:0;padding:0;background:none"><h3>${x?L('แก้ไข staff'):L('เพิ่ม staff')}</h3>
+    <label class="fl">${L('ชื่อ (ที่ขึ้นในหน้าเข้างาน)')}<input name="name" value="${esc(x?x.name:'')}" maxlength="40" required></label>
+    <label class="fl">${x?L('PIN ใหม่ (เว้นว่าง = ใช้ PIN เดิม)'):L('PIN ตัวเลข 4–6 หลัก')}<input name="spin" type="password" inputmode="numeric" autocomplete="off" pattern="\\d{4,6}" ${x?'':'required'}></label>
+    ${x?`<label class="sw"><span>${L('ใช้งานอยู่')}</span><input type="checkbox" name="active" ${x.active?'checked':''}></label>`:''}
+    <div class="row2"><button type="button" data-act="close">${L('ยกเลิก')}</button><button class="pri" ${busy?'disabled':''}>${L('บันทึก')}</button></div></form></div>`}
   if(sheet.type==='rounds'){const sh=shopR(),ws=S.rounds.filter(r=>!sh||r.id!==sh.id),G=k=>ws.filter(r=>rStat(r)===k).sort((a,b)=>String(a.start||'')<String(b.start||'')?-1:1),n=r=>(r.guests||[]).filter(g=>g.id!=='walkin').length;
     const it=(r,tag)=>`<button class="${r.id===roundId?'on':''}" data-act="pickr" data-id="${esc(r.id)}"><span class="nm">${esc(r.name)}${r.id===roundId?' ✓':''}</span><span class="rt">${tag?`<span class="tg">${tag}</span>`:''}<span class="ct">${L('แขก')} ${n(r)} ${L('คน')}</span></span></button>`;
     const op=G('open'),wt=G('wait'),cl=G('closed').reverse(),wv=sheet.showWait?wt:wt.slice(0,2);
@@ -649,7 +757,7 @@ function vEdit(){
 }
 
 /* ---------- render & routing ---------- */
-function parseRoute(){if(allMode&&!/^#(summary|setup)/.test(location.hash||'')){history.replaceState(null,'','#summary')}const h=decodeURIComponent((location.hash||'#menu').slice(1));const [v,id]=h.split('/');route={v:['menu','p','queue','bills','summary','setup','e'].includes(v)?v:'menu',id};if(route.v!=='e')E=null;pend=null}
+function parseRoute(){if(allMode&&!/^#(summary|setup|att)/.test(location.hash||'')){history.replaceState(null,'','#summary')}const h=decodeURIComponent((location.hash||'#menu').slice(1));const [v,id]=h.split('/');route={v:['menu','p','queue','bills','summary','setup','e','att'].includes(v)?v:'menu',id};if(route.v!=='e')E=null;pend=null}
 function render(){
   const a=document.activeElement;
   if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){deferred=true;return}
@@ -658,7 +766,7 @@ function render(){
   for(const b of document.querySelectorAll('.lsw button'))b.classList.toggle('on',b.dataset.id===lang);
   {const w=$('#langSw');if(w){w.classList.toggle('en',lang==='en');w.setAttribute('aria-checked',lang==='en'?'true':'false');w.querySelector('.k').textContent=lang==='en'?'EN':'TH';w.querySelector('.t').textContent=lang==='en'?'TH':'EN'}}
   {const tb=$('#themeBtn'),k='i'+theme;if(tb.dataset.ic!==k){tb.dataset.ic=k;tb.innerHTML={auto:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',light:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path fill="none" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',dark:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><defs><mask id="tbMoon"><rect width="24" height="24" fill="#fff"/><circle cx="15.8" cy="8.2" r="7.2" fill="#000"/></mask></defs><circle cx="12" cy="12" r="8.5" mask="url(#tbMoon)"/></svg>'}[theme]}}$('#themeBtn').title=L('โหมดสี')+': '+L({auto:'อัตโนมัติ',light:'สว่าง',dark:'มืด'}[theme]);document.title=S.shop;
-  const tabOf={p:'menu',e:'setup'}[route.v]||route.v;
+  const tabOf={p:'menu',e:'setup',att:'setup'}[route.v]||route.v;
   const TAB={menu:'สินค้า',queue:'คิว',bills:'บิลรายคน',summary:'สรุปยอด',setup:'ตั้งค่า'};for(const l of document.querySelectorAll('#tabs a')){l.classList.toggle('on',l.dataset.t===tabOf);l.textContent=L(TAB[l.dataset.t])+(l.dataset.t==='queue'&&qWait().length?' ('+qWait().length+')':'');l.hidden=l.dataset.t==='setup'&&cfg&&!isA()}
   document.documentElement.lang=lang;
   {const ms=$('#modeSw');let ol=false;try{ol=!!(localStorage.getItem('labonline-pin')||sessionStorage.getItem('labonline-pin'))}catch(e){}if(ms)ms.hidden=!(ol||isA())}
@@ -666,9 +774,12 @@ function render(){
   if(sel.innerHTML!==o)sel.innerHTML=o;
   {const shop=shopR(),cx=$('#ctx'),cur=round();if(shop){const isW=cur&&cur.id===shop.id;const h=`<button class="cw${isW&&!allMode?' on':''}" data-act="ctxw">Walk-in</button><button class="cr${cur&&!isW&&!allMode?' on':''}" data-act="ctxws">Workshop</button><button class="ca${allMode?' on':''}" data-act="ctxall">All</button>`;document.body.classList.toggle('allm',allMode);if(cx.innerHTML!==h)cx.innerHTML=h;cx.hidden=false;sel.style.display='none'}else{cx.hidden=true;sel.style.display=''}}
   $('header').style.display=cfg?'':'none';
+  {const mb=$('#meBar'),h=meBar();if(mb.innerHTML!==h)mb.innerHTML=h;mb.hidden=!h}
+  const clk=!!(cfg&&needClock&&!isA());document.body.classList.toggle('clk',clk);
   const m=$('#main');
   if(!cfg){hideSplash();m.innerHTML=vConnect();lastHtml='';return}
-  const html=(cfg.demo&&['menu','setup'].includes(route.v)?`<p class="note demo">${L('โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น เชื่อม Google Sheets ได้ที่แท็บตั้งค่า')}</p>`:'')+(err?`<p class="note" style="color:var(--bad)">${esc(err)}</p>`:'')+(!loaded&&!err?`<p class="note">${L('กำลังโหลด…')}</p>`:'')+(!allMode&&['menu','queue','bills','summary'].includes(route.v)?roundCard():'')+({menu:vMenu,p:vProduct,queue:vQueue,bills:vBills,summary:vSummary,setup:vSetup,e:vEdit}[route.v])();
+  if(clk){const h=vClock()+vSheet();if(h!==lastHtml){m.innerHTML=h;lastHtml=h}return}
+  const html=(cfg.demo&&['menu','setup'].includes(route.v)?`<p class="note demo">${L('โหมดทดลอง ข้อมูลเก็บในเครื่องนี้เท่านั้น เชื่อม Google Sheets ได้ที่แท็บตั้งค่า')}</p>`:'')+(err?`<p class="note" style="color:var(--bad)">${esc(err)}</p>`:'')+(!loaded&&!err?`<p class="note">${L('กำลังโหลด…')}</p>`:'')+(!allMode&&['menu','queue','bills','summary'].includes(route.v)?roundCard():'')+({menu:vMenu,p:vProduct,queue:vQueue,bills:vBills,summary:vSummary,setup:vSetup,e:vEdit,att:vAtt}[route.v])();
   const full=html+vSheet();
   if(full!==lastHtml){m.innerHTML=full;lastHtml=full}
   drawQR();
@@ -689,6 +800,19 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const id=b.dataset.id,act=b.dataset.act;
   if(!['delo','delitem','disc','delbrand'].includes(act))pend=null;
   if(act==='cat'){cat=id;render()}
+  else if(act==='go'){location.hash=id}
+  else if(act==='cksel'){CK.sid=id;CK.pin='';CK.err='';render()}
+  else if(act==='ckk'){if(id==='del')CK.pin=CK.pin.slice(0,-1);else if(CK.pin.length<6)CK.pin+=id;CK.err='';render();if(CK.pin.length===6)clockIn()}
+  else if(act==='ckgo')clockIn();
+  else if(act==='ckout'){sheet={type:'ckout'};render()}
+  else if(act==='ckout2')clockOut();
+  else if(act==='atp'){AT.p=id;AT.dt=null;render()}
+  else if(act==='atnav'){const d=AT.dt?new Date(AT.dt):new Date(Date.now()-(AT.d&&AT.d.cfg?AT.d.cfg.cutoff:5)*3600e3);if(AT.p==='day')d.setDate(d.getDate()+(+id));else d.setMonth(d.getMonth()+(+id),1);AT.dt=+d;render()}
+  else if(act==='atedit'){const r=AT.d&&AT.d.rows.find(x=>x.id===id);if(r){sheet={type:'attedit',r};render()}}
+  else if(act==='atdel'){if(pend!=='atdel'){pend='atdel';render();return}pend=null;const rid=sheet&&sheet.r&&sheet.r.id;sheet=null;write(()=>api('attDel',{id:rid}),L('ลบแล้ว')).then(()=>{AT.key='';render()})}
+  else if(act==='stedit'){sheet={type:'staff',x:AT.d&&AT.d.staff.find(y=>y.id===id)||null};render()}
+  else if(act==='atcsv')attCsv();
+  else if(act==='atloc'){gps().then(g=>{if(!g.lat){toast(L('หาตำแหน่งไม่ได้ เปิด GPS / อนุญาตตำแหน่งก่อน'),true);return}write(()=>api('attSet',{lat:g.lat,lng:g.lng}),L('ตั้งตำแหน่งร้านแล้ว')+' (±'+g.acc+' '+L('ม.')+')').then(()=>{AT.key='';render()})})}
   else if(act==='sumv'){sumV=id;render()}
   else if(act==='sump'){sumP=id;sumD=null;render()}
   else if(act==='sumnav'){const d=sumD?new Date(sumD):new Date();if(sumP==='day')d.setDate(d.getDate()+(+id));else if(sumP==='month')d.setMonth(d.getMonth()+(+id),1);else d.setFullYear(d.getFullYear()+(+id));sumD=+d;render()}
@@ -793,6 +917,9 @@ document.addEventListener('change',async e=>{const t=e.target;
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred)render()},0));
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new FormData(f);document.activeElement?.blur();
+  if(f.id==='fAttCfg'){write(()=>api('attSet',{cutoff:+d.get('cutoff'),radius:+d.get('radius')}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
+  if(f.id==='fAttE'){const r=sheet.r,ia=d.get('inAt'),oa=d.get('outAt');const inAt=ia?new Date(ia).getTime():r.inAt,outAt=oa?new Date(oa).getTime():'';if(outAt&&outAt<=inAt){toast(L('เวลาออกต้องหลังเวลาเข้า'),true);return}sheet=null;write(()=>api('attEdit',{id:r.id,inAt,outAt,note:String(d.get('note')||'')}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
+  if(f.id==='fStaff'){const x=sheet.x,pin=String(d.get('spin')||'').trim();if(pin&&!/^\d{4,6}$/.test(pin)){toast(L('PIN ต้องเป็นตัวเลข 4–6 หลัก'),true);return}sheet=null;write(()=>api('staffSave',{staff:{id:x?x.id:'',name:String(d.get('name')||'').trim(),pin,active:x?d.get('active')==='on':true}}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
   if(f.id==='fConn'){let url=String(d.get('url')||'').trim();try{const a=new URL(url).searchParams.get('api');if(a)url=a}catch(x){}const pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
     cfg=GAS?{gas:true,pin}:{url,pin};busy=true;render();api('load',{roundId:''}).then(()=>{busy=false;cErr='';LS.set('labcafe.cfg',JSON.stringify(cfg));loaded=false;load()}).catch(x=>{busy=false;cErr=x.message;cfg=null;render()})}
   else if(f.id==='fAdmin'){const a=String(d.get('apin')||'').trim(),rem=d.get('remember')==='on';if(!a)return;adminPin=a;adminKeep=rem;lastAct=Date.now();lastSig='';busy=true;api('load',{roundId:roundId||''}).then(x=>{busy=false;if(x.role==='admin'){sheet=null;if(adminKeep)LS.set('labcafe.admin',a);toast(L('เข้าโหมดผู้ดูแลแล้ว'))}else{adminPin=null;adminKeep=false;toast(L('PIN ผู้ดูแลไม่ถูกต้อง'),true)}load()}).catch(x=>{busy=false;adminPin=null;toast(x.message,true);load()})}
@@ -838,14 +965,14 @@ function toggleLang(){lang=lang==='en'?'th':'en';LS.set('labcafe.lang',lang);ren
 $('#roundSel').addEventListener('change',e=>{const r=S.rounds.find(x=>x.id===e.target.value),st=r?rStat(r):'open';if(st!=='open'&&!confirm((st==='wait'?L('รอบนี้ยังไม่เปิด'):L('รอบนี้ปิดแล้ว'))+' · '+L('ดูข้อมูลรอบนี้ต่อไหม?')+(isA()?'\n'+L('(เปิดรอบได้ในหน้าตั้งค่า)'):''))){e.target.value=roundId;return}pickRound(e.target.value)});
 addEventListener('hashchange',()=>{parseRoute();render();scrollTo(0,0)});
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>10*60e3){const f=document.getElementById('olFrame');if(f&&!f.hidden&&f.classList.contains('in')){try{f.contentWindow.goHome()}catch(e){}}else{sheet=null;allMode=false;const sh=shopR();if(sh&&roundId!==sh.id){roundId=sh.id;LS.set('labcafe.round',roundId)}if(location.hash!=='#menu')location.hash='#menu';scrollTo(0,0)}}hidAt=0;if(cfg)load()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render();return}if(needClock&&!sheet&&CK.sid&&!CK.busy&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'')){if(/^\d$/.test(e.key)&&CK.pin.length<6){CK.pin+=e.key;render()}else if(e.key==='Backspace'){CK.pin=CK.pin.slice(0,-1);render()}else if(e.key==='Enter')clockIn()}});
 document.addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 setInterval(()=>{if(cfg&&route.v==='queue'&&!document.hidden&&!busy)load();if(route.v==='queue')render()},5000);
-const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){adminPin=null;lastSig='';toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}if(cfg&&!document.hidden&&!busy)load()},15000);
+const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){adminPin=null;lastSig='';toast(L('ออกจากโหมดผู้ดูแลแล้ว'))}if(cfg&&!document.hidden&&!busy){if(needClock&&!adminPin)render();else load()}},15000);
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-10.9';let lastLoad=0;
+const APP_VERSION='2026-12-10.10';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
