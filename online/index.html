@@ -95,6 +95,11 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .optb{display:flex;gap:8px}.optb button{flex:1;text-align:left;font-size:12.5px;line-height:1.35}.optb .num{display:block;font-size:16px}
 .preview{max-width:100%;max-height:52vh;display:block;margin:0 auto 12px;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
 :root{--exit:#c24a24}
+.pbar,.xbar{background:transparent!important;border-bottom:0!important;pointer-events:none;padding-top:8px!important;padding-bottom:4px!important}
+.pbar .xp,.xbar .xp{pointer-events:auto;width:42px;height:42px!important;min-height:42px!important;padding:0!important;display:inline-grid!important;place-items:center;border-radius:21px!important;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.pbar{height:0;padding:0!important;overflow:visible}.pbar .xp{margin-top:6px}
+.pbar+*{margin-top:54px!important}
+.xbar{margin-bottom:4px!important}.xbar .grab{top:2px!important}
 .pbar .xp,.xbar .xp{background:var(--exit)!important;color:#fff!important}
 </style>
 </head>
@@ -272,7 +277,7 @@ function vWsDetail(w){const L=w.th,rs=futureRounds(w.id);
       return `<div class="card row" data-a="roundOpen" data-v="${r.id}" style="cursor:pointer"><div><div style="font-weight:500">${ds(r)}</div><div class="sub" style="${s.left<=3?'color:var(--bad)':''}">${s.left<=0?'เต็ม':'ว่าง '+s.left}${' · จ่ายแล้ว '+s.paid+' · รอจ่าย '+s.hold}</div><div class="sub" style="font-size:11.5px">ที่พักว่าง: ${lodgeFull(r.id)?'เต็ม · เสนอพักข้างนอก':lodgeSummary(r.id)}</div></div><span class="badge ${st[1]}">${st[0]}</span></div>`}).join(''):'<div class="empty">ยังไม่มีรอบที่เปิด</div>';
   else if(UI.dtab==='sched')tab=L.sched.map((d,ix)=>`<div class="card"><div class="row" style="justify-content:flex-start;gap:12px;align-items:flex-start"><span class="num" style="font-size:26px;line-height:1">${String(ix+1).padStart(2,'0')}</span><div><div style="font-weight:500">${esc(d[0])}</div><div class="sub">${d[1].map(esc).join('<br>')}</div></div></div></div>`).join('');
   else tab=`<div class="card"><div class="sub">สิ่งที่ต้องเตรียม</div>${L.bring.map(esc).join('<br>')}</div><div class="card"><div class="sub">ได้กลับบ้าน</div>${L.take.map(esc).join('<br>')}</div><div class="card sub">${esc(L.incl)}</div>`;
-  return `<div class="pbar"><button class="xp" data-a="backWs">‹ กลับ</button></div><div class="row" style="justify-content:flex-start;gap:12px;margin-top:4px"><div><div class="name">${esc(w.name)}</div><div class="sub">${durTh(w)} · พักกับเรา ${f0(w.price)} / หาที่พักเอง ${f0(w.price-w.own)}</div></div></div>
+  return `<div class="pbar"><button class="xp" aria-label="กลับ" title="กลับ" data-a="backWs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="row" style="justify-content:flex-start;gap:12px;margin-top:4px"><div><div class="name">${esc(w.name)}</div><div class="sub">${durTh(w)} · พักกับเรา ${f0(w.price)} / หาที่พักเอง ${f0(w.price-w.own)}</div></div></div>
   <img src="img/${w.id}.jpg" alt="${esc(w.name)}" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-top:12px;display:block">
   <div class="acts"><button class="btn-dark" data-a="bookOpen">${ic.book}จองรอบ</button><button data-a="shareOpen">${ic.share}แชร์</button><button data-a="quoteOpen">${ic.quote}ใบเสนอราคา</button></div>
   <div class="sub" style="margin-top:8px;line-height:1.6">${esc(L.about)}</div>
@@ -351,7 +356,7 @@ function renderSheet(){
   {const k=skey(s);if(s.t==='ready')UI.stk=[];else if(UI._lk&&UI._lk!==k){const ix=UI.stk.findIndex(x=>skey(x)===k);if(ix>=0)UI.stk=UI.stk.slice(0,ix);else UI.stk.push(UI._last)}UI._lk=k;UI._last={...s}}
   let h='';if(s.t==='cart')h=sCart();else if(s.t==='order')h=sOrder(S.orders.find(o=>o.id===s.id));else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();
   const prev=document.querySelector('.sheet'),top=prev&&prev.dataset.k===s.t+(s.id||'')?prev.scrollTop:0;
-  const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" data-a="close">‹ กลับ</button>':'<button class="xp" data-a="close">‹ กลับ</button>'}</div>`;
+  const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}</div>`;
   $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
   if(top)document.querySelector('.sheet').scrollTop=top;
 }
