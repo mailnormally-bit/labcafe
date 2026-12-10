@@ -109,6 +109,15 @@ function run_(p) {
           brands: read_('Brands'),
           orders: p.roundId ? read_('Orders').filter(function (o) { return o.roundId === p.roundId; }) : []
         };
+      case 'sumAll': {
+        const from = Number(p.from) || 0, to = Number(p.to) || 0;
+        if (!A && (to - from) > 26 * 3600e3) return NO;   // staff: ดูได้เฉพาะรายวัน
+        const ts = function (o) { const v = o.createdAt; return v instanceof Date ? v.getTime() : Number(v) || new Date(v).getTime() || 0; };
+        return {
+          orders: read_('Orders').filter(function (o) { const t = ts(o); return t >= from && t < to; }),
+          rounds: read_('Rounds').map(function (r) { return { id: r.id, name: r.name, kind: r.kind }; })
+        };
+      }
       case 'upsert':
         // staff: สร้างออเดอร์ใหม่ได้อย่างเดียว
         if (!A && (p.table !== 'Orders' || !p.row || findRow_(sheet_('Orders'), p.row.id) > 0)) return NO;
