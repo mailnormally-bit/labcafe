@@ -83,7 +83,7 @@ header select{max-width:260px;width:auto;font-weight:500}
 .ob{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.ob button{min-height:40px;padding:6px 16px;font-size:15px}
 .ob .del{border-color:var(--line)}.ob button{white-space:nowrap}
 @media(max-width:700px){.ob button{flex:1 1 0;min-height:46px;padding:6px 8px}.hr{width:100%;flex-wrap:nowrap}.hr select{flex:1 1 auto;max-width:none}}
-.ov{position:fixed;inset:0;background:rgba(20,20,18,.45);z-index:20}.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(20,20,18,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20}.sheet{position:fixed;z-index:21;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 @media(max-width:700px){.sheet{top:auto;bottom:0;transform:translateX(-50%);border-radius:18px 18px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));width:100vw}}
 .sheet h3{font-size:19px;margin-bottom:4px}.sheet .seg{display:flex}.sheet .seg button{flex:1;min-width:0}
 .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--olive);color:var(--on-olive)}.hl{display:flex;gap:10px;align-items:center}.lang{min-width:56px;font-family:var(--disp);letter-spacing:.08em}
@@ -998,7 +998,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-11.7';let lastLoad=0;
+const APP_VERSION='2026-12-11.8';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
