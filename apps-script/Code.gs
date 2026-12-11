@@ -15,7 +15,9 @@ const TABLES = {
   Online: ['id', 'kind', 'data', 'updatedAt'],
   // เวลางาน staff: PIN รายคน + บันทึกเข้า–ออกงาน
   Staff: ['id', 'name', 'pin', 'active', 'sort'],
-  Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note']
+  Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note'],
+  // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
+  Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
 
@@ -92,6 +94,7 @@ function run_(p) {
   try {
     ensureHeaders_();
     const s = settings_();
+    if (p.action === 'regGet' || p.action === 'regSave') return reg_(p);
     if (String(p.action || '').indexOf('ol') === 0) return online_(p, s);
     const pin = String(p.pin || ''), adm = String(p.admin || '');
     const hasAdmin = !!s.adminPin;
@@ -455,6 +458,12 @@ function online_(p, s) {
         rows.forEach(function (r) {
           if (!r || !r.id || !r.kind) return;
           let data = r.data;
+          // ข้อมูลลงทะเบียน (rg) เซิร์ฟเวอร์เป็นคนเขียน แอปส่งของเก่ามาทับไม่ได้
+          if (r.kind === 'order' && data && cur[r.id] && cur[r.id].data) {
+            const c = cur[r.id].data;
+            if (c.rg) data.rg = c.rg;
+            if (c.regTok && !data.regTok) data.regTok = c.regTok;
+          }
           if (r.kind === 'seq' && cur[r.id]) {           // เลขเอกสาร: เอาค่าที่มากกว่าเสมอ กันเลขซ้ำ
             const old = cur[r.id].data || {};
             Object.keys(old).forEach(function (k) { data[k] = Math.max(Number(data[k]) || 0, Number(old[k]) || 0); });
@@ -586,4 +595,111 @@ function shortRange_(a, b) {
 function อัปเดตรอบหน้าร้าน() {
   syncRounds_(readOnline_().filter(function (r) { return r.kind === 'round'; }).map(function (r) { return r.id; }));
   Logger.log('อัปเดตรอบหน้าร้านแล้ว');
+}
+
+
+/* =====================================================================
+ * หน้าลงทะเบียนผู้ร่วม (oldlab.co/reg/?t=รหัส) — ไม่ใช้ PIN ใช้รหัสสุ่มต่อออเดอร์
+ * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
+ * ===================================================================== */
+const TZ_ = 'Asia/Bangkok';
+function now_() { return Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd HH:mm'); }
+function regFind_(t) {
+  t = String(t || '');
+  if (!/^[A-Za-z0-9]{16,40}$/.test(t)) return null;
+  const all = readOnline_();
+  const row = all.filter(function (r) { return r.kind === 'order' && r.data && r.data.regTok === t; })[0];
+  if (!row) return null;
+  const o = row.data, it = (o.items || []).filter(function (i) { return i.type === 'ws'; })[0];
+  if (!it) return null;
+  const rr = all.filter(function (r) { return r.kind === 'round' && r.id === it.round; })[0];
+  if (!rr || !rr.data) return null;
+  return { row: row, o: o, it: it, r: rr.data };
+}
+function regSheet_() {
+  const sh = sheet_('Reg'), pr = PropertiesService.getScriptProperties();
+  if (!pr.getProperty('regFmt')) { sh.getRange('A:R').setNumberFormat('@'); pr.setProperty('regFmt', '1'); }
+  return sh;
+}
+function regPeople_(t) {
+  regSheet_();
+  return read_('Reg').filter(function (x) { return String(x.tok) === t; });
+}
+function regLockDay_(r) { return addDays_(r.start, -3); }   // ทำประกันก่อนวันกิจกรรม 2 วัน → แก้ได้ถึง 23:59 ของวันก่อนนั้น
+function regLocked_(r) { return Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd') > regLockDay_(r); }
+function regMask_(v) { v = String(v || ''); return v ? v.replace(/.(?=.{4})/g, '•') : ''; }
+function regPub_(x) {
+  return { k: Number(x.k), name: x.name, nick: x.nick, phone: x.phone, email: x.email, food: x.food,
+    ins: x.ins !== 'no', dob: x.dob, idMask: regMask_(x.idno), savedAt: x.savedAt, edited: x.savedAt !== x.firstAt };
+}
+function reg_(p) {
+  const f = regFind_(p.t);
+  if (!f) return { error: 'notfound' };
+  const o = f.o, it = f.it, r = f.r;
+  if (['cancel', 'refund', 'refunded'].indexOf(o.status) >= 0) return { error: 'closed' };
+  if (o.status !== 'paid' && o.status !== 'postpone') return { error: 'unpaid' };
+  const n = (Number(it.qty) || 0) + (Number(it.follow) || 0);
+  const info = function (ppl) {
+    return { ok: true, no: o.no, name: o.co && o.co.name ? o.co.name : o.name, lang: o.lang || 'th', ws: it.ws,
+      start: r.start, end: r.end, qty: Number(it.qty) || 0, follow: Number(it.follow) || 0, opt: it.opt, lodge: it.lodge || [],
+      lockDay: regLockDay_(r), locked: regLocked_(r), people: ppl.map(regPub_).sort(function (a, b) { return a.k - b.k; }) };
+  };
+  if (p.action === 'regGet') return info(regPeople_(o.regTok));
+  // regSave
+  if (regLocked_(r)) return { error: 'locked' };
+  const k = Math.floor(Number(p.k));
+  if (!(k >= 0 && k < n)) return { error: 'bad' };
+  const d = p.p || {}, cl = function (v, m) { return String(v == null ? '' : v).trim().slice(0, m || 120); };
+  const x = { name: cl(d.name), nick: cl(d.nick, 40), phone: cl(d.phone, 30), email: cl(d.email), food: cl(d.food, 300),
+    ins: d.ins === false ? 'no' : 'yes', dob: cl(d.dob, 10), idno: cl(d.idno, 30).replace(/[\s-]/g, '') };
+  if (!x.name || !x.nick || !x.phone || !d.consent) return { error: 'required' };
+  if (x.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email)) return { error: 'email' };
+  return locked_(function () {
+    const tok = o.regTok, id = tok + '_' + k;
+    const old = regPeople_(tok).filter(function (y) { return y.id === id; })[0];
+    if (x.ins === 'yes') {
+      if (!x.idno && old && old.idno) x.idno = String(old.idno);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(x.dob) || x.idno.length < 6) return { error: 'ins' };
+    } else { x.dob = ''; x.idno = ''; }
+    const t = now_();
+    upsert_('Reg', { id: id, tok: tok, orderNo: o.no, workshop: it.ws, start: r.start, k: k, name: x.name, nick: x.nick, phone: x.phone,
+      email: x.email, food: x.food, ins: x.ins, dob: x.dob, idno: x.idno, consent: 'yes', savedAt: t, firstAt: old ? old.firstAt : t, orderId: o.id });
+    const ppl = regPeople_(tok);
+    // เขียนสรุปกลับไปที่ออเดอร์ (เฉพาะข้อมูลที่แอปควรเห็น)
+    const cur = readOnline_().filter(function (y) { return y.id === o.id; })[0];
+    const od = (cur && cur.data) || o, was = od.rg || {};
+    const done = ppl.length >= n;
+    od.rg = { n: ppl.length, tot: n, done: done, at: t, edit: was.done && done ? t : (was.edit || ''), mailed: was.mailed || false,
+      ppl: ppl.map(function (y) { return { k: Number(y.k), nick: y.nick, name: y.name, food: y.food, noIns: y.ins === 'no' }; }).sort(function (a, b) { return a.k - b.k; }) };
+    if (done && !was.mailed) { try { regMail_(od, it, r, ppl, p.t); od.rg.mailed = true; } catch (e) { od.rg.mailErr = String(e.message || e); } }
+    upsert_('Online', { id: o.id, kind: 'order', data: JSON.stringify(od), updatedAt: Date.now() });
+    return info(ppl);
+  });
+}
+// ส่งอีเมลยืนยันการลงทะเบียน (ครั้งแรกที่ครบทุกคน) ไปที่อีเมลที่ผู้ร่วมกรอกไว้
+function regMail_(o, it, r, ppl, t) {
+  const to = ppl.map(function (y) { return y.email; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  if (!to.length) return;
+  const en = o.lang === 'en', link = 'https://oldlab.co/reg/?t=' + t;
+  const M = en ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const dd = function (s) { const a = s.split('-').map(Number); return a[2] + ' ' + M[a[1] - 1] + ' ' + a[0]; };
+  const tm = it.ws === 'honey' ? ['8:00', '14:00'] : ['9:30', '13:00'];
+  const e = function (s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const list = ppl.slice().sort(function (a, b) { return a.k - b.k; }).map(function (y) { return '<li><b>' + e(y.nick) + '</b> ' + e(y.name) + '</li>'; }).join('');
+  const body = '<div style="font-family:sans-serif;max-width:520px;color:#141412">' +
+    '<div style="background:#141412;color:#f3ede3;padding:18px 22px;border-radius:12px 12px 0 0;font-size:14px">' + (en ? 'Registration confirmed' : 'ยืนยันการลงทะเบียน') + ' · ' + e(o.no) + '</div>' +
+    '<div style="background:#f8f4ed;padding:20px 22px;border-radius:0 0 12px 12px;line-height:1.6">' +
+    '<div style="display:inline-block;background:#3a7d44;color:#fff;border-radius:99px;padding:6px 14px;font-size:14px">✓ ' + (en ? 'Application complete' : 'การสมัครเสร็จสมบูรณ์') + '</div>' +
+    '<p style="font-size:15px">' + (en ? 'Dates: ' : 'วันที่: ') + dd(r.start) + ' – ' + dd(r.end) + '<br>' + (en ? 'Starts ' : 'เริ่ม ') + tm[0] + (en ? ' · ends ' : ' · จบ ') + tm[1] + '<br>' +
+    (en ? 'Suan Charoenwan (Oldlab), Chiang Dao, Chiang Mai' : 'สวนเจริญวัน (Oldlab) อ.เชียงดาว เชียงใหม่') + '</p>' +
+    '<p style="font-size:14px;margin-bottom:4px">' + (en ? 'Participants' : 'ผู้ร่วม') + '</p><ul style="margin-top:0">' + list + '</ul>' +
+    '<p><a href="' + link + '" style="display:inline-block;background:#141412;color:#f3ede3;text-decoration:none;padding:10px 18px;border-radius:10px">' + (en ? 'Open / download confirmation' : 'เปิด / ดาวน์โหลดเอกสารยืนยัน') + '</a></p>' +
+    '<p style="font-size:12.5px;color:#6f6a5e">' + (en ? 'Tel' : 'โทร') + ' 093-317 2111 · hello@oldlab.co</p></div></div>';
+  MailApp.sendEmail({ to: to.join(','), subject: (en ? 'Registration confirmed · ' : 'ยืนยันการลงทะเบียน · ') + o.no, htmlBody: body, name: 'Oldlab' });
+}
+/** Run ครั้งเดียวหลังวางโค้ด: สร้างชีต Reg และขอสิทธิ์ส่งอีเมล */
+function setupReg() {
+  ensureHeaders_();
+  regSheet_();
+  Logger.log('พร้อมแล้ว · ชีต Reg · อีเมลเหลือส่งได้วันนี้ ' + MailApp.getRemainingDailyQuota() + ' ฉบับ');
 }
