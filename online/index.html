@@ -908,12 +908,13 @@ function jpegPdf(c,pw){const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1
 async function toCanvas(html){await Promise.all([...html.matchAll(/url\(([^)]+)\)/g)].map(m=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=m[1]})));const box=$('#render');box.innerHTML=html;const el=box.firstElementChild;
   try{await document.fonts.ready}catch(e){}
   await Promise.all([...el.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
-  await needH2C();const c=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false});box.innerHTML='';return c}
-const toPng=c=>new Promise(r=>c.toBlob(r,'image/png'));
+  await needH2C();const W=el.offsetWidth||600,H=el.offsetHeight||800,sc=Math.max(1,Math.min(2,Math.sqrt(9e6/(W*H))));
+  try{return await html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false})}finally{box.innerHTML=''}}
+const toImg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('สร้างรูปไม่ได้')),'image/jpeg',.9));
 const safe=s=>s.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
 async function shareFiles(files){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   for(const f of files){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}return 'saved'}
-async function makeFile(html,name,fmt,a4){const c=await toCanvas(html);if(fmt==='pdf')return new File([jpegPdf(c,a4?595:420)],safe(name)+'.pdf',{type:'application/pdf'});return new File([await toPng(c)],safe(name)+'.png',{type:'image/png'})}
+async function makeFile(html,name,fmt,a4){const c=await toCanvas(html);if(fmt==='pdf')return new File([jpegPdf(c,a4?595:420)],safe(name)+'.pdf',{type:'application/pdf'});return new File([await toImg(c)],safe(name)+'.jpg',{type:'image/jpeg'})}
 function docName(o,k){const en=o.lang==='en';const N={sum:en?'Order summary':'สรุปออเดอร์',qt:en?'Quotation':'ใบเสนอราคา',inv:en?'Invoice':'ใบเรียกเก็บเงิน',rc:en?'Receipt':'ใบเสร็จ',tk:en?'Payment confirmed':'ยืนยันการชำระค่าสมัคร'}[k];
   const no={sum:o.no,qt:o.qt,inv:o.inv,rc:o.rc,tk:o.no}[k];return `${N} ${no} ${dispName(o)}`}
 async function docFiles(o,k,fmt){
@@ -944,12 +945,13 @@ function shrUI(st,c){const f=shrF(st,c);
   if(f==='text')return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะคัดลอก</div><pre class="pvtxt">${esc(c.text())}</pre><button class="btn-dark btn-big" style="margin-top:14px" data-a="shrGo">${c.textBtn||FMT.text[1]}</button><p class="sub" style="text-align:center;margin-top:8px">${FMT.text[2]}</p>`;
   const L=c.html(),ready=st.files&&st.fk===shrKey(st,f);
   return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง${L.length>1?' · '+L.length+' ไฟล์':''}</div>${L.map((d,ix)=>`${L.length>1?`<div class="sub" style="margin:${ix?14:0}px 0 6px">${ix+1}. ${esc(d.name)} · ${(d.fmt||f)==='pdf'?'PDF':'รูปภาพ'}</div>`:''}<div class="pvbox"><div class="pvz">${d.h}</div></div>`).join('')}
-  <button class="btn-dark btn-big" style="margin-top:14px" data-a="shrGo" ${ready?'':'disabled'}>${ready?(L.length>1?'แชร์ทั้ง '+L.length+' ไฟล์':FMT[f][1]):'กำลังเตรียมไฟล์…'}</button>
+  <button class="btn-dark btn-big" style="margin-top:14px" data-a="${st.err?'shrRetry':'shrGo'}" ${ready||st.err?'':'disabled'}>${st.err?'สร้างไฟล์ไม่สำเร็จ · แตะเพื่อลองใหม่':ready?(L.length>1?'แชร์ทั้ง '+L.length+' ไฟล์':FMT[f][1]):'กำลังเตรียมไฟล์…'}</button>
   ${FMT[f][2]?`<p class="sub" style="text-align:center;margin-top:8px">${FMT[f][2]}</p>`:''}${c.after?`<button class="btn-big" style="margin-top:4px;padding:11px" data-a="shrSent">ส่งเองแล้ว (บันทึกว่าส่งสรุปแล้ว)</button>`:''}`}
-function shrPrep(){const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);if(f==='text')return;const key=shrKey(st,f);if(st.fk===key)return;st.fk=key;st.files=null;
-  gen(async()=>{const fs=[];for(const d of c.html())fs.push(await makeFile(d.h,d.name,d.fmt||f,d.a4));return fs}).then(fs=>{if(UI.sheet===st&&st.fk===key){st.files=fs;renderSheet()}}).catch(e=>{toast('สร้างไฟล์ไม่สำเร็จ: '+(e.message||e))})}
+function shrPrep(){const st=UI.sheet,c=shrCfg(st);if(!c||st.err)return;const f=shrF(st,c);if(f==='text')return;const key=shrKey(st,f);if(st.fk===key)return;st.fk=key;st.files=null;
+  st.err=0;const lim=new Promise((_,no)=>setTimeout(()=>no(new Error('ใช้เวลานานเกินไป')),40000));
+  Promise.race([gen(async()=>{const fs=[];for(const d of c.html())fs.push(await makeFile(d.h,d.name,d.fmt||f,d.a4));return fs}),lim]).then(fs=>{if(UI.sheet===st&&st.fk===key){st.files=fs;renderSheet()}}).catch(e=>{if(UI.sheet===st&&st.fk===key){st.fk=null;st.err=1;renderSheet()}toast('สร้างไฟล์ไม่สำเร็จ: '+(e.message||e))})}
 function sShr(){const st=UI.sheet,c=shrCfg(st);if(!c)return '<p class="sub">ไม่พบข้อมูล</p>';return `<div class="row"><h3>${esc(st.title||'แชร์')}</h3></div>`+shrUI(st,c)}
-async function prepare(title,files,after){const png=files.find(f=>f.type==='image/png');UI.sheet={t:'ready',title,files,after,prev:png?URL.createObjectURL(png):''};renderSheet()}
+async function prepare(title,files,after){const png=files.find(f=>/^image\//.test(f.type));UI.sheet={t:'ready',title,files,after,prev:png?URL.createObjectURL(png):''};renderSheet()}
 async function busy(msg,fn){const b=document.createElement('div');b.className='busy';b.textContent=msg;document.body.appendChild(b);try{return await fn()}catch(e){console.error(e);toast('เกิดข้อผิดพลาด: '+(e.message||e))}finally{b.remove()}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
@@ -1063,6 +1065,7 @@ const A={
   lodgeT:e=>{UI.sheet.lt=e.dataset.v;renderSheet()},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
   shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
+  shrRetry:()=>{UI.sheet.err=0;renderSheet()},
   shrGo:async()=>{const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);
     if(f==='text'){const ok=await copyText(c.text());return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
     if(!st.files)return;const x=await shareFiles(st.files);if(x!=='cancel'&&c.after)c.after();if(x==='saved')toast('บันทึกไฟล์แล้ว');sheetBack()},
