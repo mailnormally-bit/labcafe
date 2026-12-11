@@ -220,6 +220,15 @@ function gate(){SYNC.ready=false;PAGE='';try{localStorage.removeItem(PK)}catch(_
   <button class="btn-dark btn-big" data-a="gate">เข้า</button><p class="sub" id="gmsg" style="margin-top:10px"></p><p class="sub" style="margin-top:30px"><a href="../" onclick="return toStore()" style="color:inherit">← กลับหน้าร้าน</a></p></main>`;setTimeout(()=>{const e=$('#gpin');if(e)e.focus()},50)}
 let UI={tab:'shop',cat:'ws',filter:'wait',sheet:null,ws:null,dtab:'rounds',f:null};
 const dispName=o=>o.co&&o.co.name?o.co.name:o.name;
+/* หมดเวลาชำระ: 6 ชม. หลังส่งใบสรุปครั้งแรก · ถ้าตก 0:00–8:59 เลื่อนเป็น 10:00 */
+const p2=n=>String(n).padStart(2,'0'),lstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+function calcPayBy(t){const d=new Date(t+6*36e5);if(d.getHours()<9){d.setHours(10,0,0,0)}return lstr(d)}
+const pbDate=s=>{const [a,b]=s.split('T'),x=a.split('-').map(Number),y=b.split(':').map(Number);return new Date(x[0],x[1]-1,x[2],y[0],y[1])};
+const waitPay=o=>hasWs(o)&&(o.status==='unsent'||o.status==='sent');
+function payByText(o,en){const d=pbDate(o.payBy),hm=p2(d.getHours())+':'+p2(d.getMinutes());return en?`${DEN[d.getDay()]} ${d.getDate()} ${MEN[d.getMonth()]} ${d.getFullYear()}, ${hm}`:`วัน${DTH[d.getDay()]} ${d.getDate()} ${MTH[d.getMonth()]} ${d.getFullYear()} เวลา ${hm} น.`}
+function payBadge(o){if(!waitPay(o)||!o.payBy)return '';const d=pbDate(o.payBy),now=new Date(),hm=p2(d.getHours())+':'+p2(d.getMinutes());
+  if(now>d)return ` <span class="badge" style="background:#a33a2a;color:#fff">หมดเวลาชำระ</span>`;
+  const today=d.toDateString()===now.toDateString();return ` <span class="badge b-wait">ชำระภายใน ${today?'':d.getDate()+' '+MTH[d.getMonth()]+' '}${hm}</span>`}
 const regOK=o=>!!(o.reg||(o.rg&&o.rg.done)),REGURL='https://oldlab.co/reg/?t=';
 function regLinkText(o){const i=o.items.find(x=>x.type==='ws'),w=WSM[i.ws],r=RM[i.round],en=o.lang==='en',lk=pd(r.start);lk.setDate(lk.getDate()-3);const u=REGURL+o.regTok;
   return en?[`Participant registration · ${w.name} · ${frange(r,'en',true)}`,'',`Please fill in one form per person (about 2 minutes each). We use it for your activity insurance and meals. Anyone in your group can fill in their own form with this link.`,'',u,'',`You can edit your details until ${lk.getDate()} ${MEN[lk.getMonth()]}, 23:59. Once everyone is registered you will get your registration confirmation.`].join('\n')
@@ -318,7 +327,7 @@ function vOrders(){
   const list=S.orders.filter(o=>T(o)&&F[UI.filter](o)).slice().reverse();
   const wn=t=>S.orders.filter(o=>(o.status==='unsent'||o.status==='sent'||o.status==='dep')&&(t==='ws'?hasWs(o):t==='job'?isJob(o):!hasWs(o)&&!isJob(o))).length,WB=t=>wn(t)?`<span class="cnt">${wn(t)}</span>`:'';
   return `<div class="seg" style="margin-top:14px"><button class="${ot==='ws'?'on':''}" data-a="ot" data-v="ws">Workshop${WB('ws')}</button><button class="${ot==='store'?'on':''}" data-a="ot" data-v="store">สั่งสินค้า${WB('store')}</button><button class="${ot==='job'?'on':''}" data-a="ot" data-v="job">รับผลิต${WB('job')}</button></div>${ot==='job'?'<button class="btn-dark" style="width:100%;margin-top:10px;padding:12px" data-a="jobNew">+ งานรับผลิต</button>':''}<div class="chips">${[['quote','เสนอราคา'],['wait','รอจ่าย'],['paid','จ่ายแล้ว'],['hold','เลื่อน/คืนเงิน'],['cancel','ยกเลิก']].map(([k,l])=>`<button class="${UI.filter===k?'on':''}" data-a="filter" data-v="${k}">${l}${n(k)?' · '+n(k):''}</button>`).join('')}</div>
-  ${list.length?list.map(o=>{const c=calc(o);return `<div class="card"><div class="row" data-a="openOrder" data-v="${o.id}" style="cursor:pointer"><span class="sub num" style="letter-spacing:.12em">${o.no}</span><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></div>
+  ${list.length?list.map(o=>{const c=calc(o);return `<div class="card"><div class="row" data-a="openOrder" data-v="${o.id}" style="cursor:pointer"><span class="sub num" style="letter-spacing:.12em">${o.no}</span><span><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span>${payBadge(o)}</span></div>
     <div class="row" data-a="openOrder" data-v="${o.id}" style="margin:8px 0 10px;cursor:pointer;align-items:flex-start"><div><div style="font-weight:500">${esc(dispName(o))} <span class="sub">· ${esc(o.channel)}${o.lang==='en'?' · EN':''}${o.wht?' · บิลบริษัท':''}</span></div><div class="sub">${esc(itemsLine(o))}</div>${isJob(o)?jobMeta(o):''}</div><span class="num" style="font-size:18px;white-space:nowrap">${f2(c.net)}</span></div>
     ${o.status==='paid'?docLinks(o):mainBtn(o)+(isJob(o)&&o.status==='dep'?docLinks(o):'')}</div>`}).join(''):`<div class="empty">ยังไม่มีออเดอร์ในหมวดนี้<br><span class="sub">สร้างได้จากแท็บสินค้า → ใส่ตะกร้า</span></div>`}
   <p class="sub" style="text-align:center">ปุ่มของแต่ละออเดอร์เปลี่ยนเองตามสถานะ: แชร์สรุป → รับโอน → แชร์ใบยืนยัน + ใบเสร็จ<br>แตะที่ออเดอร์เพื่อดูเอกสารทั้งหมด</p>`;
@@ -417,7 +426,8 @@ function sOrder(o){
   const D=(done,n,t,sub,btns)=>`<div class="doc"><span class="step ${done?'done':''}">${done?'✓':n}</span><div class="t"><div style="font-weight:500">${t}</div><div class="sub">${sub}</div></div>${btns}</div>`;
   const B=(kind)=>`<button data-a="doc" data-v="${o.id}" data-k="${kind}" data-f="png">รูป</button><button data-a="doc" data-v="${o.id}" data-k="${kind}" data-f="pdf">PDF</button>`;
   return `<div class="row"><h3 class="num" style="letter-spacing:.1em">${o.no}</h3></div>
-  <div class="card"><div class="row"><b>${esc(o.name)}</b><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span></div>
+  <div class="card"><div class="row"><b>${esc(o.name)}</b><span><span class="badge ${ST[o.status][1]}">${ST[o.status][0]}</span>${payBadge(o)}</span></div>
+  ${waitPay(o)&&o.payBy?`<div class="row sub" style="margin:4px 0 6px;gap:8px"><span>ชำระภายใน${payByText(o,0)}</span><button class="lk" data-a="payExt" data-v="${o.id}">ขยายเวลา</button></div>`:''}
   <div class="sub">${esc(o.channel)}${o.handle?' · '+esc(o.handle):''}${o.phone?' · โทร '+esc(o.phone):''}${o.co&&o.co.name?' · '+esc(o.co.name):''}${o.guests?'<br>'+esc(o.guests):''}</div>
   <div class="sub" style="margin-top:6px">${esc(itemsLine(o))}</div>
   <div style="margin-top:8px">${c.wht?`<div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(c.total)}</span></div>${c.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(c.wht)}</span></div>`:''}`:''}
@@ -750,7 +760,7 @@ function docSummary(o){const en=o.lang==='en',c=calc(o),rows=lineRows(o,en);
   </div>
   <div style="background:#141412;color:#f3ede3;border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px">${isJob(o)&&+o.dep&&!(o.pays||[]).length?(en?`Deposit ${o.dep}%`:`มัดจำ ${o.dep}%`):isJob(o)&&(o.pays||[]).length?(en?'Balance to transfer':'ยอดคงเหลือที่ต้องโอน'):(en?'Amount to transfer':'ยอดที่ต้องโอน')}</span><span style="font-family:var(--disp);font-weight:500;font-size:32px">${f2(isJob(o)?dueNow(o):c.net)} <span style="font-size:15px">THB</span></span></div>
   ${payBox(o,en)}
-  <div style="border:1px dashed #b8ae9c;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.55">${en?(hasWs(o)?'<b style="font-weight:600">Please transfer within 6 hours</b> to hold your place, then send the slip in this chat.<br><span style="color:#6f6a5e;font-size:14px">After payment we send your payment confirmation and a registration link. Once everyone is registered, you get the registration confirmation and your application is complete.</span>':'After paying, please send the transfer slip in this chat.<br><span style="color:#6f6a5e;font-size:14px">We will send your receipt the same day.</span>'):(hasWs(o)?'<b style="font-weight:600">กรุณาโอนภายใน 6 ชั่วโมง</b> เพื่อยืนยันสิทธิ์ แล้วส่งสลิปกลับมาในแชทนี้<br><span style="color:#6f6a5e;font-size:14px">หลังชำระ เราจะส่งเอกสารยืนยันการชำระค่าสมัคร และลิงก์ลงทะเบียน เมื่อลงทะเบียนผู้ร่วมครบ จะได้เอกสารยืนยันการลงทะเบียน ถือว่าการสมัครเสร็จสมบูรณ์</span>':'โอนแล้ว ส่งสลิปกลับมาในแชทนี้ได้เลย<br><span style="color:#6f6a5e;font-size:14px">เราจะส่งใบเสร็จให้ภายในวันเดียวกัน</span>')}</div>
+  <div style="border:1px dashed #b8ae9c;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.55">${en?(hasWs(o)?(o.payBy?`<b style="font-weight:600">Please transfer by ${payByText(o,1)}</b>`:'<b style="font-weight:600">Please transfer within 6 hours</b>')+' to hold your place, then send the slip in this chat.<br><span style="color:#6f6a5e;font-size:14px">After payment we send your payment confirmation and a registration link. Once everyone is registered, you get the registration confirmation and your application is complete.</span>':'After paying, please send the transfer slip in this chat.<br><span style="color:#6f6a5e;font-size:14px">We will send your receipt the same day.</span>'):(hasWs(o)?(o.payBy?`<b style="font-weight:600">กรุณาโอนภายใน${payByText(o,0)}</b>`:'<b style="font-weight:600">กรุณาโอนภายใน 6 ชั่วโมง</b>')+' เพื่อยืนยันสิทธิ์ แล้วส่งสลิปกลับมาในแชทนี้<br><span style="color:#6f6a5e;font-size:14px">หลังชำระ เราจะส่งเอกสารยืนยันการชำระค่าสมัคร และลิงก์ลงทะเบียน เมื่อลงทะเบียนผู้ร่วมครบ จะได้เอกสารยืนยันการลงทะเบียน ถือว่าการสมัครเสร็จสมบูรณ์</span>':'โอนแล้ว ส่งสลิปกลับมาในแชทนี้ได้เลย<br><span style="color:#6f6a5e;font-size:14px">เราจะส่งใบเสร็จให้ภายในวันเดียวกัน</span>')}</div>
   <div style="text-align:center;font-size:13px;color:#6f6a5e">${en?'Contact us':'ติดต่อเรา'} ${CO.phone} · ${CO.email}<br>${en?'Thank you for supporting us':'ขอบคุณที่สนับสนุนพวกเรา'}</div></div>`}
 function docTicket(o,i){const en=o.lang==='en',w=WSM[i.ws],r=RM[i.round],a=pd(r.start),b=pd(r.end),L=en?w.en:w.th,c=calc(o);
   const K=(k,t)=>`<div style="font-family:var(--disp);font-size:11px;letter-spacing:.2em;color:#6f6a5e">${k}${!en&&t?'<span style="letter-spacing:0"> · '+t+'</span>':''}</div>`;
@@ -937,7 +947,7 @@ function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   const tks=()=>o.items.filter(i=>i.type==='ws').map((i,ix,arr)=>({h:docPayConf(o,i),name:docName(o,'tk')+(arr.length>1?' '+(ix+1):'')}));
   if(st.kind==='final')return{fmts:['mix'],html:()=>{PAYIX=null;return [...(hasWs(o)?tks().map(d=>({...d,fmt:'png'})):[]),{h:docA4(o,'rc'),name:docName(o,'rc'),fmt:'pdf',a4:true}]}};
   const k=st.k,a4=A4K.includes(k);
-  return{fmts:a4?['pdf','png']:['png','pdf'],html:()=>{PAYIX=st.p!=null?+st.p:null;return k==='tk'?tks():[{h:k==='sum'?docSummary(o):docA4(o,k),name:docName(o,k),a4}]},after:k==='sum'?()=>{if(o.status==='unsent'){o.status='sent';save()}}:null}}
+  return{fmts:a4?['pdf','png']:['png','pdf'],html:()=>{PAYIX=st.p!=null?+st.p:null;if(k==='sum'&&waitPay(o)&&!o.payBy){o.payBy=calcPayBy(Date.now());save()}return k==='tk'?tks():[{h:k==='sum'?docSummary(o):docA4(o,k),name:docName(o,k),a4}]},after:k==='sum'?()=>{if(o.status==='unsent'){o.status='sent';save()}}:null}}
 const shrF=(st,c)=>st.f&&c.fmts.includes(st.f)?st.f:c.fmts[0];
 const shrKey=(st,f)=>[st.t,st.kind||'',st.id||'',st.k||'',st.lt||'',st.p??'',st.ex||'',st.lang||'th',f].join('|');
 function shrUI(st,c){const f=shrF(st,c);
@@ -1065,6 +1075,7 @@ const A={
   lodgeT:e=>{UI.sheet.lt=e.dataset.v;renderSheet()},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
   shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
+  payExt:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);const n=calcPayBy(Date.now());if(!confirm('ขยายเวลาชำระเป็น '+payByText({payBy:n},0)+'?\n(นับ 6 ชม. จากตอนนี้ แล้วแชร์สรุปใหม่ให้ลูกค้า)'))return;o.payBy=n;save();render();toast('ขยายเวลาแล้ว')},
   shrRetry:()=>{UI.sheet.err=0;renderSheet()},
   shrGo:async()=>{const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);
     if(f==='text'){const ok=await copyText(c.text());return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
