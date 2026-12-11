@@ -17,7 +17,7 @@ const TABLES = {
   Staff: ['id', 'name', 'pin', 'active', 'sort'],
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
-  Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId']
+  Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
 
@@ -95,6 +95,7 @@ function run_(p) {
     ensureHeaders_();
     const s = settings_();
     if (p.action === 'regGet' || p.action === 'regSave') return reg_(p);
+    if (p.action === 'chkGet' || p.action === 'chkSet') return chk_(p, s);
     if (String(p.action || '').indexOf('ol') === 0) return online_(p, s);
     const pin = String(p.pin || ''), adm = String(p.admin || '');
     const hasAdmin = !!s.adminPin;
@@ -642,7 +643,7 @@ function reg_(p) {
   const info = function (ppl) {
     return { ok: true, no: o.no, name: o.co && o.co.name ? o.co.name : o.name, lang: o.lang || 'th', ws: it.ws,
       start: r.start, end: r.end, qty: Number(it.qty) || 0, follow: Number(it.follow) || 0, opt: it.opt, lodge: it.lodge || [],
-      lockDay: regLockDay_(r), locked: regLocked_(r), people: ppl.map(regPub_).sort(function (a, b) { return a.k - b.k; }) };
+      lockDay: regLockDay_(r), locked: regLocked_(r), c: (o.rg && o.rg.done && o.rg.c) || '', people: ppl.map(regPub_).sort(function (a, b) { return a.k - b.k; }) };
   };
   if (p.action === 'regGet') return info(regPeople_(o.regTok));
   // regSave
@@ -663,17 +664,18 @@ function reg_(p) {
     } else { x.dob = ''; x.idno = ''; }
     const t = now_();
     upsert_('Reg', { id: id, tok: tok, orderNo: o.no, workshop: it.ws, start: r.start, k: k, name: x.name, nick: x.nick, phone: x.phone,
-      email: x.email, food: x.food, ins: x.ins, dob: x.dob, idno: x.idno, consent: 'yes', savedAt: t, firstAt: old ? old.firstAt : t, orderId: o.id });
+      email: x.email, food: x.food, ins: x.ins, dob: x.dob, idno: x.idno, consent: 'yes', savedAt: t, firstAt: old ? old.firstAt : t, orderId: o.id, arrivedAt: old ? old.arrivedAt : '' });
     const ppl = regPeople_(tok);
     // เขียนสรุปกลับไปที่ออเดอร์ (เฉพาะข้อมูลที่แอปควรเห็น)
     const cur = readOnline_().filter(function (y) { return y.id === o.id; })[0];
     const od = (cur && cur.data) || o, was = od.rg || {};
     const done = ppl.length >= n;
     od.rg = { n: ppl.length, tot: n, done: done, at: t, edit: was.done && done ? t : (was.edit || ''), mailed: was.mailed || false,
-      ppl: ppl.map(function (y) { return { k: Number(y.k), nick: y.nick, name: y.name, food: y.food, noIns: y.ins === 'no' }; }).sort(function (a, b) { return a.k - b.k; }) };
+      c: was.c || Utilities.getUuid().replace(/-/g, ''),   // รหัส QR เช็กอิน (แยกจากลิงก์ลูกค้า ใช้คู่กับ PIN staff)
+      ppl: ppl.map(function (y) { return { k: Number(y.k), nick: y.nick, name: y.name, food: y.food, noIns: y.ins === 'no', in: y.arrivedAt || '' }; }).sort(function (a, b) { return a.k - b.k; }) };
     if (done && !was.mailed) { try { regMail_(od, it, r, ppl, p.t); od.rg.mailed = true; } catch (e) { od.rg.mailErr = String(e.message || e); } }
     upsert_('Online', { id: o.id, kind: 'order', data: JSON.stringify(od), updatedAt: Date.now() });
-    return info(ppl);
+    const res = info(ppl); res.c = done ? od.rg.c : ''; return res;
   });
 }
 // ส่งอีเมลยืนยันการลงทะเบียน (ครั้งแรกที่ครบทุกคน) ไปที่อีเมลที่ผู้ร่วมกรอกไว้
@@ -702,4 +704,52 @@ function setupReg() {
   ensureHeaders_();
   regSheet_();
   Logger.log('พร้อมแล้ว · ชีต Reg · อีเมลเหลือส่งได้วันนี้ ' + MailApp.getRemainingDailyQuota() + ' ฉบับ');
+}
+
+
+/* =====================================================================
+ * เช็กอินวันมาถึง: staff สแกน QR ในเอกสารยืนยันการลงทะเบียน (oldlab.co/reg/?c=รหัส)
+ * ต้องใส่ PIN staff / ผู้ดูแล / admin เพจ · เห็นแค่ชื่อ ห้อง อาหาร ป้ายไม่รับประกัน
+ * ===================================================================== */
+const UNIT_TH_ = { A1: 'ห้อง A1', A2: 'ห้อง A2', B1: 'เต็นท์ B1', B2: 'เต็นท์ B2', TH: 'บ้านต้นไม้' };
+function chk_(p, s) {
+  const pin = String(p.pin || '');
+  if (!pin || [s.pin, s.adminPin, s.pagePin].filter(Boolean).map(String).indexOf(pin) < 0) return { error: 'pin' };
+  const c = String(p.c || '');
+  if (!/^[a-f0-9]{32}$/.test(c)) return { error: 'notfound' };
+  const all = readOnline_();
+  const me = all.filter(function (r) { return r.kind === 'order' && r.data && r.data.rg && r.data.rg.c === c; })[0];
+  if (!me) return { error: 'notfound' };
+  const it0 = (me.data.items || []).filter(function (i) { return i.type === 'ws'; })[0];
+  const rid = it0 && it0.round, rr = all.filter(function (r) { return r.kind === 'round' && r.id === rid; })[0];
+  if (!rr || !rr.data) return { error: 'notfound' };
+  const inRound = function (o) { return LIVE_[o.status] && (o.items || []).some(function (i) { return i.round === rid; }); };
+  if (p.action === 'chkSet') {
+    const oid = String(p.o || ''), k = Math.floor(Number(p.k)), on = !!p.on;
+    const row = all.filter(function (r) { return r.kind === 'order' && r.id === oid && r.data && inRound(r.data); })[0];
+    if (!row || !row.data.rg || !row.data.regTok) return { error: 'bad' };
+    locked_(function () {
+      const cur = readOnline_().filter(function (y) { return y.id === oid; })[0], od = cur.data, t = on ? now_() : '';
+      (od.rg.ppl || []).forEach(function (x) { if (x.k === k || k < 0) x.in = on ? (x.in || t) : ''; });
+      regSheet_();
+      read_('Reg').filter(function (y) { return String(y.tok) === od.regTok && (k < 0 || Number(y.k) === k); }).forEach(function (y) {
+        patch_('Reg', [y.id], { arrivedAt: on ? (y.arrivedAt || t) : '' });
+      });
+      upsert_('Online', { id: oid, kind: 'order', data: JSON.stringify(od), updatedAt: Date.now() });
+    });
+    return chk_({ action: 'chkGet', pin: pin, c: c }, s);
+  }
+  const stay = function (it) {
+    if (it.opt !== 'stay') return 'พักด้านนอก';
+    const u = (it.lodge || []).map(function (x) { return UNIT_TH_[x] || x; });
+    return u.length ? u.join(' · ') : 'พักกับเรา (ยังไม่ระบุห้อง)';
+  };
+  const groups = all.filter(function (r) { return r.kind === 'order' && r.data && inRound(r.data); }).map(function (r) {
+    const o = r.data, it = (o.items || []).filter(function (i) { return i.round === rid; })[0];
+    const n = (Number(it.qty) || 0) + (Number(it.follow) || 0), rg = o.rg || {};
+    return { id: o.id, me: o.id === me.id, no: o.no, name: o.co && o.co.name ? o.co.name : o.name, n: n, paid: o.status === 'paid',
+      stay: stay(it), lodge: it.opt === 'stay' ? (it.lodge || []) : ['OUT'], reg: !!rg.done,
+      ppl: (rg.ppl || []).map(function (x) { return { k: x.k, nick: x.nick, name: x.name, food: x.food, noIns: x.noIns, in: x.in || '' }; }) };
+  });
+  return { ok: true, ws: rr.data.ws, start: rr.data.start, end: rr.data.end, groups: groups };
 }
