@@ -476,17 +476,18 @@ function sOrder(o){
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${!['cancel','refund','refunded'].includes(o.status)?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
 }
 function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
-  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน']};
+  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน'],travel:['การเดินทาง','แผนที่ รถเช่า รถประจำทาง รถรับ-ส่งขนส่งเชียงดาว']};
   const head=`<div class="row"><h3>${k?``:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
   `;
   const lt=UI.sheet.lt||'all',lseg=k==='lodge'?`<div class="lab" style="margin-top:0">ส่งแบบไหน</div><div class="seg" style="margin-bottom:12px">${[['all','ทั้งหมด'],['room','ห้องพัก'],['tent','เต็นท์'],['tree','บ้านต้นไม้']].map(([v,t])=>`<button style="font-size:13.5px;white-space:nowrap;padding-left:4px;padding-right:4px" class="${lt===v?'on':''}" data-a="lodgeT" data-v="${v}">${t}</button>`).join('')}</div>`:'';
   return head+`<div class="sub" style="margin:-4px 0 10px">${T[k][0]}</div>`+lseg+shrUI(UI.sheet,shrCfg(UI.sheet))}
-function wsDoc(w,l,k){return k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
+function wsDoc(w,l,k){return k==='travel'?docTravel(w,l):k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`].join('\n');
   if(k==='policy')return polText(lang);
+  if(k==='travel')return travelText(w,lang);
   if(k==='howto')return [w.name.toUpperCase()+(en?' · how to book':' · วิธีสมัคร'),'',...REG[en?'en':'th'].flatMap(([t,d],ix)=>[`${ix+1}. ${t}`,'   '+d,'']),en?`${MINP}–${CAP} people per round · lodging is limited, first booked gets first pick`:`รอบละ ${MINP}–${CAP} คน · ที่พักมีจำนวนจำกัด สมัครก่อนได้เลือกก่อน`,'',en?'Message us in this chat to start':'เริ่มสมัครได้เลย ทักแชทนี้'].join('\n');
   if(k==='sched')return [w.name.toUpperCase()+(en?' · schedule':' · ตารางกิจกรรม'),`${en?durEn(w):durTh(w)}`,'',...schedLines(L,en),en?'Message us in this chat to book':'สนใจรอบไหน ทักแชทนี้ได้เลย'].join('\n');
   return wsText(w,lang)}
@@ -879,6 +880,29 @@ function docWs(w,lang){const en=lang==='en',L=en?w.en:w.th,M='#6f6a5e',C='#ddd4c
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:-4px">${L.sched.map(day).join('')}</div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid ${C};padding-top:12px;font-size:16px;line-height:1.5"><div><div style="display:flex;align-items:center;gap:6px;font-size:14px;color:${M};margin-bottom:2px">${I('bag',17,M)}${en?'Please bring':'สิ่งที่ต้องเตรียม'}</div>${L.bring.map(esc).join('<br>')}</div><div><div style="display:flex;align-items:center;gap:6px;font-size:14px;color:${M};margin-bottom:2px">${I('gift',17,M)}${en?'You take home':'ได้กลับบ้าน'}</div>${L.take.map(esc).join('<br>')}</div></div>
  <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:14px"><span style="display:flex;align-items:center;gap:8px;font-size:17px">${I('chat',20)}${en?'Message us to check open rounds':'สนใจทักแชทนี้ เช็กรอบที่เปิดได้เลย'}</span></div></div></div>`}
+/* การเดินทางมา workshop (ข้อมูลจากเจ้าของ 12 ธ.ค. 2026) */
+const MAPURL='https://maps.app.goo.gl/qjsqzvfxKob6jHfw7',BUSTEL='053-215604';
+const TRV={th:{t:'การเดินทาง',loc:'Oldlab (สวนเจริญวัน)',area:'อ.เชียงดาว จ.เชียงใหม่',scan:'สแกนเปิดแผนที่ · Old Laboratory อยู่ในสวนเจริญวัน',
+   rows:[['car','เช่ารถขับมา','จากสนามบินเชียงใหม่ 70 กม. · ราว 1 ชม.'],['bus','รถประจำทาง','ขนส่งช้างเผือก สายเชียงใหม่–ท่าตอน ลงท่ารถเชียงดาว · โทร '+BUSTEL],['van','รถรับ-ส่งจากสตูดิโอ','ขนส่งเชียงดาว ↔ สตูดิโอ']],
+   tipH:'ควรรู้',tips:['นั่งรถประจำทาง แจ้งเวลาถึงขนส่งเชียงดาวล่วงหน้า 1 วัน เพื่อนัดรถรับ','เผื่อเวลาเดินทางจากเชียงใหม่ราว 2 ชม. ให้ถึงก่อนเริ่มกิจกรรม'],
+   s:'วันแรกเริ่ม',e:'จบวันสุดท้าย',q:'ติดต่อเพิ่มเติมทาง inbox'},
+ en:{t:'GETTING HERE',loc:'Oldlab (Suan Charoenwan)',area:'Chiang Dao, Chiang Mai',scan:'Scan for the map pin · Old Laboratory is inside Suan Charoenwan',
+   rows:[['car','Rent a car','70 km from Chiang Mai airport · about 1 hour'],['bus','Public bus','Chang Phueak terminal, Chiang Mai–Tha Ton line, get off at Chiang Dao · tel. '+BUSTEL],['van','Studio pick-up','Chiang Dao bus station ↔ studio']],
+   tipH:'Good to know',tips:['Coming by bus? Tell us your arrival time at Chiang Dao a day ahead so we can pick you up','Allow about 2 hours from Chiang Mai to arrive before we start'],
+   s:'Day one starts',e:'Last day ends',q:'Questions? Message us'}};
+const trTime=w=>w&&w.id==='honey'?['8:00','14:00']:['9:30','13:00'];
+function travelText(w,lang){const T=TRV[lang==='en'?'en':'th'],tm=trTime(w),en=lang==='en';
+  return [en?'GETTING TO THE WORKSHOP':'การเดินทางมา workshop','',`${T.loc} · ${T.area}`,(en?'Map pin: ':'Pin: ')+MAPURL,'',...T.rows.map(r=>`• ${r[1]}: ${r[2]}`),'',`${T.s} ${tm[0]} · ${T.e} ${tm[1]}`,'',T.tipH+':',...T.tips.map(x=>'- '+x),'',`${T.q} · 093-317 2111`].join('\n')}
+function docTravel(w,lang){const en=lang==='en',T=TRV[en?'en':'th'],M='#6f6a5e',C='#ddd4c5',tm=trTime(w);
+  const SV=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141412" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const ICN={car:'<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/>',bus:'<rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 10h14M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/>',van:'<path d="M3 16V7h11l5 4v5"/><path d="M3 16h18"/><circle cx="7" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/><path d="M14 7v4h5"/>'};
+  return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:44px 44px 32px;display:flex;flex-direction:column;gap:20px">
+  <div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:14px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:${M};font-family:'IBM Plex Sans Thai',sans-serif">${w?esc(w.name):''}</span></div><div style="font-family:var(--disp);font-weight:500;font-size:42px;letter-spacing:.04em;line-height:1.15">${T.t}</div></div>
+  <div style="display:flex;gap:18px;align-items:center;background:#ece5d8;border-radius:14px;padding:14px 16px">${window.qrSvg?`<div style="width:96px;height:96px;flex:none;border-radius:8px;overflow:hidden;background:#fff">${qrSvg(MAPURL)}</div>`:''}<div><div style="font-size:19px;font-weight:500;line-height:1.3">${T.loc}</div><div style="font-size:15px;color:#3a3833">${T.area}</div><div style="font-size:13px;color:${M};margin-top:6px">${T.scan}</div></div></div>
+  <div>${T.rows.map(([i,t,d])=>`<div style="display:flex;gap:16px;align-items:center;padding:13px 0;border-top:1px solid ${C}"><div style="flex:none;width:42px;height:42px;border-radius:21px;border:1.5px solid #141412;display:flex;align-items:center;justify-content:center">${SV(ICN[i])}</div><div><b style="font-weight:500;font-size:18px;line-height:1.35">${t}</b><div style="font-size:15px;line-height:1.5;color:#3a3833">${d.replace(BUSTEL,`<span style="white-space:nowrap">${BUSTEL}</span>`)}</div></div></div>`).join('')}</div>
+  <div style="background:#141412;color:#f3ede3;border-radius:14px;padding:14px 22px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;opacity:.7">${T.s}</div><div style="font-family:var(--disp);font-size:28px;line-height:1.1">${tm[0]}</div></div><div style="text-align:right"><div style="font-size:13px;opacity:.7">${T.e}</div><div style="font-family:var(--disp);font-size:28px;line-height:1.1">${tm[1]}</div></div></div>
+  <div style="font-size:15px;line-height:1.6"><div style="font-size:13px;color:${M};margin-bottom:2px">${T.tipH}</div>${T.tips.map(x=>`<div style="display:flex;gap:8px"><span>·</span><span>${x}</span></div>`).join('')}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:16px"><span style="font-size:16px">${T.q}</span><span style="font-size:16px">093-317 2111</span></div></div>`}
 function docWsHow(w,lang){const en=lang==='en',M='#6f6a5e',C='#ddd4c5',st=REG[en?'en':'th'];
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:44px 44px 32px;display:flex;flex-direction:column;gap:24px">
   <div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:16px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:#6f6a5e;letter-spacing:0;font-family:\'IBM Plex Sans Thai\',sans-serif">${esc(w.name)}</span></div><div style="font-family:var(--disp);font-weight:500;font-size:44px;letter-spacing:.06em;line-height:1.15;margin-top:6px">${en?'HOW TO BOOK':'วิธีสมัคร'}</div></div>
@@ -975,7 +999,7 @@ const FMT={png:['รูปภาพ','แชร์รูปภาพ','ส่ง
 const A4K=['qt','inv','rc'];
 function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   if(st.t==='ws'&&st.k==='lodge'){const lt=st.lt||'all',L=LDET[lt];return{fmts:['png','pdf','text'],html:()=>[{h:lt==='all'?docLodgeAll(l):docLodge(lt,l),name:'ที่พัก'+(lt==='all'?'':' '+L.th.t)+(l==='en'?' EN':'')}],text:()=>lodgeShareText(l,lt)}}
-  if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
+  if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
   if(st.t==='all')return{fmts:['png','text'],html:()=>[{h:docAll(l),name:'รอบที่เปิด Waang pi'+(l==='en'?' EN':'')}],text:()=>allText(l)};
   if(st.t!=='shr')return null;
   if(st.kind==='staff'){const r=RM[st.id];if(!r)return null;return{fmts:['png','text'],html:()=>[{h:docStaff(r),name:'Staff '+WSM[r.ws].name+' '+r.start}],text:()=>staffText(r)}}
@@ -1130,7 +1154,7 @@ const A={
   shrSent:()=>{const c=shrCfg(UI.sheet);if(c&&c.after)c.after();toast('บันทึกสถานะว่าส่งสรุปแล้ว');sheetBack()},
   wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
     if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
-    busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
+    busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
   ot:e=>{UI.ot=e.dataset.v;render()},
   calToggle:()=>{UI.cal=!UI.cal;if(!UI.cal)UI.day=null;render()},calM:e=>{UI.calM=e.dataset.v;render()},calDay:e=>{UI.day=UI.day===e.dataset.v?null:e.dataset.v;render()},
   rf:e=>{UI.rf=e.dataset.v;render()},rw:e=>{UI.rw=e.dataset.v;render()},roundOpen:e=>{UI.sheet={t:'round',id:e.dataset.v};renderSheet()},
