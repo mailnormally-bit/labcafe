@@ -217,7 +217,7 @@ function run_(p) {
           if (row < 0) return { error: 'round not found' };
           const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], col = head.indexOf('guests') + 1;
           const list = parse_(sh.getRange(row, col).getValue());
-          if (!list.some(function (x) { return x.id === gid; })) list.push(contact ? { id: gid, name: name, contact: contact } : { id: gid, name: name });
+          if (!list.some(function (x) { return x.id === gid; })) { const ng = { id: gid, name: name, at: Number(g.at) || Date.now() }; if (contact) ng.contact = contact; list.push(ng); }
           sh.getRange(row, col).setNumberFormat('@').setValue(JSON.stringify(list));
           return { ok: true };
         });

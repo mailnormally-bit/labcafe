@@ -271,6 +271,12 @@ const blankForm=w=>{const f=blankForm0(w);f.lang=DLANG;if(UI.prefill){Object.ass
 const blankForm0=w=>({follow:0,lodge:[],ws:w.id,opt:'stay',round:(sellRounds(w.id).find(r=>seats(r.id).left>0)||{}).id||'',qty:1,name:'',phone:'',channel:'LINE',handle:'',guests:'',lang:'th',more:false,disc:'',wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'}});
 function nextNo(prefix){const ym=today().slice(2,4)+today().slice(5,7);const k=prefix+ym;S.seq[k]=(S.seq[k]||0)+1;return `${prefix}-${ym}-${String(S.seq[k]).padStart(3,'0')}`}
 const FEE=0.07;
+/* รายชื่อลูกค้าเก่า (จากออเดอร์) · พิมพ์ชื่อแล้วเลือกได้ */
+function custIndex(){const m=new Map();S.orders.forEach(o=>{const n=(o.name||'').trim();if(!n)return;m.set(n.toLowerCase()+'|'+(o.phone||''),{name:n,phone:o.phone||'',channel:o.channel||'LINE',handle:o.handle||'',co:o.co&&o.co.name?{...o.co}:null})});return [...m.values()].reverse()}
+let SUG=[];
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!(t.dataset.f==='name'||t.dataset.g==='name'))return;let box=t.nextElementSibling;if(!box||!box.classList.contains('nsug')){box=document.createElement('div');box.className='nsug rounds';box.style.marginTop='6px';t.after(box)}
+  const q=t.value.trim().toLowerCase();SUG=q?custIndex().filter(c=>(c.name+' '+c.phone+' '+c.handle+' '+(c.co?c.co.name:'')).toLowerCase().includes(q)).slice(0,6):[];
+  box.innerHTML=SUG.map((c,i)=>`<button data-a="sugPick" data-w="${t.dataset.f?'cart':'form'}" data-i="${i}">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}${c.co?' · '+esc(c.co.name):''}</button>`).join('')});
 const feeOf=x=>x.noFee?0:FEE;
 const feeSeg=(x,w)=>`<div class="row sub" style="margin:8px 0 2px;gap:10px;justify-content:flex-start"><span>ค่า service 7%</span><div class="seg" style="width:170px"><button class="${x.noFee?'':'on'}" data-a="noFee" data-w="${w}" data-v="0">คิด</button><button class="${x.noFee?'on':''}" data-a="noFee" data-w="${w}" data-v="1">ไม่คิด</button></div></div>`;
 function calc(o){const items=o.items.reduce((a,i)=>a+i.price*i.qty+(i.follow||0)*(i.fprice||0),0),ship=+o.ship||0,disc=+o.disc||0,sub=r2(items+ship-disc);
@@ -1101,6 +1107,7 @@ const A={
   xAdd:()=>{const st=UI.sheet,o=S.orders.find(x=>x.id===st.id),d=st.x,pr=+d.price,q=Math.max(1,Math.round(+d.qty||1));if(!String(d.name).trim())return toast('ใส่ชื่อรายการ');if(!(pr>0))return toast('ใส่ราคา');
     o.items.push({type:'x',name:d.name.trim(),en:String(d.en||'').trim(),detail:String(d.detail||'').trim(),price:pr,qty:q});save();st.x={name:'',en:'',detail:'',price:'',qty:1};renderSheet();toast('เพิ่มแล้ว · อย่าลืมแชร์สรุปใหม่')},
   xDel:e=>{const o=S.orders.find(x=>x.id===UI.sheet.id);if(!confirm('ลบรายการนี้?'))return;o.items.splice(+e.dataset.v,1);save();renderSheet()},
+  sugPick:e=>{const c=SUG[+e.dataset.i];if(!c)return;const x=e.dataset.w==='cart'?S.cart:UI.f;x.name=c.name;x.phone=c.phone;x.channel=c.channel;x.handle=c.handle;if(c.co&&x.co)x.co={...x.co,...c.co};SUG=[];if(e.dataset.w==='cart')save();renderSheet();toast('เลือกลูกค้าเก่าแล้ว')},
   cartCo:e=>{S.cart.wht=e.dataset.v==='1';save();renderSheet()},
   noFee:e=>{const x=e.dataset.w==='cart'?S.cart:UI.f;x.noFee=e.dataset.v==='1';if(e.dataset.w==='cart')save();renderSheet()},
   regCopy:async e=>{const o=S.orders.find(x=>x.id===e.dataset.v);toast(await copyText(REGURL+o.regTok)?'คัดลอกลิงก์แล้ว':'คัดลอกไม่ได้')},
