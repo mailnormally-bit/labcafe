@@ -178,7 +178,8 @@ function run_(p) {
           hasAdminPin: hasAdmin,
           shopName: s.shopName || 'Lab Café',
           menu: read_('Menu'),
-          rounds: read_('Rounds').map(function (r) { r.guests = parse_(r.guests); return r; }),
+          rounds: olRooms_(read_('Rounds').map(function (r) { r.guests = parse_(r.guests); return r; }), p.roundId),
+          ver: CODE_VER_,
           brands: read_('Brands'),
           orders: p.roundId ? read_('Orders').filter(function (o) { return o.roundId === p.roundId; }) : []
         };
@@ -609,6 +610,24 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
+const CODE_VER_ = '2026-12-12.r2';
+/* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
+function olRooms_(rounds, rid) {
+  if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
+  const r = rounds.filter(function (x) { return x.id === rid; })[0];
+  if (!r || !r.guests || !r.guests.length) return rounds;
+  const ords = {};
+  readOnline_().forEach(function (x) { if (x.kind === 'order' && x.data) ords[x.id] = x.data; });
+  const roundId = String(rid).slice(3);
+  r.guests.forEach(function (g) {
+    const m = String(g.id).match(/^ol_(.+)_(\d+)$/); if (!m) return;
+    const o = ords[m[1]]; if (!o) return;
+    const it = (o.items || []).filter(function (i) { return i.round === roundId; })[0]; if (!it) return;
+    const room = it.opt === 'own' ? 'พักนอก' : (it.lodge || []).map(function (u) { return u === 'TH' ? 'บ้านต้นไม้' : u; }).join('·');
+    if (room) g.room = room; else delete g.room;
+  });
+  return rounds;
+}
 function now_() { return Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd HH:mm'); }
 function regFind_(t) {
   t = String(t || '');
