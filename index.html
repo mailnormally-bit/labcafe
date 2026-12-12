@@ -131,6 +131,8 @@ h2{font-size:20px;margin-bottom:16px}h3{font-size:15px}
 .tag.cafe{color:var(--cafe);background:var(--peach)}.tag.ship{color:var(--ink);background:var(--line)}.tag.store{color:var(--store);background:var(--sage)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border-radius:999px;padding:9px 18px;min-height:46px;font-size:16px;background:var(--card)}
+.rtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600;letter-spacing:.02em;background:var(--ink);color:var(--bg);vertical-align:middle;line-height:1.5}
+.chip.on .rtag{background:var(--bg);color:var(--ink)}
 .chip.on{background:var(--olive);color:var(--on-olive);border-color:var(--olive)}
 .chip small{font-weight:400;color:var(--bad);margin-left:6px}.chip.on small{color:inherit;opacity:.75}
 .step{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--card)}
@@ -400,6 +402,7 @@ function meBar(){if(!ME||isA()||needClock)return '';return `<span class="av">${e
 function toast(t,bad){const el=$('#toast');el.textContent=t;el.className='show'+(bad?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='',2600)}
 
 const round=()=>S.rounds.find(r=>r.id===roundId);
+const rtag=x=>x&&x.room?`<span class="rtag">${esc(x.room)}</span>`:'';
 const guests=()=>{const r=round();if(!r)return[];const g=r.guests||[];return r.kind==='shop'?[...g.filter(x=>x.id==='walkin'),...g.filter(x=>x.id!=='walkin').reverse()]:g};
 const item=id=>S.menu.find(m=>m.id===id);
 const src=v=>!v?'':String(v).startsWith('data:')?String(v):'https://drive.google.com/thumbnail?id='+encodeURIComponent(v)+'&sz=w1000';
@@ -452,7 +455,7 @@ function vProduct(){
   <span class="tag ${esc(m.cat)}">${CAT[m.cat]}${m.brand?' · '+esc(m.brand):''}</span><h1 class="${lt(nm(m))}">${esc(nnm(m))}</h1><div class="price">${baht(unit)}</div>${ds(m)?`<p class="desc">${esc(ds(m))}</p>`:''}
   ${os.length?`<div class="lab">${L('ขนาด / ตัวเลือก')}</div><div class="chips">${os.map((o,i)=>`<button class="chip${i===oi?' on':''}" data-act="opt" data-id="${i}">${esc(o.n)}<small style="color:inherit;opacity:.7">/ ${baht(o.p)}</small></button>`).join('')}</div>`:''}
   ${!m.active?`<p class="note">${L('สินค้านี้ปิดขายอยู่')}</p>`:''}
-  <div class="lab">${L('ใครสั่ง')}</div>${round()?`<div class="chips">${g.map(x=>{const o=owe(x.id);return `<button class="chip${x.id===P.guest?' on':''}" data-act="who" data-id="${esc(x.id)}">${esc(x.name)}${o?`<small>${baht(o)}</small>`:''}</button>`}).join('')}<button class="chip" style="border-style:dashed" data-act="newg">+ ${L('ลูกค้าใหม่')}</button></div>`:needRound()}
+  <div class="lab">${L('ใครสั่ง')}</div>${round()?`<div class="chips">${g.map(x=>{const o=owe(x.id);return `<button class="chip${x.id===P.guest?' on':''}" data-act="who" data-id="${esc(x.id)}">${esc(x.name)}${rtag(x)}${o?`<small>${baht(o)}</small>`:''}</button>`}).join('')}<button class="chip" style="border-style:dashed" data-act="newg">+ ${L('ลูกค้าใหม่')}</button></div>`:needRound()}
   <div class="qn"><div><div class="lab">${L('จำนวน')}</div><div class="step"><button data-act="qty" data-id="-1" aria-label="${L('ลด')}" ${P.qty<=1?'disabled':''}>−</button><span>${P.qty}</span><button data-act="qty" data-id="1" aria-label="${L('เพิ่ม')}">+</button></div></div>
   <div><div class="lab">${L('หมายเหตุ')}</div><input id="pnote" placeholder="${L('เช่น หวานน้อย, เย็น')}" value="${esc(P.note)}"></div></div>
   <div class="tot"><span>${L('รวม')}</span><span>${baht(unit*P.qty)}</span></div>
@@ -513,7 +516,7 @@ function vBills(){
   const gs=billF==='unpaid'?guests().filter(g=>owe(g.id)>0):guests();
   return `<div class="bar" style="margin-bottom:8px"><h2 style="margin:0">${L('บิลรายคน')}</h2><div class="seg">${[['all','ทั้งหมด'],['unpaid','เฉพาะค้างจ่าย']].map(([k,t])=>`<button class="${billF===k?'on':''}" data-act="billf" data-id="${k}">${L(t)}</button>`).join('')}</div></div><p class="sub" style="margin:0 0 18px">${esc(round().name)} · ${L('ยอดค้างทั้งรอบ')} <b class="unpaid">${baht(all)}</b></p>${billF==='unpaid'&&!gs.length&&guests().length?`<p class="note">${L('ไม่มีบิลค้างจ่าย')}</p>`:''}<div class="cards">${gs.map(g=>{
     const mine=S.orders.filter(o=>o.guestId===g.id),up=mine.filter(o=>!o.paid),o=sum(up,x=>x.total);
-    return `<div class="card"><div class="hd"><h3>${esc(g.name)}${g.id==='walkin'?'':`<button class="edn" data-act="editg" data-id="${esc(g.id)}" aria-label="${L('แก้ไขชื่อ')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`}${g.contact?`<small class="sub" style="display:block;font-size:13px;margin-top:2px">${esc(g.contact)}</small>`:''}</h3><span class="owe${o?'':' z'}">${o?baht(o):L('ไม่มียอดค้าง')}</span></div>
+    return `<div class="card"><div class="hd"><h3>${esc(g.name)}${rtag(g)}${g.full?`<span class="sub" style="font-weight:400;font-size:13px;margin-left:6px">${esc(g.full)}</span>`:''}${g.id==='walkin'?'':`<button class="edn" data-act="editg" data-id="${esc(g.id)}" aria-label="${L('แก้ไขชื่อ')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`}${g.contact?`<small class="sub" style="display:block;font-size:13px;margin-top:2px">${esc(g.contact)}</small>`:''}</h3><span class="owe${o?'':' z'}">${o?baht(o):L('ไม่มียอดค้าง')}</span></div>
     <p class="sub">${CAT.cafe} ${baht(sum(mine.filter(x=>x.cat==='cafe'),x=>x.total))} · Store ${baht(sum(mine.filter(x=>x.cat==='store'),x=>x.total))}${mine.some(x=>x.cat==='ship')?` · ${L('ค่าจัดส่ง')} ${baht(sum(mine.filter(x=>x.cat==='ship'),x=>x.total))}`:''} · ${L('จ่ายแล้ว')} ${baht(sum(mine.filter(x=>x.paid),x=>x.total))}</p>
     ${o?`<div class="row2" style="margin-top:10px"><button class="pri" data-act="settle" data-id="${esc(g.id)}" data-m="cash" ${busy?'disabled':''}>${L('รับเงินสด')}</button><button class="pri" data-act="settle" data-id="${esc(g.id)}" data-m="transfer" ${busy?'disabled':''}>${L('รับโอน')}</button></div>`:''}
     <div class="acts">${mine.length?`<button data-act="openg" data-id="${esc(g.id)}" aria-expanded="${openG===g.id}">${openG===g.id?L('ซ่อนบิล'):L('ดูบิล')} <span class="chv${openG===g.id?' up':''}">›</span></button>`:''}<button data-act="shipadd" data-id="${esc(g.id)}">+ ${L('ค่าส่ง')}</button>${mine.length?`<button data-act="sharebill" data-id="${esc(g.id)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> ${L('แชร์บิล')}</button>`:''}</div>
@@ -630,7 +633,7 @@ function vSummary(){
 let SO=new Set();
 const acc=(k,t,meta,body)=>{const o=SO.has(k);return `<section class="acc${o?' open':''}"><button type="button" class="acch" data-act="acc" data-id="${k}" aria-expanded="${o}"><span class="at"><b>${t}</b>${meta?`<span class="sub">${meta}</span>`:''}</span><span class="chev">›</span></button>${o?`<div class="accb">${body}</div>`:''}</section>`};
 const rcard=r=>{const dis=busy?'disabled':'';return `<div class="rexp"><div class="hd" data-act="acc" data-id="r:${esc(r.id)}" style="cursor:pointer"><h3>${esc(r.name)}</h3><span class="sub">${r.open?L('เปิดอยู่'):L('ปิดแล้ว')}</span></div><p class="sub">${esc(fmtD(r.start))}${r.end?' – '+esc(fmtD(r.end)):''} · ${r.guests.length} ${L('คน')}</p>
-  <div class="chips" style="margin:10px 0">${r.guests.map(g=>`<span class="gchip">${esc(g.name)}<button data-act="rmg" data-r="${esc(r.id)}" data-id="${esc(g.id)}" aria-label="${L('ลบ')} ${esc(g.name)}">×</button></span>`).join('')}</div>
+  <div class="chips" style="margin:10px 0">${r.guests.map(g=>`<span class="gchip">${esc(g.name)}${rtag(g)}<button data-act="rmg" data-r="${esc(r.id)}" data-id="${esc(g.id)}" aria-label="${L('ลบ')} ${esc(g.name)}">×</button></span>`).join('')}</div>
   <form class="f2" data-addg="${esc(r.id)}"><input name="g" placeholder="${L('เพิ่มชื่อลูกค้า')}"><button ${dis}>${L('เพิ่ม')}</button></form>
   <div class="row2" style="margin-top:10px"><button data-act="pick" data-id="${esc(r.id)}" ${r.id===roundId?'disabled':''}>${r.id===roundId?L('กำลังใช้รอบนี้'):L('ใช้รอบนี้')}</button><button data-act="toggle" data-id="${esc(r.id)}" ${dis}>${r.open?L('ปิดรอบ'):L('เปิดรอบอีกครั้ง')}</button></div></div>`};
 function vSetup(){
@@ -703,7 +706,7 @@ function vSheet0(){
     <div class="f2"><label class="fl">${L('ราคาต่อชิ้น (บาท)')}<input id="cuPrice" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.price)}"></label>
     <div class="fl">${L('จำนวน')}<div class="step"><button type="button" data-act="custq" data-id="-1" ${c.qty<=1?'disabled':''}>−</button><span>${c.qty}</span><button type="button" data-act="custq" data-id="1">+</button></div></div></div>
     ${c.cat==='store'&&BR.length?`<div class="lab">${L('แบรนด์')}</div><div class="chips"><button class="chip${!c.brand?' on':''}" data-act="custbrand" data-id="">${L('ของร้าน')}</button>${BR.map(b=>`<button class="chip${c.brand===b.name?' on':''}" data-act="custbrand" data-id="${esc(b.name)}">${esc(b.name)}</button>`).join('')}</div>`:''}
-    <div class="lab">${L('ใครสั่ง')}</div><div class="chips">${gs.map(x=>`<button class="chip${x.id===c.guest?' on':''}" data-act="custwho" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" style="border-style:dashed" data-act="newg">+ ${L('ลูกค้าใหม่')}</button></div>
+    <div class="lab">${L('ใครสั่ง')}</div><div class="chips">${gs.map(x=>`<button class="chip${x.id===c.guest?' on':''}" data-act="custwho" data-id="${esc(x.id)}">${esc(x.name)}${rtag(x)}</button>`).join('')}<button class="chip" style="border-style:dashed" data-act="newg">+ ${L('ลูกค้าใหม่')}</button></div>
     <div class="tot"><span>${L('รวม')}</span><span id="cuTot">${baht(unit*c.qty)}</span></div>
     <div class="btns"><button class="pri" data-act="custsave" data-id="" ${dis2}>${who?`${L('ลงบิลของ')} ${esc(who.name)}`:L('เลือกชื่อลูกค้าก่อน')}</button>
     <div class="row2"><button data-act="custsave" data-id="cash" ${dis2}>${L('จ่ายเลย เงินสด')}</button><button data-act="custsave" data-id="transfer" ${dis2}>${L('จ่ายเลย โอน')}</button></div></div></div>`}
@@ -998,7 +1001,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-12.4';let lastLoad=0;
+const APP_VERSION='2026-12-12.5';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);

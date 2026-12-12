@@ -536,8 +536,13 @@ function syncRounds_(ids) {
         created = ex.createdAt || created;
       }
       paid.forEach(function (x) {
-        const n = x.q + x.f;
-        for (let k = 0; k < n; k++) guests.push({ id: 'ol_' + x.o.id + '_' + k, name: (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : '') });
+        const n = x.q + x.f, ppl = (x.o.rg && x.o.rg.ppl) || [];
+        // ห้องพักกำกับชื่อ (ให้ staff หน้าร้านจำได้) · ชื่อจากที่ลงทะเบียน (ชื่อเล่น) ถ้ามี
+        const room = x.opt === 'own' ? 'พักนอก' : (x.lodge || []).map(function (u) { return u === 'TH' ? 'บ้านต้นไม้' : u; }).join('·');
+        for (let k = 0; k < n; k++) {
+          const pp = ppl.filter(function (y) { return Number(y.k) === k; })[0];
+          guests.push({ id: 'ol_' + x.o.id + '_' + k, name: pp ? pp.nick : (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : ''), room: room, full: pp ? pp.name : '' });
+        }
       });
       const soon = addDays_(r.start, -2) <= today && today <= r.end;
       upsert_('Rounds', { id: sid, name: (r.title || 'Workshop') + ' · ' + shortRange_(r.start, r.end), start: r.start, end: r.end, open: open || soon, guests: guests, createdAt: created, kind: 'workshop' });
@@ -676,6 +681,7 @@ function reg_(p) {
     if (done && !was.mailed) { try { regMail_(od, it, r, ppl, p.t); od.rg.mailed = true; } catch (e) { od.rg.mailErr = String(e.message || e); } }
     try { regNotify_(od, it, r, ppl, k, !old, done && !was.done); } catch (e) { od.rg.notifyErr = String(e.message || e); }
     upsert_('Online', { id: o.id, kind: 'order', data: JSON.stringify(od), updatedAt: Date.now() });
+    try { syncRounds_([it.round]); } catch (e) {}   // ชื่อเล่นที่ลงทะเบียนขึ้นในแอปหน้าร้าน
     const res = info(ppl); res.c = done ? od.rg.c : ''; return res;
   });
 }
