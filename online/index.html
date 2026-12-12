@@ -109,6 +109,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 <div id="layer"></div>
 <div id="render"></div>
 <script src="data.js"></script>
+<script src="qr.js" defer></script>
 
 <script>
 'use strict';
@@ -239,11 +240,14 @@ const regOK=o=>!!(o.reg||(o.rg&&o.rg.done)),REGURL='https://oldlab.co/reg/?t=';
 function regLinkText(o){const i=o.items.find(x=>x.type==='ws'),w=WSM[i.ws],r=RM[i.round],en=o.lang==='en',lk=pd(r.start);lk.setDate(lk.getDate()-3);const u=REGURL+o.regTok;
   return en?[`Participant registration · ${w.name} · ${frange(r,'en',true)}`,'',`Please fill in one form per person (about 2 minutes each). We use it for your activity insurance and meals. Anyone in your group can fill in their own form with this link.`,'',u,'',`You can edit your details until ${lk.getDate()} ${MEN[lk.getMonth()]}, 23:59. Once everyone is registered you will get your registration confirmation.`].join('\n')
   :[`ลงทะเบียนผู้ร่วม · ${w.name} · ${frange(r,'th',true)}`,'',`กรอกข้อมูลทีละคน (คนละประมาณ 2 นาที) ใช้ทำประกันระหว่างกิจกรรมและเตรียมอาหาร คนในกลุ่มกรอกเองได้ด้วยลิงก์นี้`,'',u,'',`แก้ไขข้อมูลเองได้ถึง ${lk.getDate()} ${MTH[lk.getMonth()]} 23:59 กรอกครบทุกคนแล้วจะได้เอกสารยืนยันการลงทะเบียน`].join('\n')}
+function rgPpl(o,i,en){const st=i.opt==='stay'?((i.lodge||[]).map(u=>uName(u,en?'en':'th')).join(' · ')||(en?'Stay with us':'พักกับเรา')):(en?'Own lodging':'หาที่พักเอง');
+  return ((o.rg&&o.rg.ppl)||[]).map(p=>({nick:p.nick,name:p.name,stay:st}))}
 function regBox(o){const g=o.rg||{},hm=t=>t?t.slice(11,16):'';
   const head=g.done?`<b style="color:var(--ok)">✓ ลงทะเบียนครบ ${g.n}/${g.tot}</b>${g.edit?` <span class="sub">· แก้ไขเมื่อ ${esc(g.edit.slice(8,10)+'/'+g.edit.slice(5,7)+' '+hm(g.edit))}</span>`:''}`:o.reg?'<b>✓ ลงทะเบียนครบแล้ว</b> <span class="sub">(ทำเครื่องหมายเอง)</span>':g.tot?`<span class="warn">ลงทะเบียนแล้ว ${g.n}/${g.tot}</span>`:o.regTok?'<span class="warn">ส่งลิงก์แล้ว · ยังไม่มีใครกรอก</span>':'<span class="warn">ยังไม่ลงทะเบียน</span>';
   const ppl=(g.ppl||[]).map(x=>`<div class="sub" style="font-size:13.5px;padding:3px 0"><b style="font-weight:500;color:var(--ink)">${esc(x.nick)}</b> ${esc(x.name)}${x.food?' · 🍽 '+esc(x.food):''}${x.noIns?' · <span class="warn">ไม่รับประกัน</span>':''}${x.in?' · <span style="color:var(--ok)">✓ มาถึง '+hm(x.in)+'</span>':''}</div>`).join('');
   return `<div class="card" style="padding:12px 14px"><div class="sub" style="font-size:12.5px">ลงทะเบียนผู้ร่วม</div><div>${head}</div>${ppl?`<div style="margin-top:6px">${ppl}</div>`:''}
   ${o.status==='paid'?`<button class="${o.regTok?'':'btn-dark '}btn-big" style="margin-top:10px;padding:11px" data-a="regLink" data-v="${o.id}">${o.regTok?'ส่งลิงก์ลงทะเบียนอีกครั้ง':'ส่งลิงก์ลงทะเบียน'}</button>`:''}
+  ${o.regTok?`<div class="row" style="margin-top:8px;justify-content:flex-start;gap:16px"><a class="lk" href="${REGURL+o.regTok}" target="_blank" rel="noopener">เปิดหน้าลงทะเบียน</a><button class="lk" data-a="regCopy" data-v="${o.id}">คัดลอกลิงก์</button>${o.rg&&o.rg.c?`<a class="lk" href="https://oldlab.co/reg/?c=${o.rg.c}" target="_blank" rel="noopener">หน้าเช็กอิน</a>`:''}</div>`:''}
   ${g.done?'':`<div style="text-align:right;margin-top:8px"><button class="lk" data-a="regToggle" data-v="${o.id}">${o.reg?'เอาเครื่องหมายครบออก':'ทำเครื่องหมายว่าครบเอง'}</button></div>`}</div>`}
 function sRLink(){const o=S.orders.find(x=>x.id===UI.sheet.id);if(!o||!o.regTok)return '';const l=UI.sheet.lang||o.lang||'th',t=regLinkText({...o,lang:l});
   return `<div class="row"><h3>ส่งลิงก์ลงทะเบียน</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="rlLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="rlLang" data-v="en">EN</button></div></div>
@@ -445,7 +449,7 @@ function sOrder(o){
   <div class="row" style="margin:16px 0 8px"><span class="sub">เอกสาร</span><div class="seg" style="width:120px"><button class="${!en?'on':''}" data-a="olang" data-v="${o.id}" data-l="th">ไทย</button><button class="${en?'on':''}" data-a="olang" data-v="${o.id}" data-l="en">EN</button></div></div>
   ${o.wht||o.status==='quote'||o.qt||isJob(o)?D(!!o.qt,1,'ใบเสนอราคา',o.qt||'ออกเลขที่ตอนกดครั้งแรก',B('qt'))+D(!!o.inv,2,'ใบเรียกเก็บเงิน',o.inv||'ออกเลขที่ตอนกดครั้งแรก',B('inv')):''}
   ${D(o.status!=='unsent',o.wht?3:1,'สรุปออเดอร์',o.status==='unsent'?'ยังไม่ได้ส่ง':'ส่งแล้ว',B('sum'))}
-  ${paid&&!isJob(o)?(hasWs(o)?D(true,'','ยืนยันการชำระค่าสมัคร',o.no,B('tk')):'')+(o.rc?D(true,'','ใบเสร็จรับเงิน',o.rc,B('rc')):D(false,'','ใบเสร็จรับเงิน','ยังไม่ออก (ข้อมูลเก่า)',`<button data-a="mkRc" data-v="${o.id}">ออกเลขที่</button>`)):isJob(o)?((o.pays||[]).length?o.pays.map((p,ix)=>D(true,'','ใบเสร็จรับเงิน'+(o.pays.length>1||p.k==='dep'?' · '+(p.k==='dep'?'มัดจำ':p.k==='bal'?'ยอดที่เหลือ':'เต็มจำนวน'):''),p.rc+' · '+f2(p.amt),`<button data-a="doc" data-v="${o.id}" data-k="rc" data-f="png" data-p="${ix}">รูป</button><button data-a="doc" data-v="${o.id}" data-k="rc" data-f="pdf" data-p="${ix}">PDF</button>`)).join(''):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จออกได้หลังกดรับโอน</div>`):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จและใบยืนยันออกได้หลังกดรับโอน</div>`}
+  ${paid&&!isJob(o)?(hasWs(o)?D(true,'','ยืนยันการชำระค่าสมัคร',o.no,B('tk'))+(o.rg&&o.rg.done?D(true,'','ยืนยันการลงทะเบียน','ลงทะเบียนครบ '+o.rg.n+'/'+o.rg.tot,B('rg')):''):'')+(o.rc?D(true,'','ใบเสร็จรับเงิน',o.rc,B('rc')):D(false,'','ใบเสร็จรับเงิน','ยังไม่ออก (ข้อมูลเก่า)',`<button data-a="mkRc" data-v="${o.id}">ออกเลขที่</button>`)):isJob(o)?((o.pays||[]).length?o.pays.map((p,ix)=>D(true,'','ใบเสร็จรับเงิน'+(o.pays.length>1||p.k==='dep'?' · '+(p.k==='dep'?'มัดจำ':p.k==='bal'?'ยอดที่เหลือ':'เต็มจำนวน'):''),p.rc+' · '+f2(p.amt),`<button data-a="doc" data-v="${o.id}" data-k="rc" data-f="png" data-p="${ix}">รูป</button><button data-a="doc" data-v="${o.id}" data-k="rc" data-f="pdf" data-p="${ix}">PDF</button>`)).join(''):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จออกได้หลังกดรับโอน</div>`):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จและใบยืนยันออกได้หลังกดรับโอน</div>`}
   ${hasWs(o)&&live(o)?regBox(o):''}
   ${(c.wht||(o.pays||[]).some(p=>p.wht))&&(paid||o.status==='dep')?`<label class="row card" style="justify-content:flex-start"><input type="checkbox" data-a="w50" data-v="${o.id}" ${o.w50?'checked':''} style="width:20px;height:20px"> ได้หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ) แล้ว</label>`:''}
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${!['cancel','refund','refunded'].includes(o.status)?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
@@ -752,8 +756,9 @@ function docRegConf(o,i,ppl){const en=o.lang==='en',w=WSM[i.ws],r=RM[i.round],a=
    <div style="font-size:14px;line-height:1.55;margin-top:6px;padding:12px 0 4px;border-top:1px solid ${C}">${K('Please bring','สิ่งที่ต้องเตรียม')}<div style="margin-top:2px">${L.bring.map(esc).join(' · ')}</div></div></div>
   <div style="margin:14px 30px 0;border-top:2px dashed #cfc6b6"></div>
   <div style="padding:18px 30px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px">
-   <div>${K('Booking no.','เลขที่การสมัคร')}<div style="font-family:var(--disp);font-size:22px;letter-spacing:.1em">${o.no}</div><div style="font-size:12px;color:${M};margin-top:4px">${en?'Show this on arrival':'แสดงเอกสารนี้เมื่อมาถึง'} · ${en?'Tel':'โทร'} ${CO.phone}</div></div>
-   <div style="display:inline-flex;align-items:center;gap:8px;background:${ACC.pill};color:#f8f4ed;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500;white-space:nowrap">✓ ${en?'Application complete':'การสมัครเสร็จสมบูรณ์'}</div></div></div></div>`}
+   <div style="display:flex;flex-direction:column;gap:10px"><div style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:${ACC.pill};color:#f8f4ed;border-radius:999px;padding:8px 15px;font-size:15px;font-weight:500;white-space:nowrap">✓ ${en?'Application complete':'การสมัครเสร็จสมบูรณ์'}</div>
+   <div>${K('Booking no.','เลขที่การสมัคร')}<div style="font-family:var(--disp);font-size:22px;letter-spacing:.1em">${o.no}</div><div style="font-size:12px;color:${M};margin-top:4px">${o.rg&&o.rg.c&&window.qrSvg?(en?'Show this QR to our staff on arrival':'แสดง QR นี้ให้ staff สแกนเมื่อมาถึง'):(en?'Show this on arrival':'แสดงเอกสารนี้เมื่อมาถึง')} · ${en?'Tel':'โทร'} ${CO.phone}</div></div></div>
+   ${o.rg&&o.rg.c&&window.qrSvg?`<div style="width:150px;height:150px;flex:none;border:1px solid ${C};border-radius:10px;overflow:hidden;background:#fff">${qrSvg('https://oldlab.co/reg/?c='+o.rg.c)}</div>`:''}</div></div></div>`}
 function docSummary(o){const en=o.lang==='en',c=calc(o),rows=lineRows(o,en);
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;padding:48px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
   ${hasWs(o)?`<div style="margin:-48px -48px 0;background:#141412;color:#f3ede3;padding:24px 48px 26px;display:flex;flex-direction:column;gap:18px">${TOPB(en?'Application summary':'สรุปการสมัคร',1,en,1)}${STEPS(1,en,1)}</div>`:`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--disp);font-weight:500;letter-spacing:.3em;font-size:20px">${brandOf(o)}</div><img src="${LOGO}" style="height:20px;opacity:.85"></div>`}
@@ -936,8 +941,8 @@ const safe=s=>s.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim(
 async function shareFiles(files){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   for(const f of files){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}return 'saved'}
 async function makeFile(html,name,fmt,a4){const c=await toCanvas(html);if(fmt==='pdf')return new File([jpegPdf(c,a4?595:420)],safe(name)+'.pdf',{type:'application/pdf'});return new File([await toImg(c)],safe(name)+'.jpg',{type:'image/jpeg'})}
-function docName(o,k){const en=o.lang==='en';const N={sum:en?'Order summary':'สรุปออเดอร์',qt:en?'Quotation':'ใบเสนอราคา',inv:en?'Invoice':'ใบเรียกเก็บเงิน',rc:en?'Receipt':'ใบเสร็จ',tk:en?'Payment confirmed':'ยืนยันการชำระค่าสมัคร'}[k];
-  const no={sum:o.no,qt:o.qt,inv:o.inv,rc:o.rc,tk:o.no}[k];return `${N} ${no} ${dispName(o)}`}
+function docName(o,k){const en=o.lang==='en';const N={sum:en?'Order summary':'สรุปออเดอร์',qt:en?'Quotation':'ใบเสนอราคา',inv:en?'Invoice':'ใบเรียกเก็บเงิน',rc:en?'Receipt':'ใบเสร็จ',tk:en?'Payment confirmed':'ยืนยันการชำระค่าสมัคร',rg:en?'Registration confirmed':'ยืนยันการลงทะเบียน'}[k];
+  const no={sum:o.no,qt:o.qt,inv:o.inv,rc:o.rc,tk:o.no,rg:o.no}[k];return `${N} ${no} ${dispName(o)}`}
 async function docFiles(o,k,fmt){
   if(k==='tk')return Promise.all(o.items.filter(i=>i.type==='ws').map((i,ix,arr)=>makeFile(docPayConf(o,i),docName(o,'tk')+(arr.length>1?' '+(ix+1):''),fmt)));
   if(k==='sum')return [await makeFile(docSummary(o),docName(o,'sum'),fmt)];
@@ -957,6 +962,7 @@ function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   const o=S.orders.find(x=>x.id===st.id);if(!o)return null;
   const tks=()=>o.items.filter(i=>i.type==='ws').map((i,ix,arr)=>({h:docPayConf(o,i),name:docName(o,'tk')+(arr.length>1?' '+(ix+1):'')}));
   if(st.kind==='final')return{fmts:['mix'],html:()=>{PAYIX=null;return [...(hasWs(o)?tks().map(d=>({...d,fmt:'png'})):[]),{h:docA4(o,'rc'),name:docName(o,'rc'),fmt:'pdf',a4:true}]}};
+  if(st.k==='rg'){const en=(st.lang||o.lang)==='en';return{fmts:['png','pdf'],html:()=>o.items.filter(i=>i.type==='ws').map((i,ix,arr)=>({h:docRegConf({...o,lang:st.lang||o.lang},i,rgPpl(o,i,en)),name:docName(o,'rg')+(arr.length>1?' '+(ix+1):'')}))}}
   const k=st.k,a4=A4K.includes(k);
   return{fmts:a4?['pdf','png']:['png','pdf'],html:()=>{PAYIX=st.p!=null?+st.p:null;if(k==='sum'&&waitPay(o)&&!o.payBy){o.payBy=calcPayBy(Date.now());save()}return k==='tk'?tks():[{h:k==='sum'?docSummary(o):docA4(o,k),name:docName(o,k),a4}]},after:k==='sum'?()=>{if(o.status==='unsent'){o.status='sent';save()}}:null}}
 const shrF=(st,c)=>st.f&&c.fmts.includes(st.f)?st.f:c.fmts[0];
@@ -1075,6 +1081,7 @@ const A={
   mkRc:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ออกเลขที่ใบเสร็จให้ออเดอร์นี้?'))return;o.rc=nextNo('RC');if(!o.paidAt)o.paidAt=today();save();renderSheet();render()},
   lodgeEdit:e=>{const o=S.orders.find(x=>x.id===e.dataset.v),ix=+e.dataset.i,i=o.items[ix];UI.f={_oid:o.id,_ix:ix,ws:i.ws,round:i.round,qty:i.qty,follow:i.follow||0,opt:i.opt||'stay',lodge:[...LG(i.lodge)]};UI.f._back=UI.sheet&&UI.sheet.t==='round'?{...UI.sheet}:null;UI.sheet={t:'olodge',id:o.id};renderSheet()},
   regLink:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!o.regTok){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(24));o.regTok=[...b].map(x=>A[x%A.length]).join('');save()}UI.sheet={t:'rlink',id:o.id};renderSheet()},
+  regCopy:async e=>{const o=S.orders.find(x=>x.id===e.dataset.v);toast(await copyText(REGURL+o.regTok)?'คัดลอกลิงก์แล้ว':'คัดลอกไม่ได้')},
   rlLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   rlShare:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),t=regLinkText({...o,lang:UI.sheet.lang||o.lang||'th'});try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}toast(await copyText(t)?'คัดลอกข้อความแล้ว วางในแชทได้เลย':'คัดลอกไม่ได้')},
   rlCopy:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id);toast(await copyText(regLinkText({...o,lang:UI.sheet.lang||o.lang||'th'}))?'คัดลอกแล้ว':'คัดลอกไม่ได้')},
