@@ -217,7 +217,7 @@ function run_(p) {
           if (row < 0) return { error: 'round not found' };
           const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], col = head.indexOf('guests') + 1;
           const list = parse_(sh.getRange(row, col).getValue());
-          if (!list.some(function (x) { return x.id === gid; })) { const ng = { id: gid, name: name, at: Number(g.at) || Date.now() }; if (contact) ng.contact = contact; if (g.room) ng.room = String(g.room).trim().slice(0, 30); list.push(ng); }
+          if (!list.some(function (x) { return x.id === gid; })) { const ng = { id: gid, name: name, at: Number(g.at) || Date.now() }; if (contact) ng.contact = contact; list.push(ng); }
           sh.getRange(row, col).setNumberFormat('@').setValue(JSON.stringify(list));
           return { ok: true };
         });
@@ -236,7 +236,6 @@ function run_(p) {
           if (!x) return { error: 'guest not found' };
           x.name = name;
           if (contact) x.contact = contact; else delete x.contact;
-          if ('room' in g) { const rm = String(g.room || '').trim().slice(0, 30); if (rm) x.room = rm; else delete x.room; }
           sh.getRange(row, col).setNumberFormat('@').setValue(JSON.stringify(list));
           const ids = read_('Orders').filter(function (o) { return o.roundId === p.roundId && String(o.guestId) === gid; }).map(function (o) { return o.id; });
           if (ids.length) patch_('Orders', ids, { guestName: name });
