@@ -883,12 +883,12 @@ function docWs(w,lang){const en=lang==='en',L=en?w.en:w.th,M='#6f6a5e',C='#ddd4c
 /* การเดินทางมา workshop (ข้อมูลจากเจ้าของ 12 ธ.ค. 2026) */
 const MAPURL='https://maps.app.goo.gl/qjsqzvfxKob6jHfw7',BUSTEL='053-215604';
 const TRV={th:{t:'การเดินทาง',loc:'Oldlab (สวนเจริญวัน)',area:'อ.เชียงดาว จ.เชียงใหม่',scan:'สแกนเปิดแผนที่ · Old Laboratory อยู่ในสวนเจริญวัน',
-   rows:[['car','เช่ารถขับมา','จากสนามบินเชียงใหม่ 70 กม. · ราว 1 ชม.'],['bus','รถประจำทาง','ขนส่งช้างเผือก สายเชียงใหม่–ท่าตอน ลงท่ารถเชียงดาว · โทร '+BUSTEL],['van','รถรับ-ส่งจากสตูดิโอ','ขนส่งเชียงดาว ↔ สตูดิโอ']],
-   tipH:'ควรรู้',tips:['นั่งรถประจำทาง แจ้งเวลาถึงขนส่งเชียงดาวล่วงหน้า 1 วัน เพื่อนัดรถรับ','เผื่อเวลาเดินทางจากเชียงใหม่ราว 2 ชม. ให้ถึงก่อนเริ่มกิจกรรม'],
+   rows:[['car','เช่ารถขับมา','จากสนามบินเชียงใหม่ 70 กม. · ราว 1 ชม.'],['bus','รถประจำทาง (รถบัส / รถตู้)','ขนส่งช้างเผือก สายเชียงใหม่–ท่าตอน ลงท่ารถเชียงดาว · โทร '+BUSTEL],['van','รถรับ-ส่งจากสตูดิโอ','ขนส่งเชียงดาว ↔ สตูดิโอ']],
+   tipH:'ควรรู้',tips:['นั่งรถบัสหรือรถตู้ แจ้งเวลาถึงขนส่งเชียงดาวล่วงหน้า 1 วัน เพื่อนัดรถรับ','เผื่อเวลาเดินทางจากเชียงใหม่ราว 2 ชม. ให้ถึงก่อนเริ่มกิจกรรม'],
    s:'วันแรกเริ่ม',e:'จบวันสุดท้าย',q:'ติดต่อเพิ่มเติมทาง inbox'},
  en:{t:'GETTING HERE',loc:'Oldlab (Suan Charoenwan)',area:'Chiang Dao, Chiang Mai',scan:'Scan for the map pin · Old Laboratory is inside Suan Charoenwan',
-   rows:[['car','Rent a car','70 km from Chiang Mai airport · about 1 hour'],['bus','Public bus','Chang Phueak terminal, Chiang Mai–Tha Ton line, get off at Chiang Dao · tel. '+BUSTEL],['van','Studio pick-up','Chiang Dao bus station ↔ studio']],
-   tipH:'Good to know',tips:['Coming by bus? Tell us your arrival time at Chiang Dao a day ahead so we can pick you up','Allow about 2 hours from Chiang Mai to arrive before we start'],
+   rows:[['car','Rent a car','70 km from Chiang Mai airport · about 1 hour'],['bus','Public bus or van','Chang Phueak terminal, Chiang Mai–Tha Ton line, get off at Chiang Dao · tel. '+BUSTEL],['van','Studio pick-up','Chiang Dao bus station ↔ studio']],
+   tipH:'Good to know',tips:['Coming by bus or van? Tell us your arrival time at Chiang Dao a day ahead so we can pick you up','Allow about 2 hours from Chiang Mai to arrive before we start'],
    s:'Day one starts',e:'Last day ends',q:'Questions? Message us'}};
 const trTime=w=>w&&w.id==='honey'?['8:00','14:00']:['9:30','13:00'];
 function travelText(w,lang){const T=TRV[lang==='en'?'en':'th'],tm=trTime(w),en=lang==='en';
