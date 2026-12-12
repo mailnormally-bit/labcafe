@@ -674,6 +674,7 @@ function reg_(p) {
       c: was.c || Utilities.getUuid().replace(/-/g, ''),   // รหัส QR เช็กอิน (แยกจากลิงก์ลูกค้า ใช้คู่กับ PIN staff)
       ppl: ppl.map(function (y) { return { k: Number(y.k), nick: y.nick, name: y.name, food: y.food, noIns: y.ins === 'no', in: y.arrivedAt || '' }; }).sort(function (a, b) { return a.k - b.k; }) };
     if (done && !was.mailed) { try { regMail_(od, it, r, ppl, p.t); od.rg.mailed = true; } catch (e) { od.rg.mailErr = String(e.message || e); } }
+    try { regNotify_(od, it, r, ppl, k, !old, done && !was.done); } catch (e) { od.rg.notifyErr = String(e.message || e); }
     upsert_('Online', { id: o.id, kind: 'order', data: JSON.stringify(od), updatedAt: Date.now() });
     const res = info(ppl); res.c = done ? od.rg.c : ''; return res;
   });
@@ -752,4 +753,24 @@ function chk_(p, s) {
       ppl: (rg.ppl || []).map(function (x) { return { k: x.k, nick: x.nick, name: x.name, food: x.food, noIns: x.noIns, in: x.in || '' }; }) };
   });
   return { ok: true, ws: rr.data.ws, start: rr.data.start, end: rr.data.end, groups: groups };
+}
+
+
+// แจ้งร้านทางอีเมลทุกครั้งที่มีคนลงทะเบียน/แก้ข้อมูล (ไม่มีเลขบัตร/วันเกิดในอีเมล)
+const REG_NOTIFY_TO_ = 'hello@oldlab.co';
+function regNotify_(o, it, r, ppl, k, isNew, justDone) {
+  const n = (Number(it.qty) || 0) + (Number(it.follow) || 0), me = ppl.filter(function (y) { return Number(y.k) === k; })[0] || {};
+  const e = function (v) { return String(v || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  const who = o.co && o.co.name ? o.co.name : o.name;
+  const head = justDone ? '✓ ลงทะเบียนครบ ' + ppl.length + '/' + n : isNew ? 'ลงทะเบียนเพิ่ม ' + ppl.length + '/' + n : 'แก้ไขข้อมูลผู้ร่วม';
+  const rows = ppl.slice().sort(function (a, b) { return a.k - b.k; }).map(function (y) {
+    return '<tr><td style="padding:4px 10px 4px 0"><b>' + e(y.nick) + '</b> ' + e(y.name) + (Number(y.k) === k ? ' <span style="color:#c24a24">(ล่าสุด)</span>' : '') + '</td><td style="padding:4px 10px 4px 0;color:#6f6a5e">' +
+      e(y.food || '-') + '</td><td style="padding:4px 0;color:' + (y.ins === 'no' ? '#a33a2a' : '#6f6a5e') + '">' + (y.ins === 'no' ? 'ไม่รับประกัน' : 'รับประกัน') + '</td></tr>';
+  }).join('');
+  const body = '<div style="font-family:sans-serif;color:#141412;font-size:14px;line-height:1.6">' +
+    '<p style="font-size:16px;margin:0 0 6px"><b>' + head + '</b> · ' + e(o.no) + ' · ' + e(who) + '</p>' +
+    '<p style="margin:0 0 10px;color:#6f6a5e">' + e(it.ws) + ' · ' + e(r.start) + ' ถึง ' + e(r.end) + (me.nick ? ' · ล่าสุด: ' + e(me.nick) : '') + '</p>' +
+    '<table style="border-collapse:collapse;font-size:14px">' + rows + '</table>' +
+    '<p style="color:#6f6a5e;font-size:12.5px;margin-top:12px">ข้อมูลเต็ม (เบอร์ วันเกิด เลขบัตร) อยู่ในชีต Reg · ในแอปเปิดออเดอร์แล้วกด ↻ อัปเดต</p></div>';
+  MailApp.sendEmail({ to: REG_NOTIFY_TO_, subject: '[ลงทะเบียน] ' + head + ' · ' + o.no + ' ' + who, htmlBody: body, name: 'Oldlab ระบบลงทะเบียน' });
 }
