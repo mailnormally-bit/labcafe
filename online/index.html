@@ -476,22 +476,23 @@ function sOrder(o){
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${!['cancel','refund','refunded'].includes(o.status)?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
 }
 function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
-  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน'],travel:['การเดินทาง','แผนที่ รถเช่า รถประจำทาง รถรับ-ส่งขนส่งเชียงดาว']};
+  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน'],travel:['การเดินทาง','แผนที่ รถเช่า รถประจำทาง รถรับ-ส่งขนส่งเชียงดาว'],private:['แบบ private','เลือกวันเอง 4–10 คน · ค่าบริการ · เงื่อนไขวัน']};
   const head=`<div class="row"><h3>${k?``:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
   `;
   const lt=UI.sheet.lt||'all',lseg=k==='lodge'?`<div class="lab" style="margin-top:0">ส่งแบบไหน</div><div class="seg" style="margin-bottom:12px">${[['all','ทั้งหมด'],['room','ห้องพัก'],['tent','เต็นท์'],['tree','บ้านต้นไม้']].map(([v,t])=>`<button style="font-size:13.5px;white-space:nowrap;padding-left:4px;padding-right:4px" class="${lt===v?'on':''}" data-a="lodgeT" data-v="${v}">${t}</button>`).join('')}</div>`:'';
   return head+`<div class="sub" style="margin:-4px 0 10px">${T[k][0]}</div>`+lseg+shrUI(UI.sheet,shrCfg(UI.sheet))}
-function wsDoc(w,l,k){return k==='travel'?docTravel(w,l):k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
-function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w.id);
+function wsDoc(w,l,k){return k==='private'?docPrivate(w,l):k==='travel'?docTravel(w,l):k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
+function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=pubRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`].join('\n');
   if(k==='policy')return polText(lang);
   if(k==='travel')return travelText(w,lang);
+  if(k==='private')return privateText(w,lang);
   if(k==='howto')return [w.name.toUpperCase()+(en?' · how to book':' · วิธีสมัคร'),'',...REG[en?'en':'th'].flatMap(([t,d],ix)=>[`${ix+1}. ${t}`,'   '+d,'']),en?`${MINP}–${CAP} people per round · lodging is limited, first booked gets first pick`:`รอบละ ${MINP}–${CAP} คน · ที่พักมีจำนวนจำกัด สมัครก่อนได้เลือกก่อน`,'',en?'Message us in this chat to start':'เริ่มสมัครได้เลย ทักแชทนี้'].join('\n');
   if(k==='sched')return [w.name.toUpperCase()+(en?' · schedule':' · ตารางกิจกรรม'),`${en?durEn(w):durTh(w)}`,'',...schedLines(L,en),en?'Message us in this chat to book':'สนใจรอบไหน ทักแชทนี้ได้เลย'].join('\n');
   return wsText(w,lang)}
-function roundChips(f,act){const rs=futureRounds(f.ws);return rs.length?`<div class="rounds">${rs.map(r=>{const s=seats(r.id);return `<button class="${f.round===r.id?'on':''}" ${(s.left>=f.qty&&!begun(r))||f.round===r.id?'':'disabled'} data-a="${act}" data-v="${r.id}">${ds(r)} · ${begun(r)?'ปิดรับแล้ว':s.left<=0?'เต็ม':'ว่าง '+s.left}</button>`}).join('')}</div>`:'<div class="sub warn">ยังไม่มีรอบที่เปิด</div>'}
+function roundChips(f,act){const rs=futureRounds(f.ws);return rs.length?`<div class="rounds">${rs.map(r=>{const s=seats(r.id);return `<button class="${f.round===r.id?'on':''}" ${(s.left>=f.qty&&!begun(r))||f.round===r.id?'':'disabled'} data-a="${act}" data-v="${r.id}">${r.private?'🔒 private · ':''}${ds(r)} · ${begun(r)?'ปิดรับแล้ว':s.left<=0?'เต็ม':'ว่าง '+s.left}</button>`}).join('')}</div>`:'<div class="sub warn">ยังไม่มีรอบที่เปิด</div>'}
 function formCalc(f){const w=WSM[f.ws],pr=f.opt==='stay'?w.price:w.price-w.own;return calc({items:[{price:pr,qty:f.qty,follow:f.follow||0,fprice:pr/2}],ship:0,disc:f.disc,wht:f.wht,feeRate:feeOf(f)})}
 function totalsBox(k){return `<div class="card" style="margin-top:12px">${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div>${k.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}`:''}<div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:22px;font-weight:500">${f2(k.net)}</span></div></div>`}
 function coFields(f){return `<input data-g="co.name" placeholder="ชื่อบริษัทลูกค้า" value="${esc(f.co.name)}" style="margin-top:8px"><textarea data-g="co.addr" rows="2" placeholder="ที่อยู่ (ไม่บังคับ)" style="margin-top:6px">${esc(f.co.addr)}</textarea><div class="row" style="gap:8px;margin-top:6px"><input data-g="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี 13 หลัก" value="${esc(f.co.tax)}"><input data-g="co.branch" placeholder="สาขา" value="${esc(f.co.branch)}"></div>`}
@@ -533,7 +534,17 @@ function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
   <button class="btn-dark btn-big" data-a="quoteCreate">ออกใบเสนอราคา PDF</button>
   <p class="sub">ระบบเก็บไว้ในแท็บออเดอร์ หมวด "เสนอราคา" ลูกค้าตกลงแล้วกดเปลี่ยนเป็นออเดอร์ได้เลย ไม่ต้องกรอกใหม่</p>`}
 function sAll(){const l=UI.sheet.lang||'th';return `<div class="row"><h3>แชร์รอบที่เปิดทั้งหมด</h3><div class="seg" style="width:130px"><button class="${l==='th'?'on':''}" data-a="allLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="allLang" data-v="en">EN</button></div></div><p class="sub" style="margin:-4px 0 10px">แสดงเฉพาะ "ใกล้เต็ม" / "เต็ม" ไม่บอกจำนวนที่ว่าง</p>`+shrUI(UI.sheet,shrCfg(UI.sheet))}
-const openRounds=()=>ROUNDS.filter(openR).sort((a,b)=>a.start<b.start?-1:1);
+const openRounds=()=>ROUNDS.filter(r=>openR(r)&&!r.private).sort((a,b)=>a.start<b.start?-1:1);
+/* Private workshop (เจ้าของกำหนด 12 ธ.ค. 2026): ขั้นต่ำ 4 · 4–6 คน ค่าบริการ 5,000/กิจกรรม เฉพาะจันทร์–พฤหัส · 7–10 คน ไม่มีค่าบริการ ทุกวันที่ว่าง · จ่ายเต็ม */
+const PV={min:4,small:6,fee:5000};
+function pvApply(o){for(const i of o.items){if(i.type!=='ws')continue;const r=RM[i.round];if(!r||!r.private)continue;const n=+i.qty||0;
+    if(n<PV.min){toast('รอบ private ขั้นต่ำ '+PV.min+' คน');return false}
+    if(+i.follow>0){toast('รอบ private ไม่รับผู้ติดตาม');return false}
+    o.items=o.items.filter(x=>!(x.type==='x'&&x.pv));
+    if(n<=PV.small){const d=pd(r.start).getDay();if((d===0||d===5||d===6)&&!confirm('กลุ่ม '+PV.min+'–'+PV.small+' คน เลือกได้เฉพาะจันทร์–พฤหัส แต่รอบนี้เริ่มวัน'+DTH[d]+' · สร้างต่อไหม?'))return false;
+      o.items.push({type:'x',pv:1,name:'ค่าบริการ private (กลุ่ม '+PV.min+'–'+PV.small+' คน)',en:'Private service fee (group of '+PV.min+'–'+PV.small+')',detail:'',price:PV.fee,qty:1})}}
+  return true}
+const pubRounds=ws=>futureRounds(ws).filter(r=>!r.private);
 const tagOf=(r,en)=>{const s=seats(r.id);return begun(r)?(en?'Closed':'ปิดรับแล้ว'):s.left<=0?(en?'Full':'เต็ม'):s.left<=3?(en?'Almost full':'ใกล้เต็ม'):''};
 function docAll(lang){const en=lang==='en',M=en?MEN:MTH,groups={};openRounds().forEach(r=>{const d=pd(r.start),k=d.getFullYear()*100+d.getMonth();(groups[k]=groups[k]||[]).push(r)});
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:20px">
@@ -605,6 +616,8 @@ function sREdit(){const f=UI.rf2,ex=f.id&&RM[f.id];const os=f.id?S.orders.filter
   <div class="lab">เรื่อง</div><select data-r="ws" style="width:100%">${WS.map(w=>`<option value="${w.id}" ${f.ws===w.id?'selected':''}>${esc(w.name)} · ${w.days} วัน</option>`).join('')}</select>
   <div class="row" style="gap:10px"><div style="flex:1"><div class="lab">วันเริ่ม</div><input type="date" data-r="start" value="${f.start}" style="width:100%"></div><div style="flex:1"><div class="lab">วันจบ</div><input type="date" data-r="end" value="${f.end}" style="width:100%"></div></div>
   <p class="sub">เลือกวันเริ่มแล้ววันจบจะเติมให้ตามจำนวนวันของเรื่อง · รอบละ ${MINP}–${CAP} คน</p>
+  <div class="lab">ประเภทรอบ</div><div class="seg"><button class="${f.pv?'':'on'}" data-a="rPv" data-v="0">รอบปกติ</button><button class="${f.pv?'on':''}" data-a="rPv" data-v="1">🔒 Private</button></div>
+  ${f.pv?`<p class="sub" style="margin-top:6px">ไม่แสดงในรูป/ข้อความ "รอบที่เปิด" · ขั้นต่ำ ${PV.min} คน · ${PV.min}–${PV.small} คน บวกค่าบริการ ${f0(PV.fee)} บาทให้เอง และเลือกได้เฉพาะจันทร์–พฤหัส</p>`:''}
   ${os.length?`<div class="card warn" style="font-size:13.5px">รอบนี้มีคนจองแล้ว ${os.length} ออเดอร์ · ถ้าเปลี่ยนวัน อย่าลืมแจ้งลูกค้า</div>`:''}
   <button class="btn-dark btn-big" data-a="rSave">บันทึกรอบ</button>
   ${ex&&!ex.closed?`<button class="btn-big" style="margin-top:8px;padding:12px" data-a="rFull">${ex.full?'ยกเลิกเต็ม (เปิดรับสมัครต่อ)':'ตั้งเป็นเต็ม (ยังแสดงในรอบที่เปิด / ไม่รับเพิ่ม)'}</button>`:''}${ex?`<button class="btn-big" style="margin-top:8px;padding:12px" data-a="rClose">${ex.closed?'เปิดรอบนี้อีกครั้ง':'ปิดรอบ (ไม่แสดงในรอบที่เปิด / ไม่รับจองเพิ่ม)'}</button>${!os.length&&!S.orders.some(o=>o.items.some(i=>i.round===f.id))?`<button class="btn-big warn" style="margin-top:8px;padding:12px" data-a="rDel">ลบรอบ</button>`:''}`:''}`}
@@ -903,6 +916,25 @@ function docTravel(w,lang){const en=lang==='en',T=TRV[en?'en':'th'],M='#6f6a5e',
   <div style="background:#141412;color:#f3ede3;border-radius:14px;padding:14px 22px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;opacity:.7">${T.s}</div><div style="font-family:var(--disp);font-size:28px;line-height:1.1">${tm[0]}</div></div><div style="text-align:right"><div style="font-size:13px;opacity:.7">${T.e}</div><div style="font-family:var(--disp);font-size:28px;line-height:1.1">${tm[1]}</div></div></div>
   <div style="font-size:15px;line-height:1.6"><div style="font-size:13px;color:${M};margin-bottom:2px">${T.tipH}</div>${T.tips.map(x=>`<div style="display:flex;gap:8px"><span>·</span><span>${x}</span></div>`).join('')}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:16px"><span style="font-size:16px">${T.q}</span><span style="font-size:16px">093-317 2111</span></div></div>`}
+const PVT={th:{t:'PRIVATE',sub:'เลือกวันเอง ทั้งรอบเป็นของกลุ่มคุณ',pp:'ราคาต่อคน',stay:'พักกับเรา',own:'หาที่พักเอง',
+   a:['4–6 คน','ค่าบริการ 5,000 บาท / กิจกรรม','เลือกวันได้ จันทร์–พฤหัส'],b:['7–10 คน','ไม่มีค่าบริการเพิ่ม','เลือกได้ทุกวันที่ว่าง'],
+   inc:['ที่พักทั้งหมดเป็นของกลุ่ม · ห้องพัก 2 · เต็นท์ 2 · บ้านต้นไม้ 1','รวมอาหารและประกันระหว่าง workshop'],
+   note:'ชำระเต็มจำนวน · วันที่ต้องว่างไม่ซ้อนกิจกรรมอื่นในตาราง · เลื่อน/ยกเลิกตาม Flexible Booking',q:'ทักแชทนี้เพื่อเช็กวันว่าง'},
+ en:{t:'PRIVATE',sub:'Pick your dates, the whole round is yours',pp:'Price per person',stay:'Stay with us',own:'Own lodging',
+   a:['4–6 people','Service fee 5,000 THB / workshop','Monday–Thursday starts only'],b:['7–10 people','No extra fee','Any available date'],
+   inc:['All lodging is yours · 2 rooms · 2 tents · 1 treehouse','Meals and insurance during the workshop included'],
+   note:'Full payment · dates must be free in our calendar · postpone/cancel under Flexible Booking',q:'Message us to check dates'}};
+function privateText(w,lang){const T=PVT[lang==='en'?'en':'th'];return [`${w.name.toUpperCase()} · PRIVATE`,T.sub,'',`${T.pp}: ${T.stay} ${f0(w.price)} · ${T.own} ${f0(w.price-w.own)} THB`,'',`• ${T.a.join(' · ')}`,`• ${T.b.join(' · ')}`,'',...T.inc.map(x=>'- '+x),'',T.note,'',T.q+' · 093-317 2111'].join('\n')}
+function docPrivate(w,lang){const en=lang==='en',T=PVT[en?'en':'th'],M='#6f6a5e',C='#ddd4c5';
+  const tier=(x,dark)=>`<div style="border-radius:14px;padding:16px 18px;${dark?'background:#141412;color:#f3ede3':'background:#ece5d8'}"><div style="font-family:var(--disp);font-size:28px;line-height:1.15">${x[0]}</div><div style="font-size:16px;font-weight:500;margin-top:6px">${x[1]}</div><div style="font-size:14px;margin-top:2px;${dark?'opacity:.75':'color:'+M}">${x[2]}</div></div>`;
+  return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:44px 44px 32px;display:flex;flex-direction:column;gap:20px">
+  <div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:14px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:${M};font-family:'IBM Plex Sans Thai',sans-serif">${T.sub}</span></div>
+   <div style="display:flex;gap:18px;align-items:center"><div style="width:96px;height:96px;flex:none;border-radius:14px;background:url(img/${w.id}.jpg) center/cover no-repeat"></div><div><div style="font-family:var(--disp);font-weight:500;font-size:30px;letter-spacing:.05em;line-height:1.15;text-transform:uppercase">${esc(w.name)}</div><div style="font-family:var(--disp);font-size:16px;letter-spacing:.2em;color:${M};margin-top:2px">${T.t}</div></div></div></div>
+  <div style="display:flex;justify-content:space-between;border-top:1px solid ${C};border-bottom:1px solid ${C};padding:12px 0"><span style="font-size:14px;color:${M}">${T.pp}</span><span style="font-size:16px">${T.stay} <b style="font-family:var(--disp);font-weight:500;font-size:20px">${f0(w.price)}</b> · ${T.own} <b style="font-family:var(--disp);font-weight:500;font-size:20px">${f0(w.price-w.own)}</b> THB</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${tier(T.a,false)}${tier(T.b,true)}</div>
+  <div style="font-size:15.5px;line-height:1.6">${T.inc.map(x=>`<div style="display:flex;gap:10px;padding:7px 0;border-top:1px solid ${C}"><span>✓</span><span>${x}</span></div>`).join('')}</div>
+  <div style="font-size:13.5px;color:${M};line-height:1.55">${T.note}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:16px"><span style="font-size:17px">${T.q}</span><span style="font-size:16px">093-317 2111</span></div></div>`}
 function docWsHow(w,lang){const en=lang==='en',M='#6f6a5e',C='#ddd4c5',st=REG[en?'en':'th'];
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:44px 44px 32px;display:flex;flex-direction:column;gap:24px">
   <div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:16px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:#6f6a5e;letter-spacing:0;font-family:\'IBM Plex Sans Thai\',sans-serif">${esc(w.name)}</span></div><div style="font-family:var(--disp);font-weight:500;font-size:44px;letter-spacing:.06em;line-height:1.15;margin-top:6px">${en?'HOW TO BOOK':'วิธีสมัคร'}</div></div>
@@ -914,7 +946,7 @@ function docWsPolicy(w,lang){const en=lang==='en',M='#6f6a5e',C='#ddd4c5',P=POL[
   <div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:16px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:#6f6a5e;letter-spacing:0;font-family:\'IBM Plex Sans Thai\',sans-serif">${en?'Booking terms':'เงื่อนไขการสมัคร'}</span></div><div style="font-family:var(--disp);font-weight:500;font-size:42px;letter-spacing:.05em;line-height:1.15;margin-top:6px">FLEXIBLE BOOKING</div>${P.sub?`<div style="font-size:22px;margin-top:2px">${P.sub}</div>`:''}</div>
   ${P.sec.map(([h,n,rows,note])=>`<div style="border-top:1px solid ${C};padding-top:16px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px"><b style="font-weight:500;font-size:22px">${h}</b>${n?`<span style="font-size:15px;color:${M};text-align:right">${n}</span>`:''}</div>${rows.map(([a,b])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:17px;line-height:1.45;border-bottom:1px dashed ${C}"><span style="color:#3a3833">${a}</span><b style="font-weight:500;text-align:right;white-space:nowrap">${b}</b></div>`).join('')}${note?`<div style="font-size:15px;color:${M};margin-top:8px">* ${note}</div>`:''}</div>`).join('')}
   <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid ${C};padding-top:18px"><span style="font-size:17px">${en?'Questions? Message us in this chat':'มีคำถาม ทักแชทนี้ได้เลย'}</span></div></div>`}
-function docWsRounds(w,lang){const en=lang==='en',rs=futureRounds(w.id);
+function docWsRounds(w,lang){const en=lang==='en',rs=pubRounds(w.id);
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:22px">
   <div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-bottom:-4px"><img src="img/wpxol.png" style="height:22px;display:block"><span style="font-size:13px;color:#6f6a5e;letter-spacing:0;font-family:\'IBM Plex Sans Thai\',sans-serif">${en?'Open rounds':'รอบที่เปิด'}</span></div><div style="display:flex;gap:20px;align-items:center"><div style="width:120px;height:120px;flex:none;border-radius:14px;background:url(img/${w.id}.jpg) center/cover no-repeat"></div><div><div style="font-family:var(--disp);font-weight:500;font-size:32px;letter-spacing:.05em;line-height:1.15;text-transform:uppercase;margin-top:4px">${esc(w.name)}</div><div style="font-size:14px;color:#6f6a5e;margin-top:4px">${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB</div></div></div>
   ${rs.length?(()=>{const MAX=16,show=rs.slice(0,MAX),gs=[];show.forEach(r=>{const k=r.start.slice(0,7);let g=gs.find(x=>x.k===k);if(!g)gs.push(g={k,rs:[]});g.rs.push(r)});
@@ -999,7 +1031,7 @@ const FMT={png:['รูปภาพ','แชร์รูปภาพ','ส่ง
 const A4K=['qt','inv','rc'];
 function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   if(st.t==='ws'&&st.k==='lodge'){const lt=st.lt||'all',L=LDET[lt];return{fmts:['png','pdf','text'],html:()=>[{h:lt==='all'?docLodgeAll(l):docLodge(lt,l),name:'ที่พัก'+(lt==='all'?'':' '+L.th.t)+(l==='en'?' EN':'')}],text:()=>lodgeShareText(l,lt)}}
-  if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
+  if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง',private:' แบบ private'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
   if(st.t==='all')return{fmts:['png','text'],html:()=>[{h:docAll(l),name:'รอบที่เปิด Waang pi'+(l==='en'?' EN':'')}],text:()=>allText(l)};
   if(st.t!=='shr')return null;
   if(st.kind==='staff'){const r=RM[st.id];if(!r)return null;return{fmts:['png','text'],html:()=>[{h:docStaff(r),name:'Staff '+WSM[r.ws].name+' '+r.start}],text:()=>staffText(r)}}
@@ -1078,15 +1110,16 @@ const A={
     S.orders.forEach(o=>o.items.forEach(i=>{if(i.round===rid&&LG(i.lodge).includes(uid))i.lodge=LG(i.lodge).filter(x=>x!==uid)}));save();toast(uShort(uid)+' ว่างแล้ว');
     UI.sheet={t:'round',id:rid};render()},
 
-  rNew:()=>{UI.rf2={id:null,ws:WS[0].id,start:'',end:''};UI.sheet={t:'redit'};renderSheet()},
-  rEdit:e=>{const r=RM[e.dataset.v];UI.rf2={id:r.id,ws:r.ws,start:r.start,end:r.end};UI.sheet={t:'redit'};renderSheet()},
+  rNew:()=>{UI.rf2={id:null,ws:WS[0].id,start:'',end:'',pv:false};UI.sheet={t:'redit'};renderSheet()},
+  rEdit:e=>{const r=RM[e.dataset.v];UI.rf2={id:r.id,ws:r.ws,start:r.start,end:r.end,pv:!!r.private};UI.sheet={t:'redit'};renderSheet()},
   rSave:()=>{const f=UI.rf2;if(!f.start||!f.end)return toast('เลือกวันเริ่มและวันจบก่อน');if(f.end<f.start)return toast('วันจบต้องไม่ก่อนวันเริ่ม');
     const dup=ROUNDS.find(r=>r.id!==f.id&&r.ws===f.ws&&r.start===f.start);if(dup)return toast('มีรอบนี้อยู่แล้ว');
-    if(f.id){const r=RM[f.id];const os=S.orders.filter(o=>o.items.some(i=>i.round===r.id));if(r.ws!==f.ws&&os.length&&!confirm('เปลี่ยนเรื่องของรอบที่มีคนจองแล้ว?'))return;r.ws=f.ws;r.start=f.start;r.end=f.end;os.forEach(o=>o.items.forEach(i=>{if(i.round===r.id)i.ws=f.ws}))}
-    else ROUNDS.push({id:'r'+Date.now().toString(36),ws:f.ws,start:f.start,end:f.end});
+    if(f.id){const r=RM[f.id];const os=S.orders.filter(o=>o.items.some(i=>i.round===r.id));if(r.ws!==f.ws&&os.length&&!confirm('เปลี่ยนเรื่องของรอบที่มีคนจองแล้ว?'))return;r.ws=f.ws;r.start=f.start;r.end=f.end;if(f.pv)r.private=true;else delete r.private;os.forEach(o=>o.items.forEach(i=>{if(i.round===r.id)i.ws=f.ws}))}
+    else ROUNDS.push({id:'r'+Date.now().toString(36),ws:f.ws,start:f.start,end:f.end,...(f.pv?{private:true}:{})});
     setRounds(ROUNDS);save();UI.sheet=null;render();toast('บันทึกรอบแล้ว')},
   rClose:()=>{const r=RM[UI.rf2.id];if(!r.closed&&!confirm('ปิดรอบ '+ds(r)+'? จะไม่แสดงในรอบที่เปิดและไม่รับจองเพิ่ม (คนที่จองแล้วยังอยู่)'))return;r.closed=!r.closed;if(!r.closed)delete r.closed;save();UI.sheet=null;render();toast(r.closed?'ปิดรอบแล้ว':'เปิดรอบแล้ว')},
   rDel:()=>{const r=RM[UI.rf2.id];if(!confirm('ลบรอบ '+ds(r)+'?'))return;setRounds(ROUNDS.filter(x=>x.id!==r.id));SYNC.del.push(r.id);save();UI.sheet=null;render()},
+  rPv:e=>{UI.rf2.pv=e.dataset.v==='1';renderSheet()},
   rFull:()=>{const r=RM[UI.rf2.id];if(r.full)delete r.full;else r.full=true;save();UI.sheet=null;render();toast(r.full?'ตั้งรอบ '+ds(r)+' เป็นเต็มแล้ว':'เปิดรับสมัครรอบ '+ds(r)+' ต่อแล้ว')},
   rClosedList:()=>{UI.showClosed=!UI.showClosed;render()},
   openSet:()=>{UI.sheet=null;UI.tab='set';render()},sm:e=>{UI.sm=e.dataset.v;render()},sy:e=>{UI.sy=e.dataset.v;UI.sm=null;render()},sumCsv:()=>sumCsv(),refresh:()=>{pull(true)},goStore:()=>{toStore()&&(location.href='../')},
@@ -1109,7 +1142,7 @@ const A={
       const need=c.items.filter(x=>x.round===i.round).reduce((a,x)=>a+x.qty,0);if(need>s.left)return toast('รอบ '+ds(RM[i.round])+' ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')')}}
     if(c.wht&&!c.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:c.name.trim()||c.co.name.trim(),channel:c.channel,handle:c.handle.trim(),phone:(c.phone||'').trim(),items:c.items.map(i=>({...i})),ship:+c.ship||0,disc:+c.disc||0,wht:c.wht,feeRate:c.wht?feeOf(c):FEE,co:{...c.co},lang:c.lang,status:'unsent'};
-    S.orders.push(o);S.cart=blankCart();save();UI.tab='orders';UI.filter='wait';UI.sheet={t:'order',id:o.id};render();toast('สร้างออเดอร์ '+o.no+' แล้ว')},
+    if(!pvApply(o))return;S.orders.push(o);S.cart=blankCart();save();UI.tab='orders';UI.filter='wait';UI.sheet={t:'order',id:o.id};render();toast('สร้างออเดอร์ '+o.no+' แล้ว')},
   openOrder:e=>{UI.sheet={t:'order',id:e.dataset.v};renderSheet()},
   olang:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.lang=e.dataset.l;save();renderSheet()},
   shareSummary:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};renderSheet()},
@@ -1154,7 +1187,7 @@ const A={
   shrSent:()=>{const c=shrCfg(UI.sheet);if(c&&c.after)c.after();toast('บันทึกสถานะว่าส่งสรุปแล้ว');sheetBack()},
   wsShare:async e=>{const w=WSM[e.dataset.v],l=UI.sheet.lang||'th',k=e.dataset.k,f=e.dataset.f;
     if(f==='text'){const ok=await copyText(wsTextK(w,l,k));return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
-    busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
+    busy('กำลังสร้างไฟล์…',async()=>{const html=wsDoc(w,l,k);const nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง',private:' แบบ private'}[k];await prepare('แชร์ '+w.name,[await makeFile(html,w.name+nm+(l==='en'?' EN':''),f)])})},
   ot:e=>{UI.ot=e.dataset.v;render()},
   calToggle:()=>{UI.cal=!UI.cal;if(!UI.cal)UI.day=null;render()},calM:e=>{UI.calM=e.dataset.v;render()},calDay:e=>{UI.day=UI.day===e.dataset.v?null:e.dataset.v;render()},
   rf:e=>{UI.rf=e.dataset.v;render()},rw:e=>{UI.rw=e.dataset.v;render()},roundOpen:e=>{UI.sheet={t:'round',id:e.dataset.v};renderSheet()},
@@ -1182,10 +1215,10 @@ const A={
   bookCart:()=>{const f=UI.f,w=WSM[f.ws];if(!f.round)return toast('เลือกรอบก่อน');addToCart({type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round});const it=S.cart.items.find(i=>i.type==='ws'&&i.ws===w.id&&i.opt===f.opt);it.qty+=f.qty-1;it.round=f.round;if(f.name&&!S.cart.name){S.cart.name=f.name;S.cart.channel=f.channel;S.cart.handle=f.handle}save();UI.sheet=null;render()},
   bookCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.name.trim())return toast('ใส่ชื่อคนจองก่อน');if(!f.round)return toast('เลือกรอบก่อน');const s=seats(f.round);if(f.qty>s.left)return toast('ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')');if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty+(f.follow||0))return toast('ที่พักที่เลือกพักได้ไม่พอ');if(f.wht&&!f.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,follow:f.follow||0,fprice:(f.opt==='stay'?w.price:w.price-w.own)/2,lodge:f.opt==='stay'?[...f.lodge]:null}],ship:0,disc:+f.disc||0,wht:f.wht,feeRate:f.wht?feeOf(f):FEE,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
-    S.orders.push(o);save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};UI.stk=[];UI._lk=null;renderSheet()},
+    if(!pvApply(o))return;S.orders.push(o);save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};UI.stk=[];UI._lk=null;renderSheet()},
   quoteCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.co.name.trim())return toast('ใส่ชื่อบริษัทหรือลูกค้าก่อน');
     const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:(f.name.trim()||f.co.name.trim()),channel:f.channel,handle:'',phone:(f.phone||'').trim(),guests:'',items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty}],ship:0,disc:0,wht:f.wht,feeRate:f.wht?feeOf(f):FEE,co:{...f.co,name:f.co.name.trim()},lang:f.lang,status:'quote'};
-    S.orders.push(o);o.qt=nextNo('QT');save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'qt',title:'ใบเสนอราคา '+o.qt};UI.stk=[];UI._lk=null;renderSheet()},
+    if(!pvApply(o))return;S.orders.push(o);o.qt=nextNo('QT');save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'qt',title:'ใบเสนอราคา '+o.qt};UI.stk=[];UI._lk=null;renderSheet()},
   accept:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);for(const i of o.items){if(i.type==='ws'){if(!i.round)return toast('ออเดอร์นี้ยังไม่ได้เลือกรอบ');if(seats(i.round).left<i.qty)return toast('รอบนี้ที่ไม่พอแล้ว')}}o.status='unsent';save();UI.filter='wait';render();toast('เปลี่ยนเป็นออเดอร์แล้ว')},
 };
 document.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e)return;if(e.tagName==='INPUT'&&e.type==='checkbox'&&!['w50','regDone'].includes(e.dataset.a))return;const f=A[e.dataset.a];if(f)f(e,ev)});
