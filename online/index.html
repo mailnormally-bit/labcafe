@@ -259,6 +259,8 @@ const blankForm=w=>{const f=blankForm0(w);f.lang=DLANG;if(UI.prefill){Object.ass
 const blankForm0=w=>({follow:0,lodge:[],ws:w.id,opt:'stay',round:(sellRounds(w.id).find(r=>seats(r.id).left>0)||{}).id||'',qty:1,name:'',phone:'',channel:'LINE',handle:'',guests:'',lang:'th',more:false,disc:'',wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'}});
 function nextNo(prefix){const ym=today().slice(2,4)+today().slice(5,7);const k=prefix+ym;S.seq[k]=(S.seq[k]||0)+1;return `${prefix}-${ym}-${String(S.seq[k]).padStart(3,'0')}`}
 const FEE=0.07;
+const feeOf=x=>x.noFee?0:FEE;
+const feeSeg=(x,w)=>`<div class="row sub" style="margin:8px 0 2px;gap:10px;justify-content:flex-start"><span>ค่า service 7%</span><div class="seg" style="width:170px"><button class="${x.noFee?'':'on'}" data-a="noFee" data-w="${w}" data-v="0">คิด</button><button class="${x.noFee?'on':''}" data-a="noFee" data-w="${w}" data-v="1">ไม่คิด</button></div></div>`;
 function calc(o){const items=o.items.reduce((a,i)=>a+i.price*i.qty+(i.follow||0)*(i.fprice||0),0),ship=+o.ship||0,disc=+o.disc||0,sub=r2(items+ship-disc);
   if(o.wht){const fr=o.feeRate==null?FEE:o.feeRate;if(fr==='legacy'){const total=r2(sub/0.97),fee=r2(total-sub),w=r2(total*0.03);return{items,ship,disc,sub,fee,total,wht:w,net:r2(total-w)}}
     const fee=r2(sub*fr),total=r2(sub+fee),w=o.whtTaken?r2(total*0.03):0;return{items,ship,disc,sub,fee,total,wht:w,net:r2(total-w)}}
@@ -403,7 +405,7 @@ function renderSheet(){
   document.querySelectorAll('.pvbox').forEach(b=>{const z=b.querySelector('.pvz');if(z)z.style.zoom=Math.min(1,(b.clientWidth-2)/600)});
 }
 function sCart(){
-  const c=S.cart,k=calc(c);
+  const c=S.cart,k=calc({...c,feeRate:feeOf(c)});
   const known=[...new Set(S.orders.map(o=>o.name).filter(Boolean))].slice(-6);
   const items=c.items.map((i,ix)=>{
     if(i.type==='ws'){const w=WSM[i.ws];const rs=futureRounds(i.ws);
@@ -420,12 +422,13 @@ function sCart(){
   <div class="lab">2 · รายการ</div>${items||'<div class="sub">ตะกร้าว่าง</div>'}
   <div class="lab">3 · ภาษาเอกสาร</div>
   <div class="seg"><button class="${c.lang==='th'?'on':''}" data-a="lang" data-v="th">ไทย</button><button class="${c.lang==='en'?'on':''}" data-a="lang" data-v="en">English</button></div>
-  <button style="width:100%;margin-top:12px;border-style:dashed;text-align:left;color:var(--mute)" data-a="more">${c.more?'−':'+'} เพิ่มเติม · ค่าส่ง / ส่วนลด / บิลบริษัท หัก 3%</button>
-  ${c.more?`<div class="card" style="margin-top:8px"><div class="row" style="gap:8px"><label style="flex:1" class="sub">ค่าส่ง<input data-f="ship" inputmode="decimal" value="${esc(c.ship)}"></label><label style="flex:1" class="sub">ส่วนลด<input data-f="disc" inputmode="decimal" value="${esc(c.disc)}"></label></div>
-    <label class="row" style="justify-content:flex-start;margin-top:12px"><input type="checkbox" data-f="wht" ${c.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท · บวก Service fee 7%</label>
-    ${c.wht?`<div class="sub" style="margin:6px 0">ระบบบวก service fee ให้เอง เพื่อให้รับเงินครบหลังลูกค้าหัก 3%</div>
+  <div class="lab">4 · ออกบิล</div><div class="seg"><button class="${c.wht?'':'on'}" data-a="cartCo" data-v="0">บุคคล</button><button class="${c.wht?'on':''}" data-a="cartCo" data-v="1">บริษัท</button></div>
+  ${c.wht?`<div class="card" style="margin-top:8px">${feeSeg(c,'cart')}<div class="sub" style="margin:2px 0 8px">${c.noFee?'ไม่บวกค่า service · ถ้าลูกค้าหัก 3% จะได้รับเงินน้อยลง 3%':'บวกค่า service 7% เป็นบรรทัดแยกในบิล'}</div>
     <input data-f="co.name" placeholder="ชื่อบริษัทลูกค้า" value="${esc(c.co.name)}"><textarea data-f="co.addr" rows="2" placeholder="ที่อยู่บริษัทลูกค้า" style="margin-top:6px">${esc(c.co.addr)}</textarea>
-    <div class="row" style="gap:8px;margin-top:6px"><input data-f="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี 13 หลัก" value="${esc(c.co.tax)}"><input data-f="co.branch" placeholder="สาขา" value="${esc(c.co.branch)}"></div>`:''}</div>`:''}
+    <div class="row" style="gap:8px;margin-top:6px"><input data-f="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี 13 หลัก" value="${esc(c.co.tax)}"><input data-f="co.branch" placeholder="สาขา" value="${esc(c.co.branch)}"></div></div>`:''}
+  <button style="width:100%;margin-top:12px;border-style:dashed;text-align:left;color:var(--mute)" data-a="more">${c.more?'−':'+'} เพิ่มเติม · ค่าส่ง / ส่วนลด</button>
+  ${c.more?`<div class="card" style="margin-top:8px"><div class="row" style="gap:8px"><label style="flex:1" class="sub">ค่าส่ง<input data-f="ship" inputmode="decimal" value="${esc(c.ship)}"></label><label style="flex:1" class="sub">ส่วนลด<input data-f="disc" inputmode="decimal" value="${esc(c.disc)}"></label></div>
+</div>`:''}
   <div class="card" style="margin-top:14px">
     ${k.ship||k.disc||k.fee?`<div class="row sub"><span>สินค้า</span><span class="num">${f2(k.items)}</span></div>${k.ship?`<div class="row sub"><span>ค่าส่ง</span><span class="num">${f2(k.ship)}</span></div>`:''}${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div>${k.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}`:''}`:''}
     <div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:24px;font-weight:500">${f2(k.net)}</span></div></div>
@@ -470,7 +473,7 @@ function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=futureRounds(w
   if(k==='sched')return [w.name.toUpperCase()+(en?' · schedule':' · ตารางกิจกรรม'),`${en?durEn(w):durTh(w)}`,'',...schedLines(L,en),en?'Message us in this chat to book':'สนใจรอบไหน ทักแชทนี้ได้เลย'].join('\n');
   return wsText(w,lang)}
 function roundChips(f,act){const rs=futureRounds(f.ws);return rs.length?`<div class="rounds">${rs.map(r=>{const s=seats(r.id);return `<button class="${f.round===r.id?'on':''}" ${(s.left>=f.qty&&!begun(r))||f.round===r.id?'':'disabled'} data-a="${act}" data-v="${r.id}">${ds(r)} · ${begun(r)?'ปิดรับแล้ว':s.left<=0?'เต็ม':'ว่าง '+s.left}</button>`}).join('')}</div>`:'<div class="sub warn">ยังไม่มีรอบที่เปิด</div>'}
-function formCalc(f){const w=WSM[f.ws],pr=f.opt==='stay'?w.price:w.price-w.own;return calc({items:[{price:pr,qty:f.qty,follow:f.follow||0,fprice:pr/2}],ship:0,disc:f.disc,wht:f.wht})}
+function formCalc(f){const w=WSM[f.ws],pr=f.opt==='stay'?w.price:w.price-w.own;return calc({items:[{price:pr,qty:f.qty,follow:f.follow||0,fprice:pr/2}],ship:0,disc:f.disc,wht:f.wht,feeRate:feeOf(f)})}
 function totalsBox(k){return `<div class="card" style="margin-top:12px">${k.disc?`<div class="row sub"><span>ส่วนลด</span><span class="num">−${f2(k.disc)}</span></div>`:''}${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div><div class="row sub"><span>ยอดในบิล</span><span class="num">${f2(k.total)}</span></div>${k.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(k.wht)}</span></div>`:''}`:''}<div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:22px;font-weight:500">${f2(k.net)}</span></div></div>`}
 function coFields(f){return `<input data-g="co.name" placeholder="ชื่อบริษัทลูกค้า" value="${esc(f.co.name)}" style="margin-top:8px"><textarea data-g="co.addr" rows="2" placeholder="ที่อยู่ (ไม่บังคับ)" style="margin-top:6px">${esc(f.co.addr)}</textarea><div class="row" style="gap:8px;margin-top:6px"><input data-g="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี 13 หลัก" value="${esc(f.co.tax)}"><input data-g="co.branch" placeholder="สาขา" value="${esc(f.co.branch)}"></div>`}
 function sBook(){const f=UI.f,w=WSM[f.ws],known=[...new Set(S.orders.map(o=>o.name).filter(Boolean))].slice(-6);
@@ -487,7 +490,7 @@ function sBook(){const f=UI.f,w=WSM[f.ws],known=[...new Set(S.orders.map(o=>o.na
   <textarea data-g="guests" rows="2" placeholder="ชื่อผู้ร่วม workshop / อาหารที่แพ้ (ไม่บังคับ)" style="margin-top:8px">${esc(f.guests)}</textarea>
   <div class="row" style="margin-top:12px"><span class="sub">ภาษาเอกสาร</span><div class="seg" style="width:140px"><button class="${f.lang==='th'?'on':''}" data-a="fLang" data-v="th">ไทย</button><button class="${f.lang==='en'?'on':''}" data-a="fLang" data-v="en">EN</button></div></div>
   <button style="width:100%;margin-top:12px;border-style:dashed;text-align:left;color:var(--mute)" data-a="fMore">${f.more?'−':'+'} เพิ่มเติม · ส่วนลด / บิลบริษัท หัก 3%</button>
-  ${f.more?`<div class="card" style="margin-top:8px"><label class="sub">ส่วนลด (บาท)<input data-g="disc" inputmode="decimal" value="${esc(f.disc)}"></label><label class="row" style="justify-content:flex-start;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท · บวก Service fee 7%</label>${f.wht?coFields(f):''}</div>`:''}
+  ${f.more?`<div class="card" style="margin-top:8px"><label class="sub">ส่วนลด (บาท)<input data-g="disc" inputmode="decimal" value="${esc(f.disc)}"></label><label class="row" style="justify-content:flex-start;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท</label>${f.wht?feeSeg(f,'form')+coFields(f):''}</div>`:''}
   ${totalsBox(formCalc(f))}
   <button class="btn-dark btn-big" data-a="bookCreate">สร้างการจอง แล้วแชร์สรุป</button>`}
 function lodgePicker(f){if(!f.round)return '';const used=lodgeUsed(f.round,f._oid),cap=lodgeCap(f.lodge),full=freeUnits(f.round,f._oid).length===0;
@@ -505,7 +508,7 @@ function sQuote(){const f=UI.f,w=WSM[f.ws],k=formCalc(f);
   <div class="row" style="gap:8px;margin-top:6px"><input data-g="co.tax" inputmode="numeric" placeholder="เลขผู้เสียภาษี (ไม่บังคับ)" value="${esc(f.co.tax)}"><input data-g="co.branch" placeholder="สาขา" value="${esc(f.co.branch)}"></div>
   <input data-g="name" placeholder="ชื่อผู้ติดต่อ (ไม่บังคับ)" value="${esc(f.name)}" style="margin-top:6px"><input data-g="phone" type="tel" inputmode="tel" placeholder="เบอร์โทรผู้ติดต่อ" value="${esc(f.phone)}" style="margin-top:6px">
   <div class="seg" style="margin-top:8px">${['LINE','IG','FB'].map(x=>`<button class="${f.channel===x?'on':''}" data-a="fChan" data-v="${x}">${x}</button>`).join('')}</div>
-  <label class="row" style="justify-content:flex-start;margin-top:12px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท · บวก Service fee 7%</label>
+  <label class="row" style="justify-content:flex-start;margin-top:12px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> บิลบริษัท</label>${f.wht?feeSeg(f,'form'):''}
   <div class="row" style="margin-top:12px"><span class="sub">ภาษา</span><div class="seg" style="width:140px"><button class="${f.lang==='th'?'on':''}" data-a="fLang" data-v="th">ไทย</button><button class="${f.lang==='en'?'on':''}" data-a="fLang" data-v="en">EN</button></div></div>
   <div class="card" style="margin-top:12px"><div class="row sub"><span>${f0(f.opt==='stay'?w.price:w.price-w.own)} × ${f.qty}</span><span class="num">${f2(k.items)}</span></div>${k.fee?`<div class="row sub"><span>Service fee</span><span class="num">${f2(k.fee)}</span></div>`:''}<div class="row"><span>ยอดในใบเสนอราคา</span><span class="num" style="font-size:20px;font-weight:500">${f2(k.total)}</span></div></div>
   <button class="btn-dark btn-big" data-a="quoteCreate">ออกใบเสนอราคา PDF</button>
@@ -646,12 +649,12 @@ function jobBlock(o){const pays=o.pays||[];return `<div class="card" style="marg
   ${pays.length?`<div class="lab">การรับเงิน</div>`+pays.map((p,ix)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${p.k==='dep'?'มัดจำ':p.k==='bal'?'ยอดที่เหลือ':'เต็มจำนวน'} · ${dd(p.date)}<br><span class="sub num">${p.rc}</span></span><span style="text-align:right"><span class="num">${f2(p.amt)}</span>${p.wht?`<br><span class="sub">หัก 3% ${f2(p.wht)}</span>`:''}</span></div>`).join('')+(dueNow(o)>0.004?`<div class="row sub" style="padding-top:6px"><span>คงเหลือ</span><span class="num">${f2(dueNow(o))}</span></div>`:''):''}
   <div class="lks" style="margin-top:8px"><button class="lk" data-a="jobEdit" data-v="${o.id}">แก้ไขรายการ</button><button class="lk" data-a="jobCopy" data-v="${o.id}">สร้างงานใหม่จากงานนี้</button></div></div>`}
 const blankJob=()=>({kind:'job',name:'',phone:'',channel:'LINE',handle:'',lang:DLANG,wht:false,co:{name:'',addr:'',tax:'',branch:'สำนักงานใหญ่'},items:[{type:'job',name:'',detail:'',qty:1,unit:'ชิ้น',price:''}],dep:'0',due:'',lead:'',disc:'',ship:''});
-function jobTot(){const f=UI.f;const o={items:f.items.map(i=>({...i,qty:+i.qty||0,price:+i.price||0})),ship:f.ship,disc:f.disc,wht:f.wht};const c=calc(o);return `<div class="row"><span>ยอดรวม</span><span class="num">${f2(c.total)}</span></div>${c.wht?`${c.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(c.wht)}</span></div>`:''}`:''}<div class="row" style="font-weight:500"><span>ยอดที่ได้รับ</span><span class="num" style="font-size:18px">${f2(c.net)}</span></div>${+f.dep?`<div class="row sub"><span>มัดจำ ${f.dep}%</span><span class="num">${f2(r2(c.net*f.dep/100))}</span></div>`:''}`}
+function jobTot(){const f=UI.f;const o={items:f.items.map(i=>({...i,qty:+i.qty||0,price:+i.price||0})),ship:f.ship,disc:f.disc,wht:f.wht,feeRate:feeOf(f)};const c=calc(o);return `<div class="row"><span>ยอดรวม</span><span class="num">${f2(c.total)}</span></div>${c.wht?`${c.wht?`<div class="row sub"><span>ลูกค้าหัก 3%</span><span class="num">−${f2(c.wht)}</span></div>`:''}`:''}<div class="row" style="font-weight:500"><span>ยอดที่ได้รับ</span><span class="num" style="font-size:18px">${f2(c.net)}</span></div>${+f.dep?`<div class="row sub"><span>มัดจำ ${f.dep}%</span><span class="num">${f2(r2(c.net*f.dep/100))}</span></div>`:''}`}
 function sJobF(){const f=UI.f,ed=!!f._oid;const CH=['LINE','IG','FB','โทร','อื่นๆ'];
   return `<div class="row"><h3>${ed?'แก้ไขงานรับผลิต':'งานรับผลิต'}</h3></div>
   <div class="lab">ลูกค้า</div><input data-g="name" value="${esc(f.name)}" placeholder="ชื่อลูกค้า / ผู้ติดต่อ">
   <div class="row" style="gap:8px;margin-top:8px"><input data-g="phone" value="${esc(f.phone)}" placeholder="เบอร์โทร" inputmode="tel"><select data-g="channel">${CH.map(c=>`<option ${f.channel===c?'selected':''}>${c}</option>`).join('')}</select></div>
-  <label class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> ออกบิลในนามบริษัท · บวก Service fee 7%</label>
+  <label class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><input type="checkbox" data-g="wht" ${f.wht?'checked':''} style="width:20px;height:20px"> ออกบิลในนามบริษัท</label>${f.wht?feeSeg(f,'form'):''}
   ${f.wht?`<input data-g="co.name" value="${esc(f.co.name)}" placeholder="ชื่อบริษัท" style="margin-top:8px"><textarea data-g="co.addr" rows="2" placeholder="ที่อยู่บริษัท" style="margin-top:8px">${esc(f.co.addr)}</textarea><div class="row" style="gap:8px;margin-top:8px"><input data-g="co.tax" value="${esc(f.co.tax)}" placeholder="เลขผู้เสียภาษี" inputmode="numeric"><input data-g="co.branch" value="${esc(f.co.branch)}" placeholder="สาขา"></div>`:''}
   <div class="lab">รายการ (ราคาเฉพาะงานนี้)</div>
   ${f.items.map((i,ix)=>`<div class="card" style="padding:10px 12px"><div class="row" style="gap:8px"><input data-ji="${ix}.name" value="${esc(i.name)}" placeholder="ชื่อสินค้า / งาน"><button class="lk" data-a="jDel" data-i="${ix}" aria-label="ลบรายการ">ลบ</button></div>
@@ -1004,7 +1007,7 @@ const A={
   jobStage:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.stage=e.dataset.s;save();renderSheet();render()},
   jSave:e=>{const f=UI.f,m=e.dataset.m;const items=f.items.filter(i=>i.name.trim()).map(i=>({type:'job',name:i.name.trim(),detail:(i.detail||'').trim(),qty:+String(i.qty).replace(/[^0-9.]/g,'')||0,unit:(i.unit||'').trim(),price:+String(i.price).replace(/[^0-9.]/g,'')||0}));
     if(!f.name.trim()&&!(f.wht&&f.co.name.trim()))return toast('ใส่ชื่อลูกค้าก่อน');if(!items.length||items.some(i=>!i.qty))return toast('ใส่รายการและจำนวนให้ครบ');if(items.some(i=>!i.price)&&!confirm('มีรายการที่ราคาเป็น 0 · บันทึกต่อไหม?'))return;if(f.wht&&!f.co.name.trim())return toast('ใส่ชื่อบริษัทก่อน');
-    const data={kind:'job',name:(f.name.trim()||f.co.name.trim()),phone:(f.phone||'').trim(),channel:f.channel,handle:f.handle||'',items,ship:+f.ship||0,disc:+f.disc||0,wht:!!f.wht,feeRate:FEE,co:f.wht?{...f.co,name:f.co.name.trim()}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,dep:+f.dep||0,lead:(f.lead||'').trim(),due:f.due||''};
+    const data={kind:'job',name:(f.name.trim()||f.co.name.trim()),phone:(f.phone||'').trim(),channel:f.channel,handle:f.handle||'',items,ship:+f.ship||0,disc:+f.disc||0,wht:!!f.wht,feeRate:f.wht?feeOf(f):FEE,co:f.wht?{...f.co,name:f.co.name.trim()}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,dep:+f.dep||0,lead:(f.lead||'').trim(),due:f.due||''};
     let o;if(f._oid){o=S.orders.find(x=>x.id===f._oid);Object.assign(o,data);if(o.pays&&o.pays.length)o.status=dueNow(o)>0.004?'dep':'paid'}
     else{o={id:'o'+Date.now().toString(36),no:nextNo('JB'),date:today(),...data,status:m==='quote'?'quote':'unsent',pays:[]};S.orders.push(o)}
     save();UI.tab='orders';UI.ot='job';UI.filter=o.status==='quote'?'quote':['paid'].includes(o.status)?'paid':'wait';
@@ -1059,11 +1062,11 @@ const A={
   chan:e=>{S.cart.channel=e.dataset.v;save();renderSheet()},lang:e=>{S.cart.lang=e.dataset.v;save();renderSheet()},
   more:()=>{S.cart.more=!S.cart.more;save();renderSheet()},
   clearCart:()=>{if(!confirm('ล้างของในตะกร้าทั้งหมด?'))return;S.cart=blankCart();save();UI.sheet=null;render();toast('ล้างตะกร้าแล้ว')},
-  createOrder:()=>{const c=S.cart;if(!c.name.trim())return toast('ใส่ชื่อลูกค้าก่อน');if(!c.items.length)return toast('ตะกร้าว่าง');
+  createOrder:()=>{const c=S.cart;if(!c.name.trim()&&!(c.wht&&c.co.name.trim()))return toast('ใส่ชื่อลูกค้าก่อน');if(!c.items.length)return toast('ตะกร้าว่าง');
     for(const i of c.items){if(i.type==='ws'){if(!i.round)return toast('เลือกรอบของ '+WSM[i.ws].name+' ก่อน');const s=seats(i.round);
       const need=c.items.filter(x=>x.round===i.round).reduce((a,x)=>a+x.qty,0);if(need>s.left)return toast('รอบ '+ds(RM[i.round])+' ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')')}}
     if(c.wht&&!c.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
-    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:c.name.trim(),channel:c.channel,handle:c.handle.trim(),phone:(c.phone||'').trim(),items:c.items.map(i=>({...i})),ship:+c.ship||0,disc:+c.disc||0,wht:c.wht,feeRate:FEE,co:{...c.co},lang:c.lang,status:'unsent'};
+    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:c.name.trim()||c.co.name.trim(),channel:c.channel,handle:c.handle.trim(),phone:(c.phone||'').trim(),items:c.items.map(i=>({...i})),ship:+c.ship||0,disc:+c.disc||0,wht:c.wht,feeRate:c.wht?feeOf(c):FEE,co:{...c.co},lang:c.lang,status:'unsent'};
     S.orders.push(o);S.cart=blankCart();save();UI.tab='orders';UI.filter='wait';UI.sheet={t:'order',id:o.id};render();toast('สร้างออเดอร์ '+o.no+' แล้ว')},
   openOrder:e=>{UI.sheet={t:'order',id:e.dataset.v};renderSheet()},
   olang:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.lang=e.dataset.l;save();renderSheet()},
@@ -1081,6 +1084,8 @@ const A={
   mkRc:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!confirm('ออกเลขที่ใบเสร็จให้ออเดอร์นี้?'))return;o.rc=nextNo('RC');if(!o.paidAt)o.paidAt=today();save();renderSheet();render()},
   lodgeEdit:e=>{const o=S.orders.find(x=>x.id===e.dataset.v),ix=+e.dataset.i,i=o.items[ix];UI.f={_oid:o.id,_ix:ix,ws:i.ws,round:i.round,qty:i.qty,follow:i.follow||0,opt:i.opt||'stay',lodge:[...LG(i.lodge)]};UI.f._back=UI.sheet&&UI.sheet.t==='round'?{...UI.sheet}:null;UI.sheet={t:'olodge',id:o.id};renderSheet()},
   regLink:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!o.regTok){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(24));o.regTok=[...b].map(x=>A[x%A.length]).join('');save()}UI.sheet={t:'rlink',id:o.id};renderSheet()},
+  cartCo:e=>{S.cart.wht=e.dataset.v==='1';save();renderSheet()},
+  noFee:e=>{const x=e.dataset.w==='cart'?S.cart:UI.f;x.noFee=e.dataset.v==='1';if(e.dataset.w==='cart')save();renderSheet()},
   regCopy:async e=>{const o=S.orders.find(x=>x.id===e.dataset.v);toast(await copyText(REGURL+o.regTok)?'คัดลอกลิงก์แล้ว':'คัดลอกไม่ได้')},
   rlLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   rlShare:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),t=regLinkText({...o,lang:UI.sheet.lang||o.lang||'th'});try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}toast(await copyText(t)?'คัดลอกข้อความแล้ว วางในแชทได้เลย':'คัดลอกไม่ได้')},
@@ -1128,10 +1133,10 @@ const A={
   fName:e=>{const o=[...S.orders].reverse().find(x=>x.name===e.dataset.v);UI.f.name=o.name;UI.f.channel=o.channel;UI.f.handle=o.handle||'';UI.f.phone=o.phone||'';renderSheet()},
   bookCart:()=>{const f=UI.f,w=WSM[f.ws];if(!f.round)return toast('เลือกรอบก่อน');addToCart({type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round});const it=S.cart.items.find(i=>i.type==='ws'&&i.ws===w.id&&i.opt===f.opt);it.qty+=f.qty-1;it.round=f.round;if(f.name&&!S.cart.name){S.cart.name=f.name;S.cart.channel=f.channel;S.cart.handle=f.handle}save();UI.sheet=null;render()},
   bookCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.name.trim())return toast('ใส่ชื่อคนจองก่อน');if(!f.round)return toast('เลือกรอบก่อน');const s=seats(f.round);if(f.qty>s.left)return toast('ที่ไม่พอ (ว่าง '+Math.max(0,s.left)+')');if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty+(f.follow||0))return toast('ที่พักที่เลือกพักได้ไม่พอ');if(f.wht&&!f.co.name.trim())return toast('ใส่ชื่อบริษัทลูกค้าก่อน');
-    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,follow:f.follow||0,fprice:(f.opt==='stay'?w.price:w.price-w.own)/2,lodge:f.opt==='stay'?[...f.lodge]:null}],ship:0,disc:+f.disc||0,wht:f.wht,feeRate:FEE,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
+    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:f.name.trim(),channel:f.channel,handle:f.handle.trim(),phone:(f.phone||'').trim(),guests:f.guests.trim(),items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty,follow:f.follow||0,fprice:(f.opt==='stay'?w.price:w.price-w.own)/2,lodge:f.opt==='stay'?[...f.lodge]:null}],ship:0,disc:+f.disc||0,wht:f.wht,feeRate:f.wht?feeOf(f):FEE,co:f.wht?{...f.co}:{name:'',addr:'',tax:'',branch:''},lang:f.lang,status:'unsent'};
     S.orders.push(o);save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'sum',title:'สรุปออเดอร์ '+o.no};UI.stk=[];UI._lk=null;renderSheet()},
   quoteCreate:()=>{const f=UI.f,w=WSM[f.ws];if(!f.co.name.trim())return toast('ใส่ชื่อบริษัทหรือลูกค้าก่อน');
-    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:(f.name.trim()||f.co.name.trim()),channel:f.channel,handle:'',phone:(f.phone||'').trim(),guests:'',items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty}],ship:0,disc:0,wht:f.wht,feeRate:FEE,co:{...f.co,name:f.co.name.trim()},lang:f.lang,status:'quote'};
+    const o={id:'o'+Date.now().toString(36),no:nextNo('WP'),date:today(),name:(f.name.trim()||f.co.name.trim()),channel:f.channel,handle:'',phone:(f.phone||'').trim(),guests:'',items:[{type:'ws',ws:w.id,opt:f.opt,price:f.opt==='stay'?w.price:w.price-w.own,round:f.round,qty:f.qty}],ship:0,disc:0,wht:f.wht,feeRate:f.wht?feeOf(f):FEE,co:{...f.co,name:f.co.name.trim()},lang:f.lang,status:'quote'};
     S.orders.push(o);o.qt=nextNo('QT');save();UI.sheet={t:'shr',kind:'doc',id:o.id,k:'qt',title:'ใบเสนอราคา '+o.qt};UI.stk=[];UI._lk=null;renderSheet()},
   accept:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);for(const i of o.items){if(i.type==='ws'){if(!i.round)return toast('ออเดอร์นี้ยังไม่ได้เลือกรอบ');if(seats(i.round).left<i.qty)return toast('รอบนี้ที่ไม่พอแล้ว')}}o.status='unsent';save();UI.filter='wait';render();toast('เปลี่ยนเป็นออเดอร์แล้ว')},
 };
