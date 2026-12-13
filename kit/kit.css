@@ -1,0 +1,96 @@
+/* OLDLAB KIT v1 · ระบบสกินสี + ปุ่มมีมิติ ใช้ร่วมกัน LAB/STORE · LAB/HOUSE · ONLINE
+   แก้ที่ kit/kit.css แล้วรัน python3 kit/inject.py เพื่อฝังลงทุกแอป */
+:root:root:root{
+--bg:light-dark(#e6e5e1,#1b1b19);--card:light-dark(#f5f4f1,#262624);--ink:light-dark(#1c1c1a,#efeeea);--mute:light-dark(#86847e,#9a9892);--line:light-dark(#cfcdc7,#3a3936);--fill:light-dark(#d9d8d3,#31302d);
+--on:var(--bg);--on-ink:var(--bg);--olive:var(--ink);--on-olive:var(--bg);--field:light-dark(#fbfaf8,#1f1f1d);
+--peach:light-dark(#f3d9cc,#3d2a21);--sage:light-dark(#d8dbd0,#2b2e27);
+--acc:var(--clay,var(--exit,#e2532a));--on-acc:#fff;
+--cap:light-dark(#f1f0ec,#2e2e2b);--knob:light-dark(#f4f3ef,#3a3a37);--tknob:light-dark(#f4f3ef,#4a4a46);--trk:light-dark(#d4d2cc,#121210);
+--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.09));--lo:light-dark(rgb(110 98 80/.38),rgb(0 0 0/.7));--lo2:light-dark(rgb(110 98 80/.22),rgb(0 0 0/.5));
+--k-up:inset 0 1px 0 var(--hi),inset 0 -2px 0 rgb(0 0 0/.10),0 2px 0 var(--lo2),0 8px 16px -4px var(--lo);
+--k-up2:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgb(0 0 0/.10),0 1px 0 var(--lo2),0 4px 9px -3px var(--lo);
+--k-dn:inset 0 2px 6px var(--lo),inset 0 -1px 0 var(--hi);
+--k-in:inset 0 3px 7px var(--lo),inset 0 -1px 0 var(--hi);
+--k-tex:radial-gradient(rgb(0 0 0/.13) 1px,transparent 1.4px);
+--nmk:var(--knob);--nmt:var(--trk);--nmo:var(--k-up);--nmo2:var(--k-up2);--nmi:var(--k-in)}
+
+/* สกินสี (อยู่ใต้โหมดสว่าง) */
+:root:root:root[data-theme=light][data-skin]{--peach:color-mix(in srgb,var(--acc) 24%,var(--card));--peach2:color-mix(in srgb,var(--acc) 34%,var(--card));--sage:var(--fill);--sagei:var(--mute);--badbg:color-mix(in srgb,var(--bad) 22%,var(--card));--field:var(--fill);--clay:var(--acc);--exit:var(--acc)}
+:root:root:root[data-theme=light][data-skin=red]{color-scheme:dark;--bg:#9e2c26;--card:#b0372f;--ink:#fbece6;--mute:#e8b0a8;--line:#c04f46;--fill:#8a2520;--acc:#f2c12e;--on-acc:#3a2a05;--bad:#ffe1a3;--cap:#b23d36;--trk:#7c211c;--knob:#bf463e;--tknob:#f1e7e2;--hi:rgb(255 255 255/.22);--lo:rgb(0 0 0/.45);--lo2:rgb(0 0 0/.28)}
+:root:root:root[data-theme=light][data-skin=navy]{color-scheme:dark;--bg:#1f3473;--card:#283f86;--ink:#eef2fb;--mute:#a6b7e0;--line:#3a54a0;--fill:#1a2c63;--acc:#ff6a2b;--on-acc:#fff;--cap:#2d4891;--trk:#162657;--knob:#34509c;--tknob:#e6e9f1;--hi:rgb(255 255 255/.2);--lo:rgb(0 0 0/.5);--lo2:rgb(0 0 0/.3)}
+:root:root:root[data-theme=light][data-skin=forest]{color-scheme:dark;--bg:#24472f;--card:#2d553a;--ink:#ecf3ea;--mute:#a7c4ad;--line:#40694d;--fill:#1e3c28;--acc:#8be07a;--on-acc:#123016;--cap:#335c3e;--trk:#183320;--knob:#3a6646;--tknob:#e6ebe3;--hi:rgb(255 255 255/.18);--lo:rgb(0 0 0/.5);--lo2:rgb(0 0 0/.3)}
+:root:root:root[data-theme=light][data-skin=mustard]{color-scheme:light;--bg:#d39d22;--card:#dfac35;--ink:#271e10;--mute:#5f4613;--line:#bd8a1d;--fill:#c48f1c;--acc:#d8401c;--on-acc:#fff;--bad:#9e1f0f;--cap:#e2b03e;--trk:#b5831a;--knob:#e6b84a;--tknob:#f6efe0;--hi:rgb(255 255 255/.45);--lo:rgb(90 55 0/.42);--lo2:rgb(90 55 0/.25)}
+:root[data-skin][data-theme=light] body{background:var(--bg)}
+
+/* ===== ชุดปุ่ม (ใช้ class เหล่านี้กับปุ่มใหม่ทุกแอป) =====
+   .k-btn  ปุ่มนูนสีพื้น     .k-acc ปุ่มนูนสีเน้น (ปุ่มหลัก)    .k-ink ปุ่มนูนสีดำ/สีตัวหนังสือ
+   .k-l / .k-m / .k-s  ขนาด 56 / 44 / 36      .k-round  ปุ่มกลม 40
+   .k-trk  รางเว้า (สวิตช์ ปุ่มสลับ)          .k-knob  หัวนูน  + .k-tex ลายจุด */
+.k-btn,.k-acc,.k-ink{border:0!important;box-shadow:var(--k-up);transition:transform .08s,box-shadow .08s}
+.k-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;color:var(--ink)}
+.k-acc{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
+.k-ink{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
+.k-btn:active,.k-acc:active,.k-ink:active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
+.k-l{min-height:56px;border-radius:14px}.k-m{min-height:44px;border-radius:11px}.k-s{min-height:36px;border-radius:9px;font-size:13px}
+.k-round{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+.k-trk{background:var(--trk)!important;box-shadow:var(--k-in)!important;border:0!important}
+.k-knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;box-shadow:var(--k-up2)!important}
+.k-tex{background-image:var(--k-tex),linear-gradient(180deg,rgb(255 255 255/.2),transparent)!important;background-size:5px 5px,100% 100%!important}
+
+/* ===== ใช้กับปุ่มเดิมของแต่ละแอป ===== */
+/* ปุ่มหลักสีเน้น */
+[data-app=house] .startb,[data-app=house] .pri.gnp,[data-app=house] .stile.hot{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important;border:0!important;box-shadow:var(--k-up)!important}
+[data-app=house] .startb svg,[data-app=house] .stile.hot svg{stroke:var(--on-acc)!important}
+[data-app=house] .stile.hot b,[data-app=house] .stile.hot span{color:var(--on-acc)!important}
+/* ปุ่มหลักสีดำ */
+[data-app=house] .pri:not(.gnp):not(:disabled),[data-app=house] .addbar button,
+[data-app=store] .pri:not(:disabled),[data-app=store] .addbtn,
+[data-app=online] .btn-dark,[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important;border:0!important;box-shadow:var(--k-up)}
+[data-app=online] .btn-ok{border:0!important;background:linear-gradient(180deg,color-mix(in srgb,var(--ok),#fff 12%),var(--ok))!important;box-shadow:var(--k-up)}
+/* ปุ่มรอง/ปุ่มกลมบนแถบบน */
+[data-app=store] .tools>button:not(.lsw2),[data-app=online] .tools .ib,[data-app=store] .btns button:not(.pri),
+[data-app=house] .stile:not(.hot),[data-app=house] header .ib,[data-app=house] header .clk,[data-app=house] .plb,[data-app=house] .ga .tl .ib{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;border:0!important;box-shadow:var(--k-up2)!important}
+[data-app=store] .ib.adm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
+/* ตอนกด: ยุบลง */
+[data-app=house] :is(.startb,.pri,.addbar button,.stile,header .ib,header .clk,.plb,.gpad button):active,
+[data-app=store] :is(.pri,.addbtn,.tools>button,.btns button,.seg button):active,
+[data-app=online] :is(.btn-dark,.btn-ok,.cartbar button,.tools .ib,.seg button):active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
+/* ปุ่มสลับ: รางเว้า + หัวนูน */
+[data-app=store] .seg,[data-app=online] .seg{display:inline-flex;gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
+[data-app=online] .seg{display:flex}
+[data-app=store] .seg button,[data-app=online] .seg button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
+[data-app=store] .seg button.on,[data-app=online] .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
+[data-app=store] .lsw{border:0;padding:3px;gap:2px;background:var(--trk);box-shadow:var(--k-in);border-radius:10px}
+[data-app=store] .lsw button{border-radius:8px}
+[data-app=store] .lsw button.on{background:var(--knob)!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
+[data-app=house] .seg button.on,[data-app=house] .ksw .knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important}
+/* สวิตช์เปิดปิด: รางเว้า + หัวลายจุด */
+[data-app=house] .tg,[data-app=store] .tsw,[data-app=store] .sw.ios input[type=checkbox],[data-app=store] .lsw2{background:var(--trk);box-shadow:var(--k-in)}
+[data-app=house] .tg.on,[data-app=store] .tsw.on,[data-app=store] .sw.ios input[type=checkbox]:checked{background:var(--acc);box-shadow:inset 0 2px 5px rgb(0 0 0/.28)}
+[data-app=house] .tg::after,[data-app=store] .tsw .k,[data-app=store] .sw.ios input[type=checkbox]::before{background:var(--k-tex),linear-gradient(180deg,#fff,var(--tknob));background-size:5px 5px,100% 100%;box-shadow:var(--k-up2)}
+[data-app=store] .lsw2 .k{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2)}
+[data-app=store] .lsw2 .t{color:var(--mute)}
+/* แป้น PIN: ปุ่มกลมลายจุด */
+[data-app=house] .gpad button:not([data-v="⌫"]){background:var(--k-tex),linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 12%),var(--knob))!important;background-size:5px 5px,100% 100%!important;box-shadow:var(--k-up)!important;border:0!important}
+[data-app=house] .gpad button:not([data-v="⌫"]):active{color:var(--acc)!important}
+/* สีตัวหนังสือบนสีเน้น ให้อ่านออกทุกสกิน */
+[data-app=house] .gpad button:active svg{stroke:currentColor}
+[data-app=house] .atag.hot .tg2,[data-app=house] .vsup .chips .chip.warn.on,[data-app=house] .cartb b.u{color:var(--on-acc)!important}
+[data-app=online] .cartbar{background:linear-gradient(transparent,var(--bg) 35%)}
+
+/* หน้าต่างเลือกสี (kit.js) */
+.kit-ov{position:fixed;inset:0;z-index:9999;background:rgb(0 0 0/.35);display:flex;align-items:flex-end;justify-content:center;animation:kitf .2s}
+.kit-sh{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));font-family:"IBM Plex Sans Thai",-apple-system,sans-serif;animation:kitu .25s cubic-bezier(.3,.7,.3,1)}
+.kit-h{display:flex;justify-content:space-between;align-items:center;font:500 13px Jost,sans-serif;letter-spacing:.18em}
+.kit-lb{font:500 11px Jost,sans-serif;letter-spacing:.16em;color:var(--mute);margin:18px 0 8px}
+.kit-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:12px}
+.kit-seg button{border:0;background:transparent;min-height:40px;border-radius:9px;color:var(--mute);font:500 11.5px Jost,sans-serif;letter-spacing:.14em;cursor:pointer}
+.kit-seg button.on{color:var(--ink)}
+.kit-sk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.kit-sk button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:500 10px Jost,sans-serif;letter-spacing:.1em;cursor:pointer;min-height:0}
+.kit-sk i{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
+.kit-sk i b{width:34%;aspect-ratio:1;border-radius:50%}
+.kit-sk button.on i{outline-color:var(--ink)}
+.kit-x{min-height:36px!important;padding:0 14px!important;font:500 11px Jost,sans-serif!important;letter-spacing:.14em}
+@keyframes kitf{from{opacity:0}}@keyframes kitu{from{transform:translateY(40px)}}
+:root[data-skin][data-theme=light] [data-app=store] .ph,[data-app=store][data-skin][data-theme=light] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
