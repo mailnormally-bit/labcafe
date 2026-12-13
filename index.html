@@ -298,6 +298,7 @@ const GAS=!!(window.google&&google.script&&google.script.run);
 let cfg=null;try{cfg=JSON.parse(LS.get('labcafe.cfg')||'null')}catch(e){}
 if(GAS&&cfg&&!cfg.gas)cfg=null;
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';let showAdv=false;
+if(!cfg&&!GAS&&/github\.io$/.test(location.hostname)&&!/[?&]api=/.test(location.search))cfg={url:DEFAULT_API,pin:'',auto:1};   // เข้าด้วยชื่อ + PIN ส่วนตัวอย่างเดียว
 let brandF='all';
 let prefillUrl=(()=>{try{const u=new URLSearchParams(location.search).get('api')||'';return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:''}catch(e){return ''}})(),pinOpen=false,adminKeep=false,sheet=null,billF='all',lastHtml='',lastSig='',role='staff',hasAdminPin=true,adminPin=null,lastAct=Date.now();
 const isA=()=>role==='admin';
@@ -371,7 +372,7 @@ async function load(){
     if(S.rounds.length&&!S.rounds.find(r=>r.id===roundId)){roundId=(S.rounds.find(r=>r.open)||S.rounds[0]).id;LS.set('labcafe.round',roundId);return load()}
     S.orders=(d.orders||[]).map(o=>({...o,paid:yes(o.paid),total:+o.total||0,qty:+o.qty||0,price:+o.price||0})).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
     err='';loaded=true;LS.set('labcafe.shop',S.shop);hideSplash();lastLoad=Date.now();
-  }catch(e){if(e.clock){needClock=true;role='staff';ME=null;stok='';LS.del('labcafe.stok');hideSplash();if(!CK.list)loadStaff()}else if(e.pin){cErr=L('PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง');cfg=null}else{err=/fetch|network|load failed/i.test(e.message||'')?L('ไม่มีอินเทอร์เน็ต หรือเชื่อมต่อ Google ไม่ได้'):L('เชื่อมต่อไม่ได้: ')+(e.message||L('ลองใหม่อีกครั้ง'));splashErr()}}
+  }catch(e){if(e.clock){needClock=true;role='staff';ME=null;stok='';LS.del('labcafe.stok');hideSplash();if(!CK.list)loadStaff()}else if(e.pin){cErr=cfg&&cfg.auto?'':L('PIN ไม่ถูกต้อง ใส่ใหม่อีกครั้ง');cfg=null}else{err=/fetch|network|load failed/i.test(e.message||'')?L('ไม่มีอินเทอร์เน็ต หรือเชื่อมต่อ Google ไม่ได้'):L('เชื่อมต่อไม่ได้: ')+(e.message||L('ลองใหม่อีกครั้ง'));splashErr()}}
   render();
 }
 async function write(fn,ok){if(busy)return false;busy=true;render();let good=true;try{await fn();if(ok)toast(ok)}catch(e){good=false;toast(e.message&&e.message.length<80?e.message:L('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'),true)}busy=false;await load();return good}
@@ -435,9 +436,7 @@ function vConnect(){if(GAS)return `<div class="connect"><h2>${nmH(S.shop)}</h2><
   <div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div></div>`;
   const langSw=`<div style="display:flex;justify-content:center;margin-top:16px"><div class="lsw">${[['th','ไทย'],['en','EN']].map(([k,t])=>`<button class="${lang===k?'on':''}" data-act="setlang" data-id="${k}">${t}</button>`).join('')}</div></div>`;
   if(DEFAULT_API&&!showAdv)return `<div class="connect" style="text-align:center"><h2 class="${lt(S.shop||'LAB/STORE.')}" style="font-size:30px">${nmH(S.shop||'LAB/STORE.')}</h2>
-  <p class="sub">${L('เข้าใช้งานแบบไหน')}</p>
-  <div class="_mbtn on"><span style="font-size:22px">☕</span><span><b style="font-weight:500">${L('หน้าร้าน')}</b><small>${L('สำหรับ staff · ใส่ PIN ด้านล่าง')}</small></span></div>
-  <a class="_mbtn dk" href="online/" onclick="return openOnline()"><span style="font-size:22px">⛺</span><span><b style="font-weight:500">${L('ออนไลน์ · Workshop')}</b><small>${L('สำหรับ admin เพจ · ใช้ PIN ของตัวเอง')}</small></span><span style="margin-left:auto">›</span></a>${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
+  <p class="sub">${L('ใส่ PIN ร้านเพื่อเชื่อมเครื่องนี้ (ครั้งเดียว)')}</p>${cErr?`<p class="note" style="color:var(--bad)">${esc(cErr)}</p>`:''}
   <form class="form" id="fConn" style="text-align:left"><input type="hidden" name="url" value="${esc(DEFAULT_API)}"><label class="fl">${L('PIN หน้าร้าน')}<input name="pin" type="password" inputmode="numeric" autocomplete="off" required></label><button class="pri" ${busy?'disabled':''}>${busy?L('กำลังเชื่อมต่อ…'):L('เริ่มใช้งาน')}</button></form>
   ${langSw}<button class="sub" style="border:0;margin-top:18px;font-size:13px;min-height:36px" data-act="adv">${L('ตัวเลือกเพิ่มเติม')}</button></div>`;
   return `<div class="connect"><h2>${L('เชื่อมต่อ Google Sheets')}</h2>
@@ -1025,7 +1024,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-13.6';let lastLoad=0;
+const APP_VERSION='2026-12-13.7';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);

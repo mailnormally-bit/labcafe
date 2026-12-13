@@ -24,6 +24,8 @@ const TABLES = {
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt'],
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
+  // ของต้องซื้อ: kind = raw วัตถุดิบ / prod สินค้า / tool อุปกรณ์ / other อื่นๆ · itemId ผูกกับ Stock
+  Buy: ['id', 'name', 'qty', 'unit', 'note', 'itemId', 'kind', 'urgent', 'status', 'by', 'at', 'doneBy', 'doneAt'],
   Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
@@ -109,6 +111,12 @@ function run_(p) {
     let role = null;
     if (hasAdmin && (pin === s.adminPin || adm === s.adminPin)) role = 'admin';
     else if (pin && pin === String(s.pin || '')) role = hasAdmin ? 'staff' : 'admin';
+    if (!role && staffOn_().length) {
+      // เข้าด้วยชื่อ + PIN ส่วนตัวอย่างเดียว ไม่ต้องใช้ PIN ร้าน
+      if (p.action === 'staffList' || p.action === 'staffIn') role = 'staff';
+      else if (p.stok && meOf_(String(p.stok), attCfg_(s))) role = 'staff';
+      else if (!pin) return { error: 'clock' };
+    }
     if (!role) return { error: 'pin' };
     const NO = { error: 'forbidden' };
     if (p.action === 'staffList' || p.action === 'staffIn') return staffGate_(p, s);
@@ -324,7 +332,10 @@ function staffGate_(p, s) {
   }
   const x = crew.filter(function (y) { return y.id === p.sid; })[0];
   if (!x) return { error: 'ไม่พบชื่อ staff นี้' };
-  if (String(x.pin) !== String(p.spin || '')) return { error: 'PIN ไม่ถูกต้อง' };
+  const cache = CacheService.getScriptCache(), ck = 'pinfail_' + x.id, fails = Number(cache.get(ck) || 0);
+  if (fails >= 5) return { error: 'ใส่ PIN ผิดหลายครั้ง รอ 5 นาทีแล้วลองใหม่' };
+  if (String(x.pin) !== String(p.spin || '')) { cache.put(ck, String(fails + 1), 300); return { error: 'PIN ไม่ถูกต้อง' }; }
+  cache.remove(ck);
   const c = attCfg_(s);
   return locked_(function () {
     closeStale_(c);
@@ -639,7 +650,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h8';
+const CODE_VER_ = '2026-12-13.h9';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -860,6 +871,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         myAtt: att.filter(function (r) { return (OWNER || (me && r.staffId === me.staffId)) && r.day >= from; }),
         stock: read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); }).map(function (x) { x.locs = parse_(x.locs); return x; }),
         places: read_('Places'),
+        buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 7 * 864e5; }),
         logs: logs, tasks: tasks, notes: read_('Notes').map(function (n) { n.items = parse_(n.items); return n; }),
         menu: read_('Menu').map(function (m) { return { id: m.id, name: m.name, cat: m.cat, opts: parse_(m.opts), brand: m.brand, price: m.price, active: m.active === '' ? true : yes_(m.active) }; })
       };
@@ -999,6 +1011,38 @@ function house_(p, A, me, ac, OWNER, rank) {
         return { ok: true, n: rows.length };
       });
     }
+    case 'hsBuy': {   // เพิ่ม / แก้ของต้องซื้อ (ทุกคน)
+      const x = p.item || {}, name = str(x.name, 80);
+      if (!name) return { error: 'ใส่ชื่อของ' };
+      return locked_(function () {
+        const old = x.id ? read_('Buy').filter(function (y) { return y.id === x.id; })[0] : null;
+        upsert_('Buy', { id: old ? old.id : 'by' + now + Math.floor(Math.random() * 100), name: name, qty: x.qty === '' || x.qty == null ? '' : num(x.qty), unit: str(x.unit, 20),
+          note: str(x.note, 200), itemId: str(x.itemId, 40), kind: ['raw', 'prod', 'tool', 'other'].indexOf(x.kind) >= 0 ? x.kind : 'other', urgent: x.urgent ? 1 : '',
+          status: old ? old.status : 'need', by: old ? old.by : by, at: old ? old.at : now, doneBy: old ? old.doneBy : '', doneAt: old ? old.doneAt : '' });
+        return { ok: true };
+      });
+    }
+    case 'hsBuySet': {   // ติ๊กซื้อแล้ว (รับเข้าสต๊อกได้ถ้าผูกไว้) / ย้อนกลับ
+      return locked_(function () {
+        const b = read_('Buy').filter(function (y) { return y.id === p.id; })[0];
+        if (!b) return { error: 'ไม่พบรายการนี้' };
+        const got = p.status === 'bought';
+        patch_('Buy', [b.id], { status: got ? 'bought' : 'need', doneBy: got ? by : '', doneAt: got ? now : '' });
+        const q = num(p.recv);
+        if (got && q > 0 && b.itemId) {
+          const it = read_('Stock').filter(function (y) { return y.id === b.itemId; })[0];
+          if (it) { const after = num((Number(it.qty) || 0) + q); patch_('Stock', [it.id], { qty: after, updatedAt: now }); hsLog_(it, q, 'in', '', by, 'ซื้อจากรายการต้องซื้อ', after); }
+        }
+        return { ok: true };
+      });
+    }
+    case 'hsBuyDel':
+      return locked_(function () {
+        const b = read_('Buy').filter(function (y) { return y.id === p.id; })[0];
+        if (!b) return { ok: true };
+        if (!LEAD && b.by !== by) return { error: 'ลบได้เฉพาะที่ตัวเองเพิ่ม' };
+        remove_('Buy', b.id); return { ok: true };
+      });
     case 'hsIdle': {   // แอดมินหลักตั้งชั่วโมงที่ไม่ได้ใช้งานแล้วออกให้อัตโนมัติ
       if (!OWNER) return NO;
       return locked_(function () { setSetting_('attIdle', Math.min(24, Math.max(0, Math.round(Number(p.hours) || 0)))); return { ok: true }; });
