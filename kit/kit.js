@@ -7,7 +7,7 @@ function docs(){var a=[D];try{if(window.parent!==window)a.push(window.parent.doc
 function skin(){var s=g('labcafe.skin');return SK.some(function(x){return x[0]===s})?s:''}
 function theme(){var t=g('labcafe.theme');return t==='light'||t==='dark'?t:'auto'}
 function dark(){var t=theme();if(t!=='auto')return t==='dark';var a=D.getAttribute('data-theme');if(a==='dark'||a==='light')return a==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function apply(){var s=skin(),t=theme();docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s)d.dataset.skin=s;else d.removeAttribute('data-skin')})}
+function apply(){var s=skin(),t=theme();try{if(window.parent!==window&&window.parent.KIT)setTimeout(function(){window.parent.KIT.sync()},0)}catch(e){}docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s)d.dataset.skin=s;else d.removeAttribute('data-skin')})}
 /* ปุ่มสลับกลางวัน/กลางคืน: กดครั้งเดียวสลับ */
 function toggle(){p('labcafe.theme',dark()?'light':'dark');apply();sync();return theme()}
 var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -32,8 +32,11 @@ function pick(cb){
 try{new MutationObserver(function(){var t=theme(),s=skin()||null;
   if(t!=='auto'&&D.getAttribute('data-theme')!==t)D.setAttribute('data-theme',t);
   if(D.getAttribute('data-skin')!==s){if(s)D.setAttribute('data-skin',s);else D.removeAttribute('data-skin')}
+  sync()
 }).observe(D,{attributes:true,attributeFilter:['data-theme','data-skin']})}catch(e){}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync)}catch(e){}
+/* อีกหน้า/อีกกรอบ (เช่นหน้าออนไลน์ในแอปร้าน) เปลี่ยนโหมด → ปุ่มที่นี่เปลี่ยนตาม */
+window.addEventListener('storage',function(e){if(e.key==='labcafe.theme'||e.key==='labcafe.skin'){apply();sync()}});
 /* เลื่อนให้นุ่ม: แอปวาดหน้าใหม่ทันทีที่กด ทำให้สวิตช์/ปุ่มสลับกระโดด
    → ขยับให้เห็นก่อน 200ms แล้วค่อยส่งการกดต่อให้แอป */
 var SW='.tg,.tsw,.kdn',SG='[data-app] .seg,[data-app=store] .ctx,[data-app=store] .lsw,[data-app=online] .seg';

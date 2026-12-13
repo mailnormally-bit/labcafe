@@ -142,9 +142,6 @@
 [data-app=house] header .clk i{width:8px!important;height:8px!important;border-radius:50%!important;flex:none}
 [data-app=online] .tools .kpal{display:inline-flex;align-items:center;justify-content:center}
 [data-app=house] header .tools{gap:5px!important;flex:none}
-[data-app=house] header .ib{min-width:34px!important;width:34px;height:34px;min-height:34px!important}
-[data-app=house] header .kdn{width:50px!important;min-width:50px!important;height:30px!important;min-height:30px!important}
-[data-app=house] header .kdn i{width:22px;height:22px}[data-app=house] header .kdn.nt i{left:24px}
 [data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
 [data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
 
@@ -218,9 +215,6 @@
 [data-app=store] header nav a{font-size:17px!important;padding:13px 22px!important}
 [data-app=store] .ctx button{min-height:52px!important;font-size:17px!important}
 [data-app=store] ._mode a,[data-app=online] ._mode a,[data-app=online] ._mode span{padding:13px 0!important;font-size:17px!important}
-[data-app=store] .tools>button:not(.lsw2):not(.kdn),[data-app=online] .tools>button:not(.lsw2):not(.kdn){width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important}
-.kdn{width:70px!important;min-width:70px!important;height:38px!important;min-height:38px!important;border-radius:19px!important}
-.kdn i{width:30px;height:30px}.kdn.nt i{left:36px}
 [data-app=store] .lsw2,[data-app=online] .lsw2{transform:scale(1.2);margin:0 6px}
 [data-app=online] .otabs button{font-size:17px!important;padding:12px 22px!important}
 [data-app=online] .hr2{min-height:52px;font-size:16px}
@@ -234,3 +228,14 @@
 [data-app=house] nav.tabs a svg{width:23px!important;height:23px!important;right:10px;bottom:10px}
 }
 [data-app=store] .ib.adm:not(.on){border:0!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
+/* ===== ปุ่มบนแถบบน: ขนาดเดียวกันทุกแอป ===== */
+:root{--hb:38px;--dnw:56px;--dnh:32px;--dnk:24px}
+@media(min-width:700px){:root{--hb:46px;--dnw:70px;--dnh:38px;--dnk:30px}}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal){width:var(--hb)!important;min-width:var(--hb)!important;height:var(--hb)!important;min-height:var(--hb)!important;padding:0!important;border:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal) svg{width:18px;height:18px}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal):active{box-shadow:var(--k-dn)!important}
+[data-app] .kdn{width:var(--dnw)!important;min-width:var(--dnw)!important;height:var(--dnh)!important;min-height:var(--dnh)!important;border-radius:calc(var(--dnh)/2)!important}
+[data-app] .kdn i{top:4px;left:4px;width:var(--dnk);height:var(--dnk)}
+[data-app] .kdn.nt i{left:calc(var(--dnw) - var(--dnk) - 4px)}
+[data-app=house] header .clk{min-height:var(--hb)!important;max-width:28vw}
+[data-app] .ga .tl .ib{width:var(--hb)!important;height:var(--hb)!important}
