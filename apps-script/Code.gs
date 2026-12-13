@@ -18,7 +18,7 @@ const TABLES = {
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note', 'seenAt'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
-  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo'],
+  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
   Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv'],
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt'],
@@ -663,7 +663,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-14.h13';
+const CODE_VER_ = '2026-12-14.h14';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -903,7 +903,8 @@ function house_(p, A, me, ac, OWNER, rank) {
           sort: old ? old.sort : now,
           syncAt: old && old.menuId === menuId && old.opt === opt ? old.syncAt : (menuId ? now : ''), updatedAt: now,
           locs: (Array.isArray(x.locs) ? x.locs : []).slice(0, 12).map(function (v) { return str(v, 40); }).filter(String), locNote: str(x.locNote, 120),
-          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200)
+          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200),
+          costOff: x.costOff === undefined ? (old ? old.costOff || '' : '') : (x.costOff ? 1 : '')   // 1 = ไม่นำไปคิดต้นทุนสินค้า
         };
         upsert_('Stock', row);
         if (!old && row.qty) hsLog_(row, row.qty, 'count', '', by, 'ยอดตั้งต้น');

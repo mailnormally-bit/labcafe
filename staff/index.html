@@ -50,6 +50,8 @@ header h1{font-size:22px;letter-spacing:.24em}
 .clk.adm i{background:var(--clay);box-shadow:0 0 0 3px color-mix(in srgb,var(--clay) 25%,transparent)}
 main{max-width:760px;margin:auto;padding:18px 18px calc(110px + env(safe-area-inset-bottom))}
 /* bottom nav */
+.cst{margin:6px 0 8px;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:4px;font-size:14px}.cst b{font-weight:500}
+.onl{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ok,#4f6b3a);margin-top:2px}.onl i{width:8px;height:8px;border-radius:50%;background:currentColor}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:0 max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
 nav.tabs .in{max-width:760px;margin:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0}
 nav.tabs a{display:grid;justify-items:center;gap:4px;padding:9px 0 7px;color:var(--mute);text-decoration:none;border-radius:0;position:relative}
@@ -1913,7 +1915,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h35b';
+const APP_VERSION='2026-12-14.h37';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -1995,6 +1997,7 @@ const DM=(()=>{
     sk('tl1','tool','ถุงมือยาง','กล่อง',1,2,'ทำความสะอาด','',''),sk('tl2','tool','แก้วพลาสติก 16 oz','ชิ้น',240,100,'บาร์','',''),sk('tl3','tool','เทปกาวย่น','ม้วน',2,3,'แพ็กของ','',''),sk('sk7','raw','เมล็ดกาแฟคั่วกลาง','g',1850,1000,'บาร์','', '',0.9),sk('sk8','raw','นมสด','ml',2200,3000,'บาร์','','',0.05),sk('sk9','raw','โกโก้ผง','g',640,300,'บาร์'),
     sk('sk10','raw','น้ำตาลมะพร้าว','g',1200,500,'บาร์'),sk('sk11','raw','ขี้ผึ้งดิบ','kg',3.4,2,'ทำของ'),sk('sk12','raw','น้ำมันมะพร้าว','l',1.2,2,'ทำของ'),
     sk('sk13','raw','ใบเตยตากแห้ง','g',420,200,'ทำของ'),sk('sk14','raw','ด่างโซดาไฟ (NaOH)','g',900,500,'ทำของ')];
+  Object.entries({sk7:0.9,sk8:0.05,sk10:0.12,sk11:420,sk12:160,sk14:0.12}).forEach(([k,c])=>{const x=stock.find(y=>y.id===k);if(x)x.cost=c});{const x=stock.find(y=>y.id==='sk13');if(x)x.costOff=1}
   const logs=[
     {id:'l1',itemId:'sk7',name:'เมล็ดกาแฟคั่วกลาง',kind:'raw',delta:-36,after:1850,type:'use',ref:'2 × สูตรลาเต้',by:'LAB/STORE',at:h(2)},
     {id:'l2',itemId:'sk8',name:'นมสด',kind:'raw',delta:-360,after:2200,type:'use',ref:'2 × สูตรลาเต้',by:'LAB/STORE',at:h(2)},
@@ -2019,7 +2022,7 @@ const DM=(()=>{
   const notes=[
     {id:'n1',kind:'recipe',title:'ลาเต้ร้อน / เย็น',body:'1. ชงช็อตคู่ 36 ml (18 g / 25–28 วิ)\n2. สตีมนม 60–65°C\n3. เย็น: นมเย็น + น้ำแข็งเต็มแก้ว 16 oz\n\nน้ำตาลมะพร้าวใส่ตามลูกค้าขอ',tags:'บาร์, กาแฟ',items:[{rawId:'sk7',name:'เมล็ดกาแฟคั่วกลาง',qty:18,unit:'g'},{rawId:'sk8',name:'นมสด',qty:180,unit:'ml'}],menuId:'m1',yield:'1 แก้ว',by:'เจ้าของ',createdAt:h(200),updatedAt:h(48),pin:1},
     {id:'n2',kind:'trial',title:'น้ำส้มสายชูมะม่วง · ถังที่ 3',body:'วันที่ 1 — มะม่วงสุก 3 กก. + น้ำตาลมะพร้าว 600 g + น้ำ 6 l\nวันที่ 4 — มีฟองขึ้น กลิ่นหวานอมเปรี้ยว\nวันที่ 9 — pH 3.8 เริ่มเป็นวุ้นบางๆ ด้านบน\n\nครั้งหน้า: ลองลดน้ำตาลเหลือ 450 g',tags:'หมัก, มะม่วง',items:[],menuId:'',yield:'',by:'ฝน',createdAt:h(220),updatedAt:h(20),pin:''},
-    {id:'n3',kind:'recipe',title:'สบู่ใบเตย (cold process)',body:'ผสมด่างกับน้ำใบเตยเย็น · ทิ้งให้อุ่นราว 40°C\nเทลงน้ำมันมะพร้าว กวนจนข้น (trace)\nเทพิมพ์ บ่ม 4–6 สัปดาห์',tags:'ทำของ, workshop',items:[{rawId:'sk12',name:'น้ำมันมะพร้าว',qty:0.5,unit:'l'},{rawId:'sk14',name:'ด่างโซดาไฟ (NaOH)',qty:72,unit:'g'},{rawId:'sk13',name:'ใบเตยตากแห้ง',qty:30,unit:'g'}],menuId:'',yield:'8 ก้อน',by:'มิว',createdAt:h(400),updatedAt:h(300),pin:''},
+    {id:'n3',kind:'recipe',title:'สบู่ใบเตย (cold process)',body:'ผสมด่างกับน้ำใบเตยเย็น · ทิ้งให้อุ่นราว 40°C\nเทลงน้ำมันมะพร้าว กวนจนข้น (trace)\nเทพิมพ์ บ่ม 4–6 สัปดาห์',tags:'ทำของ, workshop',items:[{rawId:'sk12',name:'น้ำมันมะพร้าว',qty:0.5,unit:'l'},{rawId:'sk14',name:'ด่างโซดาไฟ (NaOH)',qty:72,unit:'g'},{rawId:'sk13',name:'ใบเตยตากแห้ง',qty:30,unit:'g'}],menuId:'s2',yield:'8 ก้อน',by:'มิว',createdAt:h(400),updatedAt:h(300),pin:''},
     {id:'n4',kind:'info',title:'ขั้นตอนปิดร้าน',body:'1. ปิดเครื่องชง ล้างก้านสตีม\n2. เก็บนมเข้าตู้เย็น เช็กวันหมดอายุ\n3. นับเงินสด ถ่ายรูปส่งกลุ่ม\n4. ปิดไฟห้อง workshop · ล็อกประตูหลัง',tags:'ร้าน',items:[],menuId:'',yield:'',by:'เจ้าของ',createdAt:h(500),updatedAt:h(500),pin:1}];
   const att=[{id:'a1',staffId:'st2',name:'ฝน',day:today,inAt:h(5.2),inDist:40,outAt:''},{id:'a2',staffId:'st3',name:'มิว',day:today,inAt:h(7),inDist:12,outAt:h(1.5)}];
   for(let i=1;i<=9;i++){const d=addD(today,-i);if(i%4===0)continue;const b=pday(d).getTime()+(8.5+(i%3)*.4)*3600e3;att.push({id:'ax'+i,staffId:'st1',name:'ต้น',day:d,inAt:b,inDist:i===5?2300:30,outAt:b+(7+(i%3))*3600e3})}
@@ -2262,7 +2265,7 @@ function vApp(){
     <button data-a="goin"><span>${IC.box||IC.cart} รอเก็บ</span><em>${inWait().length?inWait().length+' รายการ':'ว่าง'} →</em></button>
     ${AL.map(([k,t])=>`<button class="w" ${k==='gobuy'||k==='goin'?`data-a="${k}"`:`data-a="tab" data-v="${k}"`}><span><i></i>${esc(t)}</span><em>→</em></button>`).join('')}
     ${hot?'':'<p>ไม่มีเรื่องด่วน</p>'}</div>`:''}</div>`;
-  return `<header><div class="hrow"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><div class="tools">${clk}
+  return `<header><div class="hrow"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><div class="tools">
       
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       ${THB()}<button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div>${bar}</header>
@@ -2274,7 +2277,7 @@ ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."
 function vTime(){
   const me=D.me,now=Date.now();
   let top;
-  if(me&&noTimeIds().has(me.id))top=`<div class="card now"><span class="small mute">${dlabel(D.day)}</span><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:22px;font-weight:500">สวัสดี ${esc(me.name)}</span>${GN('ออกจากระบบ')}</div></div>`;
+  if(me&&noTimeIds().has(me.id))top=`<div class="card now"><span class="small mute">${dlabel(D.day)}</span><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span style="font-size:22px;font-weight:500">สวัสดี ${esc(me.name)}${isL()&&!isA()?` <span class="chief">${CHIEF}</span>`:''}</span>${GN('ออกจากระบบ')}</div><span class="onl"><i></i>อยู่ในระบบ</span></div>`;
   else if(me&&me.off)top=`<div class="card now offc">
       <span class="small mute">${dlabel(D.day)} · ${esc(me.name)}</span>
       <div class="offh"><span class="ofb">นอกพื้นที่ทำงาน</span>เข้าแอปอยู่ · ยังไม่นับเวลางาน</div>
@@ -2302,7 +2305,7 @@ function vTime(){
     ${isL()&&D.tasks.some(t=>t.status==='review')?`<button class="card" data-a="tvgo" data-v="review" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;border-color:var(--clay)"><span style="font-size:20px">◎</span><span style="flex:1">มีงานรอตรวจ <b>${D.tasks.filter(t=>t.status==='review').length}</b> งาน</span><span class="mute">ตรวจ →</span></button>`:''}
     <div class="sec"><h3>${IC.sun}งาน${me?'ของฉัน':''}วันนี้</h3><a href="#task" data-a="tab" data-v="task">ทั้งหมด →</a></div>
     <div class="list">${mt.length?mt.map(tRow).join(''):`<div class="empty">ไม่มีงานค้างวันนี้ 🌿</div>`}</div>
-    ${(D.buy||[]).some(b=>b.status!=='bought')?`<button class="card" data-a="tab" data-v="buy" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;font-weight:400">${IC.cart.replace('<svg','<svg width="22" height="22" style="fill:none;stroke:currentColor;stroke-width:1.6"')}<span style="flex:1">ของต้องซื้อ <b>${D.buy.filter(b=>b.status!=='bought').length}</b> รายการ${D.buy.some(b=>b.urgent&&b.status!=='bought')?` <span class="lowb">ด่วน ${D.buy.filter(b=>b.urgent&&b.status!=='bought').length}</span>`:''}</span><span class="mute">→</span></button>`:''}
+    ${(D.buy||[]).some(b=>b.status!=='bought')?`<button class="card" data-a="tab" data-v="buy" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;font-weight:400">${IC.cart.replace('<svg','<svg width="22" height="22" style="fill:none;stroke:currentColor;stroke-width:1.6"')}<span style="flex:1">รายการสั่ง <b>${D.buy.filter(b=>b.status!=='bought').length}</b> รายการ${D.buy.some(b=>b.urgent&&b.status!=='bought')?` <span class="lowb">ด่วน ${D.buy.filter(b=>b.urgent&&b.status!=='bought').length}</span>`:''}</span><span class="mute">→</span></button>`:''}
     ${lows.length?`<div class="sec"><h3>${IC.alert}ใกล้หมด<span class="n">${lows.length}</span></h3></div><div class="lows">${lows.slice(0,10).map(x=>`<button class="lowc" data-a="item" data-id="${x.id}"><span class="tag ${RW(x.kind)?'recipe':'trial'}">${RW(x.kind)?'SUPPLY':'STOCK'}</span>${esc(x.name)} <b>${fq(x.qty)} ${esc(x.unit)}</b></button>`).join('')}</div>`:''}
     ${foldH('time:team',true,`${IC.team}ทีมวันนี้<span class="n">${team.filter(r=>!r.outAt&&!r.off).length}/${team.filter(r=>!r.off).length}</span>`)}
     ${isOpen('time:team',true)?'':'<!--'}<div class="list">${team.length?team.map(r=>r.off?`<div class="tm"><span class="dot"></span><span class="grow" style="flex:1;font-weight:500">${esc(r.name)}</span><span class="small mute">เข้าแอป ${hm(r.inAt)} · <span class="ofb">นอกพื้นที่ทำงาน</span></span></div>`:`<div class="tm"><span class="dot ${r.outAt?'':'on'}"></span><span class="grow" style="flex:1;font-weight:500">${esc(r.name)}</span><span class="small mute">${hm(r.inAt)} – ${r.outAt?hm(r.outAt):'ทำงานอยู่'}</span></div>`).join(''):`<div class="empty">ยังไม่มีใครเข้างาน</div>`}</div>${isOpen('time:team',true)?'':'-->'}
@@ -2383,7 +2386,7 @@ function sRow(x){
     <div class="nm">${esc(x.name)}${low?'<span class="lowb">ใกล้หมด</span>':''}</div>
     <div class="mt">${x.locs.length?x.locs.map(l=>{const pl=placeOf(l);return pl?`<span class="loc">${pl.code?pcode(pl):'📍'} ${esc(pl.name)}</span>`:''}).join(''):'<span class="loc" style="opacity:.7">ยังไม่ระบุที่เก็บ</span>'}${m?`<span class="lnk">⇄ ร้าน${(()=>{const pr=x.opt?(m.opts.find(o=>o.n===x.opt)||{}).p:m.price;return pr?' ฿'+fq(pr):''})()}</span>`:''}${linked.length?`<span class="lnk">⇄ สูตร: ${linked.map(n=>esc(n.title)).join(', ')}</span>`:''}${x.min?`<span>ขั้นต่ำ ${fq(x.min)}</span>`:''}</div>
     ${pct!=null?`<div class="bar"><i class="${low?'low':''}" style="width:${Math.max(3,pct)}%"></i></div>`:''}
-  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':'สั่งเพิ่ม'}">${inB?IC.check:IC.cart}<span>${inB?'สั่งแล้ว':'สั่ง'}</span></button></div>`;
+  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}<span>${inB?'สั่งแล้ว':OW(x.kind)}</span></button></div>`;
 }
 function sRowL(x){   // แถวแบบเบาตา (หน้า SUPPLY): ชื่อ · รหัสที่เก็บ · จำนวน · ปุ่มสั่ง
   const low=isLow(x),inB=(D.buy||[]).some(b=>b.itemId===x.id&&b.status!=='bought');
@@ -2391,7 +2394,7 @@ function sRowL(x){   // แถวแบบเบาตา (หน้า SUPPLY):
   return `<div class="itw lite"><button class="it" data-a="item" data-id="${x.id}">${thumb(x.photo)}<div style="flex:1;min-width:0">
     <div class="nm">${esc(x.name)}</div>
     <div class="mt">${pl?`<span class="code">${esc(pl.code||pl.name)}</span>${more}`:'<span style="opacity:.7">ยังไม่ระบุที่เก็บ</span>'}</div>
-  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':'สั่งเพิ่ม'}">${inB?IC.check:IC.cart}</button></div>`;
+  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}</button></div>`;
 }
 function logRow(l,showName){
   const d=n3(l.delta),cls=d>0?'p':d<0?'n':'';
@@ -2444,9 +2447,19 @@ function vTask(){
 }
 // ----- BUY (ของต้องซื้อ) -----
 const BK={raw:'วัตถุดิบ',prod:'สินค้า',tool:'อุปกรณ์',other:'อื่นๆ'};
+// ----- ต้นทุน: วัตถุดิบที่ใส่ราคาทุน + เปิด "นำไปคิดต้นทุน" → รวมตามสูตร -----
+const UCV={g:['m',1],kg:['m',1000],ml:['v',1],l:['v',1000]};
+function cvt(q,from,to){if(!from||from===to)return q;const a=UCV[from],b=UCV[to];return a&&b&&a[0]===b[0]?q*a[1]/b[1]:null}
+function rCost(n){let t=0,used=0;const miss=[],off=[];(n.items||[]).forEach(i=>{const r=i.rawId&&stockOf(i.rawId);if(!r){miss.push(i.name);return}if(r.costOff){off.push(r.name);return}if(r.cost===''||r.cost==null||isNaN(+r.cost)){miss.push(r.name);return}const q=cvt(+i.qty||0,i.unit||r.unit,r.unit);if(q==null){miss.push(r.name);return}t+=q*(+r.cost);used++});
+  const ym=String(n.yield||'').match(/[\d.,]+/),y=ym?parseFloat(ym[0].replace(/,/g,'')):0;return {t,used,miss,off,per:y>0?t/y:null,yu:String(n.yield||'').replace(/^[^\d]*[\d.,]+\s*/,'')||'หน่วย'}}
+const baht=v=>'฿'+(v>=100?Math.round(v).toLocaleString():(Math.round(v*100)/100).toLocaleString());
+function rCostHtml(n){const c=rCost(n);if(!c.used&&!c.miss.length)return '';return `<div class="cst">${c.used?`<div class="row" style="justify-content:space-between;align-items:baseline;gap:8px"><span>ต้นทุนวัตถุดิบ</span><b>${baht(c.t)}${n.yield?` <span class="mute" style="font-weight:400">/ ${esc(n.yield)}</span>`:''}</b></div>${c.per!=null?`<div class="row" style="justify-content:space-between"><span class="mute">ตกต่อ 1 ${esc(c.yu)}</span><b>≈ ${baht(c.per)}</b></div>`:''}`:''}${c.miss.length?`<p class="tiny mute" style="margin:4px 0 0">ยังไม่มีราคาทุน: ${c.miss.map(esc).join(', ')}</p>`:''}${c.off.length?`<p class="tiny mute" style="margin:2px 0 0">ไม่นำมาคิด: ${c.off.map(esc).join(', ')}</p>`:''}</div>`}
+function pCostHtml(it){if(!it.menuId)return '';const n=D.notes.find(y=>y.kind==='recipe'&&y.menuId===it.menuId);if(!n)return '';const c=rCost(n);if(!c.used||c.per==null)return '';const m=menuOf(it.menuId),pr=m?(it.opt?(m.opts.find(o=>o.n===it.opt)||{}).p:m.price):0;
+  return `<div class="cst" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span>ต้นทุนวัตถุดิบ / ${esc(it.unit)}</span><b>≈ ${baht(c.per)}</b></div>${pr?`<div class="row" style="justify-content:space-between"><span class="mute">ราคาขาย ${baht(+pr)} · เหลือ</span><b>≈ ${baht(+pr-c.per)}</b></div>`:''}<p class="tiny mute" style="margin:4px 0 0">จากสูตร “${esc(n.title)}”${c.miss.length?' · ยังไม่มีราคาทุนบางอย่าง':''}</p></div>`}
+const OW=k=>k==='prod'?'สั่งผลิต':'สั่งซื้อ',DW=k=>k==='prod'?'ผลิตแล้ว':'ซื้อแล้ว';   // สินค้าเราผลิตเอง = สั่งผลิต · ของอื่น = สั่งซื้อ
 function bRow(b){
   const done=b.status==='bought',it=b.itemId&&stockOf(b.itemId);
-  return `<div class="tk ${done?'done':''}"><button class="ck ${done?'on':''}" data-a="bdone" data-id="${b.id}" aria-label="${done?'ย้อนกลับ':'ซื้อแล้ว'}">${IC.check}</button>
+  return `<div class="tk ${done?'done':''}"><button class="ck ${done?'on':''}" data-a="bdone" data-id="${b.id}" aria-label="${done?'ย้อนกลับ':DW(b.kind)}">${IC.check}</button>
     <button class="bd" data-a="buy" data-id="${b.id}">${thumb(b.photo,'r')}<div class="tt">${b.urgent&&!done?'<span class="pr">! </span>':''}${esc(b.name)}${b.qty!==''&&b.qty!=null?` <span class="mute" style="font-weight:400">· ${fq(b.qty)} ${esc(b.unit||(it&&it.unit)||'')}</span>`:''}</div>
     <div class="mt">${it?`<span class="lnk">⇄ คลัง ${fq(it.qty)} ${esc(it.unit)}</span>`:''}${b.note?`<span>${esc(b.note)}</span>`:''}<span>${done?`✓ ${esc(b.doneBy||'')} ${ago(b.doneAt)}`:`${esc(b.by||'')} · ${ago(b.at)}`}</span></div></button></div>`;
 }
@@ -2454,20 +2467,21 @@ function vBuy(inner){
   const L=D.buy||[],need=L.filter(b=>b.status!=='bought'),got=L.filter(b=>b.status==='bought').sort((a,b)=>b.doneAt-a.doneAt);
   const inList=new Set(need.map(b=>b.itemId).filter(Boolean)),sug=D.stock.filter(x=>isLow(x)&&!inList.has(x.id)).slice(0,8);
   const grp=(k,ic,title,arr,cls)=>arr.length?`${foldH('buy:'+k,true,`${IC[ic]}${title}<span class="n">${arr.length}</span>`,cls)}${isOpen('buy:'+k,true)?`<div class="list">${arr.sort((a,b)=>b.at-a.at).map(bRow).join('')}</div>`:''}`:'';
-  return `${inner?'':`<div class="ph"><div><h2 class="hico">${IC.cart}/BUY</h2><p>ของต้องซื้อ · ทุกคนเพิ่มได้</p></div></div>`}
+  return `${inner?'':`<div class="ph"><div><h2 class="hico">${IC.cart}/ORDER</h2><p>สั่งผลิต & สั่งซื้อ · ทุกคนเพิ่มได้</p></div></div>`}
     <form id="bq" class="row" style="gap:8px" onsubmit="return false">
-      <input id="bq-name" list="bq-l" placeholder="สั่งอะไร เช่น นมสด, เทปกาว, ถุงมือ" autocomplete="off" style="flex:1">
+      <input id="bq-name" list="bq-l" placeholder="สั่งอะไร เช่น สบู่, นมสด, ถุงมือ" autocomplete="off" style="flex:1">
       <input id="bq-qty" inputmode="decimal" placeholder="จำนวน" style="width:84px">
       <button class="pri" data-a="bqadd" style="flex:none;padding:8px 14px" aria-label="เพิ่ม">＋</button>
       <datalist id="bq-l">${D.stock.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
     </form>
     <p class="tiny mute" style="margin:6px 4px 0">พิมพ์ชื่อวัตถุดิบหรือสินค้าในคลัง ระบบจะผูกให้เอง · อุปกรณ์หรือของอื่นๆ พิมพ์ได้เลย</p>
     ${sug.length?`<div class="chips">${sug.map(x=>`<button class="chip warn" data-a="bsug" data-id="${x.id}">＋ ${esc(x.name)} <span style="opacity:.7">เหลือ ${fq(x.qty)}</span></button>`).join('')}</div>`:''}
-    ${need.length?'':`<div class="list" style="margin-top:14px"><div class="empty">ยังไม่มีของต้องซื้อ 🌿</div></div>`}
+    ${need.length?'':`<div class="list" style="margin-top:14px"><div class="empty">ยังไม่มีรายการสั่ง 🌿</div></div>`}
     ${grp('urgent','alert','ด่วน',need.filter(b=>b.urgent),'bad')}
-    ${grp('stock','box','วัตถุดิบ & สินค้า',need.filter(b=>!b.urgent&&(b.kind==='raw'||b.kind==='prod')))}
-    ${grp('tool','tag','อุปกรณ์ & อื่นๆ',need.filter(b=>!b.urgent&&(b.kind==='tool'||b.kind==='other')))}
-    ${got.length?`${foldH('buy:got',false,`${IC.check.replace('<svg','<svg style="stroke-width:2"')}ซื้อแล้ว · 7 วัน<span class="n">${got.length}</span>`)}${isOpen('buy:got',false)?`<div class="list">${got.map(bRow).join('')}</div>`:''}`:''}`;
+    ${grp('prod','box','สั่งผลิต · สินค้า',need.filter(b=>!b.urgent&&b.kind==='prod'))}
+    ${grp('stock','flask','สั่งซื้อ · วัตถุดิบ',need.filter(b=>!b.urgent&&b.kind==='raw'))}
+    ${grp('tool','tag','สั่งซื้อ · อุปกรณ์ & อื่นๆ',need.filter(b=>!b.urgent&&(b.kind==='tool'||b.kind==='other')))}
+    ${got.length?`${foldH('buy:got',false,`${IC.check.replace('<svg','<svg style="stroke-width:2"')}เสร็จแล้ว · 7 วัน<span class="n">${got.length}</span>`)}${isOpen('buy:got',false)?`<div class="list">${got.map(bRow).join('')}</div>`:''}`:''}`;
 }
 // ----- รอเก็บ (ของเข้า) -----
 function iRow(r){
@@ -2504,7 +2518,8 @@ function vSheet(){
     const types=RW(it.kind)?['in','out','count','waste']:['in','make','out','count','waste'];
     const q=s.q===''?'':s.q,cur=it.qty,prev=s.type==='count'?(q===''?cur:+q):s.type==='in'||s.type==='make'?cur+(+q||0):cur-(+q||0);
     return `<div class="sh"><div><span class="small mute">${RW(it.kind)?'LAB/SUPPLY':'LAB/STOCK'} · ${esc(it.cat||'อื่นๆ')}</span><h3>${esc(it.name)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-      <div class="row" style="align-items:flex-end;gap:10px"><span class="qbig ${isLow(it)?'low':''}">${fq(cur)}</span><span class="mute" style="padding-bottom:4px">${esc(it.unit)}${it.min?` · ขั้นต่ำ ${fq(it.min)}`:''}${it.cost?` · ${fq(it.cost)} บ./${esc(it.unit)}`:''}</span></div>
+      <div class="row" style="align-items:flex-end;gap:10px"><span class="qbig ${isLow(it)?'low':''}">${fq(cur)}</span><span class="mute" style="padding-bottom:4px">${esc(it.unit)}${it.min?` · ขั้นต่ำ ${fq(it.min)}`:''}${it.cost!==''&&it.cost!=null&&RW(it.kind)?` · ทุน ${fq(it.cost)} บ./${esc(it.unit)}${it.costOff?' (ไม่คิดต้นทุน)':''}`:''}</span></div>
+      ${!RW(it.kind)?pCostHtml(it):''}
       ${m?`<p class="small" style="margin:10px 0 0"><span class="lnk">⇄ ผูกกับร้าน: ${esc(m.name)}${it.opt?' · '+esc(it.opt):''}</span> <span class="mute">ขายในแอปร้านแล้วตัดสต๊อกให้อัตโนมัติ</span></p>`:''}
       <div class="sec" style="margin-top:20px"><h3>${IC.box}เก็บที่</h3><button data-a="edititem" data-id="${it.id}">แก้ที่เก็บ</button></div>
       <div style="display:grid;gap:8px">${it.locs.length?it.locs.map(l=>`<button class="pbox" data-a="place" data-id="${l}" style="text-align:left;font-weight:400">${pathHtml(l)}</button>`).join(''):'<p class="mute small" style="margin:0">ยังไม่ได้ระบุที่เก็บ · กด “แก้ที่เก็บ” เพื่อเลือกกล่อง</p>'}${it.locNote?`<p class="small mute" style="margin:0">📝 ${esc(it.locNote)}</p>`:''}</div>
@@ -2515,7 +2530,7 @@ function vSheet(){
         <p class="small mute" style="margin:0;text-align:center">${q===''?'&nbsp;':`หลังบันทึก: <b style="color:var(--ink)">${fq(prev)} ${esc(it.unit)}</b>`}</p>
         <button class="pri" data-a="move" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'+TYPES[s.type]}</button>
       </div>
-      <button data-a="newbuy" data-id="${it.id}" style="width:100%;margin-top:12px;border-style:dashed">${IC.cart.replace('<svg','<svg width="18" height="18" style="vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.7"')}ใส่ในรายการต้องซื้อ${(D.buy||[]).some(b=>b.itemId===it.id&&b.status!=='bought')?' (มีในรายการแล้ว)':''}</button>
+      <button data-a="newbuy" data-id="${it.id}" style="width:100%;margin-top:12px;border-style:dashed">${IC.cart.replace('<svg','<svg width="18" height="18" style="vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.7"')}${OW(it.kind)}${(D.buy||[]).some(b=>b.itemId===it.id&&b.status!=='bought')?' (มีในรายการแล้ว)':''}</button>
       <div class="sec"><h3>${IC.hist}ประวัติ</h3><button data-a="edititem" data-id="${it.id}">แก้ไขรายการ</button></div>
       <div>${logs.map(l=>logRow(l,false)).join('')||'<p class="mute small">ยังไม่มีการเคลื่อนไหว</p>'}${allLogs.length>logs.length?`<button class="more" data-a="histall">ดูทั้งหมด (${Math.min(30,allLogs.length)})</button>`:''}</div>`;
   }
@@ -2530,7 +2545,8 @@ function vSheet(){
         <label class="f"><span>หมวด</span><input id="f-cat" list="catl" value="${esc(x.cat||'')}" placeholder="${kind==='tool'?'เช่น บาร์, ทำความสะอาด':RW(kind)?'เช่น บาร์, ทำของ':'เช่น Waang pi, ของที่ระลึก'}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
         <div class="f"><span class="small mute" style="font-weight:500">หน่วย</span><div class="units">${UNITS[kind].map(u=>`<button class="${x.unit===u?'on':''}" data-a="unit" data-v="${u}">${u}</button>`).join('')}<input id="f-unit" style="width:110px;min-height:36px;padding:4px 12px;border-radius:999px" placeholder="อื่นๆ" value="${UNITS[kind].includes(x.unit)?'':esc(x.unit||'')}"></div></div>
         <div class="row">${x.id?'':`<label class="f grow"><span>ยอดตั้งต้น</span><input id="f-qty" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="0"></label>`}<label class="f grow"><span>เตือนเมื่อเหลือ ≤</span><input id="f-min" inputmode="decimal" value="${esc(x.min||'')}" placeholder="ไม่เตือน"></label></div>
-        ${kind==='raw'?`<label class="f"><span>ต้นทุนต่อหน่วย (บาท) · ไม่บังคับ</span><input id="f-cost" inputmode="decimal" value="${esc(x.cost??'')}"></label>`:''}
+        ${kind==='raw'?`<label class="f"><span>ราคาทุน (บาท ต่อ 1 ${esc(x.unit||'หน่วย')}) · ไม่บังคับ</span><input id="f-cost" inputmode="decimal" value="${esc(x.cost??'')}" placeholder="เช่น ซื้อ 1 kg 160 บาท = 160"></label>
+        <div class="sw"><span>นำไปคิดต้นทุนสินค้า<br><span class="tiny mute">ปิดไว้สำหรับของที่ไม่เอามาคิด เช่น ของจากสวน ของที่ได้มาฟรี</span></span><button class="tg ${x.costOff?'':'on'}" data-a="coston" aria-label="นำไปคิดต้นทุนสินค้า"></button></div>`:''}
         ${kind==='prod'&&!x.id&&isA()?`<div class="sw"><span>เพิ่มเป็นสินค้าใหม่ในแอปร้านด้วย<br><span class="tiny mute">สร้างสินค้าใน LAB/STORE (หมวด Store) และผูกสต๊อกให้เลย</span></span><button class="tg ${x.toShop?'on':''}" data-a="toshop" aria-label="เพิ่มเข้าแอปร้าน"></button></div>
           ${x.toShop?`<div class="row"><label class="f grow"><span>ราคาขาย (บาท)</span><input id="f-price" inputmode="decimal" value="${esc(x.price||'')}"></label><label class="f grow"><span>แบรนด์</span><input id="f-brand" list="brl" value="${esc(x.brand||'')}" placeholder="เช่น Waang pi"><datalist id="brl">${[...new Set(D.menu.map(m=>m.brand).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('')}</datalist></label></div><p class="tiny mute" style="margin:-6px 0 0">รูปสินค้าและขนาดอื่นๆ เพิ่มต่อได้ในแอปร้าน</p>`:''}`:''}
         ${kind==='prod'&&!x.toShop?`<label class="f"><span>ผูกกับสินค้าในแอปร้าน LAB/STORE</span><select id="f-menu"><option value="">— ไม่ผูก —</option>${menus.map(m=>`<option value="${m.id}" ${m.id===x.menuId?'selected':''}>${m.cat==='store'?'Store':'Bar'} · ${esc(m.name)}</option>`).join('')}</select></label>
@@ -2566,7 +2582,7 @@ function vSheet(){
   if(s.t==='note'){
     const n=D.notes.find(y=>y.id===s.id);if(!n)return '';const m=n.menuId&&menuOf(n.menuId);
     return `<div class="sh"><div><span class="tag ${n.kind}">${KINDS[n.kind]}</span><h3 style="margin-top:8px">${esc(n.title)}</h3><span class="tiny mute">${esc(n.by)} · แก้ล่าสุด ${ago(n.updatedAt)}${n.tags?' · '+esc(n.tags):''}</span></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-      ${n.kind==='recipe'&&(n.items.length||n.yield)?`<div class="card" style="padding:8px 16px;margin-bottom:16px">${n.yield?`<p class="small mute" style="margin:8px 0 2px">ได้ ${esc(n.yield)}</p>`:''}<table class="ing">${n.items.map(i=>{const r=i.rawId&&stockOf(i.rawId);return `<tr><td>${esc(r?r.name:i.name)}${r?` <span class="tiny ${isLow(r)?'low':'mute'}">· คลัง ${fq(r.qty)} ${esc(r.unit)}</span>`:''}</td><td><b style="font-weight:500">${fq(i.qty)}</b> ${esc(i.unit||(r&&r.unit)||'')}</td></tr>`}).join('')}</table></div>`:''}
+      ${n.kind==='recipe'&&(n.items.length||n.yield)?`<div class="card" style="padding:8px 16px;margin-bottom:16px">${n.yield?`<p class="small mute" style="margin:8px 0 2px">ได้ ${esc(n.yield)}</p>`:''}<table class="ing">${n.items.map(i=>{const r=i.rawId&&stockOf(i.rawId);return `<tr><td>${esc(r?r.name:i.name)}${r?` <span class="tiny ${isLow(r)?'low':'mute'}">· คลัง ${fq(r.qty)} ${esc(r.unit)}</span>`:''}</td><td><b style="font-weight:500">${fq(i.qty)}</b> ${esc(i.unit||(r&&r.unit)||'')}</td></tr>`}).join('')}</table>${rCostHtml(n)}</div>`:''}
       ${m?`<p class="small" style="margin:0 0 16px"><span class="lnk">⇄ ผูกกับเมนู ${esc(m.name)}</span> <span class="mute">ขาย 1 ${m.cat==='cafe'?'แก้ว':'ชิ้น'}ในแอปร้าน = ตัดวัตถุดิบตามสูตรใน LAB/SUPPLY</span></p>`:''}
       <div class="body">${esc(n.body||'')}</div>
       <div class="acts" style="margin-top:24px">${isA()||n.by===(D.me&&D.me.name)?`<button class="danger" data-a="delnote" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button data-a="editnote">แก้ไข</button></div>`;
@@ -2663,7 +2679,7 @@ function vSheet(){
       <p class="tiny mute" style="margin:0">จำ PIN ไว้ให้ดี ถ้าลืม ให้แอดมินหลักตั้งใหม่ให้ได้</p></div>
       <div class="acts"><button data-a="close" style="flex:0 0 auto">${s.first?'ไว้ทีหลัง':'ยกเลิก'}</button><button class="pri" data-a="mypinok" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก PIN ใหม่'}</button></div>`;
   if(s.t==='buyf'){const its=D.stock;
-    return `<div class="sh"><h3>${x.id?'แก้ไขของต้องซื้อ':'เพิ่มของต้องซื้อ'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    return `<div class="sh"><h3>${x.id?'แก้ไขรายการ'+OW(x.kind):'เพิ่มรายการ'+OW(x.kind)}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">
         <label class="f"><span>ชื่อของ</span><input id="bf-name" list="bq-l2" value="${esc(x.name||'')}"><datalist id="bq-l2">${its.map(y=>`<option value="${esc(y.name)}">`).join('')}</datalist></label>
         <div class="row"><label class="f grow"><span>จำนวน</span><input id="bf-qty" inputmode="decimal" value="${esc(x.qty??'')}"></label><label class="f grow"><span>หน่วย</span><input id="bf-unit" value="${esc(x.unit||'')}" placeholder="เช่น ขวด, ม้วน"></label></div>
@@ -2709,11 +2725,11 @@ function vSheet(){
       <div class="acts"><button data-a="inedit" data-id="${r.id}" style="flex:0 0 auto">แก้ไข</button><button class="pri" data-a="stok" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'เก็บแล้ว'}</button></div>`;
   }
   if(s.t==='recv'){const b=D.buy.find(y=>y.id===s.id),it=b&&stockOf(b.itemId);if(!b||!it)return '';
-    return `<div class="sh"><div><span class="small mute">ซื้อแล้ว</span><h3>${esc(b.name)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    return `<div class="sh"><div><span class="small mute">${DW(b.kind)}</span><h3>${esc(b.name)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <p style="margin:0 0 12px">รับเข้าสต๊อก <b>${esc(it.name)}</b> เท่าไหร่? <span class="mute">(ตอนนี้มี ${fq(it.qty)} ${esc(it.unit)})</span></p>
       <div class="stp"><button data-a="rstep" data-v="-1" aria-label="ลด">−</button><input id="rv-q" inputmode="decimal" value="${esc(s.q)}"><button data-a="rstep" data-v="1" aria-label="เพิ่ม">+</button></div>
       <p class="small mute" style="text-align:center;margin:8px 0 0">หน่วย: ${esc(it.unit)}</p>
-      <div class="acts"><button data-a="rok" data-v="0">ซื้อแล้ว ไม่รับเข้า</button><button class="pri" data-a="rok" data-v="1" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'รับเข้าสต๊อก'}</button></div>`;
+      <div class="acts"><button data-a="rok" data-v="0">${DW(b.kind)} ไม่รับเข้า</button><button class="pri" data-a="rok" data-v="1" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'รับเข้าสต๊อก'}</button></div>`;
   }
   if(s.t==='stafff'){
     return `<div class="sh"><h3>${x.id?'แก้ไข '+esc(x.name):'เพิ่มคนในทีม'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
@@ -2840,7 +2856,7 @@ document.addEventListener('click',async e=>{
     case 'unit':sheet.d.unit=v;const fu=$('#f-unit');if(fu)fu.value='';render();break;
     case 'saveitem':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อรายการ');return}const u=val('f-unit');if(u&&u.trim())x.unit=u.trim();
       if(x.toShop&&!x.id){if(!(+x.price>0)){toast('ใส่ราคาขาย');return}busy=true;render();try{const r=await api('hsShopItem',{name:x.name,price:+x.price,brand:x.brand||x.cat});x.menuId=r.id;x.opt='';x.toShop=0;if(!x.cat&&x.brand)x.cat=x.brand}catch(er){busy=false;toast(er.message);render();return}busy=false}
-      const ok=await write('hsItem',{item:{id:x.id,kind:x.kind,name:x.name,cat:x.cat,unit:x.unit,qty:+x.qty||0,min:+x.min||0,cost:x.cost,menuId:x.menuId,opt:x.opt,note:x.note,locs:x.locs||[],locNote:x.locNote||'',photo:x.photo===undefined?undefined:x.photo||''}},'บันทึกแล้ว');if(ok){sheet=x.id?{t:'item',id:x.id,type:RW(x.kind)?'out':'in',q:'',note:''}:null;render()}break}
+      const ok=await write('hsItem',{item:{id:x.id,kind:x.kind,name:x.name,cat:x.cat,unit:x.unit,qty:+x.qty||0,min:+x.min||0,cost:x.cost,costOff:x.kind==='raw'?(x.costOff?1:0):undefined,menuId:x.menuId,opt:x.opt,note:x.note,locs:x.locs||[],locNote:x.locNote||'',photo:x.photo===undefined?undefined:x.photo||''}},'บันทึกแล้ว');if(ok){sheet=x.id?{t:'item',id:x.id,type:RW(x.kind)?'out':'in',q:'',note:''}:null;render()}break}
     case 'delitem':if(!sheet.pend){sheet.pend=1;render();return}if(await write('hsItemDel',{id:sheet.d.id},'ลบแล้ว')){sheet=null;render()}break;
     // tasks
     case 'tv':F.task.v=v;render();break;
@@ -2881,9 +2897,9 @@ document.addEventListener('click',async e=>{
       if(await write('hsBuy',{item:x},'บันทึกแล้ว')){sheet=null;render()}break}
     case 'bdel':if(!sheet.pend){sheet.pend=1;render();return}if(await write('hsBuyDel',{id:sheet.d.id},'ลบแล้ว')){sheet=null;render()}break;
     case 'bdone':{const b=D.buy.find(y=>y.id===id);if(!b)return;
-      const st=b.status==='bought'?'need':'bought';b.status=st;render();await write('hsBuySet',{id,status:st},st==='bought'?`ซื้อแล้ว ✓ ${b.name} · ไปที่รอเก็บ`:'ย้อนกลับแล้ว');break}
+      const st=b.status==='bought'?'need':'bought';b.status=st;render();await write('hsBuySet',{id,status:st},st==='bought'?`${DW(b.kind)} ✓ ${b.name} · ไปที่รอเก็บ`:'ย้อนกลับแล้ว');break}
     case 'rstep':{const it=stockOf((D.buy.find(y=>y.id===sheet.id)||{}).itemId);const stp=it&&['g','ml'].includes(it.unit)?100:1;let q=(+sheet.q||0)+(+v)*stp;if(q<0)q=0;sheet.q=String(n3(q));render();break}
-    case 'rok':{const rid=sheet.id,q=v==='1'?+sheet.q||0:0;if(v==='1'&&!(q>0)){toast('ใส่จำนวนที่รับเข้า');return}if(await write('hsBuySet',{id:rid,status:'bought',recv:q},q?'ซื้อแล้ว · รับเข้าสต๊อกแล้ว':'ซื้อแล้ว ✓')){sheet=null;render()}break}
+    case 'rok':{const rid=sheet.id,q=v==='1'?+sheet.q||0:0;if(v==='1'&&!(q>0)){toast('ใส่จำนวนที่รับเข้า');return}if(await write('hsBuySet',{id:rid,status:'bought',recv:q},q?DW((D.buy.find(y=>y.id===rid)||{}).kind)+' · รับเข้าสต๊อกแล้ว':DW((D.buy.find(y=>y.id===rid)||{}).kind)+' ✓')){sheet=null;render()}break}
     case 'tpriv':sheet.d.priv=sheet.d.priv?0:1;render();break;
     case 'full':LS.set('labhouse.full',v);window.scrollTo(0,0);lastHtml='';render();break;
     case 'qok':{const t=D.tasks.find(y=>y.id===id);await write('hsReview',{id,ok:true,note:''},`ผ่านแล้ว ✓ ${t?t.title:''}`);break}
@@ -2893,6 +2909,7 @@ document.addEventListener('click',async e=>{
     case 'sflag':sheet.d[v]=v==='active'?!(sheet.d.active!==false):(sheet.d[v]?0:1);render();break;
     case 'savestaff':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อ');return}if((!x.id||x.pin)&&!/^\d{4}$/.test(x.pin||'')){toast('PIN ต้องเป็นตัวเลข 4 หลัก');return}
       if(await write('hsStaff',{staff:{id:x.id,name:x.name.trim(),pin:(x.pin||'').trim(),role:x.role,simple:x.simple,noTime:x.noTime,active:x.active!==false}},x.id?'บันทึกแล้ว':`เพิ่ม ${x.name} แล้ว`)){sheet=sheet&&sheet.back||null;render()}break}
+    case 'coston':sheet.d.costOff=sheet.d.costOff?0:1;render();break;
     case 'toshop':sheet.d.toShop=sheet.d.toShop?0:1;if(sheet.d.toShop){sheet.d.menuId='';sheet.d.opt=''}render();break;
     case 'import':sheet={t:'import',sel:[]};render();break;
     case 'impone':{const i=sheet.sel.indexOf(v);if(i>=0)sheet.sel.splice(i,1);else sheet.sel.push(v);render();break}
