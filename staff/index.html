@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#efe9df" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171812" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icon-180.png?v=5">
-<link rel="icon" href="../icon-192.png?v=5">
+<link rel="apple-touch-icon" href="icon-180.png?v=1">
+<link rel="icon" href="icon-192.png?v=1">
 <title>LAB/HOUSE.</title>
 <meta name="claude:search" content="A staff back-office web app for a small workshop studio and café. Staff clock in with a PIN, track product and raw-ingredient stock, tick off daily tasks, and keep recipes and experiment notes. Cream paper look with tracked black capitals and a bottom tab bar, like a phone app.">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
@@ -135,7 +135,7 @@ table.ing{width:100%;border-collapse:collapse;font-size:15px}table.ing td{paddin
 /* gate */
 .gate{min-height:100dvh;display:grid;place-items:center;padding:30px 20px}
 .gin{width:100%;max-width:380px;display:grid;gap:18px;text-align:center}
-.gin h1{font-size:34px;letter-spacing:.26em;font-weight:400}
+.gin h1{font-size:34px;letter-spacing:.26em;--ls:.26em;font-weight:400}
 .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
 .names button{min-height:64px;font-size:17px;background:var(--card)}.names button.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
 .dots{display:flex;justify-content:center;gap:14px;height:18px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.f{background:var(--ink)}
@@ -181,16 +181,18 @@ header .demo-gap{display:none}
 .hico{display:inline-flex;align-items:center;gap:2px}.hico svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-right:2px}
 /* logo */
 .foot{display:grid;justify-items:center;gap:4px;margin:44px 0 6px;color:var(--mute)}
-.foot img{height:18px;width:auto;opacity:.85;display:block}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .foot img{filter:invert(1)}}:root[data-theme=dark] .foot img{filter:invert(1)}
+.foot img{height:18px;width:auto;opacity:.85;display:block;transform:translateX(3px)}  /* จัดกลางที่คำว่า Oldlab ไม่นับจุด */
+.ctr{position:relative;display:inline-block;margin-right:calc(-1*var(--ls,0em))}.ctr .hd{position:absolute;left:calc(100% + var(--ls,0em));top:0}
+.lt{--ls:.16em}header h1{--ls:.24em}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .foot img{filter:invert(1)}}:root[data-theme=dark] .foot img{filter:invert(1)}
 .foot span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-family:var(--disp)}
 @media(max-width:420px){header h1{font-size:19px;letter-spacing:.2em}.clk .cn{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em">LAB/HOUSE.</h1><span class="spin"></span></div></div>
+<div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
 <script>
-const APP_VERSION='2026-12-13.h11';
+const APP_VERSION='2026-12-13.h13';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -205,6 +207,7 @@ const pday=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1
 const addD=(s,n)=>{const d=pday(s);d.setDate(d.getDate()+n);return ymd(d)};
 const dlabel=s=>{if(!s)return '';const d=pday(s);return `${TH_D[d.getDay()]} ${d.getDate()} ${TH_M[d.getMonth()]}`};
 const ago=t=>{t=+t;if(!t)return '';const d=new Date(t);return `${d.getDate()} ${TH_M[d.getMonth()]} ${hm(t)}`};
+const NM=t=>{t=String(t||'');return t.length>1&&t.endsWith('.')?`<span class="ctr">${esc(t.slice(0,-1))}<span class="hd">.</span></span>`:esc(t)};  // ชื่อ/โลโก้ที่ลงท้ายด้วยจุด: จัดกลางโดยไม่นับจุด
 const ini=n=>String(n||'?').trim().charAt(0);
 const place=(dist,rad)=>dist===''||dist==null?`<span class="pl na">ไม่มีตำแหน่ง</span>`:+dist<=+(rad||200)?`<span class="pl ok">✓ ที่ร้าน</span>`:`<span class="pl far">⚠ นอกร้าน · ${fq(dist>=1000?dist/1000:dist)} ${dist>=1000?'กม.':'ม.'}</span>`;
 const IC={
@@ -423,7 +426,7 @@ function render(){
   let h;
   if(view==='setup')h=vSetup();
   else if(view==='gate')h=vGate();
-  else if(view==='error')h=`<div class="gate"><div class="gin"><h1 class="lt">LAB/HOUSE.</h1><p class="err">${esc(err)}</p><button class="pri" data-a="retry">ลองใหม่</button></div></div>`;
+  else if(view==='error')h=`<div class="gate"><div class="gin"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><p class="err">${esc(err)}</p><button class="pri" data-a="retry">ลองใหม่</button></div></div>`;
   else if(view==='app'&&D)h=vApp();
   else h=$('#app').innerHTML;
   if(cfg&&cfg.demo)h+=`<div class="demo">ตัวอย่าง · ไม่บันทึกจริง</div>`;
@@ -436,7 +439,7 @@ function render(){
 }
 function vSetup(){
   return `<div class="gate"><div class="gin">
-    <h1 class="lt">LAB/HOUSE.</h1>
+    <h1 class="lt">${NM('LAB/HOUSE.')}</h1>
     <p class="mute" style="margin:-6px 0 6px">ระบบหลังบ้าน staff · Oldlab.</p>
     <div class="card" style="text-align:left;display:grid;gap:12px">
       <b>ตั้งเครื่องนี้ครั้งแรก</b>
@@ -447,9 +450,9 @@ function vSetup(){
     </div>${LOGO}</div></div>`;
 }
 function vGate(){
-  if(!G.list)return `<div class="gate"><div class="gin"><h1 class="lt">LAB/HOUSE.</h1><span class="spin" style="margin:auto"></span><p class="err">${esc(G.err)}</p></div></div>`;
+  if(!G.list)return `<div class="gate"><div class="gin"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><span class="spin" style="margin:auto"></span><p class="err">${esc(G.err)}</p></div></div>`;
   if(G.mode==='admin')return `<div class="gate"><div class="gin">
-    <h1 class="lt">LAB/HOUSE.</h1><p class="mute" style="margin:-6px 0 0">PIN ผู้ดูแล · ใช้ตั้งค่าครั้งแรก หรือกรณีฉุกเฉิน</p>
+    <h1 class="lt">${NM('LAB/HOUSE.')}</h1><p class="mute" style="margin:-6px 0 0">PIN ผู้ดูแล · ใช้ตั้งค่าครั้งแรก หรือกรณีฉุกเฉิน</p>
     <div class="dots">${dots(G.apin,4)}</div><p class="tiny mute" style="margin:-8px 0 0">ใส่ PIN ผู้ดูแล แล้วกด “เข้า”</p>${pad('ap')}
     <label class="sw small" style="justify-content:center;gap:10px"><span class="mute">จำเครื่องนี้</span><button class="tg ${G.keep?'on':''}" data-a="keep" aria-label="จำเครื่องนี้"></button></label>
     <p class="err">${esc(G.err)}</p>
@@ -458,7 +461,7 @@ function vGate(){
   </div></div>`;
   const sel=G.list.find(x=>x.id===G.sid);
   return `<div class="gate"><div class="gin">
-    <h1 class="lt">LAB/HOUSE.</h1>
+    <h1 class="lt">${NM('LAB/HOUSE.')}</h1>
     <p class="mute" style="margin:-6px 0 0">${sel?`สวัสดี ${esc(sel.name)} · ใส่ PIN เพื่อเข้างาน`:'เลือกชื่อเพื่อเข้างานวันนี้'}</p>
     <div class="names">${G.list.map(x=>`<button class="${x.id===G.sid?'on':''}" data-a="gsel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
     ${sel?`<div class="dots">${dots(G.pin,4)}</div><p class="tiny mute" style="margin:-8px 0 0">ใส่ PIN 4–6 หลัก แล้วกด “เข้า”</p>${pad('sp')}`:''}
@@ -484,7 +487,7 @@ function vApp(){
   const body={time:simple?vSimple:vTime,stock:()=>vStock('prod'),raw:()=>vStock('raw'),task:vTask,note:vNote}[tab]();
   let nav=[['time',simple?'HOME':'TIME',IC.time,0],['stock','STOCK',IC.stock,D.stock.filter(x=>x.kind==='prod'&&isLow(x)).length],['raw','RAW',IC.raw,D.stock.filter(x=>x.kind==='raw'&&isLow(x)).length],['task','TASK',IC.task,tN+(isL()?D.tasks.filter(t=>t.status==='review').length:0)],['note','NOTE',IC.note,0]];
   if(simple)nav=nav.filter(n=>['time','task','stock'].includes(n[0]));
-  return `<header><div class="hrow"><h1 class="lt">LAB/HOUSE.</h1><div class="tools">${clk}
+  return `<header><div class="hrow"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><div class="tools">${clk}
       <a class="ib" href="../" title="เปิด LAB/STORE" aria-label="เปิดแอปร้าน LAB/STORE" style="color:inherit;border:1px solid var(--line)">${IC.store}</a>
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       <button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div></header>
