@@ -414,11 +414,36 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=store] .ctx{gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
 [data-app=store] .ctx button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
 [data-app=store] .ctx button.on{box-shadow:var(--k-up2)}
-[data-app=store] nav a.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important;box-shadow:var(--k-up2)}
 [data-app=store] .pri:not(:disabled),[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
 [data-app=store] .pri:not(:disabled) svg{stroke:var(--on-acc)}
 :root[data-skin][data-theme=light] [data-app=store] .ph,[data-app=store][data-skin][data-theme=light] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
 [data-app=house] .gn svg{stroke:var(--on-acc)!important}[data-app=house] .gn:active{transform:translateY(2px);box-shadow:var(--k-dn)!important}
+
+/* ===== เมนูหลักแบบปุ่มคีย์ (รางเว้า + ปุ่มนูน · ชื่อมุมซ้ายบน ไอคอนมุมขวาล่าง) ===== */
+:root:root:root{--skirt:color-mix(in srgb,var(--cap),#000 17%);--skirt-a:color-mix(in srgb,var(--acc),#000 28%)}
+.k-key{position:relative;border:0;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap));box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi);transition:transform .08s,box-shadow .08s}
+.k-key::after{content:'';position:absolute;inset:3px 4px 6px;border-radius:8px;background:linear-gradient(180deg,rgb(255 255 255/.22),transparent 70%);pointer-events:none}
+.k-key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt),0 2px 3px -1px var(--lo),inset 0 1px 0 var(--hi)}
+[data-app=house] nav.tabs{background:var(--bg)!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))!important}
+[data-app=house] nav.tabs .in{gap:6px;padding:5px;border-radius:14px;background:var(--trk);box-shadow:var(--k-in)}
+[data-app=house] nav.tabs a{display:block!important;height:54px;padding:0!important;border:0!important;border-radius:10px!important;color:var(--mute);background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap));box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi);transition:transform .08s,box-shadow .08s;margin-bottom:3px}
+[data-app=house] nav.tabs a::after{content:'';position:absolute;inset:3px 4px 6px;border-radius:8px;background:linear-gradient(180deg,rgb(255 255 255/.22),transparent 70%);pointer-events:none}
+[data-app=house] nav.tabs a::before{display:none!important}
+[data-app=house] nav.tabs a span{position:absolute;left:9px;top:8px;font:500 9px var(--disp,Jost);letter-spacing:.16em!important;color:var(--ink)}
+[data-app=house] nav.tabs a svg{position:absolute;right:8px;bottom:8px;width:19px!important;height:19px!important;stroke-width:1.5!important;stroke:var(--mute)!important}
+[data-app=house] nav.tabs a b{top:7px!important;left:auto!important;right:8px}
+[data-app=house] nav.tabs a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt),0 2px 3px -1px var(--lo),inset 0 1px 0 var(--hi)}
+[data-app=house] nav.tabs a.on{transform:translateY(2px);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc));box-shadow:0 1px 0 var(--skirt-a),0 2px 4px -1px var(--lo),inset 0 1px 0 rgb(255 255 255/.25)}
+[data-app=house] nav.tabs a.on span{color:var(--on-acc)}[data-app=house] nav.tabs a.on svg{stroke:var(--on-acc)!important}
+[data-app=house] nav.tabs a.on b{background:var(--on-acc)}
+[data-app=house] main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+[data-app=house] .addbar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+/* แอปร้าน: แท็บหลัก สินค้า/คิว/บิล/สรุป เป็นปุ่มคีย์ในรางเว้า */
+[data-app=store] header nav{gap:6px;padding:5px;border-radius:14px;background:var(--trk);box-shadow:var(--k-in);overflow:visible}
+[data-app=store] header nav a{position:relative;flex:1 1 0;text-align:center;padding:10px 4px 9px!important;border-radius:10px!important;color:var(--ink)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap))!important;box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi)!important;margin-bottom:3px;transition:transform .08s,box-shadow .08s}
+[data-app=store] header nav a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt)!important}
+[data-app=store] header nav a.on{transform:translateY(2px);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important;box-shadow:0 1px 0 var(--skirt-a),0 2px 4px -1px var(--lo),inset 0 1px 0 rgb(255 255 255/.25)!important}
+[data-app=house] .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 </style><script>/* OLDLAB KIT v1 · เลือกโหมดแสง + สกินสี (เก็บใน labcafe.theme / labcafe.skin ใช้ร่วมทุกแอป) */
 (function(){
 var D=document.documentElement,SK=[['red','RED','#b3271f','#f6efe6'],['cassette','CASSETTE','#e6e5e1','#e8b034','#e14a22'],['bauhaus','BAUHAUS','#e6e5e1','#2b5bbd','#d6352a'],['silver','SILVER','#d8d9db','#232323','#ff5a1f'],['sage','SAGE','#e6e5e1','#7f9270','#c4532e']];
