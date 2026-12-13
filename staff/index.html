@@ -577,23 +577,21 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 /* สวิตช์กลางวัน/กลางคืน: รางด้านในสีส้ม ให้แยกจากสวิตช์ภาษา */
 [data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{background:var(--acc)!important;box-shadow:inset 3px 3px 7px rgb(80 25 5/.6),inset -3px -3px 6px rgb(255 255 255/.3),0 1px 0 var(--hi)!important}
 [data-app] .kdn b{color:var(--on-acc);opacity:.85}
-/* ===== 14 ธ.ค.: เมนูล่าง LAB/HOUSE แบบ C1 (แถบเต็มชิดล่าง เส้นบนสีถ่าน · ช่องที่เลือกยุบลง + เส้นส้มโดนเงา + ไฟสถานะ · ตัวเลขวงกลมส้ม) ===== */
-[data-app=house] nav.tabs{padding:0!important;background:color-mix(in srgb,var(--bg),#000 4.5%)!important;border-top:2px solid var(--ink)!important;box-shadow:none!important}
-[data-app=house] nav.tabs .in{max-width:none!important;gap:0!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-[data-app=house] nav.tabs a{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;height:auto!important;padding:15px 0 calc(12px + env(safe-area-inset-bottom))!important;border-radius:0!important;background:transparent!important;box-shadow:inset 1px 0 0 var(--hi),inset 0 1px 0 var(--hi),inset 0 -3px 6px light-dark(rgb(120 108 90/.16),rgb(0 0 0/.3))!important;transform:none!important}
-[data-app=house] nav.tabs a+a{border-left:1px solid color-mix(in srgb,var(--bg),#000 14%)!important}
-[data-app=house] nav.tabs a svg{position:static!important;width:26px!important;height:26px!important;stroke:var(--ink)!important;stroke-width:1.7!important}
-[data-app=house] nav.tabs a span{position:static!important;font:500 11.5px var(--disp,Jost)!important;letter-spacing:.12em!important;color:color-mix(in srgb,var(--ink) 72%,var(--bg))!important}
-[data-app=house] nav.tabs a::after{content:'';position:absolute;top:12px;left:10px;width:7px;height:7px;border-radius:50%;background:light-dark(#cfcdc7,#3a3935);box-shadow:inset 0 1px 1px rgb(0 0 0/.22),0 1px 0 var(--hi)}
-[data-app=house] nav.tabs a b{position:absolute!important;top:9px!important;left:calc(50% + 7px)!important;right:auto!important;width:auto!important;min-width:19px;height:19px!important;padding:0 5px;box-sizing:border-box;border-radius:10px!important;background:var(--acc)!important;color:var(--on-acc);font:500 11px/19px var(--disp,Jost)!important;text-align:center}
-[data-app=house] nav.tabs a.on{padding-top:18px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important;background:color-mix(in srgb,var(--bg),#000 10%)!important;box-shadow:inset 0 8px 14px light-dark(rgb(80 70 56/.45),rgb(0 0 0/.6)),inset 0 2px 3px rgb(0 0 0/.28),inset 4px 0 7px light-dark(rgb(80 70 56/.22),rgb(0 0 0/.35)),inset -4px 0 7px light-dark(rgb(80 70 56/.22),rgb(0 0 0/.35)),inset 0 6px 0 var(--acc)!important}
+/* ===== 14 ธ.ค.: เมนูล่าง LAB/HOUSE แบบ I (ปุ่มกลมนูน · อันที่เลือกเว้าลง ไอคอนส้ม · ชื่อใต้วง · ตัวเลขวงกลมส้มที่ขอบปุ่ม) ===== */
+[data-app=house]{--nlo:light-dark(rgb(120 108 90/.38),rgb(0 0 0/.55));--nhi:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.06))}
+[data-app=house] nav.tabs{padding:14px max(6px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))!important;background:var(--bg)!important;border-top:0!important;box-shadow:0 -1px 0 var(--hi),0 -10px 20px light-dark(rgb(120 108 90/.1),rgb(0 0 0/.3))!important}
+[data-app=house] nav.tabs .in{max-width:560px!important;gap:0!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+[data-app=house] nav.tabs a{display:flex!important;flex-direction:column;align-items:center;gap:9px;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+[data-app=house] nav.tabs a .nc{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:linear-gradient(145deg,light-dark(#f2f1ed,#363531),light-dark(#d8d6d1,#211f1c));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s}
+[data-app=house] nav.tabs a svg{position:static!important;width:24px!important;height:24px!important;stroke:color-mix(in srgb,var(--ink) 75%,var(--bg))!important;stroke-width:1.7!important}
+[data-app=house] nav.tabs a span{position:static!important;font:500 11.5px var(--disp,Jost)!important;letter-spacing:.12em!important;color:color-mix(in srgb,var(--ink) 58%,var(--bg))!important}
+[data-app=house] nav.tabs a b{position:absolute!important;top:-3px!important;right:-5px!important;left:auto!important;width:auto!important;min-width:18px;height:18px!important;padding:0 5px;box-sizing:border-box;border-radius:9px!important;background:var(--acc)!important;color:var(--on-acc);font:500 11px/18px var(--disp,Jost)!important;text-align:center;box-shadow:0 2px 4px rgb(150 60 30/.35)}
+[data-app=house] nav.tabs a.on .nc,[data-app=house] nav.tabs a:active .nc{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi)}
 [data-app=house] nav.tabs a.on svg{stroke:var(--acc)!important}
 [data-app=house] nav.tabs a.on span{color:var(--ink)!important}
-[data-app=house] nav.tabs a.on::after{background:var(--acc);box-shadow:0 0 6px 1px color-mix(in srgb,var(--acc) 75%,transparent),inset 0 -1px 1px rgb(0 0 0/.2)}
-[data-app=house] nav.tabs a:active:not(.on){background:color-mix(in srgb,var(--bg),#000 7%)!important}
-[data-app=house] main{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
-[data-app=house] .addbar{bottom:calc(82px + env(safe-area-inset-bottom))!important}
-@media(min-width:700px){[data-app=house] nav.tabs a svg{width:28px!important;height:28px!important}[data-app=house] nav.tabs a span{font-size:12.5px!important}}
+[data-app=house] main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+[data-app=house] .addbar{bottom:calc(108px + env(safe-area-inset-bottom))!important}
+[data-app=house] body:has(nav.tabs) .demo{bottom:calc(120px + env(safe-area-inset-bottom))!important}
 /* ===== 14 ธ.ค.: ปุ่มสลับเดือน/ปี (หน้าออนไลน์) · อันที่เลือก = ส้ม นูน · อันอื่นจมในราง ตัวเทา ===== */
 [data-app=online] .chips{gap:4px!important;padding:5px;border-radius:20px;background:var(--trk);box-shadow:var(--k-in);width:max-content;max-width:100%}
 [data-app=online] .chips button{background:transparent!important;box-shadow:none!important;color:var(--mute)!important;font-weight:500}
@@ -1912,7 +1910,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h34';
+const APP_VERSION='2026-12-14.h35';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2266,7 +2264,7 @@ function vApp(){
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       ${THB()}<button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div>${bar}</header>
 ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."></div></main>
-    <nav class="tabs"><div class="in">${nav.map(([k,l,i,b])=>`<a href="#${k}" class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${i}<span>${l}</span>${b?`<b>${b}</b>`:''}</a>`).join('')}</div></nav>`;
+    <nav class="tabs"><div class="in">${nav.map(([k,l,i,b])=>`<a href="#${k}" class="${tab===k?'on':''}" data-a="tab" data-v="${k}"><i class="nc">${i}${b?`<b>${b}</b>`:''}</i><span>${l}</span></a>`).join('')}</div></nav>`;
 }
 
 // ----- TIME -----
