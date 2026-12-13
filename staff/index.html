@@ -454,7 +454,7 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=house] main{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
 [data-app=house] .addbar{bottom:calc(86px + env(safe-area-inset-bottom))!important}
 [data-app=store] header nav{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);overflow:visible}
-[data-app=store] header nav a{flex:1 1 0;text-align:center;padding:10px 4px!important;border-radius:11px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;transition:box-shadow .08s}
+[data-app=store] header nav a{flex:1 0 auto;min-width:max-content;text-align:center;padding:10px 4px!important;border-radius:11px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;transition:box-shadow .08s}
 [data-app=store] header nav a:active{box-shadow:var(--k-dn)!important}
 [data-app=store] header nav a.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)!important}
 /* การ์ดนูนนุ่ม (ไม่มีเส้นขอบ) */
@@ -487,7 +487,8 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 :root .kmov>.kto{color:var(--on-acc2,var(--ink))!important;transition:color .2s}
 .tg::after,.tsw .k{transition:left .2s cubic-bezier(.3,.7,.3,1),transform .2s cubic-bezier(.3,.7,.3,1)!important}
 /* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
-[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap}
+[data-app=store] :is(.ctx button,.row2 button,.btns button){overflow:hidden;text-overflow:ellipsis}
 [data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}
 
 /* ชื่อยาวบนแถบบน: ไม่ชนกัน */
@@ -534,9 +535,9 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 @media(max-width:420px){[data-app=online] header h1{letter-spacing:.14em!important}}
 [data-app=online] .tools{gap:6px}
 [data-app=online] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
-[data-app=online] ._mode{background:var(--bg)!important;box-shadow:var(--k-in);padding:4px}
-[data-app=online] ._mode::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--knob)!important;box-shadow:var(--k-up2)}
-[data-app=online] ._mode .on{color:var(--ink)!important}
+[data-app=store] ._mode,[data-app=online] ._mode{background:var(--bg)!important;box-shadow:var(--k-in);padding:4px}
+[data-app=store] ._mode::before,[data-app=online] ._mode::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--knob)!important;box-shadow:var(--k-up2)}
+[data-app=store] ._mode a.on,[data-app=online] ._mode .on{color:var(--ink)!important}
 [data-app=online] .hr2{border:0!important;border-radius:12px;background:var(--bg);box-shadow:var(--k-up2)}
 [data-app=online] .otabs{gap:7px!important;padding:6px!important;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);-webkit-mask-image:none!important;mask-image:none!important}
 [data-app=online] .otabs button{border-radius:11px!important;padding:8px 14px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2);transition:box-shadow .08s}
@@ -544,6 +545,27 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=online] .otabs button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)}
 [data-app=online] .chips button{border:0!important;background:var(--bg);box-shadow:var(--k-up2)}
 [data-app=online] .chips button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:var(--k-dn)}
+/* iPad / จอกว้าง: ปุ่มหลักใหญ่ขึ้น กดง่าย อ่านชัด */
+@media(min-width:700px){
+[data-app=store] header nav a{font-size:17px!important;padding:13px 22px!important}
+[data-app=store] .ctx button{min-height:52px!important;font-size:17px!important}
+[data-app=store] ._mode a,[data-app=online] ._mode a,[data-app=online] ._mode span{padding:13px 0!important;font-size:17px!important}
+[data-app=store] .tools>button:not(.lsw2):not(.kdn),[data-app=online] .tools>button:not(.lsw2):not(.kdn){width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important}
+.kdn{width:70px!important;min-width:70px!important;height:38px!important;min-height:38px!important;border-radius:19px!important}
+.kdn i{width:30px;height:30px}.kdn.nt i{left:36px}
+[data-app=store] .lsw2,[data-app=online] .lsw2{transform:scale(1.2);margin:0 6px}
+[data-app=online] .otabs button{font-size:17px!important;padding:12px 22px!important}
+[data-app=online] .hr2{min-height:52px;font-size:16px}
+[data-app=store] .seg button,[data-app=online] .seg button{min-height:48px;font-size:16px}
+[data-app=house] nav.tabs a{height:64px}
+[data-app=store] .ctx{flex:0 0 auto!important}
+[data-app=store] .ctx button{flex:none!important}
+[data-app=store] .ctx button{padding:0 16px!important}
+[data-app=store] .ib.adm{min-width:52px;min-height:52px}
+[data-app=house] nav.tabs a span{font-size:10.5px!important;left:10px;top:10px}
+[data-app=house] nav.tabs a svg{width:23px!important;height:23px!important;right:10px;bottom:10px}
+}
+[data-app=store] .ib.adm:not(.on){border:0!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
@@ -1853,7 +1875,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h29';
+const APP_VERSION='2026-12-14.h30';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
