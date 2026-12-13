@@ -6,24 +6,16 @@
 --peach:light-dark(#f3d9cc,#3d2a21);--sage:light-dark(#d8dbd0,#2b2e27);
 --acc:var(--clay,var(--exit,#e2532a));--on-acc:#fff;
 --cap:light-dark(#f1f0ec,#2e2e2b);--knob:light-dark(#f4f3ef,#3a3a37);--tknob:light-dark(#f4f3ef,#4a4a46);--trk:light-dark(#d4d2cc,#121210);
---hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.09));--lo:light-dark(rgb(110 98 80/.38),rgb(0 0 0/.7));--lo2:light-dark(rgb(110 98 80/.22),rgb(0 0 0/.5));
---k-up:inset 0 1px 0 var(--hi),inset 0 -2px 0 rgb(0 0 0/.10),0 2px 0 var(--lo2),0 8px 16px -4px var(--lo);
---k-up2:inset 0 1px 0 var(--hi),inset 0 -1px 0 rgb(0 0 0/.10),0 1px 0 var(--lo2),0 4px 9px -3px var(--lo);
---k-dn:inset 0 2px 6px var(--lo),inset 0 -1px 0 var(--hi);
---k-in:inset 0 3px 7px var(--lo),inset 0 -1px 0 var(--hi);
+--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));--hi2:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.04));--lo:light-dark(rgb(110 98 80/.28),rgb(0 0 0/.55));--lo2:var(--lo);
+--k-up:-4px -4px 10px var(--hi),5px 6px 12px var(--lo),inset 1px 1px 0 var(--hi2);
+--k-up2:-3px -3px 7px var(--hi),3px 4px 8px var(--lo),inset 1px 1px 0 var(--hi2);
+--k-dn:inset 3px 3px 6px var(--lo),inset -2px -2px 5px var(--hi);
+--k-in:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi);
 --k-tex:radial-gradient(rgb(0 0 0/.13) 1px,transparent 1.4px);
 --nmk:var(--knob);--nmt:var(--trk);--nmo:var(--k-up);--nmo2:var(--k-up2);--nmi:var(--k-in)}
 
-/* สกินสี (อยู่ใต้โหมดสว่าง) · สีอยู่ที่ "ชิ้นส่วน" แต่ละสีมีหน้าที่:
-   --acc ปุ่มหลัก/เรื่องด่วน · --acc2 บล็อกที่สอง + หัวปุ่มสลับ + ปุ่มกลมเด่น · --acc3 ป้าย */
+/*SKINS*/
 :root:root:root{--acc2:var(--knob);--on-acc2:var(--ink);--acc3:var(--peach);--on-acc3:var(--acc)}
-:root:root:root[data-theme=light][data-skin]{--peach:color-mix(in srgb,var(--acc) 16%,var(--card));--sage:var(--fill);--sagei:var(--mute);--badbg:color-mix(in srgb,var(--bad) 18%,var(--card));--clay:var(--acc);--exit:var(--acc)}
-:root:root:root[data-theme=light][data-skin=red]{color-scheme:dark;--peach:#8a1c16;--bg:#b3271f;--card:#a3221b;--ink:#fff4ef;--mute:#f1b7ad;--line:#97201a;--fill:#97201a;--field:#97201a;--acc:#f6efe6;--on-acc:#9e2019;--acc2:#1c1c1a;--on-acc2:#fff4ef;--acc3:#f6efe6;--on-acc3:#9e2019;--bad:#ffe1a3;--ok:#ffe9c9;--cap:#bd2f26;--trk:#8e1d17;--knob:#c2342b;--tknob:#f6efe6;--hi:rgb(255 255 255/.22);--lo:rgb(0 0 0/.42);--lo2:rgb(0 0 0/.25)}
-:root:root:root[data-theme=light][data-skin=cassette]{color-scheme:light;--acc:#e14a22;--on-acc:#fff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08}
-:root:root:root[data-theme=light][data-skin=bauhaus]{color-scheme:light;--acc:#d6352a;--on-acc:#fff;--acc2:#2b5bbd;--on-acc2:#fff;--acc3:#f2c12e;--on-acc3:#3a2c00}
-:root:root:root[data-theme=light][data-skin=silver]{color-scheme:light;--bg:#d8d9db;--card:#eef0f1;--ink:#161616;--mute:#7a7d82;--line:#c3c6ca;--fill:#cbced2;--field:#f6f7f8;--cap:#eceef0;--trk:#c6c9cd;--knob:#f1f2f4;--tknob:#f4f5f6;--acc:#ff5a1f;--on-acc:#fff;--acc2:#232323;--on-acc2:#f2f2f2;--acc3:#232323;--on-acc3:#f2f2f2;--lo:rgb(70 76 86/.38);--lo2:rgb(70 76 86/.22)}
-:root:root:root[data-theme=light][data-skin=sage]{color-scheme:light;--acc:#c4532e;--on-acc:#fff;--acc2:#7f9270;--on-acc2:#fff;--acc3:#dfe4d5;--on-acc3:#3f4a35}
-:root[data-skin][data-theme=light] body{background:var(--bg)}
 
 /* ===== ชุดปุ่ม (ใช้ class เหล่านี้กับปุ่มใหม่ทุกแอป) =====
    .k-btn  ปุ่มนูนสีพื้น     .k-acc ปุ่มนูนสีเน้น (ปุ่มหลัก)    .k-ink ปุ่มนูนสีดำ/สีตัวหนังสือ
@@ -89,10 +81,10 @@
 .kit-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:12px}
 .kit-seg button{border:0;background:transparent;min-height:40px;border-radius:9px;color:var(--mute);font:500 11.5px Jost,sans-serif;letter-spacing:.14em;cursor:pointer}
 .kit-seg button.on{color:var(--ink)}
-.kit-sk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:16px}
+.kit-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:16px}
 .kit-sk button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:500 10px Jost,sans-serif;letter-spacing:.1em;cursor:pointer;min-height:0}
-.kit-sk i{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
-.kit-sk i b{width:26%;aspect-ratio:1;border-radius:50%}
+.kit-sk i{width:100%;aspect-ratio:1.5;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
+.kit-sk i b{display:grid;place-items:center}.kit-sk i s{width:11px;height:11px;border-radius:50%}
 .kit-sk button.on i{outline-color:var(--ink)}.kit-sk small{font:400 10.5px "IBM Plex Sans Thai",sans-serif;letter-spacing:0;color:var(--mute);margin-top:-4px}.kit-n{margin:16px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
 .kit-x{min-height:36px!important;padding:0 14px!important;font:500 11px Jost,sans-serif!important;letter-spacing:.14em}
 @keyframes kitf{from{opacity:0}}@keyframes kitu{from{transform:translateY(40px)}}
@@ -112,31 +104,46 @@
 [data-app=store] .ctx button.on{box-shadow:var(--k-up2)}
 [data-app=store] .pri:not(:disabled),[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
 [data-app=store] .pri:not(:disabled) svg{stroke:var(--on-acc)}
-:root[data-skin][data-theme=light] [data-app=store] .ph,[data-app=store][data-skin][data-theme=light] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
+:root[data-skin] [data-app=store] .ph,[data-app=store][data-skin] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
 [data-app=house] .gn svg{stroke:var(--on-acc)!important}[data-app=house] .gn:active{transform:translateY(2px);box-shadow:var(--k-dn)!important}
 
-/* ===== เมนูหลักแบบปุ่มคีย์ (รางเว้า + ปุ่มนูน · ชื่อมุมซ้ายบน ไอคอนมุมขวาล่าง) ===== */
-:root:root:root{--skirt:color-mix(in srgb,var(--cap),#000 17%);--skirt-a:color-mix(in srgb,var(--acc),#000 28%)}
-.k-key{position:relative;border:0;border-radius:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap));box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi);transition:transform .08s,box-shadow .08s}
-.k-key::after{content:'';position:absolute;inset:3px 4px 6px;border-radius:8px;background:linear-gradient(180deg,rgb(255 255 255/.22),transparent 70%);pointer-events:none}
-.k-key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt),0 2px 3px -1px var(--lo),inset 0 1px 0 var(--hi)}
-[data-app=house] nav.tabs{background:var(--bg)!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))!important}
-[data-app=house] nav.tabs .in{gap:6px;padding:5px;border-radius:14px;background:var(--trk);box-shadow:var(--k-in)}
-[data-app=house] nav.tabs a{display:block!important;height:54px;padding:0!important;border:0!important;border-radius:10px!important;color:var(--mute);background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap));box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi);transition:transform .08s,box-shadow .08s;margin-bottom:3px}
-[data-app=house] nav.tabs a::after{content:'';position:absolute;inset:3px 4px 6px;border-radius:8px;background:linear-gradient(180deg,rgb(255 255 255/.22),transparent 70%);pointer-events:none}
+/* ===== เมนูหลักแบบปุ่มนูนนุ่ม (รางเว้า · ชื่อมุมซ้ายบน ไอคอนมุมขวาล่าง · ตัวที่เลือก = สีเน้น ยุบลง) ===== */
+[data-app=house] nav.tabs{background:var(--bg)!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))!important}
+[data-app=house] nav.tabs .in{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in)}
+[data-app=house] nav.tabs a{display:block!important;height:54px;padding:0!important;border:0!important;border-radius:11px!important;color:var(--mute);background:var(--bg);box-shadow:var(--k-up2);transition:transform .08s,box-shadow .08s}
 [data-app=house] nav.tabs a::before{display:none!important}
-[data-app=house] nav.tabs a span{position:absolute;left:9px;top:8px;font:500 9px var(--disp,Jost);letter-spacing:.16em!important;color:var(--ink)}
+[data-app=house] nav.tabs a span{position:absolute;left:8px;top:8px;font:500 9px var(--disp,Jost);letter-spacing:.16em!important;color:var(--ink)}
 [data-app=house] nav.tabs a svg{position:absolute;right:8px;bottom:8px;width:19px!important;height:19px!important;stroke-width:1.5!important;stroke:var(--mute)!important}
 [data-app=house] nav.tabs a b{top:7px!important;left:auto!important;right:8px}
-[data-app=house] nav.tabs a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt),0 2px 3px -1px var(--lo),inset 0 1px 0 var(--hi)}
-[data-app=house] nav.tabs a.on{transform:translateY(2px);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc));box-shadow:0 1px 0 var(--skirt-a),0 2px 4px -1px var(--lo),inset 0 1px 0 rgb(255 255 255/.25)}
+[data-app=house] nav.tabs a:active{box-shadow:var(--k-dn)}
+[data-app=house] nav.tabs a.on{background:var(--acc);box-shadow:var(--k-dn),0 0 0 transparent}
 [data-app=house] nav.tabs a.on span{color:var(--on-acc)}[data-app=house] nav.tabs a.on svg{stroke:var(--on-acc)!important}
 [data-app=house] nav.tabs a.on b{background:var(--on-acc)}
-[data-app=house] main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
-[data-app=house] .addbar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
-/* แอปร้าน: แท็บหลัก สินค้า/คิว/บิล/สรุป เป็นปุ่มคีย์ในรางเว้า */
-[data-app=store] header nav{gap:6px;padding:5px;border-radius:14px;background:var(--trk);box-shadow:var(--k-in);overflow:visible}
-[data-app=store] header nav a{position:relative;flex:1 1 0;text-align:center;padding:10px 4px 9px!important;border-radius:10px!important;color:var(--ink)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 14%),var(--cap))!important;box-shadow:0 3px 0 var(--skirt),0 5px 9px -3px var(--lo),inset 0 1px 0 var(--hi)!important;margin-bottom:3px;transition:transform .08s,box-shadow .08s}
-[data-app=store] header nav a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--skirt)!important}
-[data-app=store] header nav a.on{transform:translateY(2px);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important;box-shadow:0 1px 0 var(--skirt-a),0 2px 4px -1px var(--lo),inset 0 1px 0 rgb(255 255 255/.25)!important}
+[data-app=house] main{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
+[data-app=house] .addbar{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+[data-app=store] header nav{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);overflow:visible}
+[data-app=store] header nav a{flex:1 1 0;text-align:center;padding:10px 4px!important;border-radius:11px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;transition:box-shadow .08s}
+[data-app=store] header nav a:active{box-shadow:var(--k-dn)!important}
+[data-app=store] header nav a.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)!important}
+/* การ์ดนูนนุ่ม (ไม่มีเส้นขอบ) */
+[data-app=house] .card,[data-app=store] .card,[data-app=online] .card{border-color:transparent!important;box-shadow:var(--k-up2)!important}
+/* ปุ่มสลับกลางวัน/กลางคืน (สวิตช์) + ปุ่มเลือกสกิน */
+.kdn{position:relative;flex:none;width:58px!important;min-width:58px!important;height:32px!important;min-height:32px!important;padding:0!important;border:0!important;border-radius:16px!important;background:var(--trk)!important;box-shadow:var(--k-in)!important;color:var(--ink)}
+.kdn i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--knob);box-shadow:var(--k-up2);transition:left .25s cubic-bezier(.3,.7,.3,1)}
+.kdn.nt i{left:30px}
+.kdn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kpal svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [data-app=house] .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+/* แถบบนแน่นขึ้นเมื่อมีปุ่มสกิน + สวิตช์กลางวัน/กลางคืน */
+[data-app=store] .tools{gap:6px}
+[data-app=store] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important}
+[data-app=store] header h1{white-space:nowrap;font-size:clamp(18px,5.4vw,28.6px)!important}
+[data-app=house] header .tools{gap:7px!important}
+[data-app=house] header .clk i{width:8px!important;height:8px!important;border-radius:50%!important;flex:none}
+[data-app=online] .tools .kpal{display:inline-flex;align-items:center;justify-content:center}
+[data-app=house] header .tools{gap:5px!important;flex:none}
+[data-app=house] header .ib{min-width:34px!important;width:34px;height:34px;min-height:34px!important}
+[data-app=house] header .kdn{width:50px!important;min-width:50px!important;height:30px!important;min-height:30px!important}
+[data-app=house] header .kdn i{width:22px;height:22px}[data-app=house] header .kdn.nt i{left:24px}
+[data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
+[data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
