@@ -309,7 +309,11 @@ function closeStale_(c) {
 }
 function staffGate_(p, s) {
   const crew = staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); });
-  if (p.action === 'staffList') return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }), hasOwner: crew.some(function (x) { return x.role === 'owner'; }) };
+  if (p.action === 'staffList') {
+    const c0 = attCfg_(s), d0 = bizDay_(Date.now(), c0), nt0 = noTimeIds_();
+    const on = read_('Attendance').filter(function (r) { return !r.outAt && r.tok && (dayStr_(r.day) === d0 || nt0[r.staffId]); }).map(function (r) { return r.staffId; });
+    return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }), hasOwner: crew.some(function (x) { return x.role === 'owner'; }), on: on };
+  }
   const x = crew.filter(function (y) { return y.id === p.sid; })[0];
   if (!x) return { error: 'ไม่พบชื่อ staff นี้' };
   if (String(x.pin) !== String(p.spin || '')) return { error: 'PIN ไม่ถูกต้อง' };
@@ -321,6 +325,8 @@ function staffGate_(p, s) {
     const day = bizDay_(Date.now(), c);
     const open = read_('Attendance').filter(function (r) { return r.staffId === x.id && !r.outAt && (dayStr_(r.day) === day || yes_(x.noTime)) && r.tok; })[0];
     if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius } };
+    // แอปร้าน: เชื่อมได้อย่างเดียว ต้องเข้างานที่ LAB/HOUSE ก่อน
+    if (p.link) return { error: 'ยังไม่ได้เข้างาน · เข้างานที่แอป LAB/HOUSE ก่อน แล้วกลับมาแตะชื่ออีกครั้ง' };
     const g = geo_(p, c), now = Date.now();
     const row = { id: 'a' + now + Math.floor(Math.random() * 1000), staffId: x.id, name: x.name, day: day, inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist,
       outAt: '', outLat: '', outLng: '', outDist: '', flag: '', tok: Utilities.getUuid(), note: '' };
@@ -625,7 +631,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h6';
+const CODE_VER_ = '2026-12-13.h7';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;

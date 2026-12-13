@@ -1444,7 +1444,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-13.h16';
+const APP_VERSION='2026-12-13.h17';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -1757,7 +1757,8 @@ function vTime(){
   else if(me)top=`<div class="card now">
       <span class="small mute">เข้างานวันนี้ · ${dlabel(D.day)}</span>
       <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:6px 14px"><span class="big">${hm(me.inAt)}</span><span class="mute" style="padding-bottom:6px">ทำงานมาแล้ว ${dur(now-me.inAt)}</span></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:wrap"><span>${esc(me.name)} ${place(me.inDist,D.cfg.radius)}</span>${GN(noTimeIds().has(me.id)?'ออกจากระบบ':'ออกงาน')}</div>
+      <div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:wrap"><span>${esc(me.name)} ${place(me.inDist,D.cfg.radius)}</span>${GN(noTimeIds().has(me.id)?'ออกจากระบบ':'ออกงาน')}
+      ${navigator.standalone?`<p class="tiny mute" style="margin:6px 0 0;flex-basis:100%">iPhone: จะใช้แอปร้าน ให้เปิดแอป LAB/STORE แล้วแตะชื่อ + PIN เพื่อเชื่อม</p>`:''}</div>
     </div>`;
   else top=`<div class="card now"><span class="small mute">${dlabel(D.day)}</span><span style="font-size:20px;font-weight:500">ผู้ดูแล (PIN ผู้ดูแล)</span><span class="small mute">${D.crew&&D.crew.some(x=>x.role==='owner')?'โหมดฉุกเฉิน · ปกติให้เข้าด้วยชื่อตัวเอง':'ขั้นแรก: เพิ่มชื่อตัวเองในทีมด้านล่าง ตั้งตำแหน่ง “แอดมินหลัก” แล้วออก และเข้าใหม่ด้วยชื่อตัวเอง'}</span><div><button data-a="admout" style="margin-top:8px">ออก</button></div></div>`;
   const mt=todayTasks(true).sort(tSort).slice(0,6);

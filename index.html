@@ -375,7 +375,8 @@ async function load(){
   render();
 }
 async function write(fn,ok){if(busy)return false;busy=true;render();let good=true;try{await fn();if(ok)toast(ok)}catch(e){good=false;toast(e.message&&e.message.length<80?e.message:L('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'),true)}busy=false;await load();return good}
-function loadStaff(){api('staffList').then(d=>{CK.list=d.staff||[];if(CK.list.length===1)CK.sid=CK.list[0].id;render()}).catch(e=>{CK.err=e.message;render()})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&needClock&&!adminPin)loadStaff()});setInterval(()=>{if(document.visibilityState==='visible'&&needClock&&!adminPin&&!CK.busy&&!CK.pin)loadStaff()},20000);
+function loadStaff(){api('staffList').then(d=>{CK.list=d.staff||[];CK.on=Array.isArray(d.on)?new Set(d.on):null;if(CK.list.length===1)CK.sid=CK.list[0].id;render()}).catch(e=>{CK.err=e.message;render()})}
 function gps(){return new Promise(ok=>{if(!navigator.geolocation)return ok({});let done=false;const fin=v=>{if(!done){done=true;ok(v)}};setTimeout(()=>fin({}),9000);try{navigator.geolocation.getCurrentPosition(p=>fin({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>fin({}),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){fin({})}})}
 const hm=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return lang==='en'?(h?h+' h ':'')+(m%60)+' min':(h?h+' ชม. ':'')+(m%60)+' น.'};
@@ -384,17 +385,20 @@ const ini=n=>String(n||'?').trim().charAt(0).toUpperCase();
 function vClock(){
   const t=new Date(),sel=CK.list&&CK.list.find(x=>x.id===CK.sid),dots=Math.max(4,CK.pin.length);
   const key=k=>`<button type="button" data-act="ckk" data-id="${k}">${k==='del'?'⌫':k}</button>`;
-  return `<div class="clock"><h2>${L('ยังไม่ได้เข้างาน')}</h2><p class="sub">${t.getDate()} ${MSHS[t.getMonth()]} ${t.getFullYear()} · ${hm(t)} · ${L('แตะชื่อแล้วใส่ PIN ส่วนตัว (ถ้าเข้างานใน LAB/HOUSE แล้ว ระบบใช้เวลาเข้างานเดิม)')}</p>
+  const LK=!!(CK.on&&!cfg.demo);
+  return `<div class="clock"><h2>${L('ยังไม่ได้เข้างาน')}</h2><p class="sub">${t.getDate()} ${MSHS[t.getMonth()]} ${t.getFullYear()} · ${hm(t)}</p>
+  ${LK?`<div class="note" style="line-height:1.7"><b>1.</b> ${L('เปิดแอป LAB/HOUSE แล้วเข้างานก่อน')}<br><b>2.</b> ${L('กลับมาที่นี่ แตะชื่อตัวเอง + PIN เพื่อเชื่อมแอปร้าน')}</div>
+  <a href="staff/#time" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;border:1px solid var(--line);color:inherit;font-family:var(--disp);letter-spacing:.2em;font-size:16px;margin:4px 0 6px">LAB/HOUSE. →</a>`:''}
   ${CK.err?`<p class="note" style="color:var(--bad)">${esc(CK.err)}</p>`:''}
-  ${!CK.list?`<p class="note">${L('กำลังโหลด…')}</p>`:`<div class="ckg">${CK.list.map(x=>`<button type="button" class="${CK.sid===x.id?'on':''}" data-act="cksel" data-id="${esc(x.id)}"><span class="av">${esc(ini(x.name))}</span><span class="nm">${esc(x.name)}</span></button>`).join('')}</div>`}
+  ${!CK.list?`<p class="note">${L('กำลังโหลด…')}</p>`:`<div class="ckg">${CK.list.map(x=>{const off=LK&&!CK.on.has(x.id);return `<button type="button" class="${CK.sid===x.id?'on':''}" data-act="cksel" data-id="${esc(x.id)}" ${off?'disabled':''}><span class="av">${esc(ini(x.name))}</span><span class="nm">${esc(x.name)}</span>${LK?`<small style="font-size:11px;opacity:.75">${off?L('ยังไม่เข้างาน'):'● '+L('เข้างานแล้ว')}</small>`:''}</button>`}).join('')}</div>`}
   ${sel?`<p class="ckt">PIN ${L('ของ')} ${esc(sel.name)}</p><div class="ckd" aria-hidden="true">${Array.from({length:dots},(_,i)=>`<i class="${i<CK.pin.length?'f':''}"></i>`).join('')}</div>
   <div class="ckp">${[1,2,3,4,5,6,7,8,9].map(key).join('')}<button type="button" class="ka" data-act="admin">${L('แอดมิน')}</button>${key(0)}${key('del')}</div>
-  <button class="pri ckgo" data-act="ckgo" ${CK.pin.length<4||CK.busy?'disabled':''}>${CK.busy?L('กำลังเข้างาน…'):L('เข้างาน')}</button>`
-  :CK.list?`<p class="sub" style="text-align:center">${L('แตะชื่อตัวเองเพื่อเข้างาน')}</p><div style="text-align:center"><button type="button" data-act="admin">🔒 ${L('แอดมิน')}</button></div>`:''}
+  <button class="pri ckgo" data-act="ckgo" ${CK.pin.length<4||CK.busy?'disabled':''}>${CK.busy?L('กำลังเชื่อม…'):LK?L('เชื่อมแอปร้าน'):L('เข้างาน')}</button>`
+  :CK.list?`<p class="sub" style="text-align:center">${LK?L('แตะชื่อตัวเองเพื่อเชื่อมแอปร้าน'):L('แตะชื่อตัวเองเพื่อเข้างาน')}</p><div style="text-align:center"><button type="button" data-act="admin">🔒 ${L('แอดมิน')}</button></div>`:''}
   </div>`}
 async function clockIn(){const sel=CK.list&&CK.list.find(x=>x.id===CK.sid);if(!sel||CK.pin.length<4||CK.busy)return;CK.busy=true;CK.err='';render();const g=await gps();
-  try{const d=await api('staffIn',{sid:sel.id,spin:CK.pin,...g});stok=d.tok;LS.set('labcafe.stok',stok);ME=d.me;CK.pin='';CK.busy=false;needClock=false;allMode=false;sheet=null;
-    toast(`${L('เข้างานแล้ว')} · ${hm(d.me.inAt)}`);if(location.hash!=='#menu')location.hash='#menu';lastSig='';load()}
+  try{const d=await api('staffIn',{sid:sel.id,spin:CK.pin,...g,...(CK.on&&!cfg.demo?{link:1}:{})});stok=d.tok;LS.set('labcafe.stok',stok);ME=d.me;CK.pin='';CK.busy=false;needClock=false;allMode=false;sheet=null;
+    toast(CK.on&&!cfg.demo?`${L('เชื่อมแอปร้านแล้ว')} · ${L('เข้างาน')} ${hm(d.me.inAt)}`:`${L('เข้างานแล้ว')} · ${hm(d.me.inAt)}`);if(location.hash!=='#menu')location.hash='#menu';lastSig='';load()}
   catch(e){CK.busy=false;CK.pin='';CK.err=e.message;render()}}
 async function clockOut(){if(busy)return;busy=true;render();const g=await gps();
   try{const d=await api('staffOut',g);const r=d.row||{};stok='';LS.del('labcafe.stok');ME=null;needClock=true;role='staff';sheet=null;CK={list:null,sid:'',pin:'',busy:false,err:''};busy=false;allMode=false;
@@ -1021,7 +1025,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-13.4';let lastLoad=0;
+const APP_VERSION='2026-12-13.5';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
