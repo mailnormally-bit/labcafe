@@ -446,6 +446,10 @@ section+section{margin-top:48px}
 [data-app=store] .step button:active,[data-app=house] .stp button:active,[data-app=online] .qty button:active{box-shadow:var(--k-dn)}
 [data-app=online] .qty button{border-radius:50%!important}
 [data-app] input[type=checkbox],[data-app] input[type=radio]{accent-color:var(--acc)}
+/* แอปร้าน: การ์ดสินค้าที่ไม่มีรูป ในโหมดกลางคืนไม่ให้สว่างจ้า */
+:root[data-theme=dark][data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}
+:root[data-theme=dark][data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}:root:not([data-theme=light])[data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
