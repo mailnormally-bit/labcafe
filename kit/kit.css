@@ -231,7 +231,7 @@
 [data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal) svg{width:18px;height:18px}
 [data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal):active{box-shadow:var(--k-dn)!important}
 /* สวิตช์กลางวัน/กลางคืน: หน้าตาเดียวกับสวิตช์ภาษา TH/EN (รางเว้า + หัวแคปซูล + ไอคอนอีกฝั่งจางๆ) */
-[data-app] .kdn{position:relative;flex:none;align-self:center;width:62px!important;min-width:62px!important;height:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:15px!important;background:var(--trk)!important;box-shadow:var(--k-in)!important;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{position:relative;flex:none;align-self:center;width:62px!important;min-width:62px!important;height:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:15px!important;background:var(--trk)!important;box-shadow:var(--k-in)!important;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 [data-app] .kdn i{position:absolute;top:3px;left:3px;width:36px;height:24px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2);color:var(--ink);transition:left .25s cubic-bezier(.3,1.3,.5,1)}
 [data-app] .kdn b{position:absolute;top:0;bottom:0;right:7px;display:flex;align-items:center;color:var(--mute);opacity:.8}
 [data-app] .kdn.nt i{left:23px}[data-app] .kdn.nt b{right:auto;left:7px}
@@ -242,3 +242,6 @@
 [data-app=house] .lsw2{transform:none}
 [data-app=house] header .clk{min-height:var(--hb)!important;max-width:28vw}
 [data-app] .ga .tl .ib{width:var(--hb)!important;height:var(--hb)!important}
+/* สวิตช์กลางวัน/กลางคืน: รางด้านในสีส้ม ให้แยกจากสวิตช์ภาษา */
+[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{background:var(--acc)!important;box-shadow:inset 3px 3px 7px rgb(80 25 5/.6),inset -3px -3px 6px rgb(255 255 255/.3),0 1px 0 var(--hi)!important}
+[data-app] .kdn b{color:var(--on-acc);opacity:.85}
