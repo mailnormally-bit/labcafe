@@ -1,7 +1,9 @@
 {
+  "id": "/labcafe/",
   "name": "LAB/STORE.",
   "short_name": "LAB/STORE.",
-  "scope": "./",
+  "start_url": "./index.html",
+  "scope": "./index.html",
   "display": "standalone",
   "background_color": "#efe9df",
   "theme_color": "#efe9df",
