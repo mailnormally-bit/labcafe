@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1b19" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png?v=1">
-<link rel="icon" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <title>LAB/HOUSE.</title>
 <meta name="claude:search" content="A staff back-office web app for a small workshop studio and café. Staff clock in with a PIN, track product and raw-ingredient stock, tick off daily tasks, and keep recipes and experiment notes. Cream paper look with tracked black capitals and a bottom tab bar, like a phone app.">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
@@ -305,12 +305,12 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 <!--KIT--><style id="kit">/* OLDLAB KIT v1 · ระบบสกินสี + ปุ่มมีมิติ ใช้ร่วมกัน LAB/STORE · LAB/HOUSE · ONLINE
    แก้ที่ kit/kit.css แล้วรัน python3 kit/inject.py เพื่อฝังลงทุกแอป */
 :root:root:root{
---bg:light-dark(#e6e5e1,#1b1b19);--card:light-dark(#f5f4f1,#262624);--ink:light-dark(#1c1c1a,#efeeea);--mute:light-dark(#86847e,#9a9892);--line:light-dark(#cfcdc7,#3a3936);--fill:light-dark(#d9d8d3,#31302d);
---on:var(--bg);--on-ink:var(--bg);--olive:var(--ink);--on-olive:var(--bg);--field:light-dark(#fbfaf8,#1f1f1d);
+--bg:light-dark(#e6e5e1,#262522);--card:light-dark(#f5f4f1,#2c2b28);--ink:light-dark(#1c1c1a,#efeeea);--mute:light-dark(#86847e,#9a9892);--line:light-dark(#cfcdc7,#3d3c38);--fill:light-dark(#d9d8d3,#33322e);
+--on:var(--bg);--on-ink:var(--bg);--olive:var(--ink);--on-olive:var(--bg);--field:light-dark(#fbfaf8,#2a2926);
 --peach:light-dark(#f3d9cc,#3d2a21);--sage:light-dark(#d8dbd0,#2b2e27);
 --acc:var(--clay,var(--exit,#e2532a));--on-acc:#fff;
---cap:light-dark(#f1f0ec,#2e2e2b);--knob:light-dark(#f4f3ef,#3a3a37);--tknob:light-dark(#f4f3ef,#4a4a46);--trk:light-dark(#d4d2cc,#121210);
---hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.05));--hi2:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.04));--lo:light-dark(rgb(110 98 80/.28),rgb(0 0 0/.55));--lo2:var(--lo);
+--cap:light-dark(#f1f0ec,#2e2d2a);--knob:light-dark(#f4f3ef,#3b3a36);--tknob:light-dark(#f4f3ef,#5a5853);--trk:light-dark(#d4d2cc,#1f1e1b);
+--hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.075));--hi2:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.07));--lo:light-dark(rgb(110 98 80/.28),rgb(0 0 0/.62));--lo2:var(--lo);
 --k-up:-4px -4px 10px var(--hi),5px 6px 12px var(--lo),inset 1px 1px 0 var(--hi2);
 --k-up2:-3px -3px 7px var(--hi),3px 4px 8px var(--lo),inset 1px 1px 0 var(--hi2);
 --k-dn:inset 3px 3px 6px var(--lo),inset -2px -2px 5px var(--hi);
@@ -398,8 +398,8 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=store] .lsw2 .k{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2)}
 [data-app=store] .lsw2 .t{color:var(--mute)}
 /* แป้น PIN: ปุ่มกลมลายจุด */
-[data-app=house] .gpad button:not([data-v="⌫"]){background:var(--k-tex),linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 12%),var(--knob))!important;background-size:5px 5px,100% 100%!important;box-shadow:var(--k-up)!important;border:0!important}
-[data-app=house] .gpad button:not([data-v="⌫"]):active{color:var(--acc)!important}
+[data-app=house] .gpad button:not([data-v="⌫"]){background:var(--bg)!important;box-shadow:var(--k-up)!important;border:0!important}
+[data-app=house] .gpad button:not([data-v="⌫"]):active{color:var(--acc)!important;box-shadow:var(--k-dn)!important}
 /* สีตัวหนังสือบนสีเน้น ให้อ่านออกทุกสกิน */
 [data-app=house] .gpad button:active svg{stroke:currentColor}
 [data-app=house] .gn,[data-app=house] .gn svg,[data-app=house] .gn :is(b,small),[data-app=house] .gn small,[data-app=house] .demo,[data-app=house] .chief,[data-app=house] .iseg.stk .sn,[data-app=house] .stile.on b,[data-app=house] .stile.on span,[data-app=store] .pbar .xp,[data-app=store] .xbar .xp,[data-app=house] .atag.hot .tg2,[data-app=house] .vsup .chips .chip.warn.on,[data-app=house] .cartb b.u{color:var(--on-acc)!important}
@@ -465,7 +465,7 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 .kdn.nt i{left:30px}
 .kdn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kpal svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-[data-app=house] .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+[data-app=house] body:has(nav.tabs) .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
 /* แถบบนแน่นขึ้นเมื่อมีปุ่มสกิน + สวิตช์กลางวัน/กลางคืน */
 [data-app=store] .tools{gap:6px}
 [data-app=store] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important}
@@ -489,6 +489,16 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 /* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
 [data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}
+
+/* ชื่อยาวบนแถบบน: ไม่ชนกัน */
+[data-app=house] header .hrow{gap:8px}
+[data-app=house] header h1{flex:0 1 auto;font-size:clamp(12px,3.6vw,17px)!important;white-space:nowrap}
+@media(max-width:400px){[data-app=house] header h1{letter-spacing:.1em!important}}
+[data-app=house] header .clk{display:inline-block!important;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:26px!important;text-align:left}
+[data-app=house] header .clk i{display:inline-block;vertical-align:middle;margin:-2px 6px 0 0}
+[data-app=store] header .top{min-width:0}
+[data-app=store] header h1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+[data-app=house] header h1{margin-right:6px}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
