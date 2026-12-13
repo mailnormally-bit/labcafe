@@ -89,11 +89,11 @@
 .kit-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:12px}
 .kit-seg button{border:0;background:transparent;min-height:40px;border-radius:9px;color:var(--mute);font:500 11.5px Jost,sans-serif;letter-spacing:.14em;cursor:pointer}
 .kit-seg button.on{color:var(--ink)}
-.kit-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.kit-sk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:16px}
 .kit-sk button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:500 10px Jost,sans-serif;letter-spacing:.1em;cursor:pointer;min-height:0}
 .kit-sk i{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
 .kit-sk i b{width:26%;aspect-ratio:1;border-radius:50%}
-.kit-sk button.on i{outline-color:var(--ink)}
+.kit-sk button.on i{outline-color:var(--ink)}.kit-sk small{font:400 10.5px "IBM Plex Sans Thai",sans-serif;letter-spacing:0;color:var(--mute);margin-top:-4px}.kit-n{margin:16px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
 .kit-x{min-height:36px!important;padding:0 14px!important;font:500 11px Jost,sans-serif!important;letter-spacing:.14em}
 @keyframes kitf{from{opacity:0}}@keyframes kitu{from{transform:translateY(40px)}}
 

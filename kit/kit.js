@@ -9,16 +9,20 @@ function theme(){var t=g('labcafe.theme');return t==='light'||t==='dark'?t:'auto
 function apply(){var s=skin(),t=theme();docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s&&t==='light')d.dataset.skin=s;else d.removeAttribute('data-skin')})}
 function pick(cb){
   var o=document.createElement('div');o.className='kit-ov';
-  function draw(){var t=theme(),s=t==='light'?skin():'';
-    o.innerHTML='<div class="kit-sh" role="dialog" aria-label="โหมดสี"><div class="kit-h"><span>COLOR · สี</span><button class="k-btn kit-x" data-k="x">DONE</button></div>'+
-    '<div class="kit-lb">LIGHT · โหมดแสง</div><div class="kit-seg k-trk">'+[['auto','AUTO'],['light','LIGHT'],['dark','DARK']].map(function(x){return '<button data-k="t" data-v="'+x[0]+'" class="'+(t===x[0]?'on k-knob':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-    '<div class="kit-lb">SKIN · สกินสี (โหมดสว่าง)</div><div class="kit-sk">'+
-    '<button data-k="s" data-v="" class="'+(t==='light'&&!s?'on':'')+'"><i style="background:#e6e5e1"><b style="background:#e2532a"></b></i>ORIGINAL</button>'+
-    SK.map(function(x){return '<button data-k="s" data-v="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i style="background:'+x[2]+'"><b style="background:'+x[3]+(x[4]?';box-shadow:12px 0 0 '+x[4]+';margin-left:-12px':'')+'"></b></i>'+x[1]+'</button>'}).join('')+'</div></div>'}
+  var OP=[['auto','AUTO','ตามเครื่อง','linear-gradient(135deg,#e6e5e1 50%,#1b1b19 50%)','#e2532a'],['light','LIGHT','สว่าง','#e6e5e1','#e2532a'],['dark','DARK','มืด','#1b1b19','#f0683d']].concat(SK.map(function(x){return [x[0],x[1],{red:'แดง',cassette:'เทปคาสเซ็ท',bauhaus:'แม่สี',silver:'อะลูมิเนียม',sage:'เขียวสวน'}[x[0]],x[2],x[3],x[4]]}));
+  function cur(){var t=theme(),s=skin();return t==='light'&&s?s:t}
+  function draw(){var c=cur();
+    o.innerHTML='<div class="kit-sh" role="dialog" aria-label="เลือกสีแอป"><div class="kit-h"><span>COLOR · เลือกสีแอป</span><button class="k-btn kit-x" data-k="x">DONE</button></div>'+
+    '<div class="kit-sk">'+OP.map(function(x){return '<button data-k="o" data-v="'+x[0]+'" class="'+(c===x[0]?'on':'')+'"><i style="background:'+x[3]+'"><b style="background:'+x[4]+(x[5]?';box-shadow:12px 0 0 '+x[5]+';margin-left:-12px':'')+'"></b></i>'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>'}).join('')+'</div>'+
+    '<p class="kit-n">สกินสีใช้ร่วมกันทุกแอปในเครื่องนี้</p></div>'}
   o.onclick=function(e){var b=e.target.closest('[data-k]');if(e.target===o||(b&&b.dataset.k==='x')){o.remove();return}if(!b)return;
-    if(b.dataset.k==='t'){p('labcafe.theme',b.dataset.v==='auto'?'':b.dataset.v);p('labcafe.skin','')}
-    else{p('labcafe.theme','light');p('labcafe.skin',b.dataset.v)}
+    var v=b.dataset.v;if(v==='auto'||v==='light'||v==='dark'){p('labcafe.theme',v==='auto'?'':v);p('labcafe.skin','')}else{p('labcafe.theme','light');p('labcafe.skin',v)}
     apply();draw();if(cb)cb(theme(),skin())};
   draw();document.body.appendChild(o)}
+/* กันหน้าเว็บอื่น (เช่นหน้าตัวอย่าง) เขียนทับโหมดที่เลือกไว้ */
+try{new MutationObserver(function(){var t=theme(),s=skin(),w=t==='auto'?null:t,ws=s&&t==='light'?s:null;
+  if(w&&D.getAttribute('data-theme')!==w)D.setAttribute('data-theme',w);
+  if(D.getAttribute('data-skin')!==ws){if(ws)D.setAttribute('data-skin',ws);else D.removeAttribute('data-skin')}
+}).observe(D,{attributes:true,attributeFilter:['data-theme','data-skin']})}catch(e){}
 apply();window.KIT={apply:apply,pick:pick,skin:skin,theme:theme};
 })();
