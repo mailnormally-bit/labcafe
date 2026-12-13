@@ -140,6 +140,7 @@ table.ing{width:100%;border-collapse:collapse;font-size:15px}table.ing td{paddin
 .names button{min-height:64px;font-size:17px;background:var(--card)}.names button.on{background:var(--ink);color:var(--on);border-color:var(--ink)}
 .dots{display:flex;justify-content:center;gap:14px;height:18px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.f{background:var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{min-height:62px;font-size:24px;font-family:var(--disp);font-weight:400;border-radius:16px;background:var(--card)}
+.pad button.pri{background:var(--ink);color:var(--on);border-color:var(--ink)}.pad button.pri:disabled{background:var(--fill);color:var(--mute);border-color:var(--line);opacity:1}
 .err{color:var(--bad);font-size:14.5px;min-height:1.4em;margin:0}
 .demo{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;background:var(--clay);color:#fff;font-size:12px;border-radius:999px;padding:3px 12px;pointer-events:none;letter-spacing:.04em;white-space:nowrap}
 header .demo-gap{display:none}
@@ -189,7 +190,7 @@ header .demo-gap{display:none}
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em">LAB/HOUSE.</h1><span class="spin"></span></div></div>
 <script>
-const APP_VERSION='2026-12-13.h10';
+const APP_VERSION='2026-12-13.h11';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -449,7 +450,7 @@ function vGate(){
   if(!G.list)return `<div class="gate"><div class="gin"><h1 class="lt">LAB/HOUSE.</h1><span class="spin" style="margin:auto"></span><p class="err">${esc(G.err)}</p></div></div>`;
   if(G.mode==='admin')return `<div class="gate"><div class="gin">
     <h1 class="lt">LAB/HOUSE.</h1><p class="mute" style="margin:-6px 0 0">PIN ผู้ดูแล · ใช้ตั้งค่าครั้งแรก หรือกรณีฉุกเฉิน</p>
-    <div class="dots">${dots(G.apin,4)}</div>${pad('ap')}
+    <div class="dots">${dots(G.apin,4)}</div><p class="tiny mute" style="margin:-8px 0 0">ใส่ PIN ผู้ดูแล แล้วกด “เข้า”</p>${pad('ap')}
     <label class="sw small" style="justify-content:center;gap:10px"><span class="mute">จำเครื่องนี้</span><button class="tg ${G.keep?'on':''}" data-a="keep" aria-label="จำเครื่องนี้"></button></label>
     <p class="err">${esc(G.err)}</p>
     ${G.list.length?`<button class="ghost mute" data-a="gmode" data-v="staff">← กลับไปเลือกชื่อ staff</button>`:''}
@@ -460,7 +461,7 @@ function vGate(){
     <h1 class="lt">LAB/HOUSE.</h1>
     <p class="mute" style="margin:-6px 0 0">${sel?`สวัสดี ${esc(sel.name)} · ใส่ PIN เพื่อเข้างาน`:'เลือกชื่อเพื่อเข้างานวันนี้'}</p>
     <div class="names">${G.list.map(x=>`<button class="${x.id===G.sid?'on':''}" data-a="gsel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
-    ${sel?`<div class="dots">${dots(G.pin,4)}</div>${pad('sp')}`:''}
+    ${sel?`<div class="dots">${dots(G.pin,4)}</div><p class="tiny mute" style="margin:-8px 0 0">ใส่ PIN 4–6 หลัก แล้วกด “เข้า”</p>${pad('sp')}`:''}
     <p class="err">${G.busy?'<span class="spin"></span> กำลังเข้างาน…':esc(G.err)}</p>
     ${G.hasOwner?'':`<button class="ghost mute small" data-a="gmode" data-v="admin">ตั้งค่าครั้งแรก (PIN ผู้ดูแล)</button>`}
     ${LOGO}
@@ -474,7 +475,7 @@ const MOON='<svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0
 const GN=(sub,a)=>`<button class="gn" data-a="${a||'out'}">${MOON}<span><b>GOOD NIGHT, LAB.</b><small>${sub}</small></span></button>`;
 const LOGO=`<div class="foot" style="margin-top:28px"><img src="${OLDLAB}" alt="Oldlab."></div>`;
 const dots=(v,n)=>Array.from({length:Math.max(n,v.length)},(_,i)=>`<i class="${i<v.length?'f':''}"></i>`).join('');
-const pad=k=>`<div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(x=>x===''?'<span></span>':`<button data-a="key" data-k="${k}" data-v="${x}" aria-label="${x==='⌫'?'ลบ':x}">${x}</button>`).join('')}</div>`;
+const pad=k=>{const v=k==='sp'?G.pin:G.apin;return `<div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'ok'].map(x=>x==='ok'?`<button class="pri" data-a="key" data-k="${k}" data-v="ok" aria-label="เข้า" ${v.length<4?'disabled':''} style="font-size:17px;font-family:var(--ui);font-weight:500">เข้า</button>`:`<button data-a="key" data-k="${k}" data-v="${x}" aria-label="${x==='⌫'?'ลบ':x}">${x}</button>`).join('')}</div>`};
 
 function vApp(){
   const lowN=D.stock.filter(isLow).length,tN=todayTasks(true).length;
@@ -485,6 +486,7 @@ function vApp(){
   if(simple)nav=nav.filter(n=>['time','task','stock'].includes(n[0]));
   return `<header><div class="hrow"><h1 class="lt">LAB/HOUSE.</h1><div class="tools">${clk}
       <a class="ib" href="../" title="เปิด LAB/STORE" aria-label="เปิดแอปร้าน LAB/STORE" style="color:inherit;border:1px solid var(--line)">${IC.store}</a>
+      ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       <button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div></header>
 ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."></div></main>
     <nav class="tabs"><div class="in">${nav.map(([k,l,i,b])=>`<a href="#${k}" class="${tab===k?'on':''}" data-a="tab" data-v="${k}">${i}<span>${l}</span>${b?`<b>${b}</b>`:''}</a>`).join('')}</div></nav>`;
@@ -760,6 +762,17 @@ function vSheet(){
       </div>
       <div class="acts">${x.id&&isL()?`<button class="danger" data-a="delplace" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button class="pri" data-a="saveplace" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`;
   }
+  if(s.t==='settings'){const crew=D.crew||[],hasOwn=crew.some(x=>x.role==='owner'&&x.active);
+    return `<div class="sh"><div><span class="small mute">แอดมินหลัก</span><h3>ตั้งค่า</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      ${!hasOwn?`<div class="card" style="border-color:var(--clay);margin-bottom:14px"><b>เริ่มต้น 3 ขั้น</b><ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.8"><li>กด “+ เพิ่มคน” ใส่ชื่อตัวเอง เลือก <b>แอดมินหลัก</b> ตั้ง PIN</li><li>ปิดหน้านี้ แล้วกด “ออก” บนการ์ดแรก</li><li>เข้าใหม่ด้วยการกดชื่อตัวเอง + PIN</li></ol></div>`:''}
+      <div class="sec" style="margin-top:4px"><h3>${IC.team}ทีม<span class="n">${crew.filter(x=>x.active).length}</span></h3><button data-a="newstaff">+ เพิ่มคน</button></div>
+      <div class="list">${crew.map(st=>`<button class="it" data-a="staff" data-id="${st.id}" style="min-height:56px;${st.active?'':'opacity:.5'}"><span class="who" style="flex:1"><i style="width:30px;height:30px;font-size:13px">${esc(ini(st.name))}</i><span style="font-weight:500">${esc(st.name)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${st.role==='owner'?'<span class="chief" style="background:var(--ink);color:var(--on)">แอดมินหลัก</span>':''}${st.role==='lead'?`<span class="chief">${CHIEF}</span>`:''}${st.simple?'<span class="tag info">โหมดง่าย</span>':''}${st.active?'':'<span class="tag info">ปิดใช้</span>'}</span></button>`).join('')||'<div class="empty">ยังไม่มีทีม</div>'}</div>
+      <p class="tiny mute" style="margin:6px 4px 0">แตะชื่อเพื่อเปลี่ยน PIN ตำแหน่ง โหมดง่าย หรือปิดใช้</p>
+      <div class="sec"><h3>${IC.time}เวลางาน</h3></div>
+      <div class="list"><a class="it" href="../#setup" style="color:inherit;text-decoration:none"><span style="flex:1">แก้เวลาเข้า–ออก · ดาวน์โหลด CSV<br><span class="small mute">อยู่ในแอปร้าน › ตั้งค่า › เวลางาน staff</span></span><span class="mute">→</span></a></div>
+      <div class="sec"><h3>${IC.box}สต๊อก & ที่เก็บ</h3></div>
+      <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (อาคาร › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
+      ${D.me?`<div class="sec"><h3>🔑 ของฉัน</h3></div><div class="list"><button class="it" data-a="mypin"><span style="flex:1">เปลี่ยน PIN ของฉัน</span><span class="mute">→</span></button></div>`:''}`;}
   if(s.t==='mypin')return `<div class="sh"><h3>เปลี่ยน PIN ของฉัน</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm"><label class="f"><span>PIN เดิม</span><input id="mp-old" type="password" inputmode="numeric" autocomplete="off"></label>
       <label class="f"><span>PIN ใหม่ 4–6 หลัก</span><input id="mp-new" type="password" inputmode="numeric" autocomplete="off"></label>
@@ -829,8 +842,8 @@ document.addEventListener('click',async e=>{
     case 'gsel':G.sid=id;G.pin='';G.err='';render();break;
     case 'gmode':G.mode=v;G.err='';G.apin='';render();break;
     case 'keep':G.keep=!G.keep;render();break;
-    case 'key':{const k=b.dataset.k;if(G.busy)return;let cur=k==='sp'?G.pin:G.apin;cur=v==='⌫'?cur.slice(0,-1):(cur.length<6?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';render();
-      if(k==='sp'&&cur.length>=4)setTimeout(()=>{if(G.pin===cur)clockIn()},cur.length===4?450:0);if(k==='ap'&&cur.length>=4)setTimeout(()=>{if(G.apin===cur)adminIn()},450);break}
+    case 'key':{const k=b.dataset.k;if(G.busy)return;let cur=k==='sp'?G.pin:G.apin;if(v==='ok'){if(cur.length>=4){if(k==='sp')clockIn();else adminIn()}return}cur=v==='⌫'?cur.slice(0,-1):(cur.length<(k==='ap'?8:6)?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';render();
+      break}
     case 'tab':tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
     case 'reload':load(true);break;
     case 'admout':adminPin=null;LS.del('labcafe.admin');D=null;view='gate';G.list=null;G.mode='staff';render();loadStaff();break;
@@ -880,6 +893,7 @@ document.addEventListener('click',async e=>{
     case 'tprio':sheet.d.prio=sheet.d.prio?0:1;render();break;
     case 'tcheck':sheet.d.check=sheet.d.check?0:1;if(sheet.d.check&&!sheet.d.mode)sheet.d.mode='onsite';render();break;
     case 'tmode':sheet.d.mode=v;render();break;
+    case 'settings':sheet={t:'settings'};render();break;
     case 'mypin':sheet={t:'mypin'};render();setTimeout(()=>$('#mp-old')?.focus(),60);break;
     case 'mypinok':{const o=val('mp-old')||'',n=val('mp-new')||'',n2=val('mp-new2')||'';if(!/^\d{4,6}$/.test(n)){toast('PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก');return}if(n!==n2){toast('PIN ใหม่ 2 ช่องไม่ตรงกัน');return}
       if(await write('hsMyPin',{oldPin:o,newPin:n},'เปลี่ยน PIN แล้ว')){sheet=null;render()}break}
@@ -889,12 +903,12 @@ document.addEventListener('click',async e=>{
     case 'tpriv':sheet.d.priv=sheet.d.priv?0:1;render();break;
     case 'full':LS.set('labhouse.full',v);window.scrollTo(0,0);lastHtml='';render();break;
     case 'qok':{const t=D.tasks.find(y=>y.id===id);await write('hsReview',{id,ok:true,note:''},`ผ่านแล้ว ✓ ${t?t.title:''}`);break}
-    case 'newstaff':sheet={t:'stafff',d:{name:'',pin:'',role:'',simple:0,noTime:0,active:true}};render();setTimeout(()=>$('#sf-name')?.focus(),60);break;
-    case 'staff':{const x=D.crew.find(y=>y.id===id);sheet={t:'stafff',d:{...x,pin:''}};render();break}
+    case 'newstaff':sheet={t:'stafff',d:{name:'',pin:'',role:'',simple:0,noTime:0,active:true},back:sheet&&sheet.t==='settings'?sheet:null};render();setTimeout(()=>$('#sf-name')?.focus(),60);break;
+    case 'staff':{const x=D.crew.find(y=>y.id===id);sheet={t:'stafff',d:{...x,pin:''},back:sheet&&sheet.t==='settings'?sheet:null};render();break}
     case 'srole':sheet.d.role=v;sheet.d.noTime=v?1:0;if(v==='lead'&&!sheet.d.id)sheet.d.simple=sheet.d.simple||0;render();break;
     case 'sflag':sheet.d[v]=v==='active'?!(sheet.d.active!==false):(sheet.d[v]?0:1);render();break;
     case 'savestaff':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อ');return}if(!x.id&&!/^\d{4,6}$/.test(x.pin||'')){toast('ตั้ง PIN 4–6 หลัก');return}
-      if(await write('hsStaff',{staff:{id:x.id,name:x.name.trim(),pin:(x.pin||'').trim(),role:x.role,simple:x.simple,noTime:x.noTime,active:x.active!==false}},x.id?'บันทึกแล้ว':`เพิ่ม ${x.name} แล้ว`)){sheet=null;render()}break}
+      if(await write('hsStaff',{staff:{id:x.id,name:x.name.trim(),pin:(x.pin||'').trim(),role:x.role,simple:x.simple,noTime:x.noTime,active:x.active!==false}},x.id?'บันทึกแล้ว':`เพิ่ม ${x.name} แล้ว`)){sheet=sheet&&sheet.back||null;render()}break}
     case 'toshop':sheet.d.toShop=sheet.d.toShop?0:1;if(sheet.d.toShop){sheet.d.menuId='';sheet.d.opt=''}render();break;
     case 'import':sheet={t:'import',sel:[]};render();break;
     case 'impone':{const i=sheet.sel.indexOf(v);if(i>=0)sheet.sel.splice(i,1);else sheet.sel.push(v);render();break}
@@ -933,7 +947,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const up=e.target.dataset&&e.target.dataset.up;if(up&&sheet&&sheet.t==='send'){grab();addFiles([...e.target.files],up==='img');e.target.value='';return}});
 document.addEventListener('change',e=>{if(!sheet)return;if(e.target.dataset.ing!==undefined||e.target.id==='f-menu'||e.target.id==='t-due'||e.target.id==='pf-parent'){grab();render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}if(view==='gate'&&!sheet&&/^[0-9]$|^Backspace$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const k=G.mode==='admin'?'ap':'sp';if(k==='sp'&&!G.sid)return;const btn=document.querySelector(`[data-a=key][data-k=${k}][data-v="${e.key==='Backspace'?'⌫':e.key}"]`);if(btn)btn.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}if(view==='gate'&&!sheet&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const k=G.mode==='admin'?'ap':'sp';if(k==='sp'&&!G.sid)return;const btn=document.querySelector(`[data-a=key][data-k=${k}][data-v="${e.key==='Backspace'?'⌫':e.key==='Enter'?'ok':e.key}"]`);if(btn)btn.click()}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==tab&&['time','stock','raw','task','note'].includes(h)){tab=h;sheet=null;render()}});
 
 // ย่อรูปในเครื่องก่อนส่ง (ด้านยาวสุด 1600 px, JPEG) → ไฟล์ราว 200–400 KB ไม่หนักระบบ
@@ -959,7 +973,7 @@ async function clockIn(){
 }
 async function adminIn(){
   const p=G.apin;adminPin=p;G.busy=true;render();
-  try{const d=await api('hsLoad');if(d.role!=='admin')throw Object.assign(new Error('PIN ผู้ดูแลไม่ถูกต้อง'),{pin:1});if(G.keep)LS.set('labcafe.admin',p);G.busy=false;G.apin='';await load()}
+  try{const d=await api('hsLoad');if(d.role!=='admin')throw Object.assign(new Error('PIN ผู้ดูแลไม่ถูกต้อง'),{pin:1});if(G.keep)LS.set('labcafe.admin',p);G.busy=false;G.apin='';await load();if(D&&D.crew&&!D.crew.some(x=>x.role==='owner'&&x.active)){sheet={t:'settings'};render()}}
   catch(e){adminPin=null;G.busy=false;G.apin='';G.err=e.pin||e.clock?'PIN ผู้ดูแลไม่ถูกต้อง':e.message;render()}
 }
 // รีเฟรชเบาๆ ทุก 60 วิ ขณะเปิดหน้าอยู่ (ไม่รีเฟรชตอนกรอกฟอร์ม)
