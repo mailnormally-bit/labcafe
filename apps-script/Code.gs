@@ -14,9 +14,16 @@ const TABLES = {
   // ระบบออนไลน์ (admin เพจ): 1 แถว = ออเดอร์ / รอบ / เลขเอกสาร เก็บเป็น JSON
   Online: ['id', 'kind', 'data', 'updatedAt'],
   // เวลางาน staff: PIN รายคน + บันทึกเข้า–ออกงาน
-  Staff: ['id', 'name', 'pin', 'active', 'sort'],
+  Staff: ['id', 'name', 'pin', 'active', 'sort', 'role', 'simple', 'noTime'],
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
+  // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
+  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote'],
+  StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
+  Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv'],
+  Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt'],
+  // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
+  Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
   Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
@@ -103,15 +110,20 @@ function run_(p) {
     if (hasAdmin && (pin === s.adminPin || adm === s.adminPin)) role = 'admin';
     else if (pin && pin === String(s.pin || '')) role = hasAdmin ? 'staff' : 'admin';
     if (!role) return { error: 'pin' };
-    const A = role === 'admin', NO = { error: 'forbidden' };
+    const NO = { error: 'forbidden' };
     if (p.action === 'staffList' || p.action === 'staffIn') return staffGate_(p, s);
-    // เมื่อมีรายชื่อ staff แล้ว staff ต้อง "เข้างาน" ด้วย PIN ของตัวเองก่อนใช้แอป
+    // เมื่อมีรายชื่อ staff แล้ว ทุกคน "เข้างาน" ด้วยชื่อ + PIN ของตัวเองก่อนใช้แอป
     const crew = staffOn_(), attOn = crew.length > 0, ac = attCfg_(s);
     let me = null;
-    if (!A && attOn) {
-      me = meOf_(String(p.stok || ''), ac);
-      if (!me) return { error: 'clock' };
-    }
+    if (attOn && p.stok) me = meOf_(String(p.stok), ac);
+    if (role !== 'admin' && attOn && !me) return { error: 'clock' };
+    // สิทธิ์: owner = แอดมินหลัก (ตั้งค่าทุกอย่าง) · lead = PROF./head ใช้แอปร้านได้ทุกส่วน ยกเว้นตั้งค่า PIN ทีม เวลางาน
+    const rank = me ? String((crew.filter(function (x) { return x.id === me.staffId; })[0] || {}).role || '') : '';
+    const OWNER = role === 'admin' || rank === 'owner';
+    if (rank === 'owner' || rank === 'lead') role = 'admin';
+    const A = role === 'admin';
+    if (!OWNER && ['setPins', 'staffSave', 'attSet', 'attEdit', 'attDel', 'setShop'].indexOf(p.action) >= 0) return { error: 'เฉพาะแอดมินหลัก' };
+    if (/^hs/.test(String(p.action))) return house_(p, A, me, ac, OWNER, rank);
     switch (p.action) {
       case 'staffOut':
         if (!me) return { error: 'clock' };
@@ -151,7 +163,7 @@ function run_(p) {
           sh.getRange('C:C').setNumberFormat('@');
           const old = x.id ? read_('Staff').filter(function (y) { return y.id === x.id; })[0] : null;
           if (!old && !pin) return { error: 'ตั้ง PIN ให้ staff ใหม่ด้วย' };
-          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now() };
+          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now(), role: old ? old.role : '', simple: old ? old.simple : '', noTime: old ? old.noTime : '' };
           upsert_('Staff', row);
           if (!row.active) {   // ปิดใช้งาน = เด้งออกทุกเครื่อง
             const ids = read_('Attendance').filter(function (r) { return r.staffId === row.id && r.tok; }).map(function (r) { return r.id; });
@@ -281,20 +293,23 @@ function geo_(p, c) {
   const a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(c.lat * r) * Math.cos(lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
   return { lat: lat, lng: lng, dist: Math.round(2 * R * Math.asin(Math.sqrt(a))) };
 }
+// คนที่ "ไม่นับเวลางาน" (แอดมินหลัก / PROF.) อยู่ในระบบต่อได้ข้ามวัน จนกว่าจะกดออกเอง
+function noTimeIds_() { const o = {}; read_('Staff').forEach(function (x) { if (yes_(x.noTime)) o[x.id] = 1; }); return o; }
 function meOf_(tok, c) {
   if (!tok) return null;
-  const day = bizDay_(Date.now(), c);
-  return read_('Attendance').filter(function (r) { return r.tok === tok && !r.outAt && dayStr_(r.day) === day; })[0] || null;
+  const day = bizDay_(Date.now(), c), nt = noTimeIds_();
+  return read_('Attendance').filter(function (r) { return r.tok === tok && !r.outAt && (dayStr_(r.day) === day || nt[r.staffId]); })[0] || null;
 }
 // ลืมออกงาน: ข้ามเวลาตัดรอบแล้ว = ปิดให้และติดป้าย
 function closeStale_(c) {
   const day = bizDay_(Date.now(), c);
-  const ids = read_('Attendance').filter(function (r) { return !r.outAt && dayStr_(r.day) !== day && r.flag !== 'forgot'; }).map(function (r) { return r.id; });
+  const nt = noTimeIds_();
+  const ids = read_('Attendance').filter(function (r) { return !r.outAt && dayStr_(r.day) !== day && r.flag !== 'forgot' && !nt[r.staffId]; }).map(function (r) { return r.id; });
   if (ids.length) patch_('Attendance', ids, { flag: 'forgot', tok: '' });
 }
 function staffGate_(p, s) {
   const crew = staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); });
-  if (p.action === 'staffList') return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }) };
+  if (p.action === 'staffList') return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }), hasOwner: crew.some(function (x) { return x.role === 'owner'; }) };
   const x = crew.filter(function (y) { return y.id === p.sid; })[0];
   if (!x) return { error: 'ไม่พบชื่อ staff นี้' };
   if (String(x.pin) !== String(p.spin || '')) return { error: 'PIN ไม่ถูกต้อง' };
@@ -304,7 +319,7 @@ function staffGate_(p, s) {
     const sh = sheet_('Attendance');
     sh.getRange('D:D').setNumberFormat('@');
     const day = bizDay_(Date.now(), c);
-    const open = read_('Attendance').filter(function (r) { return r.staffId === x.id && !r.outAt && dayStr_(r.day) === day && r.tok; })[0];
+    const open = read_('Attendance').filter(function (r) { return r.staffId === x.id && !r.outAt && (dayStr_(r.day) === day || yes_(x.noTime)) && r.tok; })[0];
     if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius } };
     const g = geo_(p, c), now = Date.now();
     const row = { id: 'a' + now + Math.floor(Math.random() * 1000), staffId: x.id, name: x.name, day: day, inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist,
@@ -610,7 +625,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-12.r2';
+const CODE_VER_ = '2026-12-13.h6';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -798,4 +813,319 @@ function regNotify_(o, it, r, ppl, k, isNew, justDone) {
     '<table style="border-collapse:collapse;font-size:14px">' + rows + '</table>' +
     '<p style="color:#6f6a5e;font-size:12.5px;margin-top:12px">ข้อมูลเต็ม (เบอร์ วันเกิด เลขบัตร) อยู่ในชีต Reg · ในแอปเปิดออเดอร์แล้วกด ↻ อัปเดต</p></div>';
   MailApp.sendEmail({ to: REG_NOTIFY_TO_, subject: '[ลงทะเบียน] ' + head + ' · ' + o.no + ' ' + who, htmlBody: body, name: 'Oldlab ระบบลงทะเบียน' });
+}
+
+
+// ================= LAB/HOUSE. แอปหลังบ้าน staff =================
+// STOCK (kind prod) + RAW (kind raw) อยู่ชีต Stock · ทุกการเคลื่อนไหวลง StockLog
+// เชื่อมร้าน: สินค้าที่ผูก menuId จะถูกตัดตามยอดขายใน Orders อัตโนมัติ
+//            สูตร (Notes kind recipe) ที่ผูก menuId จะตัดวัตถุดิบตามจำนวนแก้วที่ขาย
+function house_(p, A, me, ac, OWNER, rank) {
+  const NO = { error: 'forbidden' };
+  const by = me ? me.name : 'เจ้าของ', byId = me ? me.staffId : 'admin';
+  const meRow = me ? read_('Staff').filter(function (x) { return x.id === me.staffId; })[0] : null;
+  const LEAD = OWNER || rank === 'lead';   // PROF. (head) = สั่งงาน ตรวจงาน ดูทีม
+  const now = Date.now(), num = function (v) { return Math.round((Number(v) || 0) * 1000) / 1000; };
+  const str = function (v, n) { return String(v == null ? '' : v).trim().slice(0, n || 200); };
+  switch (p.action) {
+    case 'hsLoad': {
+      locked_(function () { closeStale_(ac); hsSync_(); });
+      const day = bizDay_(now, ac), from = addDays_(day, -40);
+      const att = read_('Attendance').map(pub_);
+      const tasks = read_('Tasks').map(function (t) { t.due = t.due ? dayStr_(t.due) : ''; t.files = parse_(t.files); return t; }).filter(function (t) {
+        return !yes_(t.priv) || t.by === by || (me && String(t.who) === String(me.staffId));   // งานส่วนตัว: เห็นแค่คนสร้าง + คนที่ได้รับงาน
+      }).filter(function (t) { return t.status !== 'done' || (Number(t.doneAt) || 0) > now - 14 * 864e5; });
+      const logs = read_('StockLog').sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 300);
+      return {
+        role: OWNER ? 'admin' : (LEAD ? 'lead' : 'staff'), lead: LEAD, day: day, cfg: ac, ver: CODE_VER_,
+        me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist } : null,
+        staff: staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', noTime: yes_(x.noTime) }; }),
+        crew: OWNER ? read_('Staff').filter(function (x) { return x.name; }).sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', active: yes_(x.active), simple: yes_(x.simple), noTime: yes_(x.noTime), hasPin: !!String(x.pin || '') }; }) : null,
+        simple: !!(meRow && yes_(meRow.simple)),
+        team: att.filter(function (r) { return r.day === day; }).map(function (r) { return { id: r.id, staffId: r.staffId, name: r.name, inAt: r.inAt, outAt: r.outAt, inDist: r.inDist }; }),
+        myAtt: att.filter(function (r) { return (OWNER || (me && r.staffId === me.staffId)) && r.day >= from; }),
+        stock: read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); }).map(function (x) { x.locs = parse_(x.locs); return x; }),
+        places: read_('Places'),
+        logs: logs, tasks: tasks, notes: read_('Notes').map(function (n) { n.items = parse_(n.items); return n; }),
+        menu: read_('Menu').map(function (m) { return { id: m.id, name: m.name, cat: m.cat, opts: parse_(m.opts), brand: m.brand, price: m.price, active: m.active === '' ? true : yes_(m.active) }; })
+      };
+    }
+    case 'hsItem': {   // เพิ่ม / แก้รายการสต๊อก
+      const x = p.item || {}, kind = x.kind === 'raw' ? 'raw' : 'prod', name = str(x.name, 80);
+      if (!name) return { error: 'ใส่ชื่อรายการ' };
+      return locked_(function () {
+        const old = x.id ? read_('Stock').filter(function (y) { return y.id === x.id; })[0] : null;
+        const menuId = str(x.menuId, 40), opt = str(x.opt, 40);
+        const row = {
+          id: old ? old.id : 'sk' + now + Math.floor(Math.random() * 100), kind: kind, name: name, unit: str(x.unit, 20) || 'ชิ้น',
+          qty: old ? num(old.qty) : num(x.qty), min: num(x.min), cat: str(x.cat, 40), menuId: menuId, opt: opt,
+          cost: x.cost === '' || x.cost == null ? '' : num(x.cost), note: str(x.note, 300), active: true,
+          sort: old ? old.sort : now,
+          syncAt: old && old.menuId === menuId && old.opt === opt ? old.syncAt : (menuId ? now : ''), updatedAt: now,
+          locs: (Array.isArray(x.locs) ? x.locs : []).slice(0, 12).map(function (v) { return str(v, 40); }).filter(String), locNote: str(x.locNote, 120)
+        };
+        upsert_('Stock', row);
+        if (!old && row.qty) hsLog_(row, row.qty, 'count', '', by, 'ยอดตั้งต้น');
+        return { ok: true, item: row };
+      });
+    }
+    case 'hsMove': {   // รับเข้า / เบิกใช้ / นับจริง / เสีย / ผลิตเพิ่ม
+      const type = String(p.type || ''), q = num(p.qty);
+      if (['in', 'out', 'count', 'waste', 'make'].indexOf(type) < 0) return { error: 'bad type' };
+      if (type !== 'count' && !(q > 0)) return { error: 'ใส่จำนวน' };
+      if (type === 'count' && q < 0) return { error: 'จำนวนติดลบไม่ได้' };
+      return locked_(function () {
+        const it = read_('Stock').filter(function (y) { return y.id === p.id; })[0];
+        if (!it) return { error: 'ไม่พบรายการนี้' };
+        const cur = num(it.qty), delta = type === 'count' ? num(q - cur) : (type === 'in' || type === 'make' ? q : -q);
+        const after = num(cur + delta);
+        patch_('Stock', [it.id], { qty: after, updatedAt: now });
+        hsLog_(it, delta, type, '', by, str(p.note, 200), after);
+        return { ok: true, qty: after };
+      });
+    }
+    case 'hsItemDel':
+      if (!LEAD) return NO;
+      return locked_(function () { patch_('Stock', [p.id], { active: false, menuId: '', updatedAt: now }); return { ok: true }; });
+    case 'hsTask': {
+      const x = p.task || {}, title = str(x.title, 120);
+      if (!title) return { error: 'ใส่ชื่องาน' };
+      return locked_(function () {
+        sheet_('Tasks').getRange('E:E').setNumberFormat('@');
+        const old = x.id ? read_('Tasks').filter(function (y) { return y.id === x.id; })[0] : null;
+        if (old && yes_(old.priv) && old.by !== by && !(me && String(old.who) === String(me.staffId))) return { error: 'ไม่พบงานนี้' };
+        upsert_('Tasks', {
+          id: old ? old.id : 'tk' + now + Math.floor(Math.random() * 100), title: title, detail: str(x.detail, 1000), who: str(x.who, 40),
+          due: str(x.due, 10), status: old ? old.status : 'todo', prio: x.prio ? 1 : '', repeat: ['day', 'week'].indexOf(x.repeat) >= 0 ? x.repeat : '',
+          by: old ? old.by : by, createdAt: old ? old.createdAt : now, doneAt: old ? old.doneAt : '', doneBy: old ? old.doneBy : '', sort: old ? old.sort : now,
+          check: x.check ? 1 : '', reviewBy: old ? old.reviewBy : '', reviewAt: old ? old.reviewAt : '', reviewNote: old ? old.reviewNote : '',
+          mode: x.check && x.mode === 'online' ? 'online' : (x.check ? 'onsite' : ''), files: old ? parse_(old.files) : [], sendNote: old ? old.sendNote : '',
+          priv: old && old.by !== by ? old.priv : (x.priv ? 1 : '')
+        });
+        return { ok: true };
+      });
+    }
+    case 'hsTaskSet': {   // ติ๊กเสร็จ / ย้อนกลับ · งานที่ต้องตรวจ → รอ PROF. ตรวจ · งานทำซ้ำสร้างรอบถัดไป
+      let st = ['todo', 'doing', 'done'].indexOf(p.status) >= 0 ? p.status : 'todo';
+      return locked_(function () {
+        const t = read_('Tasks').filter(function (y) { return y.id === p.id; })[0];
+        if (!t) return { error: 'ไม่พบงานนี้' };
+        if (st === 'done' && yes_(t.check) && !LEAD) st = 'review';
+        if (t.status === 'done' && yes_(t.check) && !LEAD) return { error: 'งานนี้ PROF. ตรวจผ่านแล้ว' };
+        const fin = st === 'done' || st === 'review';
+        const files = hsFiles_(p.files);
+        if (st === 'review' && t.mode === 'online' && !files.length) return { error: 'งานนี้ต้องแนบรูปหรือไฟล์ก่อนส่ง' };
+        const f = { status: st, doneAt: fin ? now : '', doneBy: fin ? by : '', reviewBy: st === 'done' && yes_(t.check) ? by : '', reviewAt: st === 'done' && yes_(t.check) ? now : '' };
+        if (fin) { f.files = files; f.sendNote = str(p.note, 500); }
+        patch_('Tasks', [t.id], f);
+        if (st === 'done' && t.status !== 'done') hsRepeat_(t, ac);
+        return { ok: true, status: st };
+      });
+    }
+    case 'hsUpload': {   // แนบรูป/ไฟล์ส่งงาน → เก็บใน Google Drive โฟลเดอร์ "LAB HOUSE งานส่ง" (ในชีตเก็บแค่รหัสไฟล์)
+      const b64 = String(p.data || '');
+      if (!b64) return { error: 'ไม่มีไฟล์' };
+      if (b64.length > 14e6) return { error: 'ไฟล์ใหญ่เกิน 10 MB' };
+      const name = str(p.name, 80) || ('file-' + now), mime = str(p.mime, 80) || 'application/octet-stream';
+      const file = houseFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, by + ' ' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HHmm') + ' ' + name));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return { ok: true, file: { id: file.getId(), name: name, mime: mime, size: file.getSize() } };
+    }
+    case 'hsReview': {   // PROF. ตรวจงาน: ผ่าน / ตีกลับพร้อมเหตุผล
+      if (!LEAD) return { error: 'เฉพาะ PROF. / เจ้าของ' };
+      return locked_(function () {
+        const t = read_('Tasks').filter(function (y) { return y.id === p.id; })[0];
+        if (!t) return { error: 'ไม่พบงานนี้' };
+        if (p.ok) {
+          patch_('Tasks', [t.id], { status: 'done', doneAt: Number(t.doneAt) || now, reviewBy: by, reviewAt: now, reviewNote: str(p.note, 300) });
+          if (t.status !== 'done') hsRepeat_(t, ac);
+        } else patch_('Tasks', [t.id], { status: 'todo', doneAt: '', doneBy: '', reviewBy: by, reviewAt: now, reviewNote: str(p.note, 300) || 'ตีกลับ' });
+        return { ok: true };
+      });
+    }
+    case 'hsStaff': {   // แอดมินหลัก เพิ่ม / แก้ทีม: ชื่อ PIN ตำแหน่ง (owner / lead / ทีมงาน) โหมดง่าย ไม่นับเวลางาน เปิด/ปิดใช้
+      if (!OWNER) return NO;
+      const x = p.staff || {}, name = str(x.name, 40), pin = String(x.pin || '').trim();
+      if (!name) return { error: 'ใส่ชื่อ' };
+      if (pin && !/^\d{4,6}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4–6 หลัก' };
+      return locked_(function () {
+        const sh = sheet_('Staff'); sh.getRange('C:C').setNumberFormat('@');
+        const all = read_('Staff'), old = x.id ? all.filter(function (y) { return y.id === x.id; })[0] : null;
+        if (!old && !pin) return { error: 'ตั้ง PIN ให้คนใหม่ด้วย' };
+        if (pin && all.some(function (y) { return String(y.pin) === pin && y.id !== (old && old.id); })) return { error: 'PIN นี้มีคนใช้แล้ว' };
+        const ss = settings_();
+        if (pin && (pin === String(ss.pin || '') || pin === String(ss.adminPin || ''))) return { error: 'PIN ซ้ำกับ PIN ร้าน/ผู้ดูแล ใช้เลขอื่น' };
+        const row = { id: old ? old.id : 'st' + now, name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : now,
+          role: x.role === 'lead' || x.role === 'owner' ? x.role : '', simple: x.simple ? 1 : '', noTime: x.noTime ? 1 : '' };
+        if (old && old.role === 'owner' && row.role !== 'owner' && !read_('Staff').some(function (y) { return y.id !== old.id && y.role === 'owner' && yes_(y.active); })) return { error: 'ต้องมีแอดมินหลักอย่างน้อย 1 คน' };
+        upsert_('Staff', row);
+        if (!row.active || (old && pin && pin !== String(old.pin))) {   // ปิดใช้ / เปลี่ยน PIN = เด้งออกทุกเครื่อง
+          const ids = read_('Attendance').filter(function (r) { return r.staffId === row.id && r.tok; }).map(function (r) { return r.id; });
+          if (ids.length) patch_('Attendance', ids, row.active ? { tok: '' } : { tok: '', outAt: now });
+        }
+        return { ok: true };
+      });
+    }
+    case 'hsImport': {   // ดึงสินค้าจากแอปร้านเข้า STOCK ทีละหลายรายการ (ผูกให้เลย ยอดเริ่ม 0 แล้วค่อยกดนับจริง)
+      const list = (Array.isArray(p.items) ? p.items : []).slice(0, 80);
+      if (!list.length) return { error: 'เลือกสินค้าก่อน' };
+      return locked_(function () {
+        const have = read_('Stock').filter(function (y) { return yes_(y.active === '' ? true : y.active) && y.menuId; }).map(function (y) { return y.menuId + '|' + (y.opt || ''); });
+        const sh = sheet_('Stock'), rows = [];
+        list.forEach(function (x, i) {
+          const menuId = str(x.menuId, 40), opt = str(x.opt, 40);
+          if (!menuId || have.indexOf(menuId + '|' + opt) >= 0) return;
+          have.push(menuId + '|' + opt);
+          const row = { id: 'sk' + now + i, kind: 'prod', name: str(x.name, 80) || menuId, unit: str(x.unit, 20) || 'ชิ้น', qty: 0, min: 0, cat: str(x.cat, 40), menuId: menuId, opt: opt,
+            cost: '', note: '', active: true, sort: now + i, syncAt: now, updatedAt: now, locs: [], locNote: '' };
+          rows.push(TABLES.Stock.map(function (c) { return toCell_(c, row[c]); }));
+        });
+        if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, TABLES.Stock.length).setValues(rows);
+        return { ok: true, n: rows.length };
+      });
+    }
+    case 'hsMyPin': {   // ทุกคนเปลี่ยน PIN ของตัวเองได้ (ต้องใส่ PIN เดิม)
+      if (!meRow) return { error: 'ต้องเข้าระบบด้วยชื่อตัวเองก่อน' };
+      const np = String(p.newPin || '').trim();
+      if (String(meRow.pin) !== String(p.oldPin || '')) return { error: 'PIN เดิมไม่ถูกต้อง' };
+      if (!/^\d{4,6}$/.test(np)) return { error: 'PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก' };
+      const ss = settings_();
+      if (np === String(ss.pin || '') || np === String(ss.adminPin || '') || read_('Staff').some(function (y) { return y.id !== meRow.id && String(y.pin) === np; })) return { error: 'PIN นี้ใช้ไม่ได้ ลองเลขอื่น' };
+      return locked_(function () { patch_('Staff', [meRow.id], { pin: np }); return { ok: true }; });
+    }
+    case 'hsShopItem': {   // เพิ่มสินค้าใหม่เข้าแอปร้าน (Store) จาก LAB/HOUSE แล้วผูกกับสต๊อก
+      if (!LEAD) return { error: 'เฉพาะแอดมินหลัก / PROF.' };
+      const name = str(p.name, 80), price = Number(p.price) || 0;
+      if (!name || !(price > 0)) return { error: 'ใส่ชื่อและราคาขาย' };
+      return locked_(function () {
+        const id = 'm' + now;
+        upsert_('Menu', { id: id, name: name, price: price, cat: 'store', desc: '', img: '', active: true, sort: now, nameEn: '', descEn: '', brand: str(p.brand, 60), opts: '' });
+        return { ok: true, id: id };
+      });
+    }
+    case 'hsPlace': {
+      const x = p.place || {}, name = str(x.name, 60), kind = ['area', 'spot', 'box'].indexOf(x.kind) >= 0 ? x.kind : 'box';
+      if (!name) return { error: 'ใส่ชื่อที่เก็บ' };
+      return locked_(function () {
+        const sh = sheet_('Places'); sh.getRange('A:B').setNumberFormat('@'); sh.getRange('E:E').setNumberFormat('@');
+        const all = read_('Places'), old = x.id ? all.filter(function (y) { return y.id === x.id; })[0] : null;
+        const code = str(x.code, 20).toUpperCase();
+        if (code && all.some(function (y) { return String(y.code).toUpperCase() === code && y.id !== (old && old.id); })) return { error: 'รหัส ' + code + ' ใช้แล้ว' };
+        const row = { id: old ? old.id : 'pl' + now + Math.floor(Math.random() * 100), code: code, name: name, kind: kind, parent: str(x.parent, 40), note: str(x.note, 200), sort: old ? old.sort : now };
+        if (row.parent === row.id) row.parent = '';
+        upsert_('Places', row);
+        return { ok: true, place: row };
+      });
+    }
+    case 'hsPlaceDel': {
+      if (!LEAD) return { error: 'เฉพาะ PROF. / เจ้าของ' };
+      return locked_(function () {
+        if (read_('Places').some(function (y) { return y.parent === p.id; })) return { error: 'ย้ายหรือลบที่เก็บย่อยข้างในก่อน' };
+        const used = read_('Stock').filter(function (y) { return yes_(y.active === '' ? true : y.active) && parse_(y.locs).indexOf(p.id) >= 0; });
+        if (used.length) return { error: 'ยังมีของ ' + used.length + ' รายการเก็บที่นี่' };
+        remove_('Places', p.id); return { ok: true };
+      });
+    }
+    case 'hsTaskDel':
+      return locked_(function () {
+        const t = read_('Tasks').filter(function (y) { return y.id === p.id; })[0];
+        if (!t) return { ok: true };
+        if (!LEAD && t.by !== by) return { error: 'ลบได้เฉพาะงานที่ตัวเองสร้าง' };
+        remove_('Tasks', t.id); return { ok: true };
+      });
+    case 'hsNote': {
+      const x = p.note || {}, title = str(x.title, 120), kind = ['recipe', 'trial', 'info'].indexOf(x.kind) >= 0 ? x.kind : 'info';
+      if (!title) return { error: 'ใส่หัวข้อ' };
+      const items = (Array.isArray(x.items) ? x.items : []).slice(0, 40).map(function (i) {
+        return { rawId: str(i.rawId, 40), name: str(i.name, 80), qty: num(i.qty), unit: str(i.unit, 20) };
+      }).filter(function (i) { return i.name || i.rawId; });
+      return locked_(function () {
+        const old = x.id ? read_('Notes').filter(function (y) { return y.id === x.id; })[0] : null;
+        const menuId = kind === 'recipe' ? str(x.menuId, 40) : '';
+        upsert_('Notes', {
+          id: old ? old.id : 'nt' + now + Math.floor(Math.random() * 100), kind: kind, title: title, body: str(x.body, 20000), tags: str(x.tags, 200),
+          items: items, menuId: menuId, yield: str(x.yield, 60), by: old ? old.by : by, createdAt: old ? old.createdAt : now, updatedAt: now,
+          pin: x.pin ? 1 : '', syncAt: old && old.menuId === menuId ? old.syncAt : (menuId ? now : '')
+        });
+        return { ok: true };
+      });
+    }
+    case 'hsNoteDel':
+      return locked_(function () {
+        const n = read_('Notes').filter(function (y) { return y.id === p.id; })[0];
+        if (!n) return { ok: true };
+        if (!A && n.by !== by) return { error: 'ลบได้เฉพาะบันทึกที่ตัวเองเขียน' };
+        remove_('Notes', n.id); return { ok: true };
+      });
+    default: return { error: 'unknown action' };
+  }
+}
+
+function hsFiles_(v) {
+  return (Array.isArray(v) ? v : []).slice(0, 12).map(function (f) {
+    return { id: String(f.id || '').slice(0, 80), name: String(f.name || '').slice(0, 80), mime: String(f.mime || '').slice(0, 80) };
+  }).filter(function (f) { return f.id; });
+}
+function houseFolder_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('houseFolderId');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('LAB HOUSE งานส่ง');
+  props.setProperty('houseFolderId', f.getId());
+  return f;
+}
+function hsRepeat_(t, ac) {
+  if (!t.repeat) return;
+  const now = Date.now(), today = bizDay_(now, ac), step = t.repeat === 'week' ? 7 : 1;
+  let next = addDays_((t.due ? dayStr_(t.due) : '') || today, step);
+  while (next <= today) next = addDays_(next, step);
+  upsert_('Tasks', { id: 'tk' + now + 'r', title: t.title, detail: t.detail, who: t.who, due: next, status: 'todo', prio: t.prio, repeat: t.repeat, by: t.by,
+    createdAt: now, doneAt: '', doneBy: '', sort: now, check: t.check, reviewBy: '', reviewAt: '', reviewNote: '', mode: t.mode, files: [], sendNote: '', priv: t.priv });
+}
+function hsLog_(it, delta, type, ref, by, note, after) {
+  const sh = sheet_('StockLog');
+  if (sh.getLastRow() < 2) sh.getRange('A:C').setNumberFormat('@');
+  upsert_('StockLog', { id: 'lg' + Date.now() + Math.floor(Math.random() * 1e4), itemId: it.id, name: it.name, kind: it.kind,
+    delta: delta, after: after == null ? Number(it.qty) || 0 : after, type: type, ref: ref || '', by: by, at: Date.now(), note: note || '' });
+}
+
+// ตัดสต๊อกตามยอดขายจากแอปร้าน (เรียกตอน hsLoad ภายใน lock)
+function hsSync_() {
+  const stock = read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); });
+  const prods = stock.filter(function (x) { return x.kind === 'prod' && x.menuId; });
+  const recipes = read_('Notes').filter(function (n) { return n.kind === 'recipe' && n.menuId; });
+  if (!prods.length && !recipes.length) return;
+  const ts = function (o) { const v = o.createdAt; return typeof v === 'number' ? v : new Date(v).getTime() || 0; };
+  const orders = read_('Orders').filter(function (o) { return o.itemId && o.cat !== 'ship'; });
+  const byId = {}; stock.forEach(function (x) { byId[x.id] = x; });
+  const pick = function (menuId, opt, since) {
+    let q = 0, last = since, n = 0;
+    orders.forEach(function (o) {
+      const t = ts(o);
+      if (String(o.itemId) !== String(menuId) || t <= since) return;
+      if (opt && String(o.opt || '') !== String(opt)) return;
+      q += Number(o.qty) || 1; n++; if (t > last) last = t;
+    });
+    return { q: q, last: last, n: n };
+  };
+  prods.forEach(function (x) {
+    const r = pick(x.menuId, x.opt, Number(x.syncAt) || 0);
+    if (!r.n) return;
+    const after = Math.round(((Number(x.qty) || 0) - r.q) * 1000) / 1000;
+    patch_('Stock', [x.id], { qty: after, syncAt: r.last, updatedAt: Date.now() });
+    x.qty = after;
+    hsLog_(x, -r.q, 'sale', r.n + ' ออเดอร์', 'LAB/STORE', '', after);
+  });
+  recipes.forEach(function (n) {
+    const r = pick(n.menuId, '', Number(n.syncAt) || 0);
+    if (!r.n) return;
+    parse_(n.items).forEach(function (i) {
+      const x = byId[i.rawId]; if (!x || !(Number(i.qty) > 0)) return;
+      const use = Math.round(Number(i.qty) * r.q * 1000) / 1000;
+      const after = Math.round(((Number(x.qty) || 0) - use) * 1000) / 1000;
+      patch_('Stock', [x.id], { qty: after, updatedAt: Date.now() });
+      x.qty = after;
+      hsLog_(x, -use, 'use', r.q + ' × ' + n.title, 'LAB/STORE', '', after);
+    });
+    patch_('Notes', [n.id], { syncAt: r.last });
+  });
 }
