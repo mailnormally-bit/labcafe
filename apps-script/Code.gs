@@ -650,7 +650,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h9';
+const CODE_VER_ = '2026-12-13.h10';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -877,7 +877,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       };
     }
     case 'hsItem': {   // เพิ่ม / แก้รายการสต๊อก
-      const x = p.item || {}, kind = x.kind === 'raw' ? 'raw' : 'prod', name = str(x.name, 80);
+      const x = p.item || {}, kind = (x.kind === 'raw' || x.kind === 'tool') ? x.kind : 'prod', name = str(x.name, 80);
       if (!name) return { error: 'ใส่ชื่อรายการ' };
       return locked_(function () {
         const old = x.id ? read_('Stock').filter(function (y) { return y.id === x.id; })[0] : null;
