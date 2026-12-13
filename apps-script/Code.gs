@@ -593,7 +593,9 @@ function syncRounds_(ids) {
         const room = x.opt === 'own' ? 'พักนอก' : (x.lodge || []).map(function (u) { return u === 'TH' ? 'บ้านต้นไม้' : u; }).join('·');
         for (let k = 0; k < n; k++) {
           const pp = ppl.filter(function (y) { return Number(y.k) === k; })[0];
-          guests.push({ id: 'ol_' + x.o.id + '_' + k, name: pp ? pp.nick : (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : ''), room: room, full: pp ? pp.name : '' });
+          // จองก่อนมีระบบ (o.pre): ใช้ชื่อเล่นที่ admin พิมพ์ไว้ (o.nicks) ถ้ายังไม่มีคนลงทะเบียน
+          const pn = x.o.nicks && String(x.o.nicks[k] || '').trim();
+          guests.push({ id: 'ol_' + x.o.id + '_' + k, name: pp ? pp.nick : pn ? pn : (x.o.name || 'ลูกค้า') + (n > 1 ? ' ' + (k + 1) : ''), room: room, full: pp ? pp.name : '' });
         }
       });
       const soon = addDays_(r.start, -2) <= today && today <= r.end;
@@ -661,7 +663,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h12';
+const CODE_VER_ = '2026-12-14.h13';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
