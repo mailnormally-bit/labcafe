@@ -189,7 +189,7 @@ header .demo-gap{display:none}
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em">LAB/HOUSE.</h1><span class="spin"></span></div></div>
 <script>
-const APP_VERSION='2026-12-13.h9';
+const APP_VERSION='2026-12-13.h10';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -236,6 +236,7 @@ const KINDS={recipe:'สูตร',trial:'บันทึกทดลอง',inf
 // ---------- state ----------
 let cfg=null;try{cfg=JSON.parse(LS.get('labcafe.cfg')||'null')}catch(e){}
 const onSite=/github\.io$/.test(location.hostname);
+if(onSite&&cfg&&cfg.demo&&!/[?&]demo/.test(location.search))cfg=null;   // บนเว็บจริง ไม่ใช้โหมดทดลองของแอปร้าน
 if(!cfg&&(!onSite||/[?&]demo/.test(location.search)))cfg={demo:true};
 let adminPin=LS.get('labcafe.admin')||null,stok=LS.get('labcafe.stok')||'';
 let D=null,view='gate',tab=(location.hash||'#time').slice(1),sheet=null,busy=false,err='',loaded=false;
