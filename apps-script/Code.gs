@@ -18,14 +18,16 @@ const TABLES = {
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note', 'seenAt'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
-  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote'],
+  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
   Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv'],
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt'],
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
   // ของต้องซื้อ: kind = raw วัตถุดิบ / prod สินค้า / tool อุปกรณ์ / other อื่นๆ · itemId ผูกกับ Stock
-  Buy: ['id', 'name', 'qty', 'unit', 'note', 'itemId', 'kind', 'urgent', 'status', 'by', 'at', 'doneBy', 'doneAt'],
+  Buy: ['id', 'name', 'qty', 'unit', 'note', 'itemId', 'kind', 'urgent', 'status', 'by', 'at', 'doneBy', 'doneAt', 'photo'],
+  // ของรอเก็บ: ของเข้า (ซื้อ / จากสวน / อื่นๆ) ที่ยังไม่ได้เก็บเข้าที่ · status wait → stored
+  Inbox: ['id', 'name', 'qty', 'unit', 'src', 'itemId', 'kind', 'photo', 'note', 'buyId', 'by', 'at', 'status', 'doneBy', 'doneAt', 'place'],
   Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
@@ -659,7 +661,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h11';
+const CODE_VER_ = '2026-12-13.h12';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -881,6 +883,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         stock: read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); }).map(function (x) { x.locs = parse_(x.locs); return x; }),
         places: read_('Places'),
         buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 7 * 864e5; }),
+        inbox: read_('Inbox').filter(function (r) { return r.status !== 'stored' || (Number(r.doneAt) || 0) > now - 3 * 864e5; }),
         logs: logs, tasks: tasks, notes: read_('Notes').map(function (n) { n.items = parse_(n.items); return n; }),
         menu: read_('Menu').map(function (m) { return { id: m.id, name: m.name, cat: m.cat, opts: parse_(m.opts), brand: m.brand, price: m.price, active: m.active === '' ? true : yes_(m.active) }; })
       };
@@ -897,7 +900,8 @@ function house_(p, A, me, ac, OWNER, rank) {
           cost: x.cost === '' || x.cost == null ? '' : num(x.cost), note: str(x.note, 300), active: true,
           sort: old ? old.sort : now,
           syncAt: old && old.menuId === menuId && old.opt === opt ? old.syncAt : (menuId ? now : ''), updatedAt: now,
-          locs: (Array.isArray(x.locs) ? x.locs : []).slice(0, 12).map(function (v) { return str(v, 40); }).filter(String), locNote: str(x.locNote, 120)
+          locs: (Array.isArray(x.locs) ? x.locs : []).slice(0, 12).map(function (v) { return str(v, 40); }).filter(String), locNote: str(x.locNote, 120),
+          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200)
         };
         upsert_('Stock', row);
         if (!old && row.qty) hsLog_(row, row.qty, 'count', '', by, 'ยอดตั้งต้น');
@@ -1027,7 +1031,8 @@ function house_(p, A, me, ac, OWNER, rank) {
         const old = x.id ? read_('Buy').filter(function (y) { return y.id === x.id; })[0] : null;
         upsert_('Buy', { id: old ? old.id : 'by' + now + Math.floor(Math.random() * 100), name: name, qty: x.qty === '' || x.qty == null ? '' : num(x.qty), unit: str(x.unit, 20),
           note: str(x.note, 200), itemId: str(x.itemId, 40), kind: ['raw', 'prod', 'tool', 'other'].indexOf(x.kind) >= 0 ? x.kind : 'other', urgent: x.urgent ? 1 : '',
-          status: old ? old.status : 'need', by: old ? old.by : by, at: old ? old.at : now, doneBy: old ? old.doneBy : '', doneAt: old ? old.doneAt : '' });
+          status: old ? old.status : 'need', by: old ? old.by : by, at: old ? old.at : now, doneBy: old ? old.doneBy : '', doneAt: old ? old.doneAt : '',
+          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200) });
         return { ok: true };
       });
     }
@@ -1037,14 +1042,54 @@ function house_(p, A, me, ac, OWNER, rank) {
         if (!b) return { error: 'ไม่พบรายการนี้' };
         const got = p.status === 'bought';
         patch_('Buy', [b.id], { status: got ? 'bought' : 'need', doneBy: got ? by : '', doneAt: got ? now : '' });
-        const q = num(p.recv);
-        if (got && q > 0 && b.itemId) {
-          const it = read_('Stock').filter(function (y) { return y.id === b.itemId; })[0];
-          if (it) { const after = num((Number(it.qty) || 0) + q); patch_('Stock', [it.id], { qty: after, updatedAt: now }); hsLog_(it, q, 'in', '', by, 'ซื้อจากรายการต้องซื้อ', after); }
+        // ซื้อแล้ว → ไปกองที่ "รอเก็บ" ก่อน (ยังไม่บวกสต๊อกจนกว่าจะเก็บเข้าที่) · ย้อนกลับ → ลบออกจากรอเก็บถ้ายังไม่ได้เก็บ
+        const wait = read_('Inbox').filter(function (y) { return y.buyId === b.id && y.status === 'wait'; });
+        if (got && !wait.length) {
+          const q = num(p.recv) > 0 ? num(p.recv) : (b.qty === '' ? '' : num(b.qty));
+          upsert_('Inbox', { id: 'in' + now + Math.floor(Math.random() * 100), name: b.name, qty: q, unit: b.unit, src: 'buy', itemId: b.itemId, kind: b.kind, photo: b.photo || '',
+            note: b.note, buyId: b.id, by: by, at: now, status: 'wait', doneBy: '', doneAt: '', place: '' });
         }
+        if (!got) wait.forEach(function (y) { remove_('Inbox', y.id); });
         return { ok: true };
       });
     }
+    case 'hsIn': {   // ของเข้า (จากสวน / อื่นๆ) → รอเก็บ · ทุกคนเพิ่มได้
+      const x = p.item || {}, name = str(x.name, 80);
+      if (!name) return { error: 'ใส่ชื่อของ' };
+      return locked_(function () {
+        const old = x.id ? read_('Inbox').filter(function (y) { return y.id === x.id; })[0] : null;
+        upsert_('Inbox', { id: old ? old.id : 'in' + now + Math.floor(Math.random() * 100), name: name, qty: x.qty === '' || x.qty == null ? '' : num(x.qty), unit: str(x.unit, 20),
+          src: ['buy', 'garden', 'other'].indexOf(x.src) >= 0 ? x.src : 'other', itemId: str(x.itemId, 40), kind: ['raw', 'prod', 'tool', 'other'].indexOf(x.kind) >= 0 ? x.kind : 'other',
+          photo: str(x.photo, 200), note: str(x.note, 200), buyId: old ? old.buyId : '', by: old ? old.by : by, at: old ? old.at : now, status: 'wait', doneBy: '', doneAt: '', place: '' });
+        return { ok: true };
+      });
+    }
+    case 'hsInStore': {   // เก็บเข้าที่: บวกเข้าสต๊อก (หรือสร้างรายการใหม่) + จดที่เก็บ
+      return locked_(function () {
+        const r = read_('Inbox').filter(function (y) { return y.id === p.id; })[0];
+        if (!r) return { error: 'ไม่พบรายการนี้' };
+        if (r.status === 'stored') return { ok: true };
+        const place = str(p.place, 40), q = num(p.qty);
+        let it = p.itemId ? read_('Stock').filter(function (y) { return y.id === p.itemId; })[0] : null;
+        if (!it && p.newItem) {
+          const n = p.newItem, kind = ['raw', 'prod', 'tool'].indexOf(n.kind) >= 0 ? n.kind : 'raw';
+          it = { id: 'sk' + now + Math.floor(Math.random() * 100), kind: kind, name: str(n.name, 80) || r.name, unit: str(n.unit, 20) || r.unit || 'ชิ้น', qty: 0, min: 0, cat: str(n.cat, 40),
+            menuId: '', opt: '', cost: '', note: '', active: true, sort: now, syncAt: '', updatedAt: now, locs: [], locNote: '', photo: r.photo || '' };
+          upsert_('Stock', it);
+        }
+        if (it) {
+          const locs = Array.isArray(it.locs) ? it.locs : parse_(it.locs) || [];
+          if (place && locs.indexOf(place) < 0) locs.push(place);
+          const after = num((Number(it.qty) || 0) + q);
+          patch_('Stock', [it.id], { qty: after, updatedAt: now, locs: locs, photo: it.photo || r.photo || '' });
+          if (q) hsLog_(it, q, 'in', '', by, 'เก็บจากของรอเก็บ' + (r.src === 'garden' ? ' · จากสวน' : r.src === 'buy' ? ' · ซื้อมา' : ''), after);
+        }
+        patch_('Inbox', [r.id], { status: 'stored', doneBy: by, doneAt: now, place: place, itemId: it ? it.id : '' });
+        return { ok: true };
+      });
+    }
+    case 'hsInDel':
+      return locked_(function () { remove_('Inbox', str(p.id, 40)); return { ok: true }; });
     case 'hsBuyDel':
       return locked_(function () {
         const b = read_('Buy').filter(function (y) { return y.id === p.id; })[0];
