@@ -171,3 +171,17 @@
 [data-app=house] .ga{justify-content:center;gap:12px}
 [data-app=house] .ga .gwho{margin-top:18px}
 [data-app=house] .ga .gpad{margin-top:26px}
+
+/* ===== ช่องกรอกข้อมูล: ขอบนูนรอบนอก + ช่องเว้าลงไปข้างใน (แบบ soft UI) ===== */
+:root:root:root{--fld:color-mix(in srgb,var(--bg),#000 3%)}
+[data-app] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){border:3px solid var(--cap)!important;background:var(--fld)!important;color:var(--ink);border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important;transition:box-shadow .15s,outline-color .15s;outline:2px solid transparent;outline-offset:1px}
+[data-app] textarea{border-radius:16px!important}
+[data-app] :is(input,select,textarea):focus{outline-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+[data-app] :is(input,textarea)::placeholder{color:var(--mute);opacity:.8}
+[data-app] :is(input,select,textarea):disabled{box-shadow:inset 1px 1px 3px var(--lo)!important;opacity:.6}
+/* ตัวเพิ่ม/ลดจำนวน: รางเว้า + ปุ่ม −/+ นูน */
+[data-app=store] .step{border:3px solid var(--cap)!important;background:var(--fld)!important;border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important}
+[data-app=store] .step button,[data-app=house] .stp button,[data-app=online] .qty button{background:var(--bg)!important;border:0!important;border-radius:10px!important;box-shadow:var(--k-up2)}
+[data-app=store] .step button:active,[data-app=house] .stp button:active,[data-app=online] .qty button:active{box-shadow:var(--k-dn)}
+[data-app=online] .qty button{border-radius:50%!important}
+[data-app] input[type=checkbox],[data-app] input[type=radio]{accent-color:var(--acc)}
