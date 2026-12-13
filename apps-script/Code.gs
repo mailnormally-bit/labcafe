@@ -14,8 +14,8 @@ const TABLES = {
   // ระบบออนไลน์ (admin เพจ): 1 แถว = ออเดอร์ / รอบ / เลขเอกสาร เก็บเป็น JSON
   Online: ['id', 'kind', 'data', 'updatedAt'],
   // เวลางาน staff: PIN รายคน + บันทึกเข้า–ออกงาน
-  Staff: ['id', 'name', 'pin', 'active', 'sort', 'role', 'simple', 'noTime'],
-  Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note'],
+  Staff: ['id', 'name', 'pin', 'active', 'sort', 'role', 'simple', 'noTime', 'pinTmp'],
+  Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note', 'seenAt'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
   Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote'],
@@ -116,6 +116,7 @@ function run_(p) {
     const crew = staffOn_(), attOn = crew.length > 0, ac = attCfg_(s);
     let me = null;
     if (attOn && p.stok) me = meOf_(String(p.stok), ac);
+    if (me && Date.now() - (Number(me.seenAt) || 0) > 10 * 60e3) locked_(function () { patch_('Attendance', [me.id], { seenAt: Date.now() }); });   // บันทึกเวลาใช้งานล่าสุด
     if (role !== 'admin' && attOn && !me) return { error: 'clock' };
     // สิทธิ์: owner = แอดมินหลัก (ตั้งค่าทุกอย่าง) · lead = PROF./head ใช้แอปร้านได้ทุกส่วน ยกเว้นตั้งค่า PIN ทีม เวลางาน
     const rank = me ? String((crew.filter(function (x) { return x.id === me.staffId; })[0] || {}).role || '') : '';
@@ -157,13 +158,13 @@ function run_(p) {
         if (!A) return NO;
         const x = p.staff || {}, name = String(x.name || '').trim().slice(0, 40), pin = String(x.pin || '').trim();
         if (!name) return { error: 'ใส่ชื่อ staff' };
-        if (pin && !/^\d{4,6}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4–6 หลัก' };
+        if (pin && !/^\d{4}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4 หลัก' };
         return locked_(function () {
           const sh = sheet_('Staff');
           sh.getRange('C:C').setNumberFormat('@');
           const old = x.id ? read_('Staff').filter(function (y) { return y.id === x.id; })[0] : null;
           if (!old && !pin) return { error: 'ตั้ง PIN ให้ staff ใหม่ด้วย' };
-          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now(), role: old ? old.role : '', simple: old ? old.simple : '', noTime: old ? old.noTime : '' };
+          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now(), role: old ? old.role : '', simple: old ? old.simple : '', noTime: old ? old.noTime : '', pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : '') };
           upsert_('Staff', row);
           if (!row.active) {   // ปิดใช้งาน = เด้งออกทุกเครื่อง
             const ids = read_('Attendance').filter(function (r) { return r.staffId === row.id && r.tok; }).map(function (r) { return r.id; });
@@ -279,7 +280,8 @@ function staffOn_() { return read_('Staff').filter(function (x) { return x.name 
 function attCfg_(s) {
   const c = s.attCutoff === undefined || s.attCutoff === '' ? 5 : Number(s.attCutoff);
   return { cutoff: Math.min(12, Math.max(0, c || 0)), radius: Number(s.attRadius) || 200,
-    lat: s.shopLat ? Number(s.shopLat) : null, lng: s.shopLng ? Number(s.shopLng) : null };
+    lat: s.shopLat ? Number(s.shopLat) : null, lng: s.shopLng ? Number(s.shopLng) : null,
+    idle: s.attIdle === undefined || s.attIdle === '' ? 8 : Math.max(0, Number(s.attIdle) || 0) };   // ชม. ที่ไม่ได้ใช้งานแล้วออกให้อัตโนมัติ (0 = ปิด)
 }
 // วันทำงาน: ก่อนเวลาตัดรอบ (เช่น ตี 5) นับเป็นวันก่อนหน้า
 function bizDay_(t, c) { return Utilities.formatDate(new Date(t - c.cutoff * 3600e3), 'Asia/Bangkok', 'yyyy-MM-dd'); }
@@ -304,15 +306,21 @@ function meOf_(tok, c) {
 function closeStale_(c) {
   const day = bizDay_(Date.now(), c);
   const nt = noTimeIds_();
-  const ids = read_('Attendance').filter(function (r) { return !r.outAt && dayStr_(r.day) !== day && r.flag !== 'forgot' && !nt[r.staffId]; }).map(function (r) { return r.id; });
-  if (ids.length) patch_('Attendance', ids, { flag: 'forgot', tok: '' });
+  const now = Date.now(), idleMs = (Number(c.idle) || 0) * 3600e3;
+  // ลืมออกงาน: ปิดให้ที่ "เวลาใช้งานล่าสุด" · ไม่ได้ใช้งานนานเกินกำหนด: ออกให้อัตโนมัติ
+  read_('Attendance').forEach(function (r) {
+    if (r.outAt || nt[r.staffId] || r.flag === 'forgot') return;
+    const seen = Math.max(Number(r.seenAt) || 0, Number(r.inAt) || 0);
+    if (dayStr_(r.day) !== day) patch_('Attendance', [r.id], { flag: 'forgot', tok: '', outAt: seen || '', note: 'ลืมออกงาน · ใช้เวลาใช้งานล่าสุด' });
+    else if (idleMs && seen && now - seen > idleMs) patch_('Attendance', [r.id], { flag: 'forgot', tok: '', outAt: seen, note: 'ออกอัตโนมัติ · ไม่ได้ใช้งาน ' + c.idle + ' ชม.' });
+  });
 }
 function staffGate_(p, s) {
   const crew = staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); });
   if (p.action === 'staffList') {
     const c0 = attCfg_(s), d0 = bizDay_(Date.now(), c0), nt0 = noTimeIds_();
     const on = read_('Attendance').filter(function (r) { return !r.outAt && r.tok && (dayStr_(r.day) === d0 || nt0[r.staffId]); }).map(function (r) { return r.staffId; });
-    return { staff: crew.map(function (x) { return { id: x.id, name: x.name }; }), hasOwner: crew.some(function (x) { return x.role === 'owner'; }), on: on };
+    return { staff: crew.map(function (x) { return { id: x.id, name: x.name, pl: String(x.pin || '').length || 4 }; }), hasOwner: crew.some(function (x) { return x.role === 'owner'; }), on: on };
   }
   const x = crew.filter(function (y) { return y.id === p.sid; })[0];
   if (!x) return { error: 'ไม่พบชื่อ staff นี้' };
@@ -631,7 +639,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-13.h7';
+const CODE_VER_ = '2026-12-13.h8';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -844,7 +852,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       const logs = read_('StockLog').sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 300);
       return {
         role: OWNER ? 'admin' : (LEAD ? 'lead' : 'staff'), lead: LEAD, day: day, cfg: ac, ver: CODE_VER_,
-        me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist } : null,
+        me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist, pinTmp: !!(meRow && yes_(meRow.pinTmp)) } : null,
         staff: staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', noTime: yes_(x.noTime) }; }),
         crew: OWNER ? read_('Staff').filter(function (x) { return x.name; }).sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', active: yes_(x.active), simple: yes_(x.simple), noTime: yes_(x.noTime), hasPin: !!String(x.pin || '') }; }) : null,
         simple: !!(meRow && yes_(meRow.simple)),
@@ -953,7 +961,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       if (!OWNER) return NO;
       const x = p.staff || {}, name = str(x.name, 40), pin = String(x.pin || '').trim();
       if (!name) return { error: 'ใส่ชื่อ' };
-      if (pin && !/^\d{4,6}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4–6 หลัก' };
+      if (pin && !/^\d{4}$/.test(pin)) return { error: 'PIN ต้องเป็นตัวเลข 4 หลัก' };
       return locked_(function () {
         const sh = sheet_('Staff'); sh.getRange('C:C').setNumberFormat('@');
         const all = read_('Staff'), old = x.id ? all.filter(function (y) { return y.id === x.id; })[0] : null;
@@ -962,7 +970,8 @@ function house_(p, A, me, ac, OWNER, rank) {
         const ss = settings_();
         if (pin && (pin === String(ss.pin || '') || pin === String(ss.adminPin || ''))) return { error: 'PIN ซ้ำกับ PIN ร้าน/ผู้ดูแล ใช้เลขอื่น' };
         const row = { id: old ? old.id : 'st' + now, name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : now,
-          role: x.role === 'lead' || x.role === 'owner' ? x.role : '', simple: x.simple ? 1 : '', noTime: x.noTime ? 1 : '' };
+          role: x.role === 'lead' || x.role === 'owner' ? x.role : '', simple: x.simple ? 1 : '', noTime: x.noTime ? 1 : '',
+          pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : '') };   // แอดมินตั้ง PIN ให้ → ให้คนนั้นตั้ง PIN ของตัวเองตอนเข้าครั้งแรก
         if (old && old.role === 'owner' && row.role !== 'owner' && !read_('Staff').some(function (y) { return y.id !== old.id && y.role === 'owner' && yes_(y.active); })) return { error: 'ต้องมีแอดมินหลักอย่างน้อย 1 คน' };
         upsert_('Staff', row);
         if (!row.active || (old && pin && pin !== String(old.pin))) {   // ปิดใช้ / เปลี่ยน PIN = เด้งออกทุกเครื่อง
@@ -990,14 +999,18 @@ function house_(p, A, me, ac, OWNER, rank) {
         return { ok: true, n: rows.length };
       });
     }
+    case 'hsIdle': {   // แอดมินหลักตั้งชั่วโมงที่ไม่ได้ใช้งานแล้วออกให้อัตโนมัติ
+      if (!OWNER) return NO;
+      return locked_(function () { setSetting_('attIdle', Math.min(24, Math.max(0, Math.round(Number(p.hours) || 0)))); return { ok: true }; });
+    }
     case 'hsMyPin': {   // ทุกคนเปลี่ยน PIN ของตัวเองได้ (ต้องใส่ PIN เดิม)
       if (!meRow) return { error: 'ต้องเข้าระบบด้วยชื่อตัวเองก่อน' };
       const np = String(p.newPin || '').trim();
       if (String(meRow.pin) !== String(p.oldPin || '')) return { error: 'PIN เดิมไม่ถูกต้อง' };
-      if (!/^\d{4,6}$/.test(np)) return { error: 'PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก' };
+      if (!/^\d{4}$/.test(np)) return { error: 'PIN ใหม่ต้องเป็นตัวเลข 4 หลัก' };
       const ss = settings_();
       if (np === String(ss.pin || '') || np === String(ss.adminPin || '') || read_('Staff').some(function (y) { return y.id !== meRow.id && String(y.pin) === np; })) return { error: 'PIN นี้ใช้ไม่ได้ ลองเลขอื่น' };
-      return locked_(function () { patch_('Staff', [meRow.id], { pin: np }); return { ok: true }; });
+      return locked_(function () { patch_('Staff', [meRow.id], { pin: np, pinTmp: '' }); return { ok: true }; });
     }
     case 'hsShopItem': {   // เพิ่มสินค้าใหม่เข้าแอปร้าน (Store) จาก LAB/HOUSE แล้วผูกกับสต๊อก
       if (!LEAD) return { error: 'เฉพาะแอดมินหลัก / PROF.' };

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LAB/HOUSE.">
@@ -22,7 +22,7 @@
 --disp:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif;--ui:"IBM Plex Sans Thai",-apple-system,BlinkMacSystemFont,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}button,a,input,select,textarea,label{touch-action:manipulation}
 html:has(.ov),html:has(.ov) body{overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{font-family:var(--disp);font-weight:500;line-height:1.2;margin:0}
@@ -117,9 +117,9 @@ table.ing{width:100%;border-collapse:collapse;font-size:15px}table.ing td{paddin
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.stat b{display:block;font-family:var(--disp);font-size:24px;font-weight:500}.stat span{font-size:12.5px;color:var(--mute)}
 .lows{display:flex;flex-wrap:wrap;gap:8px}.lowc{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:38px}.lowc b{color:var(--bad);font-weight:600}
 /* sheet */
-.ov{position:fixed;inset:0;z-index:20;background:rgba(20,18,12,.38);display:flex;align-items:flex-end;justify-content:center;animation:fd .18s}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(20,18,12,.38);display:flex;align-items:flex-end;justify-content:center}.ov.anim{animation:fd .18s}
 @keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(30px);opacity:.6}}
-.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.3,1)}
+.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom))}.ov.anim .sheet{animation:up .22s cubic-bezier(.2,.8,.3,1)}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px;max-height:86vh}}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}.sh h3{font-size:21px;line-height:1.3}
@@ -141,6 +141,7 @@ table.ing{width:100%;border-collapse:collapse;font-size:15px}table.ing td{paddin
 .dots{display:flex;justify-content:center;gap:14px;height:18px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.f{background:var(--ink)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{min-height:62px;font-size:24px;font-family:var(--disp);font-weight:400;border-radius:16px;background:var(--card)}
 .pad button.pri{background:var(--ink);color:var(--on);border-color:var(--ink)}.pad button.pri:disabled{background:var(--fill);color:var(--mute);border-color:var(--line);opacity:1}
+.shk{animation:shk .35s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .err{color:var(--bad);font-size:14.5px;min-height:1.4em;margin:0}
 .demo{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;background:var(--clay);color:#fff;font-size:12px;border-radius:999px;padding:3px 12px;pointer-events:none;letter-spacing:.04em;white-space:nowrap}
 header .demo-gap{display:none}
@@ -1444,7 +1445,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-13.h17';
+const APP_VERSION='2026-12-13.h18';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -1504,7 +1505,7 @@ if(!['time','stock','raw','task','note'].includes(tab))tab='time';
 const DEMO_IMG=(c,t)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><rect width='400' height='400' fill='${c}'/><circle cx='200' cy='170' r='70' fill='none' stroke='#f3ede3' stroke-width='10'/><text x='200' y='310' font-size='34' text-anchor='middle' fill='#f3ede3' font-family='sans-serif'>${t}</text></svg>`);
 const DM=(()=>{
   const t=Date.now(),today=ymd(new Date(t-5*3600e3)),h=x=>t-x*3600e3;
-  const st=[{id:'stA',name:'ปอ',pin:'9999',role:'owner',noTime:1,active:true},{id:'st0',name:'นุ่น',pin:'0001',role:'lead',simple:1,noTime:1,active:true},{id:'st1',name:'ต้น',pin:'1111',role:'lead',noTime:1,active:true},{id:'st2',name:'ฝน',pin:'2222',role:'',active:true},{id:'st3',name:'มิว',pin:'3333',role:'',active:true}];
+  const st=[{id:'stA',name:'ปอ',pin:'9999',role:'owner',noTime:1,active:true},{id:'st0',name:'นุ่น',pin:'0001',role:'lead',simple:1,noTime:1,active:true},{id:'st1',name:'ต้น',pin:'1111',role:'lead',noTime:1,active:true},{id:'st2',name:'ฝน',pin:'2222',role:'',active:true,pinTmp:1},{id:'st3',name:'มิว',pin:'3333',role:'',active:true}];
   const places=[{id:'p1',code:'A',name:'อาคารร้าน',kind:'area',parent:''},{id:'p2',code:'A1',name:'ตู้ใต้บาร์',kind:'spot',parent:'p1'},{id:'p3',code:'A2',name:'ชั้นหลังเคาน์เตอร์',kind:'spot',parent:'p1'},{id:'p4',code:'A1-01',name:'กล่องกาแฟ',kind:'box',parent:'p2'},{id:'p5',code:'A2-01',name:'กล่องสินค้า Waang pi',kind:'box',parent:'p3'},{id:'p6',code:'A2-02',name:'กล่องสต๊อกสำรอง',kind:'box',parent:'p3'},{id:'p7',code:'L',name:'ห้องแล็บ',kind:'area',parent:''},{id:'p8',code:'L1',name:'ตู้เหล็ก ชั้น 1',kind:'spot',parent:'p7'},{id:'p9',code:'L2',name:'ตู้เหล็ก ชั้น 2',kind:'spot',parent:'p7'},{id:'p10',code:'L1-01',name:'กล่องสารเคมี',kind:'box',parent:'p8'},{id:'p11',code:'L2-01',name:'กล่องขี้ผึ้ง/น้ำมัน',kind:'box',parent:'p9'},{id:'p12',code:'K',name:'ครัว',kind:'area',parent:''},{id:'p13',code:'K1',name:'ตู้เย็นใหญ่',kind:'spot',parent:'p12'}];
   const menu=[{id:'m1',name:'ลาเต้',cat:'cafe',opts:[]},{id:'m2',name:'อเมริกาโน่',cat:'cafe',opts:[]},{id:'m3',name:'โกโก้ภูเขา',cat:'cafe',opts:[]},
     {id:'s1',name:'น้ำผึ้งป่า',cat:'store',opts:[{n:'250 ml',p:220},{n:'500 ml',p:390}],price:220},{id:'s2',name:'สบู่ใบเตย',cat:'store',opts:[],price:120},{id:'s3',name:'ชาใบหม่อน',cat:'store',opts:[]},{id:'s4',name:'เทียนขี้ผึ้ง',cat:'store',opts:[]},{id:'s5',name:'ผ้าย้อมครามผืนเล็ก',cat:'store',opts:[],brand:'Waang pi',price:450},{id:'s6',name:'กาแฟดริปแบ็ก',cat:'store',opts:[{n:'กล่อง 5 ซอง',p:180},{n:'กล่อง 10 ซอง',p:320}],brand:'Oldlab.',price:180}];
@@ -1550,7 +1551,7 @@ const DM=(()=>{
 async function local(action,p){
   await new Promise(r=>setTimeout(r,180));
   const t=Date.now(),by=DM.me?DM.me.name:'เจ้าของ';
-  if(action==='staffList')return{staff:DM.st.filter(x=>x.active).map(x=>({id:x.id,name:x.name})),hasOwner:DM.st.some(x=>x.role==='owner'&&x.active)};
+  if(action==='staffList')return{staff:DM.st.filter(x=>x.active).map(x=>({id:x.id,name:x.name,pl:4})),hasOwner:DM.st.some(x=>x.role==='owner'&&x.active)};
   if(action==='staffIn'){const x=DM.st.find(y=>y.id===p.sid);if(!x||!/^\d{4,6}$/.test(p.spin||''))return{error:'PIN ไม่ถูกต้อง'};
     let r=DM.att.find(a=>a.staffId===x.id&&a.day===DM.today&&!a.outAt);if(!r){r={id:'a'+t,staffId:x.id,name:x.name,day:DM.today,inAt:t,inDist:p.lat?35:'',outAt:''};DM.att.push(r)}
     DM.me={staffId:x.id,name:x.name,inAt:r.inAt,inDist:r.inDist,rid:r.id};DM.tok='demo'+t;return{tok:DM.tok,me:DM.me}}
@@ -1563,7 +1564,7 @@ async function local(action,p){
   const log=(it,delta,type,note,after)=>DM.logs.unshift({id:'l'+t+Math.random(),itemId:it.id,name:it.name,kind:it.kind,delta,after,type,ref:'',by,at:t,note:note||''});
   switch(action){
     case 'staffOut':{const r=DM.att.find(a=>a.id===DM.me.rid);if(r)r.outAt=t;DM.me=null;DM.tok='';return{ok:true}}
-    case 'hsLoad':return JSON.parse(JSON.stringify({role:A?'admin':LEAD?'lead':'staff',lead:LEAD,places:DM.places,day:DM.today,cfg:{cutoff:5,radius:200},ver:'demo',me:DM.me?{id:DM.me.staffId,name:DM.me.name,inAt:DM.me.inAt,inDist:DM.me.inDist}:null,
+    case 'hsLoad':return JSON.parse(JSON.stringify({role:A?'admin':LEAD?'lead':'staff',lead:LEAD,places:DM.places,day:DM.today,cfg:{cutoff:5,radius:200,idle:DM.idle??8},ver:'demo',me:DM.me?{id:DM.me.staffId,name:DM.me.name,inAt:DM.me.inAt,inDist:DM.me.inDist,pinTmp:!!(DM.st.find(x=>x.id===DM.me.staffId)||{}).pinTmp}:null,
       staff:DM.st.filter(x=>x.active).map(x=>({id:x.id,name:x.name,role:x.role,noTime:!!x.noTime})),crew:A?DM.st.map(x=>({id:x.id,name:x.name,role:x.role,active:!!x.active,simple:!!x.simple,noTime:!!x.noTime,hasPin:true})):null,simple:!!(DM.me&&(DM.st.find(x=>x.id===DM.me.staffId)||{}).simple),team:DM.att.filter(a=>a.day===DM.today),myAtt:DM.att.filter(a=>A||(DM.me&&a.staffId===DM.me.staffId)),
       stock:DM.stock.filter(x=>x.active),logs:DM.logs,tasks:DM.tasks.filter(t=>!t.priv||t.by===by||(DM.me&&t.who===DM.me.staffId)),notes:DM.notes,menu:DM.menu}));
     case 'hsItem':{const x=p.item;if(!x.name)return{error:'ใส่ชื่อรายการ'};let it=x.id&&findI(x.id);
@@ -1574,7 +1575,8 @@ async function local(action,p){
     case 'hsTaskSet':{const o=DM.tasks.find(y=>y.id===p.id);const was=o.status;let st=p.status;if(st==='done'&&o.check&&!LEAD)st='review';const fin=st==='done'||st==='review';
       if(st==='review'&&o.mode==='online'&&!(p.files||[]).length)return{error:'งานนี้ต้องแนบรูปหรือไฟล์ก่อนส่ง'};
       Object.assign(o,{status:st,doneAt:fin?t:'',doneBy:fin?by:''});if(fin){o.files=p.files||[];o.sendNote=p.note||''}if(st==='done'&&was!=='done')drep(o);return{ok:true,status:st}}
-    case 'hsMyPin':{const r=DM.st.find(x=>x.id===DM.me.staffId);if(!/^\d{4,6}$/.test(p.newPin||''))return{error:'PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก'};r.pin=p.newPin;return{ok:true}}
+    case 'hsIdle':DM.idle=+p.hours;return{ok:true};
+    case 'hsMyPin':{const r=DM.st.find(x=>x.id===DM.me.staffId);if(!/^\d{4,6}$/.test(p.newPin||''))return{error:'PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก'};r.pin=p.newPin;r.pinTmp=0;return{ok:true}}
     case 'hsStaff':{if(!A)return{error:'forbidden'};const x=p.staff;if(!x.name)return{error:'ใส่ชื่อ'};if(x.pin&&!/^\d{4,6}$/.test(x.pin))return{error:'PIN ต้องเป็นตัวเลข 4–6 หลัก'};if(!x.id&&!x.pin)return{error:'ตั้ง PIN ให้คนใหม่ด้วย'};
       if(x.pin&&DM.st.some(y=>y.pin===x.pin&&y.id!==x.id))return{error:'PIN นี้มีคนใช้แล้ว'};const o=x.id&&DM.st.find(y=>y.id===x.id);const row={name:x.name,role:x.role,simple:x.simple?1:0,noTime:x.noTime?1:0,active:x.active!==false};if(x.pin)row.pin=x.pin;if(o)Object.assign(o,row);else DM.st.push({...row,id:'st'+t});return{ok:true}}
     case 'hsImport':{let n=0;(p.items||[]).forEach((x,i)=>{if(DM.stock.some(y=>y.active&&y.menuId===x.menuId&&(y.opt||'')===(x.opt||'')))return;DM.stock.push({id:'sk'+t+i,kind:'prod',name:x.name,unit:x.unit||'ชิ้น',qty:0,min:0,cat:x.cat||'',menuId:x.menuId,opt:x.opt||'',cost:'',note:'',active:true,sort:t+i,updatedAt:t,locs:[],locNote:''});n++});return{ok:true,n}}
@@ -1673,7 +1675,7 @@ const noTimeIds=()=>new Set((D.staff||[]).filter(x=>x.noTime).map(x=>x.id));
 const todayTasks=(mine)=>openTasks().filter(t=>t.status==='todo'&&(!t.due||t.due<=D.day)&&(!mine||!t.who||t.who===myId()));
 
 // ---------- render ----------
-let lastHtml='';
+let lastHtml='',lastSheetT=null;
 function render(){
   let h;
   if(view==='setup')h=vSetup();
@@ -1682,7 +1684,8 @@ function render(){
   else if(view==='app'&&D)h=vApp();
   else h=$('#app').innerHTML;
   if(cfg&&cfg.demo)h+=`<div class="demo">ตัวอย่าง · ไม่บันทึกจริง</div>`;
-  if(sheet)h+=`<div class="ov" data-a="ovx"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${vSheet()}</div></div>`;
+  const fresh=sheet&&sheet.t!==lastSheetT;lastSheetT=sheet?sheet.t:null;
+  if(sheet)h+=`<div class="ov${fresh?' anim':''}" data-a="ovx"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${vSheet()}</div></div>`;
   if(h===lastHtml)return;
   const sc=document.querySelector('.sheet')?.scrollTop||0,act=document.activeElement,aid=act&&act.id,ss=act&&act.selectionStart;
   $('#app').innerHTML=h;lastHtml=h;
@@ -1716,7 +1719,7 @@ function vGate(){
     <h1 class="lt">${NM('LAB/HOUSE.')}</h1>
     <p class="mute" style="margin:-6px 0 0">${sel?`สวัสดี ${esc(sel.name)} · ใส่ PIN เพื่อเข้างาน`:'เลือกชื่อเพื่อเข้างานวันนี้'}</p>
     <div class="names">${G.list.map(x=>`<button class="${x.id===G.sid?'on':''}" data-a="gsel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
-    ${sel?`<div class="dots">${dots(G.pin,4)}</div><p class="tiny mute" style="margin:-8px 0 0">ใส่ PIN 4–6 หลัก แล้วกด “เข้า”</p>${pad('sp')}`:''}
+    ${sel?`<div class="dots ${G.shake?'shk':''}">${dots(G.pin,sel.pl||4)}</div>${pad('sp')}`:''}
     <p class="err">${G.busy?'<span class="spin"></span> กำลังเข้างาน…':esc(G.err)}</p>
     ${G.hasOwner?'':`<button class="ghost mute small" data-a="gmode" data-v="admin">ตั้งค่าครั้งแรก (PIN ผู้ดูแล)</button>`}
     ${LOGO}
@@ -1731,8 +1734,8 @@ const GN=(sub,a)=>`<button class="gn" data-a="${a||'out'}">${MOON}<span><b>GOOD 
 const APP_URL='https://mailnormally-bit.github.io/labcafe/staff/';
 const qrHtml=()=>{try{return window.qrSvg?qrSvg(APP_URL):''}catch(e){return ''}};
 const LOGO=`<div class="foot" style="margin-top:28px"><img src="${OLDLAB}" alt="Oldlab."></div>`;
-const dots=(v,n)=>Array.from({length:Math.max(n,v.length)},(_,i)=>`<i class="${i<v.length?'f':''}"></i>`).join('');
-const pad=k=>{const v=k==='sp'?G.pin:G.apin;return `<div class="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'ok'].map(x=>x==='ok'?`<button class="pri" data-a="key" data-k="${k}" data-v="ok" aria-label="เข้า" ${v.length<4?'disabled':''} style="font-size:17px;font-family:var(--ui);font-weight:500">เข้า</button>`:`<button data-a="key" data-k="${k}" data-v="${x}" aria-label="${x==='⌫'?'ลบ':x}">${x}</button>`).join('')}</div>`};
+const dots=(v,n)=>Array.from({length:n},(_,i)=>`<i class="${i<v.length?'f':''}"></i>`).join('');
+const pad=k=>{const v=k==='sp'?G.pin:G.apin;return `<div class="pad">${[1,2,3,4,5,6,7,8,9,k==='sp'?'':'⌫',0,k==='sp'?'⌫':'ok'].map(x=>x===''?'<span></span>':x==='ok'?`<button class="pri" data-a="key" data-k="${k}" data-v="ok" aria-label="เข้า" ${v.length<4?'disabled':''} style="font-size:17px;font-family:var(--ui);font-weight:500">เข้า</button>`:`<button data-a="key" data-k="${k}" data-v="${x}" aria-label="${x==='⌫'?'ลบ':x}">${x}</button>`).join('')}</div>`};
 
 function vApp(){
   const lowN=D.stock.filter(isLow).length,tN=todayTasks(true).length;
@@ -2032,6 +2035,9 @@ function vSheet(){
       <div class="list">${crew.map(st=>`<button class="it" data-a="staff" data-id="${st.id}" style="min-height:56px;${st.active?'':'opacity:.5'}"><span class="who" style="flex:1"><i style="width:30px;height:30px;font-size:13px">${esc(ini(st.name))}</i><span style="font-weight:500">${esc(st.name)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${st.role==='owner'?'<span class="chief" style="background:var(--ink);color:var(--on)">แอดมินหลัก</span>':''}${st.role==='lead'?`<span class="chief">${CHIEF}</span>`:''}${st.simple?'<span class="tag info">โหมดง่าย</span>':''}${st.active?'':'<span class="tag info">ปิดใช้</span>'}</span></button>`).join('')||'<div class="empty">ยังไม่มีทีม</div>'}</div>
       <p class="tiny mute" style="margin:6px 4px 0">แตะชื่อเพื่อเปลี่ยน PIN ตำแหน่ง โหมดง่าย หรือปิดใช้</p>
       <div class="sec"><h3>${IC.time}เวลางาน</h3></div>
+      <div class="card" style="margin-bottom:10px;display:grid;gap:10px"><b style="font-weight:500">ออกงานให้อัตโนมัติ เมื่อไม่ได้ใช้แอป</b>
+        <div class="units">${[0,4,6,8,10,12].map(n=>`<button class="${(D.cfg.idle??8)===n?'on':''}" data-a="idle" data-v="${n}">${n?n+' ชม.':'ปิด'}</button>`).join('')}</div>
+        <span class="tiny mute">ถ้าน้องลืมกด GOOD NIGHT, LAB. ระบบจะออกงานให้ โดยใช้ “เวลาที่ใช้แอปครั้งล่าสุด” เป็นเวลาออก และติดป้าย “ลืมออก” ให้แอดมินเช็ก · ทุกตี ${D.cfg.cutoff??5} ก็ปิดให้เหมือนกัน · ไม่มีผลกับแอดมินหลักและ ${CHIEF}</span></div>
       <div class="list"><a class="it" href="../index.html#setup" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span style="flex:1">แก้เวลาเข้า–ออก · ดาวน์โหลด CSV<br><span class="small mute">อยู่ในแอปร้าน › ตั้งค่า › เวลางาน staff</span></span><span class="mute">→</span></a></div>
       <div class="sec"><h3>${IC.box}สต๊อก & ที่เก็บ</h3></div>
       <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (อาคาร › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
@@ -2045,17 +2051,17 @@ function vSheet(){
         <li>เปิดแอปจากหน้าจอโฮม ใส่ <b>PIN ร้าน</b> (ถามแอดมิน) ครั้งเดียว</li>
         <li>กดชื่อตัวเอง + PIN ส่วนตัว แล้วเริ่มงานได้เลย</li>
       </ol>`;
-  if(s.t==='mypin')return `<div class="sh"><h3>เปลี่ยน PIN ของฉัน</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-      <div class="frm"><label class="f"><span>PIN เดิม</span><input id="mp-old" type="password" inputmode="numeric" autocomplete="off"></label>
-      <label class="f"><span>PIN ใหม่ 4–6 หลัก</span><input id="mp-new" type="password" inputmode="numeric" autocomplete="off"></label>
-      <label class="f"><span>ใส่ PIN ใหม่อีกครั้ง</span><input id="mp-new2" type="password" inputmode="numeric" autocomplete="off"></label>
+  if(s.t==='mypin')return `<div class="sh"><div>${s.first?'<span class="small mute">ยินดีต้อนรับ</span>':''}<h3>${s.first?'ตั้ง PIN ของคุณเอง':'เปลี่ยน PIN ของฉัน'}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      <div class="frm">${s.first?`<p class="small" style="margin:0">PIN ที่ได้รับเป็นรหัสชั่วคราว ตั้งเลข 4 หลักที่จำง่ายของคุณเอง ใช้เข้าระบบทุกวัน</p><input id="mp-old" type="hidden" value="${esc(G.last||'')}">`:`<label class="f"><span>PIN เดิม</span><input id="mp-old" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>`}
+      <label class="f"><span>PIN ใหม่ 4 หลัก</span><input id="mp-new" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+      <label class="f"><span>ใส่ PIN ใหม่อีกครั้ง</span><input id="mp-new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <p class="tiny mute" style="margin:0">จำ PIN ไว้ให้ดี ถ้าลืม ให้แอดมินหลักตั้งใหม่ให้ได้</p></div>
-      <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="mypinok" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก PIN ใหม่'}</button></div>`;
+      <div class="acts"><button data-a="close" style="flex:0 0 auto">${s.first?'ไว้ทีหลัง':'ยกเลิก'}</button><button class="pri" data-a="mypinok" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก PIN ใหม่'}</button></div>`;
   if(s.t==='stafff'){
     return `<div class="sh"><h3>${x.id?'แก้ไข '+esc(x.name):'เพิ่มคนในทีม'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">
         <label class="f"><span>ชื่อ (ชื่อเล่น)</span><input id="sf-name" value="${esc(x.name||'')}" placeholder="เช่น ต้น"></label>
-        <label class="f"><span>PIN ส่วนตัว 4–6 หลัก</span><input id="sf-pin" inputmode="numeric" autocomplete="off" value="${esc(x.pin||'')}" placeholder="${x.id?'เว้นว่าง = ใช้ PIN เดิม':'เช่น 4821'}"></label>
+        <label class="f"><span>PIN ชั่วคราว 4 หลัก</span><input id="sf-pin" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(x.pin||'')}" placeholder="${x.id?'เว้นว่าง = ใช้ PIN เดิม':'เช่น 4821'}"><span class="tiny mute" style="font-weight:400">เข้าครั้งแรกแล้วระบบจะให้เจ้าตัวตั้ง PIN ของตัวเอง</span></label>
         <div class="f"><span class="small mute" style="font-weight:500">ตำแหน่ง</span><div style="display:grid;gap:8px">${[['','ทีมงาน','รับงาน ส่งงาน ใช้แอปร้านแบบ staff'],['lead',CHIEF+' (head)','สั่งงาน ตรวจงาน ดูทีม · ใช้แอปร้านได้ทุกส่วน ยกเว้นตั้งค่า PIN / ทีม / เวลางาน'],['owner','แอดมินหลัก','ทำได้ทุกอย่าง รวมถึงตั้งค่าทั้งหมด']].map(([k,l,d])=>`<button class="pbox ${(x.role||'')===k?'on':''}" data-a="srole" data-v="${k}" style="text-align:left;display:grid;gap:2px;font-weight:400;${(x.role||'')===k?'border-color:var(--ink);border-width:1.5px':''}"><b style="font-weight:500">${l}</b><span class="small mute">${d}</span></button>`).join('')}</div></div>
         <div class="sw"><span>โหมดง่าย<br><span class="tiny mute">หน้าแรกปุ่มใหญ่ เหลือเมนูที่จำเป็น เหมาะกับคนไม่ถนัดแอป</span></span><button class="tg ${x.simple?'on':''}" data-a="sflag" data-v="simple" aria-label="โหมดง่าย"></button></div>
         <div class="sw"><span>ไม่นับเวลางาน<br><span class="tiny mute">ไม่ต้องลงเวลา และอยู่ในระบบต่อได้ทุกวันจนกว่าจะกดออกเอง · เปิดให้เองเมื่อเลือก PROF. หรือแอดมินหลัก</span></span><button class="tg ${x.noTime?'on':''}" data-a="sflag" data-v="noTime" aria-label="ไม่นับเวลางาน"></button></div>
@@ -2114,7 +2120,7 @@ document.addEventListener('click',async e=>{
     case 'gsel':G.sid=id;G.pin='';G.err='';render();break;
     case 'gmode':G.mode=v;G.err='';G.apin='';render();break;
     case 'keep':G.keep=!G.keep;render();break;
-    case 'key':{const k=b.dataset.k;if(G.busy)return;let cur=k==='sp'?G.pin:G.apin;if(v==='ok'){if(cur.length>=4){if(k==='sp')clockIn();else adminIn()}return}cur=v==='⌫'?cur.slice(0,-1):(cur.length<(k==='ap'?8:6)?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';render();
+    case 'key':{const k=b.dataset.k;if(G.busy)return;let cur=k==='sp'?G.pin:G.apin;if(v==='ok'){if(cur.length>=4){if(k==='sp')clockIn();else adminIn()}return}const need=k==='sp'?((G.list.find(x=>x.id===G.sid)||{}).pl||4):8;cur=v==='⌫'?cur.slice(0,-1):(cur.length<need?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';G.shake=0;render();if(k==='sp'&&cur.length===need)setTimeout(()=>{if(G.pin===cur)clockIn()},120);
       break}
     case 'tab':tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
     case 'reload':load(true);break;
@@ -2167,10 +2173,11 @@ document.addEventListener('click',async e=>{
     case 'tmode':sheet.d.mode=v;render();break;
     case 'qrbig':sheet={t:'qr',back:sheet&&sheet.t==='settings'?sheet:null};render();break;
     case 'copylink':try{await navigator.clipboard.writeText(APP_URL);toast('คัดลอกลิงก์แล้ว · ส่งให้น้องทางไลน์ได้เลย')}catch(x){toast(APP_URL)}break;
+    case 'idle':D.cfg.idle=+v;render();await write('hsIdle',{hours:+v},+v?`ออกอัตโนมัติเมื่อไม่ได้ใช้ ${v} ชม.`:'ปิดการออกอัตโนมัติ');break;
     case 'settings':sheet={t:'settings'};render();break;
     case 'mypin':sheet={t:'mypin'};render();setTimeout(()=>$('#mp-old')?.focus(),60);break;
-    case 'mypinok':{const o=val('mp-old')||'',n=val('mp-new')||'',n2=val('mp-new2')||'';if(!/^\d{4,6}$/.test(n)){toast('PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก');return}if(n!==n2){toast('PIN ใหม่ 2 ช่องไม่ตรงกัน');return}
-      if(await write('hsMyPin',{oldPin:o,newPin:n},'เปลี่ยน PIN แล้ว')){sheet=null;render()}break}
+    case 'mypinok':{const o=val('mp-old')||'',n=val('mp-new')||'',n2=val('mp-new2')||'';if(!/^\d{4}$/.test(n)){toast('PIN ใหม่ต้องเป็นตัวเลข 4 หลัก');return}if(n!==n2){toast('PIN ใหม่ 2 ช่องไม่ตรงกัน');return}
+      if(await write('hsMyPin',{oldPin:o,newPin:n},'ตั้ง PIN ใหม่แล้ว · ใช้ PIN นี้ครั้งหน้า')){G.last='';sheet=null;render()}break}
     case 'fold':{const def=b.dataset.d==='1';FOLD[v]=!isOpen(v,def);LS.set('labhouse.fold',JSON.stringify(FOLD));lastHtml='';render();break}
     case 'foldall':{const gs=[...new Set(D.stock.filter(x=>x.kind===v).map(x=>x.cat||'อื่นๆ'))];const allOpen=gs.every(g=>isOpen('stk:'+v+':'+g,true));gs.forEach(g=>FOLD['stk:'+v+':'+g]=!allOpen);LS.set('labhouse.fold',JSON.stringify(FOLD));lastHtml='';render();break}
     case 'histall':sheet.all=1;render();break;
@@ -2181,7 +2188,7 @@ document.addEventListener('click',async e=>{
     case 'staff':{const x=D.crew.find(y=>y.id===id);sheet={t:'stafff',d:{...x,pin:''},back:sheet&&sheet.t==='settings'?sheet:null};render();break}
     case 'srole':sheet.d.role=v;sheet.d.noTime=v?1:0;if(v==='lead'&&!sheet.d.id)sheet.d.simple=sheet.d.simple||0;render();break;
     case 'sflag':sheet.d[v]=v==='active'?!(sheet.d.active!==false):(sheet.d[v]?0:1);render();break;
-    case 'savestaff':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อ');return}if(!x.id&&!/^\d{4,6}$/.test(x.pin||'')){toast('ตั้ง PIN 4–6 หลัก');return}
+    case 'savestaff':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อ');return}if((!x.id||x.pin)&&!/^\d{4}$/.test(x.pin||'')){toast('PIN ต้องเป็นตัวเลข 4 หลัก');return}
       if(await write('hsStaff',{staff:{id:x.id,name:x.name.trim(),pin:(x.pin||'').trim(),role:x.role,simple:x.simple,noTime:x.noTime,active:x.active!==false}},x.id?'บันทึกแล้ว':`เพิ่ม ${x.name} แล้ว`)){sheet=sheet&&sheet.back||null;render()}break}
     case 'toshop':sheet.d.toShop=sheet.d.toShop?0:1;if(sheet.d.toShop){sheet.d.menuId='';sheet.d.opt=''}render();break;
     case 'import':sheet={t:'import',sel:[]};render();break;
@@ -2242,8 +2249,8 @@ async function addFiles(list,img){
 async function clockIn(){
   const sel=G.list.find(x=>x.id===G.sid);if(!sel||G.pin.length<4||G.busy)return;
   G.busy=true;G.err='';render();const g=await gps();
-  try{const d=await api('staffIn',{sid:sel.id,spin:G.pin,...g});stok=d.tok;LS.set('labcafe.stok',stok);G.busy=false;G.pin='';toast(`สวัสดี ${d.me.name} · ${hm(Date.now())}`);tab='time';location.hash='time';await load()}
-  catch(e){G.busy=false;G.pin='';G.err=e.message;render()}
+  try{const d=await api('staffIn',{sid:sel.id,spin:G.pin,...g});stok=d.tok;LS.set('labcafe.stok',stok);G.busy=false;G.last=G.pin;G.pin='';toast(`สวัสดี ${d.me.name} · ${hm(Date.now())}`);tab='time';location.hash='time';await load();if(D&&D.me&&D.me.pinTmp){sheet={t:'mypin',first:1};render();setTimeout(()=>$('#mp-new')?.focus(),80)}}
+  catch(e){G.busy=false;G.pin='';G.err=e.message;G.shake=1;render()}
 }
 async function adminIn(){
   const p=G.apin;adminPin=p;G.busy=true;render();
