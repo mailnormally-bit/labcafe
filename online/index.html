@@ -146,6 +146,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 :root:root:root[data-skin=moss]{color-scheme:dark;--bg:#2c3a2a;--ink:#edf1e6;--mute:#a8b5a0;--acc:#c8e06a;--on-acc:#1d2610;--acc2:#edf1e6;--on-acc2:#2c3a2a;--acc3:#c8e06a;--on-acc3:#1d2610;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
 :root:root:root[data-skin=moss][data-theme=dark]{color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
 @media(prefers-color-scheme:dark){:root:root:root[data-skin=moss]:not([data-theme=light]){color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+.kpal{display:none!important}
 
 :root:root:root{--acc2:var(--knob);--on-acc2:var(--ink);--acc3:var(--peach);--on-acc3:var(--acc)}
 
@@ -279,15 +280,25 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 [data-app=house] header .kdn i{width:22px;height:22px}[data-app=house] header .kdn.nt i{left:24px}
 [data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
 [data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
+
+/* เลื่อนนุ่ม (ดู kit.js) */
+.kglide{position:absolute;z-index:0;pointer-events:none;transition:left .2s cubic-bezier(.3,.7,.3,1),width .2s cubic-bezier(.3,.7,.3,1)}
+.kmov>button,.kmov>a{position:relative;z-index:1}
+:root .kmov>.on:not(.kto),:root .kmov>.on.on:not(.kto){background:transparent!important;box-shadow:none!important;color:var(--mute)!important}
+:root .kmov>.kto{color:var(--on-acc2,var(--ink))!important;transition:color .2s}
+.tg::after,.tsw .k{transition:left .2s cubic-bezier(.3,.7,.3,1),transform .2s cubic-bezier(.3,.7,.3,1)!important}
+/* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
+[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
-var D=document.documentElement,SK=[["red", "RED", "แดง", "#b3271f", "#f6efe6", "#2c0f0d", "#e8382c"], ["cassette", "CASSETTE", "เทปคาสเซ็ท", "#e6e5e1", "#e14a22", "#23211d", "#f0592e"], ["bauhaus", "BAUHAUS", "แม่สี", "#e6e5e1", "#d6352a", "#1d1e21", "#ef4a3c"], ["silver", "SILVER", "อะลูมิเนียม", "#d8d9db", "#ff5a1f", "#202226", "#ff6a33"], ["sage", "SAGE", "เขียวสวน", "#e6e5e1", "#c4532e", "#1e221d", "#d9653d"], ["espresso", "ESPRESSO", "กาแฟเข้ม", "#3b2a21", "#e8743b", "#1f1611", "#f0834a"], ["ink", "INK", "น้ำเงินหมึก", "#1d2a52", "#f2c12e", "#0f1630", "#f5cb45"], ["moss", "MOSS", "เขียวมอส", "#2c3a2a", "#c8e06a", "#161d15", "#b5d058"]];
+var D=document.documentElement,SK=[];
 function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function p(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
 function docs(){var a=[D];try{if(window.parent!==window)a.push(window.parent.document.documentElement)}catch(e){}return a}
 function skin(){var s=g('labcafe.skin');return SK.some(function(x){return x[0]===s})?s:''}
 function theme(){var t=g('labcafe.theme');return t==='light'||t==='dark'?t:'auto'}
-function dark(){var t=theme();return t==='dark'||(t==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))}
+function dark(){var t=theme();if(t!=='auto')return t==='dark';var a=D.getAttribute('data-theme');if(a==='dark'||a==='light')return a==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function apply(){var s=skin(),t=theme();docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s)d.dataset.skin=s;else d.removeAttribute('data-skin')})}
 /* ปุ่มสลับกลางวัน/กลางคืน: กดครั้งเดียวสลับ */
 function toggle(){p('labcafe.theme',dark()?'light':'dark');apply();sync();return theme()}
@@ -295,7 +306,7 @@ var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v
     MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     PAL='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
 function dnBtn(attr){return '<button class="kdn'+(dark()?' nt':'')+'" '+attr+' aria-label="กลางวัน/กลางคืน"><i>'+(dark()?MOON:SUN)+'</i></button>'}
-function palBtn(cls,attr){return '<button class="'+cls+' kpal" '+attr+' aria-label="เลือกสกิน">'+PAL+'</button>'}
+function palBtn(cls,attr){if(!SK.length)return '';return '<button class="'+cls+' kpal" '+attr+' aria-label="เลือกสกิน">'+PAL+'</button>'}
 function sync(){var n=dark();document.querySelectorAll('.kdn').forEach(function(b){b.classList.toggle('nt',n);var i=b.querySelector('i');if(i)i.innerHTML=n?MOON:SUN})}
 function pick(cb){
   var o=document.createElement('div');o.className='kit-ov';
@@ -315,6 +326,22 @@ try{new MutationObserver(function(){var t=theme(),s=skin()||null;
   if(D.getAttribute('data-skin')!==s){if(s)D.setAttribute('data-skin',s);else D.removeAttribute('data-skin')}
 }).observe(D,{attributes:true,attributeFilter:['data-theme','data-skin']})}catch(e){}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync)}catch(e){}
+/* เลื่อนให้นุ่ม: แอปวาดหน้าใหม่ทันทีที่กด ทำให้สวิตช์/ปุ่มสลับกระโดด
+   → ขยับให้เห็นก่อน 200ms แล้วค่อยส่งการกดต่อให้แอป */
+var SW='.tg,.tsw,.kdn',SG='[data-app] .seg,[data-app=store] .ctx,[data-app=store] .lsw,[data-app=online] .seg';
+document.addEventListener('click',function(e){if(e.isTrusted===false)return;
+  var b=e.target.closest(SW),g,on,to;
+  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();b.classList.toggle(b.classList.contains('kdn')?'nt':'on');setTimeout(function(){b.click()},200);return}
+  to=e.target.closest('button,a');g=to&&to.parentElement&&to.parentElement.matches&&to.parentElement.matches(SG)?to.parentElement:null;
+  if(!g||to.classList.contains('on'))return;on=g.querySelector(':scope>.on');if(!on)return;
+  e.stopPropagation();e.preventDefault();
+  var cs=getComputedStyle(on),gr=g.getBoundingClientRect(),a=on.getBoundingClientRect(),z=to.getBoundingClientRect(),k=document.createElement('i');
+  if(getComputedStyle(g).position==='static')g.style.position='relative';
+  k.className='kglide';k.style.cssText='left:'+(a.left-gr.left)+'px;top:'+(a.top-gr.top)+'px;width:'+a.width+'px;height:'+a.height+'px;border-radius:'+cs.borderRadius+';background:'+cs.background+';box-shadow:'+cs.boxShadow;
+  g.insertBefore(k,g.firstChild);g.classList.add('kmov');to.classList.add('kto');
+  requestAnimationFrame(function(){k.style.left=(z.left-gr.left)+'px';k.style.width=z.width+'px'});
+  setTimeout(function(){to.click();setTimeout(function(){if(k.parentNode)k.remove();g.classList.remove('kmov');to.classList.remove('kto')},60)},210)
+},true);
 apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
 })();
 </script><!--/KIT--></head>

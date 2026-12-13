@@ -147,3 +147,13 @@
 [data-app=house] header .kdn i{width:22px;height:22px}[data-app=house] header .kdn.nt i{left:24px}
 [data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
 [data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
+
+/* เลื่อนนุ่ม (ดู kit.js) */
+.kglide{position:absolute;z-index:0;pointer-events:none;transition:left .2s cubic-bezier(.3,.7,.3,1),width .2s cubic-bezier(.3,.7,.3,1)}
+.kmov>button,.kmov>a{position:relative;z-index:1}
+:root .kmov>.on:not(.kto),:root .kmov>.on.on:not(.kto){background:transparent!important;box-shadow:none!important;color:var(--mute)!important}
+:root .kmov>.kto{color:var(--on-acc2,var(--ink))!important;transition:color .2s}
+.tg::after,.tsw .k{transition:left .2s cubic-bezier(.3,.7,.3,1),transform .2s cubic-bezier(.3,.7,.3,1)!important}
+/* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
+[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}

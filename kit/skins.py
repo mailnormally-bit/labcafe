@@ -27,6 +27,7 @@ SKINS = {
    ('#2c3a2a','#edf1e6','#a8b5a0','#c8e06a','#1d2610','#edf1e6','#2c3a2a','#c8e06a','#1d2610','dark'),
    ('#161d15','#e6ebe0','#8d9886','#b5d058','#1d2610','#3e5039','#edf1e6','#b5d058','#1d2610','dark')),
 }
+ENABLED = False  # ผู้ใช้ขอใช้ ORIGINAL ก่อน (14 ธ.ค.) · เปิดสกินอื่น = True
 ORDER = ['red','cassette','bauhaus','silver','sage','espresso','ink','moss']
 
 def shade(mode, scheme, key):
@@ -59,8 +60,10 @@ def css():
         out.append(f'{R}[data-skin={k}]{{{vars_(k,"d",d)}}}')
         out.append(f'{R}[data-skin={k}][data-theme=dark]{{{vars_(k,"n",n)}}}')
         out.append(f'@media(prefers-color-scheme:dark){{{R}[data-skin={k}]:not([data-theme=light]){{{vars_(k,"n",n)}}}}}')
+    if not ENABLED: out.append('.kpal{display:none!important}')
     return '\n'.join(out) + '\n'
 
 def js_list():
     import json
+    if not ENABLED: return '[]'
     return json.dumps([[k, SKINS[k][0], SKINS[k][1], SKINS[k][2][0], SKINS[k][2][3], SKINS[k][3][0], SKINS[k][3][3]] for k in ORDER], ensure_ascii=False)
