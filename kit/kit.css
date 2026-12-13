@@ -167,3 +167,7 @@
 [data-app=store] header .top{min-width:0}
 [data-app=store] header h1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 [data-app=house] header h1{margin-right:6px}
+/* หน้าใส่ PIN: ชื่อแอปกับแป้นอยู่ใกล้กัน จัดกลางจอ */
+[data-app=house] .ga{justify-content:center;gap:12px}
+[data-app=house] .ga .gwho{margin-top:18px}
+[data-app=house] .ga .gpad{margin-top:26px}
