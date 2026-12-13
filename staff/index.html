@@ -1444,7 +1444,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-13.h15';
+const APP_VERSION='2026-12-13.h16';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -1742,7 +1742,7 @@ function vApp(){
   let nav=[['time',simple?'HOME':'TIME',IC.time,0],['stock','STOCK',IC.stock,D.stock.filter(x=>x.kind==='prod'&&isLow(x)).length],['raw','RAW',IC.raw,D.stock.filter(x=>x.kind==='raw'&&isLow(x)).length],['task','TASK',IC.task,tN+(isL()?D.tasks.filter(t=>t.status==='review').length:0)],['note','NOTE',IC.note,0]];
   if(simple)nav=nav.filter(n=>['time','task','stock'].includes(n[0]));
   return `<header><div class="hrow"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><div class="tools">${clk}
-      <a class="ib" href="../index.html" target="_blank" rel="noopener" title="เปิด LAB/STORE" aria-label="เปิดแอปร้าน LAB/STORE" style="color:inherit;border:1px solid var(--line)">${IC.store}</a>
+      
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       <button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div></header>
 ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."></div></main>
@@ -1793,7 +1793,7 @@ function vSimple(){
     <div style="display:grid;gap:10px">
       <button class="pri" data-a="newtask" style="${big};background:var(--ink);color:var(--on);border-color:var(--ink)"><span style="font-size:24px">＋</span><span>สั่งงานน้องๆ</span></button>
       <a href="../online/" target="_blank" rel="noopener" style="${big}"><span style="font-size:22px">🛒</span><span style="flex:1">ออเดอร์ออนไลน์ / จองเพจ</span><span class="mute">→</span></a>
-      <a href="../index.html" target="_blank" rel="noopener" style="${big}">${IC.store}<span style="flex:1">แอปร้าน LAB/STORE</span><span class="mute">→</span></a>
+      
     </div>
     <div class="sec"><h3>${IC.eye}รอตรวจ<span class="n">${rv.length}</span></h3></div>
     ${rv.length?rv.map(t=>`<div class="card" style="margin-bottom:10px;display:grid;gap:10px"><div><b style="font-weight:500;font-size:17px">${esc(t.title)}</b><div class="small mute">${esc(t.doneBy||'')} ส่งเมื่อ ${hm(t.doneAt)}${t.mode==='onsite'?' · ◎ ไปดู/ชิมที่ตัวงาน':''}</div>${t.sendNote?`<div class="small" style="margin-top:4px">💬 ${esc(t.sendNote)}</div>`:''}</div>${t.files.length?attHtml(t.files):''}
