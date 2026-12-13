@@ -517,6 +517,10 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=store] .step button:active,[data-app=house] .stp button:active,[data-app=online] .qty button:active{box-shadow:var(--k-dn)}
 [data-app=online] .qty button{border-radius:50%!important}
 [data-app] input[type=checkbox],[data-app] input[type=radio]{accent-color:var(--acc)}
+/* โลโก้ Oldlab. แบบเซาะจมลงในพื้น (สีตามโหมด) */
+[data-app] .foot img{opacity:1!important;filter:invert(84%) sepia(6%) drop-shadow(-.5px -.5px 0 rgb(80 70 55/.45)) drop-shadow(.7px .7px 0 rgb(255 255 255/.9))!important}
+:root[data-theme=dark] [data-app] .foot img,:root[data-theme=dark][data-app] .foot img{filter:invert(6%) drop-shadow(-.5px -.5px 0 rgb(0 0 0/.8)) drop-shadow(.7px .7px 0 rgb(255 255 255/.12))!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-app] .foot img{filter:invert(6%) drop-shadow(-.5px -.5px 0 rgb(0 0 0/.8)) drop-shadow(.7px .7px 0 rgb(255 255 255/.12))!important}}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
