@@ -13,9 +13,10 @@ function toggle(){p('labcafe.theme',dark()?'light':'dark');apply();sync();return
 var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     PAL='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
-function dnBtn(attr){return '<button class="kdn'+(dark()?' nt':'')+'" '+attr+' aria-label="กลางวัน/กลางคืน"><i>'+(dark()?MOON:SUN)+'</i></button>'}
+function dnIn(n){return '<b>'+(n?SUN:MOON)+'</b><i>'+(n?MOON:SUN)+'</i>'}
+function dnBtn(attr){return '<button class="kdn'+(dark()?' nt':'')+'" '+attr+' aria-label="กลางวัน/กลางคืน">'+dnIn(dark())+'</button>'}
 function palBtn(cls,attr){if(!SK.length)return '';return '<button class="'+cls+' kpal" '+attr+' aria-label="เลือกสกิน">'+PAL+'</button>'}
-function sync(){var n=dark();document.querySelectorAll('.kdn').forEach(function(b){b.classList.toggle('nt',n);var i=b.querySelector('i');if(i)i.innerHTML=n?MOON:SUN})}
+function sync(){var n=dark();document.querySelectorAll('.kdn').forEach(function(b){b.classList.toggle('nt',n);var i=b.querySelector('i'),o=b.querySelector('b');if(i)i.innerHTML=n?MOON:SUN;if(o)o.innerHTML=n?SUN:MOON})}
 function pick(cb){
   var o=document.createElement('div');o.className='kit-ov';
   var OP=[['','ORIGINAL','เทา + ส้ม','#e6e5e1','#e2532a','#232321','#f0683d']].concat(SK);
