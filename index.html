@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th" data-app="store">
-<head>
+<head><script>window.addEventListener("error",function(e){try{if(document.body&&!document.body.textContent.trim()){document.body.innerHTML='<div style="padding:40px 20px;font:15px/1.5 system-ui;color:#1c1c1a">เปิดแอปไม่ได้ · ส่งภาพหน้าจอนี้ให้แอดมิน<br><small style="color:#86847e">'+String(e.message||e.error||"error").replace(/[<>&]/g,"")+" @"+(e.lineno||"")+'</small></div>'}}catch(_){}});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=6">
 <link rel="icon" href="icon-192.png?v=6">
 <title>LAB/STORE.</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Trirong:wght@300;400&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Cormorant+Garamond:wght@400;500&family=Trirong:wght@300;400&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>html{touch-action:manipulation}button,a,input,select,textarea,label{touch-action:manipulation}html:has(.ov),html:has(.ov) body{overflow:hidden}.sheet{overscroll-behavior:contain}
 /* VOICE: calm, refined café brand; quiet like a printed menu card.
    IDEA: the Oldlab menu poster: tracked capitals for names, a book serif for ingredients, warm paper ground.
@@ -1377,7 +1377,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-14.5';let lastLoad=0;
+const APP_VERSION='2026-12-14.6';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
