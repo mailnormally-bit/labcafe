@@ -607,6 +607,8 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 @media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
 /* iPad/คอม: ตัวเลขลอยข้างชื่อ ไม่ดันชื่อให้เบี้ยว (ชื่ออยู่กลางปุ่มเสมอ) */
 @media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
+/* แท็กสั่งของ: ไฟกะพริบเรื่องด่วนอยู่หน้าสุด (ซ้าย) ใหญ่ขึ้น มีวงเรือง */
+[data-app=house] .tg2 i{width:8px!important;height:8px!important;margin-right:2px;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
@@ -1920,7 +1922,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h41';
+const APP_VERSION='2026-12-14.h42';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2265,7 +2267,7 @@ function vApp(){
   const inOld=inWait().filter(r=>Date.now()-r.at>864e5).length;
   const AL=[inOld&&['goin',`รอเก็บนาน ${inOld}`],bU&&['gobuy',`สั่งด่วน ${bU}`],odN&&['task',`เลยกำหนด ${odN}`],rvN&&['task',`รอตรวจ ${rvN}`]].filter(Boolean);
   const hot=AL.length>0;
-  const bar=`<div class="atag ${hot?'hot':''} ${G.abOpen?'open':''}"><button class="tg2" data-a="abt" aria-label="สั่งของและเรื่องสำคัญ" aria-expanded="${!!G.abOpen}">${IC.cart}<span>${bN}</span>${hot?'<i></i>':''}<svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${G.abOpen?`<div class="al">
+  const bar=`<div class="atag ${hot?'hot':''} ${G.abOpen?'open':''}"><button class="tg2" data-a="abt" aria-label="สั่งของและเรื่องสำคัญ" aria-expanded="${!!G.abOpen}">${hot?'<i></i>':''}${IC.cart}<span>${bN}</span><svg class="cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${G.abOpen?`<div class="al">
     <button data-a="gobuy"><span>${IC.cart} สั่งของ</span><em>${bN?bN+' รายการ':'ว่าง'} →</em></button>
     <button data-a="goin"><span>${IC.box||IC.cart} รอเก็บ</span><em>${inWait().length?inWait().length+' รายการ':'ว่าง'} →</em></button>
     ${AL.map(([k,t])=>`<button class="w" ${k==='gobuy'||k==='goin'?`data-a="${k}"`:`data-a="tab" data-v="${k}"`}><span><i></i>${esc(t)}</span><em>→</em></button>`).join('')}
