@@ -667,7 +667,58 @@ document.addEventListener('click',function(e){if(e.isTrusted===false)return;
 },true);
 apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
 })();
-</script><!--/KIT--></head>
+</script><!--/KIT--><style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
+[data-app=house] .mpanel{--mth:min(66vh,540px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
+[data-app=house] .mpanel.open{transform:none}
+[data-app=house] .mpanel.drag{transition:none}
+[data-app=house] .mpanel nav.tabs{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}
+[data-app=house] .mback{position:fixed;inset:0;z-index:6;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .4s}
+[data-app=house] .mback.open{opacity:1;pointer-events:auto}
+[data-app=house] .mpanel.drag~.mback,[data-app=house] .mback.drag{transition:none}
+/* ตัวบอกแท็บที่เลือก = ขีดส้มสั้นใต้ชื่อ · ตัวเลขอยู่มุมปุ่ม */
+[data-app=house] nav.tabs a.on::after{display:none!important}
+[data-app=house] nav.tabs a.on span::after{content:'';position:absolute;left:50%;top:calc(100% + 6px);width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 60%,transparent)}
+[data-app=house] nav.tabs a .nc>b{position:absolute!important;top:-3px!important;right:-3px!important;left:auto!important;transform:none!important;min-width:19px!important;height:19px!important;padding:0 4px!important;border:2px solid var(--bg)!important;border-radius:10px!important;font:500 10px/15px var(--disp,Jost)!important}
+/* ปุ่มกลาง: แอ่งบุ๋มนุ่ม + ลูกศร */
+[data-app=house] .mdish{position:relative;align-self:start;justify-self:center;width:60px;height:60px;margin-top:8px;padding:0;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,var(--ink) 62%,var(--bg));cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
+[data-app=house] .mdish .mh{position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,light-dark(rgb(255 255 255/.5),rgb(255 255 255/.06)) 60%,transparent 72%);filter:blur(4px);transform:translate(3px,3px);pointer-events:none}
+[data-app=house] .mdish .mw{position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,color-mix(in srgb,var(--bg),#000 13%),color-mix(in srgb,var(--bg),#fff 3%));box-shadow:inset 12px 12px 22px var(--nlo),inset -10px -10px 20px var(--nhi);filter:blur(2.5px);pointer-events:none}
+[data-app=house] .mdish svg{position:relative;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:mblk 2.4s ease-in-out infinite;transition:transform .4s cubic-bezier(.2,1.2,.3,1)}
+[data-app=house] .mdish.hold svg,[data-app=house] .mpanel.open .mdish svg{stroke:var(--acc);animation:none}
+[data-app=house] .mpanel.open .mdish svg{transform:rotate(180deg)}
+@keyframes mblk{0%,100%{opacity:.35}50%{opacity:1}}
+/* ถาด */
+[data-app=house] .mtray{height:var(--mth);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+[data-app=house] .mtop{display:flex;gap:10px;align-items:center;width:100%;max-width:560px;margin:0 auto;padding:4px 20px 10px;box-sizing:border-box}
+[data-app=house] .msrch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:var(--trk);box-shadow:var(--k-in);color:var(--mute)}
+[data-app=house] .msrch svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+[data-app=house] .msrch input#q-menu{flex:1;min-width:0;height:auto;min-height:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:var(--ink);font:400 15px var(--ui);outline:none!important;-webkit-appearance:none;appearance:none}
+[data-app=house] .msrch:focus-within{box-shadow:var(--k-in),0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+[data-app=house] .msw{position:relative;flex:none;display:grid;grid-template-columns:1fr 1fr;width:128px;height:44px;padding:4px;box-sizing:border-box;border-radius:22px;background:var(--trk);box-shadow:var(--k-in)}
+[data-app=house] .msw i{position:absolute;top:4px;bottom:4px;left:4px;width:60px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2);transition:transform .45s cubic-bezier(.2,1.25,.3,1),background .3s}
+[data-app=house] .mtray.adm .msw i{transform:translateX(60px);background:var(--acc)}
+[data-app=house] .msw button{position:relative;min-height:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:var(--mute);font:500 10.5px var(--disp,Jost);letter-spacing:.14em;transition:color .3s}
+[data-app=house] .mtray:not(.adm) .msw button:first-of-type{color:var(--ink)}[data-app=house] .mtray.adm .msw button:last-of-type{color:var(--on-acc)}
+[data-app=house] .mpages{flex:1;min-height:0;overflow:hidden}
+[data-app=house] .mslide{display:flex;width:200%;height:100%;transition:transform .5s cubic-bezier(.2,1.1,.3,1)}
+[data-app=house] .mtray.adm .mslide{transform:translateX(-50%)}
+[data-app=house] .mpage{width:50%;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 14px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+[data-app=house] .mpage>div{max-width:560px;margin:0 auto}
+[data-app=house] .mgh{font-size:12.5px;color:var(--mute);margin:10px 6px 8px}
+[data-app=house] .mgh.a{color:var(--acc)}
+[data-app=house] .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 6px 6px}
+[data-app=house] .mrow{display:flex;align-items:center;gap:10px;min-height:56px;height:auto;padding:8px 12px;border:0;border-radius:14px;text-align:left;color:color-mix(in srgb,var(--ink) 72%,var(--bg));background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s,background .12s;text-decoration:none}
+[data-app=house] .mrow:active,[data-app=house] .mrow.pr{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi);color:var(--acc)}
+[data-app=house] .mrow.w{grid-column:1/-1}
+[data-app=house] .mrow>svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] .mrow>span{flex:1;min-width:0}
+[data-app=house] .mrow b{display:block;font:500 14px/1.25 var(--ui);color:var(--ink)}
+[data-app=house] .mrow small{display:block;font:500 9px var(--disp,Jost);letter-spacing:.16em;color:var(--mute)}
+[data-app=house] .mrow.w small{font:400 12px var(--ui);letter-spacing:0}
+[data-app=house] .mrow em{flex:none;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--acc);color:var(--on-acc);font:500 10.5px/18px var(--disp,Jost);font-style:normal;text-align:center}
+[data-app=house] .mempty{text-align:center;color:var(--mute);font-size:14px;margin:36px 0}
+@media (prefers-reduced-motion:reduce){[data-app=house] .mpanel,[data-app=house] .mslide,[data-app=house] .msw i{transition:none}[data-app=house] .mdish svg{animation:none}}
+</style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
 <script>
@@ -1922,7 +1973,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h42';
+const APP_VERSION='2026-12-14.h43';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2180,6 +2231,7 @@ const todayTasks=(mine)=>openTasks().filter(t=>t.status==='todo'&&(!t.due||t.due
 // ---------- render ----------
 let lastHtml='',lastSheetT=null;
 function render(){
+  if(G.mDrag){G.mPend=true;return}
   let h;
   if(view==='setup')h=vSetup();
   else if(view==='gate'||G.np)h=vGate();
@@ -2259,7 +2311,7 @@ function vApp(){
   const simple=isSimple();
   if(tab==='buy'){tab='raw';F.raw.v='buy'}
   const body={time:simple?vSimple:vTime,stock:()=>vStock('prod'),raw:vSupply,task:vTask,note:vNote}[tab]();
-  let nav=[['time',simple?'HOME':'TIME',IC.time,0],['stock','STOCK',IC.stock,D.stock.filter(x=>x.kind==='prod'&&isLow(x)).length],['raw','SUPPLY',IC.raw,D.stock.filter(x=>RW(x.kind)&&isLow(x)).length],['task','TASK',IC.task,tN+(isL()?D.tasks.filter(t=>t.status==='review').length:0)],['note','NOTE',IC.note,0]];
+  let nav=[['time',simple?'HOME':'TIME',IC.time,0],['stock','STOCK',IC.stock,D.stock.filter(x=>x.kind==='prod'&&isLow(x)).length],['raw','SUPPLY',IC.raw,D.stock.filter(x=>RW(x.kind)&&isLow(x)).length],['task','TASK',IC.task,tN+(isL()?D.tasks.filter(t=>t.status==='review').length:0)]];
   if(simple)nav=nav.filter(n=>['time','task','stock'].includes(n[0]));
   const bN=(D.buy||[]).filter(b=>b.status!=='bought').length,bU=(D.buy||[]).filter(b=>b.urgent&&b.status!=='bought').length;
   const odN=(D.tasks||[]).filter(t=>t.status==='todo'&&t.due&&t.due<D.day&&(!t.who||t.who===(D.me&&D.me.id))).length;
@@ -2277,8 +2329,97 @@ function vApp(){
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
       ${THB()}<button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div>${bar}</header>
 ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."></div></main>
-    <nav class="tabs"><div class="in">${nav.map(([k,l,i,b])=>`<a href="#${k}" class="${tab===k?'on':''}" data-a="tab" data-v="${k}"><i class="nc">${i}</i><span>${l}${b?`<b>${b}</b>`:''}</span></a>`).join('')}</div></nav>`;
+    <div class="mpanel ${G.mOpen?'open':''}"><nav class="tabs"><div class="in">${navH(nav)}</div></nav>${vTray()}</div><div class="mback ${G.mOpen?'open':''}" data-a="mclose"></div>`;
 }
+
+
+// ----- เมนูล่าง + ถาดเมนูรวม (14 ธ.ค. 2026 · แบบ S9) -----
+const MARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l9-6 9 6"/></svg>';
+const MI={gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg>',
+  qr:'<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>',
+  key:'<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15" r="4"/><path d="M10.5 12.5 20 3M16 7l3 3M13.5 9.5l2 2"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>',
+  truck:'<svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>'};
+function navH(nav){
+  const open=!!G.mOpen,dish=`<button class="mdish" data-a="mdish" aria-label="เมนูทั้งหมด (แตะ หรือกดค้างแล้วเลื่อนขึ้น)" aria-expanded="${open}"><i class="mh"></i><i class="mw"></i>${MARROW}</button>`;
+  const a=nav.map(([k,l,i,b])=>`<a href="#${k}" class="${tab===k&&!open?'on':''}" data-a="tab" data-v="${k}"><i class="nc">${i}${b?`<b>${b}</b>`:''}</i><span>${l}</span></a>`);
+  a.splice(Math.ceil(a.length/2),0,dish);return a.join('');
+}
+function mItems(){
+  const bN=(D.buy||[]).filter(b=>b.status!=='bought').length,inN=inWait().length,tN=todayTasks(true).length;
+  const rvN=D.tasks.filter(t=>t.status==='review'&&(isL()||t.doneBy===(D.me&&D.me.name))).length;
+  const G1=[['ของ & สต๊อก',[['buy','สั่งซื้อ','ORDER',IC.cart,bN],['in','รอเก็บ','INBOX',IC.inbox,inN],['newin','ของเข้า','RECEIVE',MI.truck,0],['raw','วัตถุดิบ','RAW',IC.flask,0],['tool','อุปกรณ์','TOOLS',IC.tool,0],['places','ที่เก็บ','PLACES',IC.shelf,0]]],
+    ['งาน',[['today','งานวันนี้','TODAY',IC.sun,tN],['review','ตรวจงาน','REVIEW',IC.eye,rvN]].concat(isL()?[['team','ทีม','TEAM',IC.team,0]]:[]).concat([['priv','งานส่วนตัว','PRIVATE',IC.lock,0]])],
+    ['โน้ต',[['note','โน้ตทั้งหมด','NOTE',IC.note,0],['recipe','สูตร','RECIPES',MI.book,0]]],
+    ['อื่นๆ',(isL()?[['online','ออนไลน์','ONLINE',MI.bag,0]]:[]).concat([['mypin','เปลี่ยน PIN','MY PIN',MI.key,0],['out','ออกงาน','GOOD NIGHT',MI.moon,0]])]];
+  const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['qr','QR ชวนน้อง','ลิงก์ติดตั้งแอป',MI.qr],['places','ที่เก็บ & รหัส','อาคาร · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
+  return {G1,AD};
+}
+function vTray(){
+  const {G1,AD}=mItems(),q=(G.mq||'').trim().toLowerCase(),adm=isA()&&G.mpg;
+  const hit=(l,e)=>!q||(l+' '+e).toLowerCase().includes(q);
+  const row=([k,l,e,ic,n])=>`<button class="mrow" data-a="mgo" data-v="${k}" data-k="${esc((l+' '+e).toLowerCase())}" ${hit(l,e)?'':'hidden'}>${ic}<span><b>${esc(l)}</b><small>${esc(e)}</small></span>${n?`<em>${n}</em>`:''}</button>`;
+  const grp=G1.map(([t,L])=>`<div class="mgs" ${L.some(x=>hit(x[1],x[2]))?'':'hidden'}><div class="mgh">${esc(t)}</div><div class="mgrid">${L.map(row).join('')}</div></div>`).join('');
+  return `<div class="mtray ${adm?'adm':''}"><div class="mtop"><label class="msrch">${IC.search}<input id="q-menu" type="search" placeholder="หาเมนู เช่น สั่ง, order" autocomplete="off" value="${esc(G.mq||'')}" aria-label="หาเมนู"></label>${isA()?`<div class="msw"><i></i><button data-a="mpg" data-v="0">MENU</button><button data-a="mpg" data-v="1">ADMIN</button></div>`:''}</div>
+    <div class="mpages"><div class="mslide"><div class="mpage"><div>${grp}<p class="mempty" ${G1.some(([t,L])=>L.some(x=>hit(x[1],x[2])))?'hidden':''}>ไม่พบเมนูนี้</p></div></div>
+    <div class="mpage"><div>${isA()?`<div class="mgh a">ตั้งค่า · เฉพาะแอดมินหลัก</div><div class="mgrid">${AD.map(([k,l,sub,ic])=>`<button class="mrow w" data-a="mgo" data-v="${k}">${ic}<span><b>${esc(l)}</b><small>${esc(sub)}</small></span></button>`).join('')}</div>`:''}</div></div></div></div></div>`;
+}
+let MD=null;
+const mEls=()=>({P:document.querySelector('.mpanel'),B:document.querySelector('.mback'),T:document.querySelector('.mtray'),Dh:document.querySelector('.mdish')});
+function mSet(p){const {P,B,T}=mEls();if(!P||!T)return;G.mP=p;P.style.transform=`translateY(${((1-p)*T.offsetHeight).toFixed(1)}px)`;if(B){B.style.opacity=Math.max(0,Math.min(1,p));B.style.pointerEvents='none'}}
+function mSnap(open){
+  const {P,B,Dh}=mEls();G.mOpen=!!open;G.mDrag=false;
+  if(P){P.classList.remove('drag');P.style.transform='';P.classList.toggle('open',G.mOpen)}
+  if(B){B.classList.remove('drag');B.style.opacity='';B.style.pointerEvents='';B.classList.toggle('open',G.mOpen)}
+  if(Dh){Dh.classList.remove('hold');Dh.setAttribute('aria-expanded',G.mOpen)}
+  document.querySelectorAll('nav.tabs a[data-a=tab]').forEach(a=>a.classList.toggle('on',!G.mOpen&&a.dataset.v===tab));
+  if(!G.mOpen&&document.activeElement&&document.activeElement.id==='q-menu')document.activeElement.blur();
+  if(G.mPend){G.mPend=false;setTimeout(()=>{if(!G.mDrag)render()},520)}
+}
+function mGo(k){
+  const after=()=>{
+    const goTab=(t,fn)=>{G.abOpen=false;sheet=null;if(fn)fn();tab=t;location.hash=t;window.scrollTo(0,0)};
+    switch(k){
+      case 'buy':goTab('raw',()=>F.raw.v='buy');break;
+      case 'in':goTab('raw',()=>F.raw.v='in');break;
+      case 'raw':case 'tool':goTab('raw',()=>{F.raw.v='items';F.raw.k=k});break;
+      case 'newin':sheet={t:'inf',d:{name:'',qty:'',unit:'',src:'garden',note:'',photo:''}};break;
+      case 'places':sheet={t:'places',q:''};break;
+      case 'today':case 'review':case 'team':case 'priv':goTab('task',()=>F.task.v=k);break;
+      case 'note':goTab('note',()=>F.note.k='all');break;
+      case 'recipe':goTab('note',()=>F.note.k='recipe');break;
+      case 'online':window.open('../online/','_blank','noopener');break;
+      case 'mypin':sheet={t:'mypin'};setTimeout(()=>$('#mp-old')?.focus(),60);break;
+      case 'out':sheet={t:'out'};break;
+      case 'settings':sheet={t:'settings'};break;
+      case 'qr':sheet={t:'qr',back:null};break;
+      case 'import':sheet={t:'import',sel:[]};break;
+    }
+    lastHtml='';render();
+  };
+  mSnap(false);setTimeout(after,240);
+}
+document.addEventListener('pointerdown',e=>{
+  const d=e.target.closest&&e.target.closest('.mdish');if(!d||e.button>0)return;
+  if(MD)clearTimeout(MD.tm);
+  MD={y:e.clientY,y0:e.clientY,ly:e.clientY,lt:performance.now(),v:0,held:false,p0:G.mOpen?1:0,id:e.pointerId,el:d};
+  MD.tm=setTimeout(()=>{if(!MD)return;MD.held=true;MD.y=MD.ly;G.mDrag=true;d.classList.add('hold');try{d.setPointerCapture(MD.id)}catch(x){}
+    const {P,B}=mEls();if(P)P.classList.add('drag');if(B)B.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},260);
+});
+document.addEventListener('pointermove',e=>{
+  if(!MD)return;
+  if(!MD.held){MD.ly=e.clientY;if(Math.abs(e.clientY-MD.y0)>10){clearTimeout(MD.tm);MD=null}return}
+  if(e.cancelable)e.preventDefault();
+  const now=performance.now();MD.v=(MD.ly-e.clientY)/Math.max(1,now-MD.lt);MD.ly=e.clientY;MD.lt=now;
+  const T=mEls().T,H=T?T.offsetHeight:500;let p=MD.p0+(MD.y-e.clientY)/H;p=p>1?1+(p-1)*.15:Math.max(0,p);mSet(p);
+},{passive:false});
+const mEnd=()=>{if(!MD)return;clearTimeout(MD.tm);const m=MD;MD=null;if(!m.held)return;
+  G.mSkip=Date.now();const p=G.mP==null?m.p0:G.mP;G.mP=null;mSnap(Math.abs(m.v)>.45?m.v>0:p>.4)};
+document.addEventListener('pointerup',mEnd);document.addEventListener('pointercancel',mEnd);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.mdish'))e.preventDefault()});
 
 // ----- TIME -----
 function vTime(){
@@ -2834,7 +2975,11 @@ document.addEventListener('click',async e=>{
           if(G.np.a!==G.np.b){G.np={step:1,a:'',b:''};G.err='PIN 2 ครั้งไม่ตรงกัน ตั้งใหม่อีกครั้ง';G.shake=1;render();return}
           G.busy=true;render();try{await api('hsMyPin',{oldPin:G.last||'',newPin:G.np.a});G.busy=false;G.np=null;G.last='';view='app';toast('ตั้ง PIN ใหม่แล้ว · ใช้ PIN นี้ครั้งหน้า');load(true)}catch(x){G.busy=false;G.np={step:1,a:'',b:''};G.err=x.message;G.shake=1;render()}},150);break}let cur=k==='sp'?G.pin:G.apin;if(v==='ok'){if(cur.length>=4){if(k==='sp')clockIn();else adminIn()}return}const need=k==='sp'?((G.list.find(x=>x.id===G.sid)||{}).pl||4):8;cur=v==='⌫'?cur.slice(0,-1):(cur.length<need?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';G.shake=0;render();if(k==='sp'&&cur.length===need)setTimeout(()=>{if(G.pin===cur)clockIn()},120);
       break}
-    case 'tab':G.abOpen=false;tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
+    case 'tab':G.abOpen=false;G.mOpen=false;tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
+    case 'mdish':if(G.mSkip&&Date.now()-G.mSkip<400)return;mSnap(!G.mOpen);break;
+    case 'mclose':mSnap(false);break;
+    case 'mgo':mGo(v);break;
+    case 'mpg':G.mpg=v==='1'?1:0;document.querySelector('.mtray')?.classList.toggle('adm',!!G.mpg);break;
     case 'reload':load(true);break;
     case 'admout':adminPin=null;LS.del('labcafe.admin');D=null;view='gate';G.list=null;G.mode='staff';render();loadStaff();break;
     case 'close':sheet=sheet&&sheet.back||null;render();break;
@@ -2947,6 +3092,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target,f=t.dataset&&t.dataset.f;
+  if(t.id==='q-menu'){G.mq=t.value;const q=t.value.trim().toLowerCase();let any=0;document.querySelectorAll('.mgs').forEach(g=>{let n=0;g.querySelectorAll('.mrow').forEach(r=>{const h=!!q&&!r.dataset.k.includes(q);r.hidden=h;if(!h)n++});g.hidden=!n;any+=n});const em=document.querySelector('.mempty');if(em)em.hidden=!!any;if(G.mpg){G.mpg=0;document.querySelector('.mtray')?.classList.remove('adm')}return}
   if(f){const k=f==='prod'?'stock':f;F[k].q=t.value;render();return}
   if(sheet&&sheet.t==='places'&&t.id==='pq'){sheet.q=t.value;render();return}
   if(sheet&&sheet.t==='item'&&(t.id==='mq'||t.id==='mnote')){grab();render();return}
@@ -2958,7 +3104,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 document.addEventListener('change',e=>{const up=e.target.dataset&&e.target.dataset.up;if(up&&sheet&&sheet.t==='send'){grab();addFiles([...e.target.files],up==='img');e.target.value='';return}});
 document.addEventListener('change',e=>{if(!sheet)return;if(e.target.dataset.ing!==undefined||e.target.id==='f-menu'||e.target.id==='t-due'||e.target.id==='pf-parent'){grab();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bq-name'||e.target.id==='bq-qty')){e.preventDefault();document.querySelector('[data-a=bqadd]')?.click();return}if(e.key==='Escape'&&sheet){sheet=null;render()}if((view==='gate'||G.np)&&!sheet&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const k=G.np?'np':G.mode==='admin'?'ap':'sp';if(k==='sp'&&(!G.sid||G.pick))return;const btn=document.querySelector(`[data-a=key][data-k=${k}][data-v="${e.key==='Backspace'?'⌫':e.key==='Enter'?'ok':e.key}"]`);if(btn)btn.click()}});
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==tab&&['time','stock','raw','task','buy','note'].includes(h)){tab=h;sheet=null;render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==tab&&['time','stock','raw','task','buy','note'].includes(h)){tab=h;sheet=null;G.mOpen=false;render()}});
 
 // ย่อรูปในเครื่องก่อนส่ง (ด้านยาวสุด 1600 px, JPEG) → ไฟล์ราว 200–400 KB ไม่หนักระบบ
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดรูปนี้ไม่ได้'))};im.src=u})}
