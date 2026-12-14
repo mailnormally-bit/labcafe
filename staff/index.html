@@ -668,8 +668,9 @@ document.addEventListener('click',function(e){if(e.isTrusted===false)return;
 apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
 })();
 </script><!--/KIT--><style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
-[data-app=house] .mpanel{--mth:min(66vh,540px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
+[data-app=house] .mpanel{--mth:min(calc(100vh - 140px),780px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
 [data-app=house] .mpanel.open{transform:none}
+@supports (height:100dvh){[data-app=house] .mpanel{--mth:min(calc(100dvh - 140px),780px)}}
 [data-app=house] .mpanel.drag{transition:none}
 [data-app=house] .mpanel nav.tabs{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;-webkit-user-select:none;user-select:none}
 [data-app=house] .mback{position:fixed;inset:0;z-index:6;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .4s}
@@ -704,10 +705,10 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .mtray.adm .mslide{transform:translateX(-50%)}
 [data-app=house] .mpage{width:50%;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 14px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
 [data-app=house] .mpage>div{max-width:560px;margin:0 auto}
-[data-app=house] .mgh{font-size:12.5px;color:var(--mute);margin:10px 6px 8px}
+[data-app=house] .mgh{font-size:12.5px;color:var(--mute);margin:8px 6px 6px}
 [data-app=house] .mgh.a{color:var(--acc)}
-[data-app=house] .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 6px 6px}
-[data-app=house] .mrow{display:flex;align-items:center;gap:10px;min-height:56px;height:auto;padding:8px 12px;border:0;border-radius:14px;text-align:left;color:color-mix(in srgb,var(--ink) 72%,var(--bg));background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s,background .12s;text-decoration:none}
+[data-app=house] .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:2px 6px 6px}
+[data-app=house] .mrow{display:flex;align-items:center;gap:10px;min-height:52px;height:auto;padding:8px 12px;border:0;border-radius:14px;text-align:left;color:color-mix(in srgb,var(--ink) 72%,var(--bg));background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s,background .12s;text-decoration:none}
 [data-app=house] .mrow:active,[data-app=house] .mrow.pr{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi);color:var(--acc)}
 [data-app=house] .mrow.w{grid-column:1/-1}
 [data-app=house] .mrow>svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1973,7 +1974,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h44';
+const APP_VERSION='2026-12-14.h45';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
