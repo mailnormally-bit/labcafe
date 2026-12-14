@@ -671,7 +671,7 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .mpanel{--mth:min(66vh,540px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
 [data-app=house] .mpanel.open{transform:none}
 [data-app=house] .mpanel.drag{transition:none}
-[data-app=house] .mpanel nav.tabs{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}
+[data-app=house] .mpanel nav.tabs{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;-webkit-user-select:none;user-select:none}
 [data-app=house] .mback{position:fixed;inset:0;z-index:6;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .4s}
 [data-app=house] .mback.open{opacity:1;pointer-events:auto}
 [data-app=house] .mpanel.drag~.mback,[data-app=house] .mback.drag{transition:none}
@@ -1973,7 +1973,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h43';
+const APP_VERSION='2026-12-14.h44';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2402,23 +2402,33 @@ function mGo(k){
   };
   mSnap(false);setTimeout(after,240);
 }
-document.addEventListener('pointerdown',e=>{
-  const d=e.target.closest&&e.target.closest('.mdish');if(!d||e.button>0)return;
+// ลาก: เริ่มลากได้ทันทีเมื่อนิ้วขยับ (ไม่ต้องรอกดค้าง) · จับได้เฉพาะปุ่มกลาง (ปุ่มอื่นกดได้ปกติ ไม่รบกวนกัน) · มือถือใช้ touch events (iOS ลื่นกว่า) คอมใช้เมาส์
+function mStart(y,el){
   if(MD)clearTimeout(MD.tm);
-  MD={y:e.clientY,y0:e.clientY,ly:e.clientY,lt:performance.now(),v:0,held:false,p0:G.mOpen?1:0,id:e.pointerId,el:d};
-  MD.tm=setTimeout(()=>{if(!MD)return;MD.held=true;MD.y=MD.ly;G.mDrag=true;d.classList.add('hold');try{d.setPointerCapture(MD.id)}catch(x){}
-    const {P,B}=mEls();if(P)P.classList.add('drag');if(B)B.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},260);
-});
-document.addEventListener('pointermove',e=>{
+  const dish=el.closest('.mdish');
+  MD={y0:y,y:y,ly:y,lt:performance.now(),v:0,drag:false,p0:G.mOpen?1:0,dish};
+  if(dish)MD.tm=setTimeout(()=>{if(MD&&!MD.drag)dish.classList.add('hold')},260);
+}
+function mMove(y,ev){
   if(!MD)return;
-  if(!MD.held){MD.ly=e.clientY;if(Math.abs(e.clientY-MD.y0)>10){clearTimeout(MD.tm);MD=null}return}
-  if(e.cancelable)e.preventDefault();
-  const now=performance.now();MD.v=(MD.ly-e.clientY)/Math.max(1,now-MD.lt);MD.ly=e.clientY;MD.lt=now;
-  const T=mEls().T,H=T?T.offsetHeight:500;let p=MD.p0+(MD.y-e.clientY)/H;p=p>1?1+(p-1)*.15:Math.max(0,p);mSet(p);
-},{passive:false});
-const mEnd=()=>{if(!MD)return;clearTimeout(MD.tm);const m=MD;MD=null;if(!m.held)return;
-  G.mSkip=Date.now();const p=G.mP==null?m.p0:G.mP;G.mP=null;mSnap(Math.abs(m.v)>.45?m.v>0:p>.4)};
-document.addEventListener('pointerup',mEnd);document.addEventListener('pointercancel',mEnd);
+  if(!MD.drag){if(Math.abs(MD.y0-y)<6)return;MD.drag=true;MD.y=y;MD.ly=y;MD.lt=performance.now();G.mDrag=true;
+    const {P,B,Dh}=mEls();if(P)P.classList.add('drag');if(B)B.classList.add('drag');if(Dh)Dh.classList.add('hold')}
+  if(ev&&ev.cancelable)ev.preventDefault();
+  const now=performance.now();MD.v=(MD.ly-y)/Math.max(1,now-MD.lt);MD.ly=y;MD.lt=now;
+  const T=mEls().T,H=T?T.offsetHeight:500;let p=MD.p0+(MD.y-y)/H;p=p>1?1+(p-1)*.15:Math.max(0,p);mSet(p);
+}
+function mEnd(){
+  if(!MD)return;clearTimeout(MD.tm);const m=MD;MD=null;
+  if(!m.drag){if(m.dish)m.dish.classList.remove('hold');return}
+  G.mSkip=Date.now();const p=G.mP==null?m.p0:G.mP;G.mP=null;mSnap(Math.abs(m.v)>.35?m.v>0:p>.35);
+}
+const mZone=t=>t&&t.closest&&t.closest('.mdish');
+document.addEventListener('touchstart',e=>{const z=mZone(e.target);if(!z||e.touches.length>1)return;mStart(e.touches[0].clientY,e.target)},{passive:true});
+document.addEventListener('touchmove',e=>{if(!MD)return;mMove(e.touches[0].clientY,e)},{passive:false});
+document.addEventListener('touchend',mEnd);document.addEventListener('touchcancel',mEnd);
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button>0)return;const z=mZone(e.target);if(!z)return;mStart(e.clientY,e.target)});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!MD)return;mMove(e.clientY,e)},{passive:false});
+document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')mEnd()});document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')mEnd()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.mdish'))e.preventDefault()});
 
 // ----- TIME -----
@@ -2975,7 +2985,7 @@ document.addEventListener('click',async e=>{
           if(G.np.a!==G.np.b){G.np={step:1,a:'',b:''};G.err='PIN 2 ครั้งไม่ตรงกัน ตั้งใหม่อีกครั้ง';G.shake=1;render();return}
           G.busy=true;render();try{await api('hsMyPin',{oldPin:G.last||'',newPin:G.np.a});G.busy=false;G.np=null;G.last='';view='app';toast('ตั้ง PIN ใหม่แล้ว · ใช้ PIN นี้ครั้งหน้า');load(true)}catch(x){G.busy=false;G.np={step:1,a:'',b:''};G.err=x.message;G.shake=1;render()}},150);break}let cur=k==='sp'?G.pin:G.apin;if(v==='ok'){if(cur.length>=4){if(k==='sp')clockIn();else adminIn()}return}const need=k==='sp'?((G.list.find(x=>x.id===G.sid)||{}).pl||4):8;cur=v==='⌫'?cur.slice(0,-1):(cur.length<need?cur+v:cur);if(k==='sp')G.pin=cur;else G.apin=cur;G.err='';G.shake=0;render();if(k==='sp'&&cur.length===need)setTimeout(()=>{if(G.pin===cur)clockIn()},120);
       break}
-    case 'tab':G.abOpen=false;G.mOpen=false;tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
+    case 'tab':if(G.mSkip&&Date.now()-G.mSkip<400)return;G.abOpen=false;G.mOpen=false;tab=v;location.hash=v;sheet=null;window.scrollTo(0,0);render();break;
     case 'mdish':if(G.mSkip&&Date.now()-G.mSkip<400)return;mSnap(!G.mOpen);break;
     case 'mclose':mSnap(false);break;
     case 'mgo':mGo(v);break;
