@@ -676,9 +676,7 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .mback{position:fixed;inset:0;z-index:6;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .4s}
 [data-app=house] .mback.open{opacity:1;pointer-events:auto}
 [data-app=house] .mpanel.drag~.mback,[data-app=house] .mback.drag{transition:none}
-/* ตัวบอกแท็บที่เลือก = ขีดส้มสั้นใต้ชื่อ · ตัวเลขอยู่มุมปุ่ม */
-[data-app=house] nav.tabs a.on::after{display:none!important}
-[data-app=house] nav.tabs a.on span::after{content:'';position:absolute;left:50%;top:calc(100% + 6px);width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--acc);box-shadow:0 0 6px color-mix(in srgb,var(--acc) 60%,transparent)}
+/* ตัวบอกแท็บที่เลือก = แถบส้มห้อยจากขอบบนของแถบเมนู (กลับไปแบบเดิม 14 ธ.ค.) · ตัวเลขอยู่มุมปุ่ม */
 [data-app=house] nav.tabs a .nc>b{position:absolute!important;top:-3px!important;right:-3px!important;left:auto!important;transform:none!important;min-width:19px!important;height:19px!important;padding:0 4px!important;border:2px solid var(--bg)!important;border-radius:10px!important;font:500 10px/15px var(--disp,Jost)!important}
 /* ปุ่มกลาง: แอ่งบุ๋มนุ่ม + ลูกศร */
 [data-app=house] .mdish{position:relative;align-self:start;justify-self:center;width:60px;height:60px;margin-top:8px;padding:0;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,var(--ink) 62%,var(--bg));cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center}
@@ -1974,7 +1972,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h45';
+const APP_VERSION='2026-12-14.h46';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
