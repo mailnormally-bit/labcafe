@@ -944,6 +944,42 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .lwq{flex:none;display:grid;grid-template-columns:30px 36px 30px;align-items:center;justify-items:center;row-gap:0;padding:3px;border-radius:18px;background:var(--trk);box-shadow:var(--k-in)}
 [data-app=house] .lwq button{width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:50%;font:300 18px/1 var(--disp,Jost);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:2px 2px 5px var(--nlo),-2px -2px 5px var(--nhi)}
 [data-app=house] .lwq b{font:500 15px var(--disp,Jost)}[data-app=house] .lwq small{grid-column:1/-1;font-size:10px;color:var(--mute);line-height:1.2}
+
+[data-app=house] .mrg{flex:none;align-self:center;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 6px;border-radius:10px;background:var(--acc);color:var(--on-acc);font:500 11px/1.3 var(--ui);font-style:normal;white-space:nowrap}
+[data-app=house] .mrg::before{content:'!';display:grid;place-items:center;width:13px;height:13px;border-radius:50%;background:var(--on-acc);color:var(--acc);font:700 9.5px/1 var(--ui)}
+[data-app=house] .mr.urg2{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+[data-app=house] .mtw{position:relative}
+[data-app=house] .mtw.grid .mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;margin:14px 0 0;padding:0}
+[data-app=house] .mtw.grid .mtabs button{min-width:0;height:62px;border-radius:14px;background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:3px 3px 8px var(--nlo),-3px -3px 8px var(--nhi)}
+[data-app=house] .mtw.grid .mtabs button.on{background:var(--bg);box-shadow:inset 3px 3px 7px var(--nlo),inset -3px -3px 7px var(--nhi)}[data-app=house] .mtw.grid .mtabs button.on::after{display:none}
+[data-app=house] .mtw.grid .mtabs small{max-width:100%}
+[data-app=house] .mtw.grid .mtabs em{top:5px;right:7px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);font-size:10px;line-height:17px;color:var(--ink)}
+[data-app=house] .mtw.fade::after{content:'';position:absolute;top:0;right:-4px;bottom:0;width:56px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg) 70%)}
+[data-app=house] .mtf{position:absolute;right:0;top:50%;z-index:1;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--trk);box-shadow:var(--k-in);color:var(--mute);font-size:16px;pointer-events:none;animation:mtfn 1.6s ease-in-out infinite}
+@keyframes mtfn{50%{transform:translate(4px,-50%)}}
+
+[data-app=house] .mpl{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+[data-app=house] .mpl button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:none;box-shadow:none;color:var(--mute);font:400 13px var(--ui)}
+[data-app=house] .mpl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] .mpl em{font:500 11.5px var(--disp,Jost);font-style:normal;opacity:.75}
+[data-app=house] .mpl button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}[data-app=house] .mpl button.on svg{stroke:var(--acc)}
+[data-app=house] .mtw.mini .mtabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible;margin:14px 0 0;padding:0}
+[data-app=house] .mtw.mini .mtabs button{min-width:0;height:44px;padding:0;border-radius:10px}
+[data-app=house] .mtw.mini .mtabs small{display:none}[data-app=house] .mtw.mini .mtabs svg{width:20px;height:20px}[data-app=house] .mtw.mini .mtabs .all{font-size:11px}
+[data-app=house] .mtw.mini .mtabs em{top:2px;right:3px;font-size:9.5px}
+[data-app=house] .mtw.mini .mtabs button.on{background:var(--trk);box-shadow:var(--k-in)}[data-app=house] .mtw.mini .mtabs button.on::after{left:30%;right:30%;bottom:-6px}
+
+[data-app=house] .mtw.fade{margin:0 -4px}[data-app=house] .mtw.fade .mtabs{margin-top:14px;padding:0 30px 4px 4px;scroll-snap-type:x proximity}
+[data-app=house] .mtw.fade .mtabs button{scroll-snap-align:start;min-width:72px}
+[data-app=house] .mtw.fade::after{width:64px;bottom:10px}
+[data-app=house] .mtw.fade::before{content:'';position:absolute;top:0;left:-4px;bottom:10px;width:48px;z-index:1;pointer-events:none;background:linear-gradient(270deg,transparent,var(--bg) 70%);opacity:0;transition:opacity .2s}
+[data-app=house] .mtw.fade.st::before{opacity:1}[data-app=house] .mtw.fade.en::after{opacity:0}
+[data-app=house] .mtf{pointer-events:auto!important;top:calc(50% - 5px)!important;z-index:2;width:30px!important;height:30px!important;min-height:0;padding:0;border:0;font-size:18px!important;color:var(--ink)!important;background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120))!important;box-shadow:2px 2px 6px var(--nlo),-2px -2px 6px var(--nhi)!important;transition:opacity .2s}
+[data-app=house] .mtf.r{right:2px}[data-app=house] .mtf.l{left:2px;right:auto;opacity:0;pointer-events:none!important;animation:none}
+[data-app=house] .mtw.st .mtf.l{opacity:1;pointer-events:auto!important}[data-app=house] .mtw.en .mtf.r{opacity:0;pointer-events:none!important}
+[data-app=house] .mtbar{position:relative;height:3px;margin:4px 34% 0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+[data-app=house] .mtbar i{position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:2px;background:var(--mute);transition:left .1s}
+[data-app=house] .mtw.fade .mtabs button.on::after{bottom:2px}
 </style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
@@ -2938,7 +2974,7 @@ function vBuy(inner){
   if('def'.includes(V)){
     const mrow=(b,ic)=>{const got=b.status==='got',e=estOf(b),q=b.qty!==''&&b.qty!=null,it=b.itemId&&stockOf(b.itemId);
       return `<div class="mr ${got?'on':''}"><button class="blk" data-a="btk" data-id="${b.id}" aria-label="${got?'ยังไม่ได้ซื้อ':'ซื้อแล้ว'}"><i>${IC.check}</i></button>${ic?`<span class="mri">${bCi(bCatOf(b))}</span>`:''}
-        <button class="mrn" data-a="buy" data-id="${b.id}">${b.urgent&&!got?'<i class="mru"></i>':''}<b>${esc(b.name)}</b>${q?`<small>${fq(b.qty)} ${esc(b.unit||(it&&it.unit)||'')}</small>`:''}</button><span class="mrp">${e!=null?baht0(e):'–'}</span></div>`};
+        <button class="mrn" data-a="buy" data-id="${b.id}"><b>${esc(b.name)}</b>${b.urgent&&!got?'<em class="mrg">ด่วน</em>':''}${q?`<small>${fq(b.qty)} ${esc(b.unit||(it&&it.unit)||'')}</small>`:''}</button><span class="mrp">${e!=null?baht0(e):'–'}</span></div>`};
     const ord=a=>a.slice().sort((a,b)=>(a.status==='got')-(b.status==='got')||b.urgent-a.urgent||b.at-a.at);
     const inL=new Set(act.map(b=>b.itemId).filter(Boolean)),lowN=D.stock.filter(x=>x.kind!=='prod'&&isLow(x)&&!inL.has(x.id)).length;
     const top=`<div class="bsm"><div><b>${need.length}</b><small>ต้องซื้อ</small></div><div><b>${gotA.length}</b><small>ซื้อแล้ว</small></div><div class="m"><b>~${baht0(estNeed)}</b><small>งบที่คาดไว้${noEst?` · ไม่มีราคาเก่า ${noEst}`:''}</small></div></div>
@@ -2947,8 +2983,11 @@ function vBuy(inner){
     let body='';
     if(V==='d'){const tabs=[{n:'',ic:null,c:act.length}].concat(CL.map(c=>({n:c.n,ic:c.ic,c:act.filter(b=>bCatOf(b)===c.n).length})).filter(t=>t.c));
       const cur=L,tot=cur.reduce((t,b)=>t+(estOf(b)||0),0);
-      body=`<div class="mtabs">${tabs.map(t=>`<button class="${cf===t.n?'on':''}" data-a="bcf" data-v="${esc(t.n)}">${t.ic?BIC[t.ic]||BIC.tag:'<b class="all">ทั้งหมด</b>'}<em>${t.c}</em>${t.ic?`<small>${esc(t.n)}</small>`:''}</button>`).join('')}</div>
-        <div class="mcap"><b>${cf?esc(cf):'ทุกหมวด'}</b><span>${cur.length} รายการ · งบ ${baht0(tot)}</span></div>
+      const urgN=act.filter(b=>b.urgent&&b.status==='need').length;
+      body=(G.btab||'fade')==='pill'?`<div class="mpl">${tabs.map(t=>`<button class="${cf===t.n?'on':''}" data-a="bcf" data-v="${esc(t.n)}">${t.ic?BIC[t.ic]||BIC.tag:''}<span>${t.ic?esc(t.n):'ทั้งหมด'}</span><em>${t.c}</em></button>`).join('')}</div>
+        <div class="mcap"><b>${cf?esc(cf):'ทุกหมวด'}</b><span>${urgN&&!cf?`<em class="mrg">ด่วน ${urgN}</em> `:''}${cur.length} รายการ · งบ ${baht0(tot)}</span></div>
+        <div class="mcard">${ord(cur).map(b=>mrow(b,!cf)).join('')||'<div class="empty">ไม่มีของ</div>'}</div>`:`<div class="mtw ${G.btab||'fade'}"><div class="mtabs">${tabs.map(t=>`<button class="${cf===t.n?'on':''}" data-a="bcf" data-v="${esc(t.n)}">${t.ic?BIC[t.ic]||BIC.tag:'<b class="all">ทั้งหมด</b>'}<em>${t.c}</em>${t.ic?`<small>${esc(t.n)}</small>`:''}</button>`).join('')}</div>${(G.btab||'fade')==='fade'?'<button class="mtf l" data-a="mtsc" data-v="-1" aria-label="เลื่อนซ้าย">‹</button><button class="mtf r" data-a="mtsc" data-v="1" aria-label="เลื่อนขวา">›</button><div class="mtbar"><i></i></div>':''}</div>
+        <div class="mcap"><b>${cf?esc(cf):'ทุกหมวด'}</b><span>${urgN&&!cf?`<em class="mrg">ด่วน ${urgN}</em> `:''}${cur.length} รายการ · งบ ${baht0(tot)}</span></div>
         <div class="mcard">${ord(cur).map(b=>mrow(b,!cf)).join('')||'<div class="empty">ไม่มีของ</div>'}</div>`}
     if(V==='e'){body=`<div class="mcard" style="margin-top:14px">${ord(act).map(b=>mrow(b,1)).join('')}</div>`}
     if(V==='f'){const sec=(t,a)=>a.length?`<p class="mlab">${esc(t)}<span>${baht0(a.reduce((t,b)=>t+(estOf(b)||0),0))}</span></p>${ord(a).map(b=>mrow(b,0)).join('')}`:'';
@@ -3541,6 +3580,7 @@ document.addEventListener('click',async e=>{
     case 'blq':{const x=stockOf(id),st=['g','ml'].includes(x&&x.unit)?100:1;sheet.q[id]=Math.max(st,(+sheet.q[id]||0)+(+v)*st);if(!sheet.sel.includes(id))sheet.sel.push(id);render();break}
     case 'blall':{const inL=new Set(bList().filter(b=>b.status!=='bought').map(b=>b.itemId).filter(Boolean)),ids=D.stock.filter(x=>x.kind!=='prod'&&isLow(x)&&!inL.has(x.id)).map(x=>x.id);sheet.sel=sheet.sel.length===ids.length?[]:ids;render();break}
     case 'bladd':{const sh=sheet,ids=sh.sel.slice();if(!ids.length)return;busy=true;render();try{for(const i of ids){const x=stockOf(i);await api('hsBuy',{item:{name:x.name,qty:sh.q[i],unit:x.unit,itemId:x.id,kind:x.kind,cat:x.kind==='raw'?'วัตถุดิบผลิตสินค้า':'ของใช้ทั่วไป',urgent:+x.qty<=0?1:0,note:''}})}busy=false;toast(`เพิ่ม ${ids.length} รายการแล้ว`);sheet=null;await load(true)}catch(e){busy=false;toast(e.message);render()}break}
+    case 'mtsc':{const el=document.querySelector('.mtw .mtabs');if(el)el.scrollBy({left:(+v)*220,behavior:'smooth'});return}
     case 'bmore':sheet={t:'bmore'};render();break;
     case 'bdone7':sheet={t:'bdone7',back:{t:'bmore'}};render();break;
     case 'bcf2':G.bcf=v;sheet=null;render();break;
@@ -3633,6 +3673,8 @@ document.addEventListener('input',e=>{if(e.target.id==='bn-q'&&sheet&&sheet.t===
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ph&&t.files&&t.files[0]&&sheet&&sheet.d){grab();const sh=sheet,f=t.files[0];t.value='';sh.d.photo='…';render();upPhoto(f).then(id=>{sh.d.photo=id;if(sheet===sh)render()}).catch(x=>{sh.d.photo='';toast(x.message);if(sheet===sh)render()})}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.bk!==undefined&&t.files&&t.files[0]&&((sheet&&sheet.t==='bchk')||(!sheet&&G.bbill))){if(sheet)grab();const sh=sheet,bl=(sheet||G.bbill).bills[+t.dataset.bk],f=t.files[0];t.value='';bl.photo='…';render();upPhoto(f).then(id=>{bl.photo=id;if(sheet===sh)render()}).catch(x=>{bl.photo='';toast(x.message);if(sheet===sh)render()})}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&!sheet&&G.bbill){if(t.dataset.si!==undefined)G.bbill.bills[+t.dataset.si].shop=t.value;if(t.dataset.bi!==undefined)G.bbill.pr[t.dataset.id]=t.value}if(t.dataset&&t.dataset.bi!==undefined&&(!sheet||sheet.t==='bchk')){const i=t.dataset.bi;let sum=0;document.querySelectorAll(`input[data-bi="${i}"]`).forEach(x=>sum+=+x.value||0);const o=document.getElementById('bk-sum-'+i);if(o)o.textContent=baht0(sum)}});
+function mtUpd(){const el=document.querySelector('.mtw.fade .mtabs');if(!el)return;const w=el.parentNode,mx=el.scrollWidth-el.clientWidth;w.classList.toggle('st',el.scrollLeft>4);w.classList.toggle('en',el.scrollLeft>=mx-4);const bar=w.querySelector('.mtbar i');if(bar){bar.style.width=Math.max(18,el.clientWidth/el.scrollWidth*100)+'%';bar.style.left=(mx>0?el.scrollLeft/el.scrollWidth*100:0)+'%'}if(G.mtx!=null&&!el.dataset.r){el.scrollLeft=G.mtx}el.dataset.r=1;if(!el.dataset.l){el.dataset.l=1;el.addEventListener('scroll',()=>{G.mtx=el.scrollLeft;mtUpd()},{passive:true})}}
+new MutationObserver(()=>mtUpd()).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener('change',e=>{const up=e.target.dataset&&e.target.dataset.up;if(up&&sheet&&sheet.t==='send'){grab();addFiles([...e.target.files],up==='img');e.target.value='';return}});
 document.addEventListener('change',e=>{if(!sheet)return;if(e.target.dataset.ing!==undefined||e.target.id==='f-menu'||e.target.id==='t-due'||e.target.id==='pf-parent'){grab();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='bq-name'||e.target.id==='bq-qty')){e.preventDefault();document.querySelector('[data-a=bqadd]')?.click();return}if(e.key==='Escape'&&sheet){sheet=null;render()}if((view==='gate'||G.np)&&!sheet&&/^[0-9]$|^Backspace$|^Enter$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const k=G.np?'np':G.mode==='admin'?'ap':'sp';if(k==='sp'&&(!G.sid||G.pick))return;const btn=document.querySelector(`[data-a=key][data-k=${k}][data-v="${e.key==='Backspace'?'⌫':e.key==='Enter'?'ok':e.key}"]`);if(btn)btn.click()}});
