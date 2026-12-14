@@ -2254,7 +2254,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h50';
+const APP_VERSION='2026-12-14.h51';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -3445,11 +3445,11 @@ function vSheet(){
       <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="sendok" ${busy||up||(online&&!s.files.length)?'disabled':''}>${busy?'<span class="spin"></span>':up?'รอส่งไฟล์…':`ส่งให้ ${CHIEF} ตรวจ`}</button></div>`;
   }
   if(s.t==='out'){
-    const me=D.me,nt=noTimeIds().has(me.id);return `<div class="sh"><div><span class="small mute">${nt?'ออกจากระบบ':'ออกงาน'}</span><h3 class="lt" style="letter-spacing:.14em;margin-top:2px">GOOD NIGHT, LAB.</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    const me=D.me,nt=noTimeIds().has(me.id);return `<div class="sh"><h3 style="margin:0">${nt?'ออกจากระบบ?':'ออกงานตอนนี้?'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <p style="margin:0">${nt?`ออกจากระบบเครื่องนี้ แล้วเข้าใหม่ด้วยชื่อ + PIN`:`${esc(me.name)} · เข้างาน ${hm(me.inAt)} · วันนี้ทำงาน ${dur(Date.now()-me.inAt)}`}</p>
       ${nt?'':`<p class="small" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card,rgba(0,0,0,.04))"><b>ออกงาน = หยุดนับเวลาวันนี้</b><br>ถ้าแค่จะปิดแอป ปิดได้เลย ไม่ต้องกดปุ่มนี้ เวลางานยังนับต่อ</p>`}
       ${todayTasks(true).filter(t=>t.who===me.id).length?`<p class="small" style="color:var(--bad)">ยังมีงานของคุณค้างวันนี้ ${todayTasks(true).filter(t=>t.who===me.id).length} งาน</p>`:''}
-      <div class="acts"><button data-a="close">ยังก่อน</button><button class="pri gnp" data-a="outok" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':MOON+(nt?'ออกจากระบบ':'ออกงาน')}</button></div>`;
+      <div style="margin-top:14px">${GN(busy?'กำลังบันทึก…':nt?'ออกจากระบบ':'ออกงาน','outok').replace('class="gn"','class="gn" style="width:100%"')}</div>`;
   }
   return '';
 }
@@ -3529,7 +3529,7 @@ document.addEventListener('click',async e=>{
       if(await write('hsPlace',{place:{id:x.id,kind:x.kind,parent:x.kind==='area'?'':x.parent,name:x.name,code,note:x.note}},`บันทึก ${code||x.name} แล้ว`)){sheet=back||null;render()}break}
     case 'delplace':{if(!sheet.pend){sheet.pend=1;render();return}const id2=sheet.d.id;if(await write('hsPlaceDel',{id:id2},'ลบแล้ว')){sheet={t:'places',q:''};render()}break}
     case 'out':sheet={t:'out'};render();break;
-    case 'outok':{busy=true;render();const g=await gps();try{await api('staffOut',g);busy=false;const nm=D.me.name;stok='';LS.del('labcafe.stok');sheet=null;D=null;view='gate';G.sid='';G.pick=0;G.pin='';G.list=null;toast(`ขอบคุณสำหรับวันนี้ ${nm} · ${hm(Date.now())} 🌙`);loadStaff()}catch(x){busy=false;toast(x.message);render()}break}
+    case 'outok':{if(busy)break;busy=true;render();const g=await gps();try{await api('staffOut',g);busy=false;const nm=D.me.name;stok='';LS.del('labcafe.stok');sheet=null;D=null;view='gate';G.sid='';G.pick=0;G.pin='';G.list=null;toast(`ขอบคุณสำหรับวันนี้ ${nm} · ${hm(Date.now())} 🌙`);loadStaff()}catch(x){busy=false;toast(x.message);render()}break}
     // stock
     case 'cat':F[b.dataset.k==='prod'?'stock':b.dataset.k].c=v;render();break;
     case 'item':sheet={t:'item',id,type:'in',q:'',note:''};const it=stockOf(id);if(it&&RW(it.kind))sheet.type='out';render();break;
