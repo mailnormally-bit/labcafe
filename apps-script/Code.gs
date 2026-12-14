@@ -25,7 +25,10 @@ const TABLES = {
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
   // ของต้องซื้อ: kind = raw วัตถุดิบ / prod สินค้า / tool อุปกรณ์ / other อื่นๆ · itemId ผูกกับ Stock
-  Buy: ['id', 'name', 'qty', 'unit', 'note', 'itemId', 'kind', 'urgent', 'status', 'by', 'at', 'doneBy', 'doneAt', 'photo'],
+  // status: need ต้องซื้อ → got ซื้อแล้ว (รอของถึง) → bought ส่งเข้ารอเก็บแล้ว · cat หมวด · price/shop/bill/billId บัญชีสั่งซื้อ
+  Buy: ['id', 'name', 'qty', 'unit', 'note', 'itemId', 'kind', 'urgent', 'status', 'by', 'at', 'doneBy', 'doneAt', 'photo', 'cat', 'gotBy', 'gotAt', 'price', 'shop', 'bill', 'billId'],
+  // ของประจำ: ของที่สั่งบ่อย บันทึกพร้อมรูป
+  BuyFav: ['id', 'name', 'qty', 'unit', 'cat', 'note', 'photo', 'itemId', 'by', 'at'],
   // ของรอเก็บ: ของเข้า (ซื้อ / จากสวน / อื่นๆ) ที่ยังไม่ได้เก็บเข้าที่ · status wait → stored
   Inbox: ['id', 'name', 'qty', 'unit', 'src', 'itemId', 'kind', 'photo', 'note', 'buyId', 'by', 'at', 'status', 'doneBy', 'doneAt', 'place'],
   Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
@@ -663,7 +666,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-14.h14';
+const CODE_VER_ = '2026-12-14.h15';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -884,7 +887,10 @@ function house_(p, A, me, ac, OWNER, rank) {
         myAtt: att.filter(function (r) { return (OWNER || (me && r.staffId === me.staffId)) && r.day >= from; }),
         stock: read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); }).map(function (x) { x.locs = parse_(x.locs); return x; }),
         places: read_('Places'),
-        buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 7 * 864e5; }),
+        buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 120 * 864e5; }),   // ซื้อแล้ว 120 วัน = บัญชีสั่งซื้อย้อนหลัง
+        buyHist: (function () { const m = {}; read_('Buy').forEach(function (b) { const k = String(b.name || '').trim().toLowerCase(), t = Number(b.gotAt || b.doneAt) || 0; if (k && Number(b.price) > 0 && (!m[k] || t > m[k].at)) m[k] = { name: b.name, qty: b.qty, unit: b.unit, price: Number(b.price), at: t }; }); return Object.keys(m).map(function (k) { return m[k]; }); })(),   // ราคาล่าสุดต่อชื่อ → งบที่คาดไว้
+        buyCats: parse_(settings_().buyCats || '[]'),
+        buyFav: read_('BuyFav'),
         inbox: read_('Inbox').filter(function (r) { return r.status !== 'stored' || (Number(r.doneAt) || 0) > now - 3 * 864e5; }),
         logs: logs, tasks: tasks, notes: read_('Notes').map(function (n) { n.items = parse_(n.items); return n; }),
         menu: read_('Menu').map(function (m) { return { id: m.id, name: m.name, cat: m.cat, opts: parse_(m.opts), brand: m.brand, price: m.price, active: m.active === '' ? true : yes_(m.active) }; })
@@ -1035,7 +1041,9 @@ function house_(p, A, me, ac, OWNER, rank) {
         upsert_('Buy', { id: old ? old.id : 'by' + now + Math.floor(Math.random() * 100), name: name, qty: x.qty === '' || x.qty == null ? '' : num(x.qty), unit: str(x.unit, 20),
           note: str(x.note, 200), itemId: str(x.itemId, 40), kind: ['raw', 'prod', 'tool', 'other'].indexOf(x.kind) >= 0 ? x.kind : 'other', urgent: x.urgent ? 1 : '',
           status: old ? old.status : 'need', by: old ? old.by : by, at: old ? old.at : now, doneBy: old ? old.doneBy : '', doneAt: old ? old.doneAt : '',
-          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200) });
+          photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200),
+          cat: x.cat === undefined ? (old ? old.cat || '' : '') : str(x.cat, 40),
+          gotBy: old ? old.gotBy || '' : '', gotAt: old ? old.gotAt || '' : '', price: old ? old.price : '', shop: old ? old.shop || '' : '', bill: old ? old.bill || '' : '', billId: old ? old.billId || '' : '' });
         return { ok: true };
       });
     }
@@ -1043,8 +1051,20 @@ function house_(p, A, me, ac, OWNER, rank) {
       return locked_(function () {
         const b = read_('Buy').filter(function (y) { return y.id === p.id; })[0];
         if (!b) return { error: 'ไม่พบรายการนี้' };
+        if (p.status === 'got') {   // ซื้อแล้ว รอของถึง (ยังไม่เข้ารอเก็บ)
+          const f = { status: 'got', gotBy: b.status === 'got' ? b.gotBy : by, gotAt: b.status === 'got' ? b.gotAt : now };
+          if (p.price !== undefined) f.price = p.price === '' || p.price == null ? '' : num(p.price);
+          if (p.shop !== undefined) f.shop = str(p.shop, 60);
+          if (p.bill !== undefined) f.bill = str(p.bill, 200);
+          if (p.qty !== undefined && p.qty !== '') f.qty = num(p.qty);
+          patch_('Buy', [b.id], f); return { ok: true };
+        }
+        if (p.status === 'need' && b.status === 'got') { patch_('Buy', [b.id], { status: 'need', gotBy: '', gotAt: '' }); return { ok: true }; }
         const got = p.status === 'bought';
-        patch_('Buy', [b.id], { status: got ? 'bought' : 'need', doneBy: got ? by : '', doneAt: got ? now : '' });
+        const f2 = { status: got ? 'bought' : 'need', doneBy: got ? by : '', doneAt: got ? now : '' };
+        if (got && num(p.recv) > 0) f2.qty = num(p.recv);
+        if (got && p.photo) f2.photo = str(p.photo, 200);
+        patch_('Buy', [b.id], f2);
         // ซื้อแล้ว → ไปกองที่ "รอเก็บ" ก่อน (ยังไม่บวกสต๊อกจนกว่าจะเก็บเข้าที่) · ย้อนกลับ → ลบออกจากรอเก็บถ้ายังไม่ได้เก็บ
         const wait = read_('Inbox').filter(function (y) { return y.buyId === b.id && y.status === 'wait'; });
         if (got && !wait.length) {
@@ -1056,6 +1076,60 @@ function house_(p, A, me, ac, OWNER, rank) {
         return { ok: true };
       });
     }
+    case 'hsBuyBill': {   // แก้ราคา / ร้าน / บิล ทีหลัง
+      return locked_(function () {
+        const b = read_('Buy').filter(function (y) { return y.id === p.id; })[0];
+        if (!b) return { error: 'ไม่พบรายการนี้' };
+        const f = { price: p.price === '' || p.price == null ? '' : num(p.price), shop: str(p.shop, 60), bill: str(p.bill, 200) };
+        if (p.qty !== undefined && p.qty !== '') f.qty = num(p.qty);
+        patch_('Buy', [b.id], f); return { ok: true };
+      });
+    }
+    case 'hsBuyMany': {   // ติ๊กซื้อแล้วหลายรายการ + ราคา / บิล
+      const items = (Array.isArray(p.items) ? p.items : []).slice(0, 200);
+      return locked_(function () {
+        const all = read_('Buy');
+        items.forEach(function (x) {
+          const b = all.filter(function (y) { return y.id === x.id; })[0];
+          if (!b || b.status === 'bought') return;
+          patch_('Buy', [b.id], { status: 'got', gotBy: b.status === 'got' ? b.gotBy : by, gotAt: b.status === 'got' ? b.gotAt : now,
+            price: x.price === '' || x.price == null ? '' : num(x.price), shop: str(x.shop, 60), bill: str(x.bill, 200), billId: str(x.billId, 40) });
+        });
+        return { ok: true };
+      });
+    }
+    case 'hsBuySendMany': {   // ส่งของที่ซื้อแล้วเข้ารอเก็บทีเดียว
+      const ids = (Array.isArray(p.ids) ? p.ids : []).slice(0, 200);
+      return locked_(function () {
+        const all = read_('Buy'), wait = read_('Inbox');
+        ids.forEach(function (id, i) {
+          const b = all.filter(function (y) { return y.id === id; })[0];
+          if (!b || b.status === 'bought') return;
+          patch_('Buy', [b.id], { status: 'bought', doneBy: by, doneAt: now });
+          if (!wait.some(function (y) { return y.buyId === b.id && y.status === 'wait'; }))
+            upsert_('Inbox', { id: 'in' + now + i + Math.floor(Math.random() * 100), name: b.name, qty: b.qty, unit: b.unit, src: 'buy', itemId: b.itemId, kind: b.kind, photo: b.photo || '',
+              note: b.note, buyId: b.id, by: by, at: now, status: 'wait', doneBy: '', doneAt: '', place: '' });
+        });
+        return { ok: true };
+      });
+    }
+    case 'hsBuyCats': {   // หมวดของสั่ง [{n, ic}] (PROF.+)
+      if (!LEAD) return NO;
+      const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 30).map(function (c) { return { n: str(c && c.n, 40), ic: str(c && c.ic, 12) || 'tag' }; }).filter(function (c) { return c.n; });
+      return locked_(function () { setSetting_('buyCats', JSON.stringify(cats)); return { ok: true }; });
+    }
+    case 'hsFav': {   // ของประจำ เพิ่ม / แก้
+      const x = p.fav || {}, name = str(x.name, 80);
+      if (!name) return { error: 'ใส่ชื่อของ' };
+      return locked_(function () {
+        const old = x.id ? read_('BuyFav').filter(function (y) { return y.id === x.id; })[0] : null;
+        upsert_('BuyFav', { id: old ? old.id : 'bf' + now + Math.floor(Math.random() * 100), name: name, qty: x.qty === '' || x.qty == null ? '' : num(x.qty), unit: str(x.unit, 20),
+          cat: str(x.cat, 40), note: str(x.note, 200), photo: str(x.photo, 200), itemId: str(x.itemId, 40), by: old ? old.by : by, at: old ? old.at : now });
+        return { ok: true };
+      });
+    }
+    case 'hsFavDel':
+      return locked_(function () { remove_('BuyFav', String(p.id || '')); return { ok: true }; });
     case 'hsIn': {   // ของเข้า (จากสวน / อื่นๆ) → รอเก็บ · ทุกคนเพิ่มได้
       const x = p.item || {}, name = str(x.name, 80);
       if (!name) return { error: 'ใส่ชื่อของ' };

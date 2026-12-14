@@ -980,6 +980,23 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .mtbar{position:relative;height:3px;margin:4px 34% 0;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
 [data-app=house] .mtbar i{position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:2px;background:var(--mute);transition:left .1s}
 [data-app=house] .mtw.fade .mtabs button.on::after{bottom:2px}
+
+[data-app=house] .r2{display:flex;align-items:center;min-height:60px;padding:0 16px 0 2px;font-variant-numeric:tabular-nums}
+[data-app=house] .r2+.r2{border-top:1px solid var(--line)}
+[data-app=house] .r2 .blk{width:50px;height:58px}
+[data-app=house] .r2n{flex:1;min-width:0;display:grid;gap:3px;padding:9px 0;border:0;background:none;box-shadow:none;text-align:left;color:var(--ink)}
+[data-app=house] .r2n b{font:500 15.5px/1.3 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-app=house] .r2n small{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.2;color:var(--mute)}
+[data-app=house] .r2n small>span+span::before{content:'·';margin-right:8px;opacity:.6}
+[data-app=house] .r2c{display:inline-flex;align-items:center;gap:4px}[data-app=house] .r2c svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] .r2u{font-style:normal;font-weight:500;font-size:11px;padding:1px 7px;border-radius:8px;background:var(--acc);color:var(--on-acc)}
+[data-app=house] .r2p{flex:none;width:72px;text-align:right;font:500 15px var(--disp,Jost);color:var(--ink)}[data-app=house] .r2p.na{color:var(--mute);font-weight:400}
+[data-app=house] .r2.u{box-shadow:inset 3px 0 0 var(--acc)}
+[data-app=house] .r2.on .blk i{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}[data-app=house] .r2.on .r2n b{color:var(--mute);text-decoration:line-through}[data-app=house] .r2.on .r2p{color:var(--mute)}
+/* แบบตาราง */
+[data-app=house] .r2.t{min-height:54px}[data-app=house] .r2.t .r2n{padding:6px 0}[data-app=house] .r2.t.u .r2n b{color:var(--acc)}
+[data-app=house] .r2q{flex:none;width:72px;text-align:right;font-size:13px;color:var(--mute)}
+[data-app=house] .r2h{display:flex;padding:10px 16px 8px 52px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}[data-app=house] .r2h span{width:72px;text-align:right}[data-app=house] .r2h span:first-child{flex:1;width:auto;text-align:left}
 </style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
@@ -2235,7 +2252,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h46';
+const APP_VERSION='2026-12-14.h47';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2939,7 +2956,7 @@ function bRow(b){
     ${q?`<div class="bqn"><b>${fq(b.qty)}</b><small>${esc(b.unit||(it&&it.unit)||'')}</small></div>`:'<div class="bqn"></div>'}${btn}</div>`;
 }
 function bEst(b){const nm=String(b.name||'').trim().toLowerCase(),H=(D.buy||[]).filter(y=>y.id!==b.id&&String(y.name||'').trim().toLowerCase()===nm&&+y.price>0).sort((a,c)=>(c.gotAt||c.doneAt||0)-(a.gotAt||a.doneAt||0)),h=H[0];
-  if(!h)return null;const up=+h.qty>0?+h.price/+h.qty:null;return up!=null&&+b.qty>0?Math.round(up*+b.qty):+h.price}
+  const hh=h||(D.buyHist||[]).find(y=>String(y.name||'').trim().toLowerCase()===nm);if(!hh)return null;const up=+hh.qty>0?+hh.price/+hh.qty:null;return up!=null&&+b.qty>0?Math.round(up*+b.qty):+hh.price}
 let bQ=Promise.resolve(),bQt=null;
 function bQueue(action,p){bQ=bQ.then(()=>api(action,p)).catch(e=>toast(e.message));clearTimeout(bQt);bQt=setTimeout(()=>bQ.then(()=>load(true)),900)}
 function bBillState(gotL){const B=G.bbill||{bills:[],asg:{},pr:{}},ids=new Set(gotL.map(b=>b.id));
@@ -2972,9 +2989,14 @@ function vBuy(inner){
       <button class="bkadd" data-a="bkadd">＋ แยกบิลใหม่ <small>ซื้อหลายร้าน / หลายใบเสร็จ</small></button>
       <button class="pri" data-a="bpsave" style="width:100%;margin-top:10px" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึกราคา · บิล'}</button></div>`:''}</div>`:'';
   if('def'.includes(V)){
-    const mrow=(b,ic)=>{const got=b.status==='got',e=estOf(b),q=b.qty!==''&&b.qty!=null,it=b.itemId&&stockOf(b.itemId);
-      return `<div class="mr ${got?'on':''}"><button class="blk" data-a="btk" data-id="${b.id}" aria-label="${got?'ยังไม่ได้ซื้อ':'ซื้อแล้ว'}"><i>${IC.check}</i></button>${ic?`<span class="mri">${bCi(bCatOf(b))}</span>`:''}
-        <button class="mrn" data-a="buy" data-id="${b.id}"><b>${esc(b.name)}</b>${b.urgent&&!got?'<em class="mrg">ด่วน</em>':''}${q?`<small>${fq(b.qty)} ${esc(b.unit||(it&&it.unit)||'')}</small>`:''}</button><span class="mrp">${e!=null?baht0(e):'–'}</span></div>`};
+    const RV=G.brow||'1';
+    const mrow=(b,ic)=>{const got=b.status==='got',e=estOf(b),q=b.qty!==''&&b.qty!=null,it=b.itemId&&stockOf(b.itemId),u=b.urgent&&!got,c=bCatOf(b);
+      const qs=q?`${fq(b.qty)} ${esc(b.unit||(it&&it.unit)||'')}`:'';
+      const pr=`<span class="r2p ${e==null?'na':''}">${e!=null?baht0(e):'–'}</span>`;
+      if(RV==='2')return `<div class="r2 t ${got?'on':''} ${u?'u':''}"><button class="blk" data-a="btk" data-id="${b.id}" aria-label="${got?'ยังไม่ได้ซื้อ':'ซื้อแล้ว'}"><i>${IC.check}</i></button>
+        <button class="r2n" data-a="buy" data-id="${b.id}"><b>${esc(b.name)}</b></button><span class="r2q">${qs}</span>${pr}</div>`;
+      return `<div class="r2 ${got?'on':''} ${u?'u':''}"><button class="blk" data-a="btk" data-id="${b.id}" aria-label="${got?'ยังไม่ได้ซื้อ':'ซื้อแล้ว'}"><i>${IC.check}</i></button>
+        <button class="r2n" data-a="buy" data-id="${b.id}"><b>${esc(b.name)}</b><small>${u?'<em class="r2u">ด่วน</em>':''}${qs?`<span>${qs}</span>`:''}${ic&&c?`<span class="r2c">${bCi(c)}${esc(c)}</span>`:''}</small></button>${pr}</div>`};
     const ord=a=>a.slice().sort((a,b)=>(a.status==='got')-(b.status==='got')||b.urgent-a.urgent||b.at-a.at);
     const inL=new Set(act.map(b=>b.itemId).filter(Boolean)),lowN=D.stock.filter(x=>x.kind!=='prod'&&isLow(x)&&!inL.has(x.id)).length;
     const top=`<div class="bsm"><div><b>${need.length}</b><small>ต้องซื้อ</small></div><div><b>${gotA.length}</b><small>ซื้อแล้ว</small></div><div class="m"><b>~${baht0(estNeed)}</b><small>งบที่คาดไว้${noEst?` · ไม่มีราคาเก่า ${noEst}`:''}</small></div></div>
@@ -2988,7 +3010,7 @@ function vBuy(inner){
         <div class="mcap"><b>${cf?esc(cf):'ทุกหมวด'}</b><span>${urgN&&!cf?`<em class="mrg">ด่วน ${urgN}</em> `:''}${cur.length} รายการ · งบ ${baht0(tot)}</span></div>
         <div class="mcard">${ord(cur).map(b=>mrow(b,!cf)).join('')||'<div class="empty">ไม่มีของ</div>'}</div>`:`<div class="mtw ${G.btab||'fade'}"><div class="mtabs">${tabs.map(t=>`<button class="${cf===t.n?'on':''}" data-a="bcf" data-v="${esc(t.n)}">${t.ic?BIC[t.ic]||BIC.tag:'<b class="all">ทั้งหมด</b>'}<em>${t.c}</em>${t.ic?`<small>${esc(t.n)}</small>`:''}</button>`).join('')}</div>${(G.btab||'fade')==='fade'?'<button class="mtf l" data-a="mtsc" data-v="-1" aria-label="เลื่อนซ้าย">‹</button><button class="mtf r" data-a="mtsc" data-v="1" aria-label="เลื่อนขวา">›</button><div class="mtbar"><i></i></div>':''}</div>
         <div class="mcap"><b>${cf?esc(cf):'ทุกหมวด'}</b><span>${urgN&&!cf?`<em class="mrg">ด่วน ${urgN}</em> `:''}${cur.length} รายการ · งบ ${baht0(tot)}</span></div>
-        <div class="mcard">${ord(cur).map(b=>mrow(b,!cf)).join('')||'<div class="empty">ไม่มีของ</div>'}</div>`}
+        <div class="mcard">${RV==='2'?'<div class="r2h"><span>รายการ</span><span>จำนวน</span><span>งบ</span></div>':''}${ord(cur).map(b=>mrow(b,!cf)).join('')||'<div class="empty">ไม่มีของ</div>'}</div>`}
     if(V==='e'){body=`<div class="mcard" style="margin-top:14px">${ord(act).map(b=>mrow(b,1)).join('')}</div>`}
     if(V==='f'){const sec=(t,a)=>a.length?`<p class="mlab">${esc(t)}<span>${baht0(a.reduce((t,b)=>t+(estOf(b)||0),0))}</span></p>${ord(a).map(b=>mrow(b,0)).join('')}`:'';
       body=`<div class="mcard paper" style="margin-top:14px">${sec('ด่วน',act.filter(b=>b.urgent))}${CL.map(c=>sec(c.n,act.filter(b=>!b.urgent&&bCatOf(b)===c.n))).join('')}${sec('ไม่ระบุหมวด',act.filter(b=>!b.urgent&&!bCatOf(b)))}</div>`}
