@@ -589,6 +589,9 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=house] nav.tabs a.on .nc,[data-app=house] nav.tabs a:active .nc{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi)}
 [data-app=house] nav.tabs a.on svg{stroke:var(--acc)!important}
 [data-app=house] nav.tabs a.on span{color:var(--ink)!important}
+[data-app=house] nav.tabs{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)!important}
+[data-app=house] nav.tabs a{position:relative!important}
+[data-app=house] nav.tabs a.on::after{content:'';position:absolute;top:-15px;left:50%;width:46px;height:4px;margin-left:-23px;border-radius:0 0 4px 4px;background:var(--acc);box-shadow:0 1px 6px color-mix(in srgb,var(--acc) 55%,transparent)}
 [data-app=house] main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 [data-app=house] .addbar{bottom:calc(108px + env(safe-area-inset-bottom))!important}
 [data-app=house] body:has(nav.tabs) .demo{bottom:calc(120px + env(safe-area-inset-bottom))!important}
