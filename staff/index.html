@@ -997,6 +997,8 @@ apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,them
 [data-app=house] .r2.t{min-height:54px}[data-app=house] .r2.t .r2n{padding:6px 0}[data-app=house] .r2.t.u .r2n b{color:var(--acc)}
 [data-app=house] .r2q{flex:none;width:72px;text-align:right;font-size:13px;color:var(--mute)}
 [data-app=house] .r2h{display:flex;padding:10px 16px 8px 52px;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line)}[data-app=house] .r2h span{width:72px;text-align:right}[data-app=house] .r2h span:first-child{flex:1;width:auto;text-align:left}
+
+[data-app=house] .bcn{display:grid;gap:2px;min-width:0}[data-app=house] .bcin.zz.zz.zz.zz.zz.zz{height:38px;min-height:0;padding:0 10px!important;border-radius:10px!important;font:500 15px var(--ui);width:100%}
 </style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
@@ -2252,7 +2254,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h47';
+const APP_VERSION='2026-12-14.h48';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2413,7 +2415,8 @@ async function local(action,p){
       Object.assign(o,{status:st,doneAt:fin?t:'',doneBy:fin?by:''});if(fin){o.files=p.files||[];o.sendNote=p.note||''}if(st==='done'&&was!=='done')drep(o);return{ok:true,status:st}}
     case 'hsIdle':DM.idle=+p.hours;return{ok:true};
     case 'hsBuy':{const x=p.item;if(!x.name)return{error:'ใส่ชื่อของ'};const o=x.id&&DM.buy.find(y=>y.id===x.id);if(o)Object.assign(o,x);else DM.buy.push({...x,id:'b'+t,status:'need',by,at:t});return{ok:true}}
-    case 'hsBuyCats':DM.buyCats=p.cats.slice();return{ok:true};
+    case 'hsBuyCats':{const ren=p.ren||{},old=p.old||[],def=k=>{const d=k==='raw'?'วัตถุดิบผลิตสินค้า':'ของใช้ทั่วไป';return old.includes(d)?d:''};
+      DM.buy.forEach(b=>{const c=b.cat&&old.includes(b.cat)?b.cat:def(b.kind);if(ren[c])b.cat=ren[c];else if(!b.cat&&c)b.cat=c});DM.buyFav.forEach(f=>{if(ren[f.cat])f.cat=ren[f.cat]});DM.buyCats=p.cats.slice();return{ok:true}}
     case 'hsFav':{const x=p.fav;if(!x.name)return{error:'ใส่ชื่อของ'};const o=x.id&&DM.buyFav.find(y=>y.id===x.id);if(o)Object.assign(o,x);else DM.buyFav.push({...x,id:'f'+t,by,at:t});return{ok:true}}
     case 'hsFavDel':DM.buyFav=DM.buyFav.filter(y=>y.id!==p.id);return{ok:true};
     case 'hsBuyMany':p.items.forEach(x=>{const b=DM.buy.find(y=>y.id===x.id);if(b){if(b.status!=='got')Object.assign(b,{status:'got',gotBy:by,gotAt:t});Object.assign(b,{shop:x.shop,bill:x.bill,price:x.price,billId:x.billId})}});return{ok:true};
@@ -2933,7 +2936,8 @@ const BCAT0=[['ของใช้ทั่วไป','box'],['ครัว','pot
 const bCatL=()=>{const L=D.buyCats&&D.buyCats.length?D.buyCats:BCAT0;return L.map(c=>typeof c==='string'?{n:c,ic:(BCAT0.find(z=>z.n===c)||{}).ic||'tag'}:c)};
 const bCats=()=>bCatL().map(c=>c.n);
 const bCi=n=>BIC[(bCatL().find(c=>c.n===n)||{}).ic||'tag']||BIC.tag;
-const bCatOf=b=>{const C=bCats();if(b.cat&&C.includes(b.cat))return b.cat;const d=b.kind==='raw'?'วัตถุดิบผลิตสินค้า':'ของใช้ทั่วไป';return C.includes(d)?d:''};
+const bDefCat=k=>{const L=bCatL(),d=k==='raw'?['วัตถุดิบผลิตสินค้า','flask']:['ของใช้ทั่วไป','box'];return (L.find(c=>c.n===d[0])||L.find(c=>c.ic===d[1])||{}).n||''};
+const bCatOf=b=>{const C=bCats();if(b.cat&&C.includes(b.cat))return b.cat;return bDefCat(b.kind)};
 const bIni=n=>{n=String(n||'?').trim().replace(/^[เแโใไ]+/,'');return (n[0]||'?').toUpperCase()};
 const bHue=n=>{let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))%360;return h};
 const bAv=(n,sm)=>`<span class="bav${sm?' sm':''}" style="--h:${bHue(n)}" title="${esc(n||'')}">${esc(bIni(n))}</span>`;
@@ -3123,8 +3127,8 @@ function vBnew(s){const x=s.d,C=bCats(),fav=D.buyFav||[];
 }
 function vBcats(s){const C=s.cats.map(c=>c.n),L=bList().filter(b=>b.status!=='bought'),F=D.buyFav||[];
   return `<div class="sh"><h3>หมวดของสั่ง</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-    <p class="small mute" style="margin:0 4px 10px">เพิ่ม ลบ เลื่อนลำดับ · แตะไอคอนเพื่อเปลี่ยน · ลบหมวดแล้วของในหมวดนั้นจะไปอยู่ "ไม่ระบุหมวด"</p>
-    <div class="list">${C.map((c,i)=>{const n=L.filter(b=>bCatOf(b)===c).length+F.filter(f=>f.cat===c).length;return `<div class="bcr"><button class="ib bcic" data-a="bcic" data-v="${i}" aria-label="เปลี่ยนไอคอน">${BIC[s.cats[i].ic]||BIC.tag}</button><span class="bcn"><b>${esc(c)}</b>${n?`<small>${n} รายการ</small>`:''}</span>
+    <p class="small mute" style="margin:0 4px 10px">แตะชื่อเพื่อแก้ · แตะไอคอนเพื่อเปลี่ยน · แก้ชื่อแล้วของในหมวดย้ายตามให้เอง · ลบหมวดแล้วของจะไปอยู่ "ไม่ระบุหมวด"</p>
+    <div class="list">${C.map((c,i)=>{const o=s.cats[i].o||c,n=L.filter(b=>bCatOf(b)===o).length+F.filter(f=>f.cat===o).length;return `<div class="bcr"><button class="ib bcic" data-a="bcic" data-v="${i}" aria-label="เปลี่ยนไอคอน">${BIC[s.cats[i].ic]||BIC.tag}</button><label class="bcn"><input class="zz bcin" id="bc-n-${i}" value="${esc(c)}" aria-label="ชื่อหมวด">${n?`<small>${n} รายการ${s.cats[i].o&&s.cats[i].o!==c?` · เดิมชื่อ ${esc(s.cats[i].o)}`:''}</small>`:s.cats[i].o&&s.cats[i].o!==c?`<small>เดิมชื่อ ${esc(s.cats[i].o)}</small>`:''}</label>
       <button class="ib" data-a="bcmv" data-v="${i}" aria-label="เลื่อนขึ้น" ${i?'':'disabled'}>↑</button><button class="ib bcx" data-a="bcdel" data-v="${i}" aria-label="ลบ">${s.pend===i?'ลบ?':'✕'}</button></div>`}).join('')}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input id="bc-new" placeholder="ชื่อหมวดใหม่ เช่น งานบาร์" style="flex:1"><button class="pri" data-a="bcadd" style="flex:none">＋ เพิ่ม</button></div>
     <div class="acts"><button class="pri" data-a="bcsave" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`}
@@ -3456,7 +3460,7 @@ function grabTask(){const x=sheet.d;x.title=val('t-title')??x.title;x.detail=val
 function grabNote(){const x=sheet.d;['title','body','tags','yield'].forEach(k=>{const v=val('n-'+k);if(v!==undefined)x[k]=v});const m=val('n-menu');if(m!==undefined)x.menuId=m;
   document.querySelectorAll('[data-ing]').forEach(e=>{const i=x.items[+e.dataset.ing];if(!i)return;const f=e.dataset.fld;if(f==='rawId'){if(e.value!==i.rawId){i.rawId=e.value;const r=stockOf(e.value);if(r){i.name=r.name;if(!i.unit)i.unit=r.unit}}}else i[f]=e.value})}
 function grabPlace(){const x=sheet.d;['name','code','note','parent'].forEach(k=>{const v=val('pf-'+k);if(v!==undefined)x[k]=v})}
-function grab(){if(!sheet)return;if(sheet.t==='inf'){['name','qty','unit','note'].forEach(k=>{const v=val('if-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='store'){const q=val('st-q');if(q!==undefined)sheet.q=q;const pl=val('st-pl');if(pl!==undefined)sheet.place=pl}if(sheet.t==='bnew'){const q=val('bn-q');if(q!==undefined)sheet.q=q;const n=val('bn-qty');if(n!==undefined)sheet.d.qty=n;const o=val('bn-note');if(o!==undefined)sheet.d.note=o}if(sheet.t==='bbuy'){['price','qty','shop'].forEach(k=>{const v=val('bb-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='bchk'&&sheet.step===2){sheet.bills.forEach((b,i)=>{const v=val('bk-s-'+i);if(v!==undefined)b.shop=v});sheet.sel.forEach(id=>{const v=val('bk-p-'+id);if(v!==undefined)sheet.pr[id]=v})}if(sheet.t==='bsend'){const q=val('bs-q');if(q!==undefined)sheet.q=q}if(sheet.t==='bcats'){const c=val('bc-new');if(c!==undefined)sheet.nw=c}if(sheet.t==='bfavf'){['name','qty','unit','note'].forEach(k=>{const v=val('bf2-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='buyf'){['name','qty','unit','note'].forEach(k=>{const v=val('bf-'+k);if(v!==undefined)sheet.d[k]=v});const it=val('bf-item');if(it!==undefined)sheet.d.itemId=it}if(sheet.t==='recv'){const q=val('rv-q');if(q!==undefined)sheet.q=q}if(sheet.t==='stafff'){const n=val('sf-name'),pi=val('sf-pin');if(n!==undefined)sheet.d.name=n;if(pi!==undefined)sheet.d.pin=pi}if(sheet.t==='placef')grabPlace();if(sheet.t==='itemf')grabItem();else if(sheet.t==='taskf')grabTask();else if(sheet.t==='notef')grabNote();else if(sheet.t==='send'){const n=val('s-note');if(n!==undefined)sheet.note=n}else if(sheet.t==='item'){const q=val('mq');if(q!==undefined)sheet.q=q;const n=val('mnote');if(n!==undefined)sheet.note=n}}
+function grab(){if(!sheet)return;if(sheet.t==='inf'){['name','qty','unit','note'].forEach(k=>{const v=val('if-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='store'){const q=val('st-q');if(q!==undefined)sheet.q=q;const pl=val('st-pl');if(pl!==undefined)sheet.place=pl}if(sheet.t==='bnew'){const q=val('bn-q');if(q!==undefined)sheet.q=q;const n=val('bn-qty');if(n!==undefined)sheet.d.qty=n;const o=val('bn-note');if(o!==undefined)sheet.d.note=o}if(sheet.t==='bbuy'){['price','qty','shop'].forEach(k=>{const v=val('bb-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='bchk'&&sheet.step===2){sheet.bills.forEach((b,i)=>{const v=val('bk-s-'+i);if(v!==undefined)b.shop=v});sheet.sel.forEach(id=>{const v=val('bk-p-'+id);if(v!==undefined)sheet.pr[id]=v})}if(sheet.t==='bsend'){const q=val('bs-q');if(q!==undefined)sheet.q=q}if(sheet.t==='bcats'){const c=val('bc-new');if(c!==undefined)sheet.nw=c;sheet.cats.forEach((x,i)=>{const v=val('bc-n-'+i);if(v!==undefined)x.n=v.trim()})}if(sheet.t==='bfavf'){['name','qty','unit','note'].forEach(k=>{const v=val('bf2-'+k);if(v!==undefined)sheet.d[k]=v})}if(sheet.t==='buyf'){['name','qty','unit','note'].forEach(k=>{const v=val('bf-'+k);if(v!==undefined)sheet.d[k]=v});const it=val('bf-item');if(it!==undefined)sheet.d.itemId=it}if(sheet.t==='recv'){const q=val('rv-q');if(q!==undefined)sheet.q=q}if(sheet.t==='stafff'){const n=val('sf-name'),pi=val('sf-pin');if(n!==undefined)sheet.d.name=n;if(pi!==undefined)sheet.d.pin=pi}if(sheet.t==='placef')grabPlace();if(sheet.t==='itemf')grabItem();else if(sheet.t==='taskf')grabTask();else if(sheet.t==='notef')grabNote();else if(sheet.t==='send'){const n=val('s-note');if(n!==undefined)sheet.note=n}else if(sheet.t==='item'){const q=val('mq');if(q!==undefined)sheet.q=q;const n=val('mnote');if(n!==undefined)sheet.note=n}}
 
 // ---------- events ----------
 document.addEventListener('click',async e=>{
@@ -3572,7 +3576,7 @@ document.addEventListener('click',async e=>{
     case 'bwho':G.bwho=v;render();break;
     case 'bnew':{const f=id&&(D.buyFav||[]).find(y=>y.id===id);sheet={t:'bnew',d:bNewD(f),q:''};render();break}
     case 'bnc':sheet.d.cat=v;G.bcat=v;render();break;
-    case 'bnp':{const it=stockOf(id);Object.assign(sheet.d,{name:it.name,itemId:it.id,unit:it.unit||'',favId:''});if(RW(it.kind)&&it.kind==='raw'&&bCats().includes('วัตถุดิบผลิตสินค้า'))sheet.d.cat='วัตถุดิบผลิตสินค้า';render();break}
+    case 'bnp':{const it=stockOf(id);Object.assign(sheet.d,{name:it.name,itemId:it.id,unit:it.unit||'',favId:''});if(it.kind==='raw'&&bDefCat('raw'))sheet.d.cat=bDefCat('raw');render();break}
     case 'bnf':{const f=(D.buyFav||[]).find(y=>y.id===id);Object.assign(sheet.d,bNewD(f));render();break}
     case 'bnn':{const q=String(sheet.q||'').trim();if(!q)return;const m=q.match(/^(.*?)\s*([\d.]+)\s*(\S*)$/);Object.assign(sheet.d,m&&m[1]?{name:m[1].trim(),qty:+m[2],unit:m[3]||''}:{name:q},{favId:''});const it=D.stock.find(y=>y.name.toLowerCase()===sheet.d.name.toLowerCase());if(it)Object.assign(sheet.d,{itemId:it.id,unit:sheet.d.unit||it.unit});render();break}
     case 'bnclr':Object.assign(sheet.d,{name:'',itemId:'',unit:'',favId:'',photo:'',note:''});sheet.q='';render();break;
@@ -3580,14 +3584,16 @@ document.addEventListener('click',async e=>{
     case 'bnu':sheet.d.unit=v;render();break;
     case 'bnurg':sheet.d.urgent=sheet.d.urgent?0:1;render();break;
     case 'bnstar':sheet.d.star=sheet.d.star?0:1;render();break;
-    case 'bnadd':{const x=sheet.d;if(!x.name)return;const more=v==='more',it=x.itemId&&stockOf(x.itemId);const kind=it?(it.kind==='prod'?'other':it.kind):(x.cat==='วัตถุดิบผลิตสินค้า'?'raw':'other');
+    case 'bnadd':{const x=sheet.d;if(!x.name)return;const more=v==='more',it=x.itemId&&stockOf(x.itemId);const kind=it?(it.kind==='prod'?'other':it.kind):(x.cat&&x.cat===bDefCat('raw')?'raw':'other');
       if(x.star&&!(await write('hsFav',{fav:{name:x.name,qty:x.qty,unit:x.unit,cat:x.cat,note:x.note||'',photo:x.photo||'',itemId:x.itemId}})))break;
       if(await write('hsBuy',{item:{name:x.name,qty:x.qty,unit:x.unit,itemId:x.itemId,kind,cat:x.cat,urgent:x.urgent,note:x.note||'',photo:x.photo||''}},`เพิ่ม ${x.name} แล้ว${x.star?' · บันทึกเป็นของประจำ':''}`)){sheet=more?{t:'bnew',d:bNewD(),q:''}:null;if(more)sheet.d.cat=x.cat;render()}break}
-    case 'bcats':{const back=sheet&&sheet.t==='bnew'?sheet:null;sheet={t:'bcats',cats:bCatL().map(c=>({...c})),back};render();break}
+    case 'bcats':{const back=sheet&&sheet.t==='bnew'?sheet:null;sheet={t:'bcats',cats:bCatL().map(c=>({...c,o:c.n})),back};render();break}
     case 'bcadd':{const n=String(sheet.nw||'').trim();if(!n)return;if(!sheet.cats.some(c=>c.n===n))sheet.cats.push({n,ic:'tag'});sheet.nw='';render();break}
     case 'bcdel':{const i=+v;if(sheet.pend!==i){sheet.pend=i;render();return}sheet.cats.splice(i,1);sheet.pend=null;render();break}
     case 'bcmv':{const i=+v;if(i>0){const c=sheet.cats;[c[i-1],c[i]]=[c[i],c[i-1]]}render();break}
-    case 'bcsave':{const back=sheet.back;if(await write('hsBuyCats',{cats:sheet.cats},'บันทึกหมวดแล้ว')){if(back&&!bCats().includes(back.d.cat))back.d.cat=bCats()[0];sheet=back;render()}break}
+    case 'bcsave':{const back=sheet.back,C=sheet.cats;if(C.some(c=>!c.n)){toast('ชื่อหมวดว่างไม่ได้');return}if(new Set(C.map(c=>c.n)).size<C.length){toast('มีชื่อหมวดซ้ำกัน');return}
+      const ren={};C.forEach(c=>{if(c.o&&c.o!==c.n)ren[c.o]=c.n});const old=bCats();
+      if(await write('hsBuyCats',{cats:C.map(c=>({n:c.n,ic:c.ic})),ren,old},'บันทึกหมวดแล้ว')){if(G.bcf&&ren[G.bcf])G.bcf=ren[G.bcf];if(back){if(ren[back.d.cat])back.d.cat=ren[back.d.cat];if(!bCats().includes(back.d.cat))back.d.cat=bCats()[0]}sheet=back;render()}break}
     case 'bgot':{const b=D.buy.find(y=>y.id===id);if(!b)return;sheet={t:'bbuy',id,d:{price:'',qty:b.qty,shop:'',photo:''}};render();break}
     case 'bbill':{const b=D.buy.find(y=>y.id===id);if(!b)return;sheet={t:'bbuy',id,edit:1,d:{price:b.price??'',qty:b.qty,shop:b.shop||'',photo:b.bill||''},back:sheet};render();break}
     case 'bbshop':sheet.d.shop=v;render();break;
@@ -3601,7 +3607,7 @@ document.addEventListener('click',async e=>{
     case 'blsel':{const a=sheet.sel,k=a.indexOf(id);if(k<0)a.push(id);else a.splice(k,1);render();break}
     case 'blq':{const x=stockOf(id),st=['g','ml'].includes(x&&x.unit)?100:1;sheet.q[id]=Math.max(st,(+sheet.q[id]||0)+(+v)*st);if(!sheet.sel.includes(id))sheet.sel.push(id);render();break}
     case 'blall':{const inL=new Set(bList().filter(b=>b.status!=='bought').map(b=>b.itemId).filter(Boolean)),ids=D.stock.filter(x=>x.kind!=='prod'&&isLow(x)&&!inL.has(x.id)).map(x=>x.id);sheet.sel=sheet.sel.length===ids.length?[]:ids;render();break}
-    case 'bladd':{const sh=sheet,ids=sh.sel.slice();if(!ids.length)return;busy=true;render();try{for(const i of ids){const x=stockOf(i);await api('hsBuy',{item:{name:x.name,qty:sh.q[i],unit:x.unit,itemId:x.id,kind:x.kind,cat:x.kind==='raw'?'วัตถุดิบผลิตสินค้า':'ของใช้ทั่วไป',urgent:+x.qty<=0?1:0,note:''}})}busy=false;toast(`เพิ่ม ${ids.length} รายการแล้ว`);sheet=null;await load(true)}catch(e){busy=false;toast(e.message);render()}break}
+    case 'bladd':{const sh=sheet,ids=sh.sel.slice();if(!ids.length)return;busy=true;render();try{for(const i of ids){const x=stockOf(i);await api('hsBuy',{item:{name:x.name,qty:sh.q[i],unit:x.unit,itemId:x.id,kind:x.kind,cat:bDefCat(x.kind),urgent:+x.qty<=0?1:0,note:''}})}busy=false;toast(`เพิ่ม ${ids.length} รายการแล้ว`);sheet=null;await load(true)}catch(e){busy=false;toast(e.message);render()}break}
     case 'mtsc':{const el=document.querySelector('.mtw .mtabs');if(el)el.scrollBy({left:(+v)*220,behavior:'smooth'});return}
     case 'bmore':sheet={t:'bmore'};render();break;
     case 'bdone7':sheet={t:'bdone7',back:{t:'bmore'}};render();break;

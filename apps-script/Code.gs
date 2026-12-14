@@ -666,7 +666,7 @@ function อัปเดตรอบหน้าร้าน() {
  * ข้อมูลเต็มอยู่ในชีต Reg · ในออเดอร์เก็บแค่ชื่อ ชื่อเล่น อาหาร และป้ายไม่รับประกัน (rg)
  * ===================================================================== */
 const TZ_ = 'Asia/Bangkok';
-const CODE_VER_ = '2026-12-14.h15';
+const CODE_VER_ = '2026-12-14.h16';
 /* ห้องของลูกค้า workshop อ่านสดจากออเดอร์ออนไลน์ (ข้อมูลชุดเดียวกับหน้าออนไลน์) ทุกครั้งที่แอปหน้าร้านโหลดรอบ */
 function olRooms_(rounds, rid) {
   if (!rid || String(rid).indexOf('ol_') !== 0) return rounds;
@@ -1116,7 +1116,16 @@ function house_(p, A, me, ac, OWNER, rank) {
     case 'hsBuyCats': {   // หมวดของสั่ง [{n, ic}] (PROF.+)
       if (!LEAD) return NO;
       const cats = (Array.isArray(p.cats) ? p.cats : []).slice(0, 30).map(function (c) { return { n: str(c && c.n, 40), ic: str(c && c.ic, 12) || 'tag' }; }).filter(function (c) { return c.n; });
-      return locked_(function () { setSetting_('buyCats', JSON.stringify(cats)); return { ok: true }; });
+      const ren = p.ren && typeof p.ren === 'object' ? p.ren : {}, old = (Array.isArray(p.old) ? p.old : []).map(function (x) { return String(x); });
+      const dflt = function (k) { const d = k === 'raw' ? 'วัตถุดิบผลิตสินค้า' : 'ของใช้ทั่วไป'; return old.indexOf(d) >= 0 ? d : ''; };
+      return locked_(function () {
+        setSetting_('buyCats', JSON.stringify(cats));
+        if (Object.keys(ren).length) {   // แก้ชื่อหมวด → ย้ายของในหมวดเดิม (รวมที่ยังไม่มีหมวด แต่ได้หมวดเริ่มต้นตามประเภท) ไปชื่อใหม่
+          read_('Buy').forEach(function (b) { const c = b.cat && old.indexOf(b.cat) >= 0 ? b.cat : dflt(b.kind); if (ren[c]) patch_('Buy', [b.id], { cat: str(ren[c], 40) }); });
+          read_('BuyFav').forEach(function (f) { if (ren[f.cat]) patch_('BuyFav', [f.id], { cat: str(ren[f.cat], 40) }); });
+        }
+        return { ok: true };
+      });
     }
     case 'hsFav': {   // ของประจำ เพิ่ม / แก้
       const x = p.fav || {}, name = str(x.name, 80);
