@@ -514,7 +514,7 @@ section+section{margin-top:48px}
 [data-app=house] nav.tabs a .nc{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:linear-gradient(145deg,light-dark(#f2f1ed,#363531),light-dark(#d8d6d1,#211f1c));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s}
 [data-app=house] nav.tabs a svg{position:static!important;width:24px!important;height:24px!important;stroke:color-mix(in srgb,var(--ink) 75%,var(--bg))!important;stroke-width:1.7!important}
 [data-app=house] nav.tabs a span{position:static!important;font:500 11.5px var(--disp,Jost)!important;letter-spacing:.12em!important;color:color-mix(in srgb,var(--ink) 58%,var(--bg))!important}
-[data-app=house] nav.tabs a span{display:inline-flex!important;align-items:center;gap:6px;position:relative!important}
+[data-app=house] nav.tabs a span{display:inline-flex!important;align-items:center;gap:6px;position:relative!important;left:auto!important;top:auto!important;right:auto!important;margin-right:-.12em}
 [data-app=house] nav.tabs a b{position:static!important;display:inline-block;width:auto!important;min-width:17px;height:17px!important;padding:0 4px;box-sizing:border-box;border-radius:9px!important;background:var(--acc)!important;color:var(--on-acc);font:500 10.5px/17px var(--disp,Jost)!important;letter-spacing:0!important;text-align:center;box-shadow:none}
 [data-app=house] nav.tabs a.on .nc,[data-app=house] nav.tabs a:active .nc{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi)}
 [data-app=house] nav.tabs a.on svg{stroke:var(--acc)!important}
@@ -531,7 +531,7 @@ section+section{margin-top:48px}
 [data-app=online] .chips button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-up2),inset 0 1px 0 rgb(255 255 255/.22)!important}
 [data-app=online] .seg button.on{background:var(--acc)!important;color:var(--on-acc)!important}
 /* เมนูล่างมือถือ: ตัวเลขเตือนอยู่ใต้ชื่อ (ลอย ไม่ทำให้แถบสูงขึ้น · ใช้ที่ว่างเหนือขอบล่าง iPhone) · iPad/คอม: อยู่ข้างชื่อ */
-@media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 6px)!important;left:50%!important;transform:translateX(-50%)}}
+@media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
