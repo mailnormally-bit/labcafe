@@ -1121,7 +1121,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       return locked_(function () {
         setSetting_('buyCats', JSON.stringify(cats));
         if (Object.keys(ren).length) {   // แก้ชื่อหมวด → ย้ายของในหมวดเดิม (รวมที่ยังไม่มีหมวด แต่ได้หมวดเริ่มต้นตามประเภท) ไปชื่อใหม่
-          read_('Buy').forEach(function (b) { const c = b.cat && old.indexOf(b.cat) >= 0 ? b.cat : dflt(b.kind); if (ren[c]) patch_('Buy', [b.id], { cat: str(ren[c], 40) }); });
+          read_('Buy').forEach(function (b) { const c = b.cat ? (old.indexOf(b.cat) >= 0 ? b.cat : '') : dflt(b.kind); if (ren[c]) patch_('Buy', [b.id], { cat: str(ren[c], 40) }); });
           read_('BuyFav').forEach(function (f) { if (ren[f.cat]) patch_('BuyFav', [f.id], { cat: str(ren[f.cat], 40) }); });
         }
         return { ok: true };
