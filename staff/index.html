@@ -2254,7 +2254,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h52';
+const APP_VERSION='2026-12-14.h53';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2658,7 +2658,7 @@ function mItems(){
   const G1=[['ของ & สต๊อก',[['buy','สั่งซื้อ','ORDER',IC.cart,bN],['in','รอเก็บ','INBOX',IC.inbox,inN],['newin','ของเข้า','RECEIVE',MI.truck,0],['raw','วัตถุดิบ','RAW',IC.flask,0],['tool','อุปกรณ์','TOOLS',IC.tool,0],['places','ที่เก็บ','PLACES',IC.shelf,0]]],
     ['งาน',[['today','งานวันนี้','TODAY',IC.sun,tN],['review','ตรวจงาน','REVIEW',IC.eye,rvN]].concat(isL()?[['team','ทีม','TEAM',IC.team,0]]:[]).concat([['priv','งานส่วนตัว','PRIVATE',IC.lock,0]])],
     ['โน้ต',[['note','โน้ตทั้งหมด','NOTE',IC.note,0],['recipe','สูตร','RECIPES',MI.book,0]]],
-    ['อื่นๆ',(isL()?[['online','ออนไลน์','ONLINE',MI.bag,0]]:[]).concat([['mypin','เปลี่ยน PIN','MY PIN',MI.key,0],['out','ออกงาน','GOOD NIGHT',MI.moon,0]])]];
+    ['อื่นๆ',(isL()?[['online','ออนไลน์','ONLINE',MI.bag,0]]:[]).concat([['mypin','เปลี่ยน PIN','MY PIN',MI.key,0],['out','เลิกงาน','GOOD NIGHT',MI.moon,0]])]];
   const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['qr','QR ชวนน้อง','ลิงก์ติดตั้งแอป',MI.qr],['places','ที่เก็บ & รหัส','อาคาร · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
   return {G1,AD};
 }
@@ -2750,7 +2750,7 @@ function vTime(){
   else if(me)top=`<div class="card now">
       <span class="small mute">เข้างานวันนี้ · ${dlabel(D.day)}</span>
       <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:6px 14px"><span class="big">${hm(me.inAt)}</span><span class="mute" style="padding-bottom:6px">ทำงานมาแล้ว ${dur(now-me.inAt)}</span></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:wrap"><span>${esc(me.name)} ${place(me.inDist,D.cfg.radius)}</span>${GN(noTimeIds().has(me.id)?'ออกจากระบบ':'ออกงาน')}
+      <div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:wrap"><span>${esc(me.name)} ${place(me.inDist,D.cfg.radius)}</span>${GN(noTimeIds().has(me.id)?'ออกจากระบบ':'เลิกงาน')}
       ${navigator.standalone?`<p class="tiny mute" style="margin:6px 0 0;flex-basis:100%">iPhone: จะใช้แอปร้าน ให้เปิดแอป LAB/STORE แล้วแตะชื่อ + PIN เพื่อเชื่อม</p>`:''}</div>
     </div>`;
   else top=`<div class="card now"><span class="small mute">${dlabel(D.day)}</span><span style="font-size:20px;font-weight:500">ผู้ดูแล (PIN ผู้ดูแล)</span><span class="small mute">${D.crew&&D.crew.some(x=>x.role==='owner')?'โหมดฉุกเฉิน · ปกติให้เข้าด้วยชื่อตัวเอง':'ขั้นแรก: เพิ่มชื่อตัวเองในทีมด้านล่าง ตั้งตำแหน่ง “แอดมินหลัก” แล้วออก และเข้าใหม่ด้วยชื่อตัวเอง'}</span><div><button data-a="admout" style="margin-top:8px">ออก</button></div></div>`;
@@ -2762,7 +2762,7 @@ function vTime(){
   const ms=mine.reduce((s,r)=>s+Math.max(0,(r.outAt||(r.day===D.day&&!r.flag?now:r.inAt))-r.inAt),0);
   const days=new Set(mine.map(r=>r.day+'|'+r.staffId)).size;
   const rec=D.myAtt.filter(r=>mT?r.staffId===mT.id:!nt.has(r.staffId)).sort((a,b)=>b.inAt-a.inAt).slice(0,8);
-  return `${D.simple?`<button class="chip" data-a="full" data-v="0" style="margin-bottom:12px">← กลับโหมดง่าย</button>`:''}<div class="ph"><div><h2 class="hico">${IC.time}/TIME</h2><p>เข้า–ออกงาน และภาพรวมวันนี้</p></div></div>
+  return `${D.simple?`<button class="chip" data-a="full" data-v="0" style="margin-bottom:12px">← กลับโหมดง่าย</button>`:''}<div class="ph"><div><h2 class="hico">${IC.time}/TIME</h2><p>เข้างาน–เลิกงาน และภาพรวมวันนี้</p></div></div>
     ${top}
     ${isL()&&D.tasks.some(t=>t.status==='review')?`<button class="card" data-a="tvgo" data-v="review" style="display:flex;width:100%;align-items:center;gap:12px;margin-top:12px;text-align:left;border-color:var(--clay)"><span style="font-size:20px">◎</span><span style="flex:1">มีงานรอตรวจ <b>${D.tasks.filter(t=>t.status==='review').length}</b> งาน</span><span class="mute">ตรวจ →</span></button>`:''}
     <div class="sec"><h3>${IC.sun}งาน${me?'ของฉัน':''}วันนี้</h3><a href="#task" data-a="tab" data-v="task">ทั้งหมด →</a></div>
@@ -3326,9 +3326,9 @@ function vSheet(){
       <div class="list">${crew.map(st=>`<button class="it" data-a="staff" data-id="${st.id}" style="min-height:56px;${st.active?'':'opacity:.5'}"><span class="who" style="flex:1"><i style="width:30px;height:30px;font-size:13px">${esc(ini(st.name))}</i><span style="font-weight:500">${esc(st.name)}</span></span><span class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${st.role==='owner'?'<span class="chief" style="background:var(--ink);color:var(--on)">แอดมินหลัก</span>':''}${st.role==='lead'?`<span class="chief">${CHIEF}</span>`:''}${st.simple?'<span class="tag info">โหมดง่าย</span>':''}${st.active?'':'<span class="tag info">ปิดใช้</span>'}</span></button>`).join('')||'<div class="empty">ยังไม่มีทีม</div>'}</div>
       <p class="tiny mute" style="margin:6px 4px 0">แตะชื่อเพื่อเปลี่ยน PIN ตำแหน่ง โหมดง่าย หรือปิดใช้</p>
       <div class="sec"><h3>${IC.time}เวลางาน</h3></div>
-      <div class="card" style="margin-bottom:10px;display:grid;gap:10px"><b style="font-weight:500">ออกงานให้อัตโนมัติ เมื่อไม่ได้ใช้แอป</b>
+      <div class="card" style="margin-bottom:10px;display:grid;gap:10px"><b style="font-weight:500">เลิกงานให้อัตโนมัติ เมื่อไม่ได้ใช้แอป</b>
         <div class="units">${[0,4,6,8,10,12].map(n=>`<button class="${(D.cfg.idle??8)===n?'on':''}" data-a="idle" data-v="${n}">${n?n+' ชม.':'ปิด'}</button>`).join('')}</div>
-        <span class="tiny mute">ถ้าน้องลืมกด GOOD NIGHT, LAB. ระบบจะออกงานให้ โดยใช้ “เวลาที่ใช้แอปครั้งล่าสุด” เป็นเวลาออก และติดป้าย “ลืมออก” ให้แอดมินเช็ก · ทุกตี ${D.cfg.cutoff??5} ก็ปิดให้เหมือนกัน · ไม่มีผลกับแอดมินหลักและ ${CHIEF}</span></div>
+        <span class="tiny mute">ถ้าน้องลืมกด GOOD NIGHT, LAB. ระบบจะเลิกงานให้ โดยใช้ “เวลาที่ใช้แอปครั้งล่าสุด” เป็นเวลาออก และติดป้าย “ลืมออก” ให้แอดมินเช็ก · ทุกตี ${D.cfg.cutoff??5} ก็ปิดให้เหมือนกัน · ไม่มีผลกับแอดมินหลักและ ${CHIEF}</span></div>
       <div class="list"><a class="it" href="../index.html#setup" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span style="flex:1">แก้เวลาเข้า–ออก · ดาวน์โหลด CSV<br><span class="small mute">อยู่ในแอปร้าน › ตั้งค่า › เวลางาน staff</span></span><span class="mute">→</span></a></div>
       <div class="sec"><h3>${IC.box}สต๊อก & ที่เก็บ</h3></div>
       <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (อาคาร › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
@@ -3445,11 +3445,12 @@ function vSheet(){
       <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="sendok" ${busy||up||(online&&!s.files.length)?'disabled':''}>${busy?'<span class="spin"></span>':up?'รอส่งไฟล์…':`ส่งให้ ${CHIEF} ตรวจ`}</button></div>`;
   }
   if(s.t==='out'){
-    const me=D.me,nt=noTimeIds().has(me.id);return `<div class="sh"><h3 style="margin:0">${nt?'ออกจากระบบ?':'จะกลับแล้วหรอ?'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-      <p style="margin:0">${nt?`ออกจากระบบเครื่องนี้ แล้วเข้าใหม่ด้วยชื่อ + PIN`:`${esc(me.name)} · เข้างาน ${hm(me.inAt)} · วันนี้ทำงาน ${dur(Date.now()-me.inAt)}`}</p>
-      ${nt?'':`<p class="small" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--card,rgba(0,0,0,.04))"><b>ออกงาน = หยุดนับเวลาวันนี้</b><br>ถ้าแค่จะปิดแอป ปิดได้เลย ไม่ต้องกดปุ่มนี้ เวลางานยังนับต่อ</p>`}
-      ${todayTasks(true).filter(t=>t.who===me.id).length?`<p class="small" style="color:var(--bad)">ยังมีงานของคุณค้างวันนี้ ${todayTasks(true).filter(t=>t.who===me.id).length} งาน</p>`:''}
-      <div style="margin-top:14px">${GN(busy?'กำลังบันทึก…':nt?'ออกจากระบบ':'ออกงาน','outok').replace('class="gn"','class="gn" style="width:100%"')}</div>`;
+    const me=D.me,nt=noTimeIds().has(me.id);return `<div style="position:relative;text-align:center;padding:8px 4px 0">
+      <button class="ib" data-a="close" aria-label="ปิด" style="position:absolute;top:0;right:0">✕</button>
+      <div style="width:56px;height:56px;margin:4px auto 14px;display:grid;place-items:center;color:var(--clay,#E2532A)">${MOON.replace('<svg','<svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"')}</div>
+      <h3 style="margin:0 0 10px;font-size:22px">${nt?'ออกจากระบบ?':'กลับบ้านแล้วหรอ?'}</h3>
+      ${nt?'':`<p style="margin:0;line-height:1.6">ขอบคุณสำหรับวันนี้<br>กลับบ้านดีๆ นะ แล้วเจอกัน</p>`}
+      <div style="margin-top:22px">${GN(busy?'กำลังบันทึก…':nt?'ออกจากระบบ':'เลิกงาน','outok').replace('class="gn"','class="gn" style="width:100%"')}</div></div>`;
   }
   return '';
 }
@@ -3529,7 +3530,7 @@ document.addEventListener('click',async e=>{
       if(await write('hsPlace',{place:{id:x.id,kind:x.kind,parent:x.kind==='area'?'':x.parent,name:x.name,code,note:x.note}},`บันทึก ${code||x.name} แล้ว`)){sheet=back||null;render()}break}
     case 'delplace':{if(!sheet.pend){sheet.pend=1;render();return}const id2=sheet.d.id;if(await write('hsPlaceDel',{id:id2},'ลบแล้ว')){sheet={t:'places',q:''};render()}break}
     case 'out':sheet={t:'out'};render();break;
-    case 'outok':{if(busy)break;busy=true;render();const g=await gps();try{await api('staffOut',g);busy=false;const nm=D.me.name;stok='';LS.del('labcafe.stok');sheet=null;D=null;view='gate';G.sid='';G.pick=0;G.pin='';G.list=null;toast(`ขอบคุณสำหรับวันนี้ ${nm} · ${hm(Date.now())} 🌙`);loadStaff()}catch(x){busy=false;toast(x.message);render()}break}
+    case 'outok':{if(busy)break;const nt0=noTimeIds().has(D.me.id);busy=true;render();const g=await gps();try{await api('staffOut',g);busy=false;const nm=D.me.name;stok='';LS.del('labcafe.stok');sheet=null;D=null;view='gate';G.sid='';G.pick=0;G.pin='';G.list=null;toast(`${nt0?'':'เลิกงานแล้ว · '}ขอบคุณสำหรับวันนี้ ${nm} · ${hm(Date.now())} 🌙`);loadStaff()}catch(x){busy=false;toast(x.message);render()}break}
     // stock
     case 'cat':F[b.dataset.k==='prod'?'stock':b.dataset.k].c=v;render();break;
     case 'item':sheet={t:'item',id,type:'in',q:'',note:''};const it=stockOf(id);if(it&&RW(it.kind))sheet.type='out';render();break;
