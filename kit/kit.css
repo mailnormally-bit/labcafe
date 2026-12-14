@@ -271,3 +271,5 @@
 [data-app=online] .seg button.on{background:var(--acc)!important;color:var(--on-acc)!important}
 /* เมนูล่างมือถือ: ตัวเลขเตือนอยู่ใต้ชื่อ (ลอย ไม่ทำให้แถบสูงขึ้น · ใช้ที่ว่างเหนือขอบล่าง iPhone) · iPad/คอม: อยู่ข้างชื่อ */
 @media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
+/* iPad/คอม: ตัวเลขลอยข้างชื่อ ไม่ดันชื่อให้เบี้ยว (ชื่ออยู่กลางปุ่มเสมอ) */
+@media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}

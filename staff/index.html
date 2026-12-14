@@ -605,6 +605,8 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 [data-app=online] .seg button.on{background:var(--acc)!important;color:var(--on-acc)!important}
 /* เมนูล่างมือถือ: ตัวเลขเตือนอยู่ใต้ชื่อ (ลอย ไม่ทำให้แถบสูงขึ้น · ใช้ที่ว่างเหนือขอบล่าง iPhone) · iPad/คอม: อยู่ข้างชื่อ */
 @media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
+/* iPad/คอม: ตัวเลขลอยข้างชื่อ ไม่ดันชื่อให้เบี้ยว (ชื่ออยู่กลางปุ่มเสมอ) */
+@media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
@@ -1918,7 +1920,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-14.h40';
+const APP_VERSION='2026-12-14.h41';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
