@@ -269,7 +269,10 @@ header .tools{gap:4px}header .ib{min-width:36px;min-height:36px;padding:0}header
 :root[data-theme=dark]{--nmo:0 5px 12px rgb(0 0 0/.65),0 0 0 1px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.08);--nmo2:0 3px 8px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.09);--nmi:inset 0 3px 9px rgb(0 0 0/.75),0 1px 0 rgb(255 255 255/.04);--nmt:#0c0d0b;--nmk:#2f302b}
 .ksw{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--nmt);box-shadow:var(--nmi);border-radius:999px;padding:5px;margin:14px 0 14px}
 .ksw .knob{position:absolute;top:5px;bottom:5px;left:calc(5px + (100% - 10px) / 3 * var(--i));width:calc((100% - 10px) / 3);border-radius:999px;background:var(--nmk);box-shadow:var(--nmo2);animation:knob .3s cubic-bezier(.3,.7,.3,1)}
-.ksw.k2{grid-template-columns:repeat(2,1fr)}.ksw.k2 .knob{left:calc(5px + (100% - 10px) / 2 * var(--i));width:calc((100% - 10px) / 2);animation:none}.isel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0 18px;text-align:left;font-size:16px}.isel>span{display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isel>span svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.isel.empty>span{color:var(--mute)}.isel i{font-style:normal;color:var(--mute);font-size:12px}.isel+.chips{margin-top:10px}
+.ksw.k2{grid-template-columns:repeat(2,1fr)}.ksw.k2 .knob{left:calc(5px + (100% - 10px) / 2 * var(--i));width:calc((100% - 10px) / 2);animation:none}.sheet.full{height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column}.sheet.full .grab{display:none}.sheet.full .frm{flex:1;align-content:start}.sheet.full .acts{position:sticky;bottom:0;background:var(--bg);padding-top:12px}
+.ihd{display:flex;gap:12px;align-items:center}.ihd #f-name{flex:1;font-size:18px}.phf.iph{width:76px;height:76px;min-height:0;flex:none;padding:0}.phf.iph img{width:100%;height:100%;object-fit:cover}
+.list .it{min-height:56px;padding:10px 16px;gap:12px}.ilb{color:var(--mute);font-size:14px;width:84px;flex:none}.ival{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[data-app=house] .list input.iin.zz.zz.zz.zz.zz.zz{border-radius:0!important;flex:1;min-width:0;height:auto;min-height:36px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;text-align:right;font:400 16px var(--ui);color:var(--ink);outline:none!important}.iin{flex:1;min-width:0;border:0!important;box-shadow:none!important;background:transparent!important;text-align:right;padding:0!important;min-height:36px}.iun{flex:none;border:0;background:transparent;color:var(--mute);min-height:36px;padding:0 0 0 8px}.iic{display:inline-flex;color:var(--mute)}.iic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ick{color:var(--clay);font-weight:600}
+.isel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0 18px;text-align:left;font-size:16px}.isel>span{display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isel>span svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}.isel.empty>span{color:var(--mute)}.isel i{font-style:normal;color:var(--mute);font-size:12px}.isel+.chips{margin-top:10px}
 .imore{display:flex;align-items:center;justify-content:space-between;width:100%;border-style:dashed!important}
 @keyframes knob{from{left:calc(5px + (100% - 10px) / 3 * var(--f))}}
 .ksw button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border:0;border-radius:999px;background:transparent;color:var(--mute);font:500 12px var(--disp);letter-spacing:.1em;transition:color .2s}
@@ -2548,7 +2551,7 @@ function render(){
   else h=$('#app').innerHTML;
   if(cfg&&cfg.demo)h+=`<div class="demo">ตัวอย่าง · ไม่บันทึกจริง</div>`;
   const fresh=sheet&&sheet.t!==lastSheetT;lastSheetT=sheet?sheet.t:null;
-  if(sheet)h+=`<div class="ov${fresh?' anim':''}" data-a="ovx"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${vSheet()}</div></div>`;
+  if(sheet)h+=`<div class="ov${fresh?' anim':''}" data-a="ovx"><div class="sheet${sheet.t==='itemf'&&RW(sheet.d.kind)?' full':''}" role="dialog" aria-modal="true"><div class="grab"></div>${vSheet()}</div></div>`;
   if(h===lastHtml)return;
   const sc=document.querySelector('.sheet')?.scrollTop||0,act=document.activeElement,aid=act&&act.id,ss=act&&act.selectionStart;
   $('#app').innerHTML=h;lastHtml=h;
@@ -3129,25 +3132,32 @@ function vBnew(s){const x=s.d,C=bCats(),fav=D.buyFav||[];
     </div>`}
     <div class="acts">${x.name?`<button data-a="bnadd" data-v="more" ${busy?'disabled':''}>เพิ่ม + สั่งต่อ</button><button class="pri" data-a="bnadd" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'เพิ่มเข้ารายการ'}</button>`:`<button data-a="close">ปิด</button>`}</div>`;
 }
-function vItemRW(s,x){const kind=x.kind,more=s.more||!!x.id,op=s.op===undefined?(!x.id&&!x.cat?'cat':''):s.op;
-  const isel=(k,l,val,panel)=>`<div class="f"><span class="small mute" style="font-weight:500">${l}</span><button class="isel ${op===k?'open':''} ${val?'':'empty'}" data-a="iopen" data-v="${k}"><span>${val||'แตะเพื่อเลือก'}</span><i>${op===k?'▴':'▾'}</i></button>${panel}</div>`;
-  const sw=`<div class="kwrap"><div class="ksw k2" style="--i:${kind==='tool'?1:0};--f:${kind==='tool'?1:0};margin:0"><i class="knob"></i>${[['raw','วัตถุดิบ','flask'],['tool','อุปกรณ์','tool']].map(([k,l,ic])=>`<button class="${kind===k?'on':''}" data-a="ikind" data-v="${k}">${IC[ic]}<span>${l}</span></button>`).join('')}</div></div><span class="tiny mute" style="margin-top:-6px">${kind==='tool'?'ใช้ซ้ำได้ เช่น เครื่องมือ ภาชนะ':'ใช้แล้วหมด เช่น นม ขี้ผึ้ง กระดาษทราย'}</span>`;
-  const cats=[...bCats(),...(x.cat&&x.cat!=='อื่นๆ'&&!bCats().includes(x.cat)?[x.cat]:[])];
-  const roots=D.places.filter(p=>!p.parent);
+function vItemRW(s,x){const kind=x.kind,more=s.more||!!x.id,op=s.op||'',roots=D.places.filter(p=>!p.parent);
+  const back=t=>`<div class="sh"><button class="ib" data-a="iopen" data-v="" aria-label="กลับ">‹</button><h3 style="flex:1;margin-left:12px">${t}</h3></div>`;
+  const row=(a,v,ic,nm,on,id)=>`<button class="it" data-a="${a}" ${id?`data-id="${id}"`:`data-v="${esc(v)}"`}>${ic?`<span class="iic">${ic}</span>`:''}<span class="nm" style="flex:1">${esc(nm)}</span>${on?'<span class="ick">✓</span>':''}</button>`;
+  if(op==='cat'){const cats=[...bCats(),...(x.cat&&x.cat!=='อื่นๆ'&&!bCats().includes(x.cat)?[x.cat]:[])];
+    return back('หมวด')+`<div class="list">${cats.map(c=>row('icat',c,bCi(c),c,x.cat===c)).join('')}${row('icat','อื่นๆ',BIC.tag,'อื่นๆ',x.cat==='อื่นๆ')}</div>`}
+  if(op==='place')return back('สถานที่เก็บ')+`<div class="list">${roots.map(p=>row('iarea','',pIco(p),p.name,(x.locs||[]).includes(p.id),p.id)).join('')}</div>`;
+  if(op==='unit')return back('หน่วย')+`<div class="list">${UNITS[kind].map(u=>row('unit',u,'',u,x.unit===u)).join('')}</div><div class="row" style="margin-top:14px"><input id="f-unit" class="grow" placeholder="หน่วยอื่น เช่น ลัง, หลอด" value="${UNITS[kind].includes(x.unit)?'':esc(x.unit||'')}"><button data-a="iunitok">ตกลง</button></div>`;
+  const pl=(x.locs||[]).map(l=>(placeOf(l)||{}).name).filter(Boolean).join(' · ');
+  const val=(t)=>t?`<span class="ival">${t}</span>`:'<span class="ival mute">เลือก</span>';
   return `<div class="sh"><h3>${x.id?'แก้ไขของ':'เพิ่มของ'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
     <div class="frm">
-      ${phField(x.photo,'item')}
-      <label class="f"><span>ชื่อ</span><input id="f-name" value="${esc(x.name||'')}" placeholder="${kind==='tool'?'เช่น ถุงมือยาง, แก้ว 16 oz':'เช่น นมสด, กระดาษทราย เบอร์ 120'}"></label>
-      ${sw}
-      ${isel('cat','หมวด',x.cat?`${x.cat==='อื่นๆ'?BIC.tag:bCi(x.cat)} ${esc(x.cat)}`:'',op==='cat'?`<div class="chips bcs">${cats.map(c=>`<button class="chip bcc ${x.cat===c?'on':''}" data-a="icat" data-v="${esc(c)}">${bCi(c)}${esc(c)}</button>`).join('')}<button class="chip bcc ${x.cat==='อื่นๆ'?'on':''}" data-a="icat" data-v="อื่นๆ">${BIC.tag}อื่นๆ</button></div>`:'')}
-      ${roots.length?isel('place','สถานที่เก็บ',(x.locs||[]).map(l=>esc((placeOf(l)||{}).name||'')).filter(Boolean).join(' · '),op==='place'?`<div class="chips bcs">${roots.map(p=>`<button class="chip bcc ${(x.locs||[]).includes(p.id)?'on':''}" data-a="iarea" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>`:''):''}
-      <label class="f"><span>ตำแหน่งคร่าวๆ · ไม่บังคับ</span><input id="f-locNote" value="${esc(x.locNote||'')}" placeholder="เช่น ตู้ใต้ซิงค์ ชั้นล่าง"></label>
-      ${x.id?'':`<label class="f"><span>มีอยู่ตอนนี้ · นับคร่าวๆ ได้</span><input id="f-qty" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="0"></label>`}
-      ${isel('unit','หน่วย',esc(x.unit||''),op==='unit'?`<div class="units" style="margin-top:10px">${UNITS[kind].map(u=>`<button class="${x.unit===u?'on':''}" data-a="unit" data-v="${u}">${u}</button>`).join('')}<input id="f-unit" style="width:110px;min-height:36px;padding:4px 12px;border-radius:999px" placeholder="อื่นๆ" value="${UNITS[kind].includes(x.unit)?'':esc(x.unit||'')}"></div>`:'')}
+      <div class="ihd"><label class="phf iph ${x.photo&&x.photo!=='…'?'has':''}">${x.photo==='…'?'<span class="spin"></span>':x.photo?`<img src="${PIC(x.photo,300)}" alt="">`:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'}<input type="file" accept="image/*" data-ph="item" hidden></label>
+        <input id="f-name" value="${esc(x.name||'')}" placeholder="ชื่อของ"></div>
+      <div class="kwrap"><div class="ksw k2" style="--i:${kind==='tool'?1:0};--f:${kind==='tool'?1:0};margin:0"><i class="knob"></i>${[['raw','วัตถุดิบ','flask'],['tool','อุปกรณ์','tool']].map(([k,l,ic])=>`<button class="${kind===k?'on':''}" data-a="ikind" data-v="${k}">${IC[ic]}<span>${l}</span></button>`).join('')}</div></div>
+      <div class="list">
+        <button class="it" data-a="iopen" data-v="cat"><span class="ilb">หมวด</span>${val(x.cat?esc(x.cat):'')}<span class="mute">›</span></button>
+        ${roots.length?`<button class="it" data-a="iopen" data-v="place"><span class="ilb">สถานที่เก็บ</span>${val(esc(pl))}<span class="mute">›</span></button>`:''}
+        <div class="it"><span class="ilb">ตำแหน่ง</span><input id="f-locNote" class="iin zz" value="${esc(x.locNote||'')}" placeholder="เช่น ตู้ใต้ซิงค์"></div>
+        ${x.id?'':`<div class="it"><span class="ilb">มีอยู่</span><input id="f-qty" class="iin zz" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="0"><button class="iun" data-a="iopen" data-v="unit">${esc(x.unit||'หน่วย')} ›</button></div>`}
+      </div>
       <button class="imore" data-a="imore"><span>เพิ่มเติม</span><i class="mute" style="font-style:normal;font-size:12px">${more?'▴':'▾'}</i></button>
-      ${more?`<label class="f"><span>เตือนเมื่อเหลือ ≤</span><input id="f-min" inputmode="decimal" value="${esc(x.min||'')}" placeholder="ไม่เตือน"></label>
+      ${more?`${x.id?`<div class="list"><button class="it" data-a="iopen" data-v="unit"><span class="ilb">หน่วย</span>${val(esc(x.unit||''))}<span class="mute">›</span></button></div>`:''}
+      <label class="f"><span>เตือนเมื่อเหลือ ≤</span><input id="f-min" inputmode="decimal" value="${esc(x.min||'')}" placeholder="ไม่เตือน"></label>
       ${kind==='raw'?`<label class="f"><span>ราคาทุน (บาท ต่อ 1 ${esc(x.unit||'หน่วย')})</span><input id="f-cost" inputmode="decimal" value="${esc(x.cost??'')}" placeholder="เช่น ซื้อ 1 kg 160 บาท = 160"></label>
       <div class="sw"><span>นำไปคิดต้นทุนสินค้า<br><span class="tiny mute">ปิดไว้สำหรับของที่ไม่เอามาคิด เช่น ของจากสวน ของที่ได้มาฟรี</span></span><button class="tg ${x.costOff?'':'on'}" data-a="coston" aria-label="นำไปคิดต้นทุนสินค้า"></button></div>`:''}
+      ${(x.locs||[]).filter(l=>!roots.some(r=>r.id===l)).map(l=>`<div class="pbox">${pathHtml(l)}<button class="ib" style="margin-left:auto" data-a="locdel" data-v="${x.locs.indexOf(l)}" aria-label="เอาออก">✕</button></div>`).join('')}
       <button data-a="pick" style="border-style:dashed">+ เลือกตู้ / กล่อง</button>
       <label class="f"><span>หมายเหตุ</span><input id="f-note" value="${esc(x.note||'')}" placeholder="เช่น ซื้อจากที่ไหน"></label>`:''}
     </div>
@@ -3574,11 +3584,12 @@ document.addEventListener('click',async e=>{
       await write('hsMove',{id:it3.id,type:sheet.type,qty:+sheet.q,note:sheet.note},`${TYPES[sheet.type]} ${it3.name} แล้ว`,()=>{sheet.q='';sheet.note=''});break}
     case 'newitem':sheet={t:'itemf',d:{kind:v,name:'',cat:F[v==='prod'?'stock':v].c.match(/^(all|low)$/)?'':F[v==='prod'?'stock':v].c,unit:UNITS[v][0],qty:'',min:'',menuId:'',opt:'',cost:'',note:'',locs:[],locNote:''}};render();setTimeout(()=>$('#f-name')?.focus(),60);break;
     case 'edititem':{const x=stockOf(id);sheet={t:'itemf',d:{...x,locs:[...x.locs],min:x.min||''}};render();break}
-    case 'iarea':{grab();const L=sheet.d.locs=sheet.d.locs||[];const i=L.indexOf(id);if(i>=0)L.splice(i,1);else{L.push(id);sheet.op=''}render();break}
+    case 'iarea':{grab();const R=D.places.filter(p=>!p.parent).map(p=>p.id),L=(sheet.d.locs||[]).filter(l=>!R.includes(l));if(!(sheet.d.locs||[]).includes(id))L.unshift(id);sheet.d.locs=L;sheet.op='';render();break}
     case 'ikind':grab();sheet.d.kind=v;if(!UNITS[v].includes(sheet.d.unit))sheet.d.unit=UNITS[v][0];render();break;
-    case 'iopen':grab();{const cur=sheet.op===undefined?(!sheet.d.id&&!sheet.d.cat?'cat':''):sheet.op;sheet.op=cur===v?'':v}render();break;
+    case 'iopen':grab();sheet.op=v||'';render();document.querySelector('.sheet')?.scrollTo(0,0);break;
+    case 'iunitok':{const u=val('f-unit');if(u&&u.trim())sheet.d.unit=u.trim();sheet.op='';render();break}
     case 'imore':grab();sheet.more=!sheet.more;render();break;
-    case 'icat':grab();sheet.d.cat=v;if(sheet.t==='itemf'&&RW(sheet.d.kind))sheet.op=(sheet.d.locs||[]).length||!D.places.some(p=>!p.parent)?'':'place';render();break;
+    case 'icat':grab();sheet.d.cat=v;if(sheet.t==='itemf'&&RW(sheet.d.kind))sheet.op='';render();break;
     case 'unit':sheet.d.unit=v;if(sheet.t==='itemf'&&RW(sheet.d.kind))sheet.op='';const fu=$('#f-unit');if(fu)fu.value='';render();break;
     case 'saveitem':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อรายการ');return}if(RW(x.kind)&&!x.cat){toast('เลือกหมวด');return}const u=val('f-unit');if(u&&u.trim())x.unit=u.trim();
       if(x.toShop&&!x.id){if(!(+x.price>0)){toast('ใส่ราคาขาย');return}busy=true;render();try{const r=await api('hsShopItem',{name:x.name,price:+x.price,brand:x.brand||x.cat});x.menuId=r.id;x.opt='';x.toShop=0;if(!x.cat&&x.brand)x.cat=x.brand}catch(er){busy=false;toast(er.message);render();return}busy=false}
