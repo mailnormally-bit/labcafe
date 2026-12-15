@@ -69,7 +69,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom))}
 .pbar{position:sticky;top:var(--hh,0px);z-index:4;background:var(--bg);padding:10px 0 8px;margin-top:6px}.pbar .xp,.xbar .xp{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--on-ink,var(--bg));font:500 15px var(--ui);cursor:pointer}
 .xbar{position:sticky;top:-14px;margin:-14px -18px 8px;padding:14px 16px 10px;background:var(--bg);z-index:5;display:flex;align-items:center;border-bottom:1px solid var(--line)}.xbar .grab{position:absolute;left:50%;top:6px;width:40px;height:5px;border-radius:3px;background:var(--line);transform:translateX(-50%)}.xbar .xp{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--on-ink,var(--bg));font:500 15px var(--ui);cursor:pointer}
-.pvbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#d9d1c3}.shbar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:5;margin:14px -18px calc(-24px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.shbar .btn-big{margin-top:0!important}.pvz{width:600px}.pvtxt{white-space:pre-wrap;font:14px/1.55 var(--ui);background:var(--card,rgba(255,255,255,.5));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0}
+.pvbox{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#d9d1c3;max-height:min(42vh,420px);cursor:zoom-in}.pvbox.cut::after{content:'';position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(217,209,195,0),#d9d1c3);pointer-events:none}.pvhint{position:absolute;right:10px;top:10px;z-index:1;display:flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(20,20,18,.8);color:#fff;font:500 13px var(--ui);padding:8px 14px;border-radius:18px;pointer-events:none}.pvfull{position:fixed;inset:0;z-index:40;background:#1b1b19;display:flex;flex-direction:column}.pvtop{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px 18px;color:#fff}.pvtop .nm{flex:1;min-width:0;font:500 15px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvtop .nm small{display:block;font-weight:400;font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}.pvx{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#C24A24;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.pvsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}.pvin{padding:4px 12px 16px;width:max-content;min-width:100%;box-sizing:border-box}.pvin .pvz{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 18px rgba(0,0,0,.4)}.pvbot{background:var(--bg);padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.pvbot .btn-big{margin-top:0!important}.shbar{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:5;margin:14px -18px calc(-24px - env(safe-area-inset-bottom));padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.shbar .btn-big{margin-top:0!important}.pvz{width:600px}.pvtxt{white-space:pre-wrap;font:14px/1.55 var(--ui);background:var(--card,rgba(255,255,255,.5));border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0}
 .sheet h3{margin:4px 0 12px;font-size:18px;font-weight:500}
 .lab{font-size:12.5px;color:var(--mute);margin:14px 0 6px}
 .seg{display:flex;gap:6px}.seg button{flex:1}
@@ -777,7 +777,7 @@ function vCust(){const cv=UI.cv||'p';
 const skey=s=>s.t+'|'+(s.id||s.rid||'')+'|'+(s.t==='ws'?(s.k||''):'')+(s.t==='unit'?s.uid:'')+(s.t==='shr'?(s.kind||'')+(s.k||''):'');
 function sheetBack(){if(UI.stk&&UI.stk.length){UI.sheet={...UI.stk.pop()};UI._lk=skey(UI.sheet);UI._last={...UI.sheet};renderSheet()}else{UI.sheet=null;UI.stk=[];UI._lk=null;render()}}
 function renderSheet(){
-  const s=UI.sheet;UI.stk=UI.stk||[];if(!s){UI.stk=[];UI._lk=null;UI._last=null;$('#layer').innerHTML='';return}
+  const s=UI.sheet;UI.stk=UI.stk||[];if(!s){UI.stk=[];UI._lk=null;UI._last=null;$('#layer').innerHTML='';pvClose();return}
   {const k=skey(s);if(s.t==='ready')UI.stk=[];else if(UI._lk&&UI._lk!==k){const ix=UI.stk.findIndex(x=>skey(x)===k);if(ix>=0)UI.stk=UI.stk.slice(0,ix);else UI.stk.push(UI._last)}UI._lk=k;UI._last={...s}}
   let h='';if(s.t==='cart')h=sCart();else if(s.t==='order'){const o=S.orders.find(o=>o.id===s.id);h=o&&o.pre?sPre(o):sOrder(o)}else if(s.t==='pre')h=sPre(null);else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();else if(s.t==='shr')h=sShr();else if(s.t==='rlink')h=sRLink();else if(s.t==='extra')h=sExtra();
   const prev=document.querySelector('.sheet'),top=prev&&prev.dataset.k===s.t+(s.id||'')?prev.scrollTop:0;
@@ -785,7 +785,8 @@ function renderSheet(){
   $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
   if(top)document.querySelector('.sheet').scrollTop=top;
   shrPrep();
-  document.querySelectorAll('.pvbox').forEach(b=>{const z=b.querySelector('.pvz');if(z)z.style.zoom=Math.min(1,(b.clientWidth-2)/600)});
+  document.querySelectorAll('.pvbox').forEach(b=>{const z=b.querySelector('.pvz');if(z)z.style.zoom=Math.min(1,(b.clientWidth-2)/600);b.classList.toggle('cut',b.scrollHeight>b.clientHeight+4)});
+  pvSync();
 }
 function sCart(){
   const c=S.cart,k=calc({...c,feeRate:feeOf(c)});
@@ -1434,9 +1435,28 @@ function shrUI(st,c){const f=shrF(st,c);
   const seg=c.fmts.length>1?`<div class="lab" style="margin-top:0">ส่งเป็นแบบไหน</div><div class="seg" style="margin-bottom:12px">${c.fmts.map(k=>`<button class="${f===k?'on':''}" data-a="shrFmt" data-v="${k}">${FMT[k][0]}</button>`).join('')}</div>`:'';
   if(f==='text')return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะคัดลอก</div><pre class="pvtxt">${esc(c.text())}</pre><div class="shbar"><button class="btn-dark btn-big" data-a="shrGo">${c.textBtn||FMT.text[1]}</button><p class="sub" style="text-align:center;margin:8px 0 0">${FMT.text[2]}</p></div>`;
   const L=c.html(),ready=st.files&&st.fk===shrKey(st,f);
-  return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง${L.length>1?' · '+L.length+' ไฟล์':''}</div>${L.map((d,ix)=>`${L.length>1?`<div class="sub" style="margin:${ix?14:0}px 0 6px">${ix+1}. ${esc(d.name)} · ${(d.fmt||f)==='pdf'?'PDF':'รูปภาพ'}</div>`:''}<div class="pvbox"><div class="pvz">${d.h}</div></div>`).join('')}
+  return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะส่ง${L.length>1?' · '+L.length+' ไฟล์':''}</div>${L.map((d,ix)=>`${L.length>1?`<div class="sub" style="margin:${ix?14:0}px 0 6px">${ix+1}. ${esc(d.name)} · ${(d.fmt||f)==='pdf'?'PDF':'รูปภาพ'}</div>`:''}<div class="pvbox" data-a="pvOpen" data-v="${ix}" role="button" aria-label="แตะเพื่อดูเต็มจอ"><div class="pvz">${d.h}</div><span class="pvhint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>ดูเต็มจอ</span></div>`).join('')}
   <div class="shbar"><button class="btn-dark btn-big" data-a="${st.err?'shrRetry':'shrGo'}" ${ready||st.err?'':'disabled'}>${st.err?'สร้างไฟล์ไม่สำเร็จ · แตะเพื่อลองใหม่':ready?(L.length>1?'แชร์ทั้ง '+L.length+' ไฟล์':FMT[f][1]):'กำลังเตรียมไฟล์…'}</button>
   ${FMT[f][2]?`<p class="sub" style="text-align:center;margin:8px 0 0">${FMT[f][2]}</p>`:''}${c.after?`<button class="btn-big" style="margin-top:4px;padding:11px" data-a="shrSent">ส่งเองแล้ว (บันทึกว่าส่งสรุปแล้ว)</button>`:''}</div>`}
+/* full-screen preview: tap preview → view whole doc, pinch / double-tap to zoom, share from here too */
+let PVW=null;
+function pvClose(){const v=document.querySelector('.pvfull');if(v)v.remove();PVW=null}
+function pvSync(){const v=document.querySelector('.pvfull');if(!v)return;const b=document.querySelector('#layer .shbar'),bot=v.querySelector('.pvbot');if(!b){pvClose();return}const h=b.innerHTML.replace(/<p class="sub"[\s\S]*?<\/p>/g,'');if(bot.innerHTML!==h)bot.innerHTML=h}
+function pvOpen(ix){const st=UI.sheet,c=st&&shrCfg(st);if(!c||!c.html)return;const L=c.html(),d=L[ix|0];if(!d)return;pvClose();
+  const v=document.createElement('div');v.className='pvfull';v.setAttribute('role','dialog');
+  v.innerHTML=`<div class="pvtop"><div class="nm">${esc(d.name)}<small>ใช้สองนิ้วซูม · แตะ 2 ครั้งเพื่อขยาย</small></div><button class="pvx" data-a="pvClose" aria-label="ปิด"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pvsc"><div class="pvin"><div class="pvz">${d.h}</div></div></div><div class="pvbot"></div>`;
+  document.body.appendChild(v);pvSync();
+  const sc=v.querySelector('.pvsc'),z=v.querySelector('.pvin .pvz');PVW={s:1};
+  const base=()=>Math.max(200,sc.clientWidth-24);
+  const apply=(ns,cx,cy)=>{ns=Math.max(1,Math.min(4,ns));const r=ns/PVW.s,ox=sc.scrollLeft+cx,oy=sc.scrollTop+cy;PVW.s=ns;z.style.zoom=base()*ns/600;sc.scrollLeft=ox*r-cx;sc.scrollTop=oy*r-cy};
+  z.style.zoom=base()/600;
+  let p0=null,lt=0;
+  sc.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;p0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),s:PVW.s}}else if(e.touches.length===1){const t=Date.now(),R=sc.getBoundingClientRect(),x=e.touches[0].clientX-R.left,y=e.touches[0].clientY-R.top;if(t-lt<300){e.preventDefault();apply(PVW.s>1.2?1:2.2,x,y);lt=0}else lt=t}},{passive:false});
+  sc.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches,R=sc.getBoundingClientRect(),d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);apply(p0.s*d/p0.d,(a.clientX+b.clientX)/2-R.left,(a.clientY+b.clientY)/2-R.top)}},{passive:false});
+  sc.addEventListener('touchend',e=>{if(e.touches.length<2)p0=null});
+  sc.addEventListener('dblclick',e=>{const R=sc.getBoundingClientRect();apply(PVW.s>1.2?1:2.2,e.clientX-R.left,e.clientY-R.top)});
+  sc.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const R=sc.getBoundingClientRect();apply(PVW.s*Math.exp(-e.deltaY/200),e.clientX-R.left,e.clientY-R.top)},{passive:false});
+}
 function shrPrep(){const st=UI.sheet,c=shrCfg(st);if(!c||st.err)return;const f=shrF(st,c);if(f==='text')return;const key=shrKey(st,f);if(st.fk===key)return;st.fk=key;st.files=null;
   st.err=0;const lim=new Promise((_,no)=>setTimeout(()=>no(new Error('ใช้เวลานานเกินไป')),40000));
   Promise.race([gen(async()=>{const fs=[];for(const d of c.html())fs.push(await makeFile(d.h,d.name,d.fmt||f,d.a4));return fs}),lim]).then(fs=>{if(UI.sheet===st&&st.fk===key){st.files=fs;renderSheet()}}).catch(e=>{if(UI.sheet===st&&st.fk===key){st.fk=null;st.err=1;renderSheet()}toast('สร้างไฟล์ไม่สำเร็จ: '+(e.message||e))})}
@@ -1577,6 +1597,7 @@ const A={
   shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
   payExt:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);const n=calcPayBy(Date.now());if(!confirm('ขยายเวลาชำระเป็น '+payByText({payBy:n},0)+'?\n(นับ 6 ชม. จากตอนนี้ ไม่นับ 00:00–10:00 แล้วแชร์สรุปใหม่ให้ลูกค้า)'))return;o.payBy=n;save();render();toast('ขยายเวลาแล้ว')},
   shrRetry:()=>{UI.sheet.err=0;renderSheet()},
+  pvOpen:e=>pvOpen(+e.dataset.v||0),pvClose:()=>pvClose(),
   shrGo:async()=>{const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);
     if(f==='text'){const ok=await copyText(c.text());return toast(ok?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')}
     if(!st.files)return;const x=await shareFiles(st.files);if(x!=='cancel'&&c.after)c.after();if(x==='saved')toast('บันทึกไฟล์แล้ว');sheetBack()},
@@ -1630,7 +1651,7 @@ let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibi
 </script>
 <script>(()=>{const f=()=>{const h=document.querySelector('header');if(h){let st=document.getElementById('hhs');if(!st){st=document.createElement('style');st.id='hhs';document.head.appendChild(st)}st.textContent=':root{--hh:'+(h.offsetHeight||0)+'px}'}};addEventListener('resize',f);let ro=null;const w=()=>{const h=document.querySelector('header');f();if(h&&h!==ro){ro=h;try{new ResizeObserver(f).observe(h)}catch(e){}}};setInterval(w,700);w()})()</script>
 <script>/* scroll only the front sheet: drags/wheel outside it scroll the sheet, page behind stays still */
-(function(){var y=null,el=null,mv=false;function sh(){var a=document.querySelectorAll('.sheet');return a.length?a[a.length-1]:null}
+(function(){var y=null,el=null,mv=false;function sh(){var a=document.querySelectorAll('.sheet,.pvfull');return a.length?a[a.length-1]:null}
 document.addEventListener('touchstart',function(e){var s=sh();mv=false;if(!s||e.touches.length>1){el=null;return}y=e.touches[0].clientY;el=s.contains(e.target)?null:s},{passive:true});
 document.addEventListener('touchmove',function(e){var s=sh();if(!s)return;if(!el){if(!s.contains(e.target))e.preventDefault();return}var ny=e.touches[0].clientY;el.scrollTop+=y-ny;y=ny;mv=true;e.preventDefault()},{passive:false});
 document.addEventListener('click',function(e){if(mv){mv=false;var s=sh();if(s&&!s.contains(e.target)){e.stopPropagation();e.preventDefault()}}},true);
