@@ -2324,7 +2324,7 @@ const DEMO_IMG=(c,t)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<s
 const DM=(()=>{
   const t=Date.now(),today=ymd(new Date(t-5*3600e3)),h=x=>t-x*3600e3;
   const st=[{id:'stA',name:'ปอ',pin:'9999',role:'owner',noTime:1,active:true},{id:'st0',name:'นุ่น',pin:'0001',role:'lead',simple:1,noTime:1,active:true},{id:'st1',name:'ต้น',pin:'1111',role:'lead',noTime:1,active:true},{id:'st2',name:'ฝน',pin:'2222',role:'',active:true,pinTmp:1},{id:'st3',name:'มิว',pin:'3333',role:'',active:true}];
-  const places=[{id:'p1',code:'A',name:'อาคารร้าน',kind:'area',parent:''},{id:'p2',code:'A1',name:'ตู้ใต้บาร์',kind:'spot',parent:'p1'},{id:'p3',code:'A2',name:'ชั้นหลังเคาน์เตอร์',kind:'spot',parent:'p1'},{id:'p4',code:'A1-01',name:'กล่องกาแฟ',kind:'box',parent:'p2'},{id:'p5',code:'A2-01',name:'กล่องสินค้า Waang pi',kind:'box',parent:'p3'},{id:'p6',code:'A2-02',name:'กล่องสต๊อกสำรอง',kind:'box',parent:'p3'},{id:'p7',code:'L',name:'ห้องแล็บ',kind:'area',parent:''},{id:'p8',code:'L1',name:'ตู้เหล็ก ชั้น 1',kind:'spot',parent:'p7'},{id:'p9',code:'L2',name:'ตู้เหล็ก ชั้น 2',kind:'spot',parent:'p7'},{id:'p10',code:'L1-01',name:'กล่องสารเคมี',kind:'box',parent:'p8'},{id:'p11',code:'L2-01',name:'กล่องขี้ผึ้ง/น้ำมัน',kind:'box',parent:'p9'},{id:'p12',code:'K',name:'ครัว',kind:'area',parent:''},{id:'p13',code:'K1',name:'ตู้เย็นใหญ่',kind:'spot',parent:'p12'}];
+  const places=[{id:'p1',code:'A',name:'บาร์เก่า',kind:'area',parent:''},{id:'p2',code:'A1',name:'ตู้ใต้บาร์',kind:'spot',parent:'p1'},{id:'p3',code:'A2',name:'ชั้นหลังเคาน์เตอร์',kind:'spot',parent:'p1'},{id:'p4',code:'A1-01',name:'กล่องกาแฟ',kind:'box',parent:'p2'},{id:'p5',code:'A2-01',name:'กล่องสินค้า Waang pi',kind:'box',parent:'p3'},{id:'p6',code:'A2-02',name:'กล่องสต๊อกสำรอง',kind:'box',parent:'p3'},{id:'p7',code:'L',name:'ห้องตู้อบ',kind:'area',parent:''},{id:'p8',code:'L1',name:'ตู้เหล็ก ชั้น 1',kind:'spot',parent:'p7'},{id:'p9',code:'L2',name:'ตู้เหล็ก ชั้น 2',kind:'spot',parent:'p7'},{id:'p10',code:'L1-01',name:'กล่องสารเคมี',kind:'box',parent:'p8'},{id:'p11',code:'L2-01',name:'กล่องขี้ผึ้ง/น้ำมัน',kind:'box',parent:'p9'},{id:'p12',code:'K',name:'ห้องครัวใหม่',kind:'area',parent:''},{id:'p13',code:'K1',name:'ตู้เย็นใหญ่',kind:'spot',parent:'p12'}];
   const menu=[{id:'m1',name:'ลาเต้',cat:'cafe',opts:[]},{id:'m2',name:'อเมริกาโน่',cat:'cafe',opts:[]},{id:'m3',name:'โกโก้ภูเขา',cat:'cafe',opts:[]},
     {id:'s1',name:'น้ำผึ้งป่า',cat:'store',opts:[{n:'250 ml',p:220},{n:'500 ml',p:390}],price:220},{id:'s2',name:'สบู่ใบเตย',cat:'store',opts:[],price:120},{id:'s3',name:'ชาใบหม่อน',cat:'store',opts:[]},{id:'s4',name:'เทียนขี้ผึ้ง',cat:'store',opts:[]},{id:'s5',name:'ผ้าย้อมครามผืนเล็ก',cat:'store',opts:[],brand:'Waang pi',price:450},{id:'s6',name:'กาแฟดริปแบ็ก',cat:'store',opts:[{n:'กล่อง 5 ซอง',p:180},{n:'กล่อง 10 ซอง',p:320}],brand:'Oldlab.',price:180}];
   const LOC={sk1:['p5','p6'],sk2:['p5'],sk3:['p5'],sk4:['p6'],sk5:['p5'],sk6:['p3'],sk7:['p4'],sk8:['p13'],sk9:['p4'],sk10:['p2'],sk11:['p11'],sk12:['p11'],sk13:['p9'],sk14:['p10']};
@@ -2513,7 +2513,9 @@ const pathOf=id=>{const a=[];let x=placeOf(id),g=0;while(x&&g++<6){a.unshift(x);
 const kidsOf=id=>D.places.filter(x=>(x.parent||'')===(id||'')).sort((a,b)=>String(a.code).localeCompare(String(b.code),'en',{numeric:true})||String(a.name).localeCompare(String(b.name)));
 const descOf=id=>{const r=[id];kidsOf(id).forEach(k=>r.push(...descOf(k.id)));return r};
 const itemsIn=id=>{const ids=new Set(descOf(id));return D.stock.filter(x=>x.locs.some(l=>ids.has(l)))};
-const PK={area:['อาคาร / ห้อง','⌂','area'],spot:['ตู้ / ชั้น / มุม','▤','shelf'],box:['กล่อง','▢','box']};
+const PLACE0=['บาร์เก่า','บาร์ใหม่ชั้น 1','บาร์ใหม่ชั้น 2','ห้องเก็บของในครัว','ห้องตู้อบ','ใต้บ้าน','ห้องครัวเก่า','ห้องครัวใหม่','ห้องเก็บของบาร์เก่า','ห้องสมุด','บ้านบน','อาคารเก็บของ'];
+const place0Miss=()=>PLACE0.filter(n=>!D.places.some(p=>!p.parent&&p.name===n));
+const PK={area:['สถานที่เก็บ','⌂','area'],spot:['ตู้ / ชั้น / มุม','▤','shelf'],box:['กล่อง','▢','box']};
 const pIco=x=>IC[(PK[x&&x.kind]||PK.box)[2]];
 const pcode=x=>x&&x.code?`<span class="code">${esc(x.code)}</span>`:'';
 const pathHtml=id=>{const a=pathOf(id);return a.length?`<span class="path">${a.map((x,i)=>`${i?'<span class="sep">›</span>':''}${i===a.length-1&&x.code?pcode(x)+' ':''}<span>${esc(x.name)}</span>`).join('')}</span>`:'<span class="mute">—</span>'};
@@ -2659,7 +2661,7 @@ function mItems(){
     ['งาน',[['today','งานวันนี้','TODAY',IC.sun,tN],['review','ตรวจงาน','REVIEW',IC.eye,rvN]].concat(isL()?[['team','ทีม','TEAM',IC.team,0]]:[]).concat([['priv','งานส่วนตัว','PRIVATE',IC.lock,0]])],
     ['โน้ต',[['note','โน้ตทั้งหมด','NOTE',IC.note,0],['recipe','สูตร','RECIPES',MI.book,0]]],
     ['อื่นๆ',(isL()?[['online','ออนไลน์','ONLINE',MI.bag,0]]:[]).concat([['mypin','เปลี่ยน PIN','MY PIN',MI.key,0],['out','เลิกงาน','GOOD NIGHT',MI.moon,0]])]];
-  const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['qr','QR ชวนน้อง','ลิงก์ติดตั้งแอป',MI.qr],['places','ที่เก็บ & รหัส','อาคาร · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
+  const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['qr','QR ชวนน้อง','ลิงก์ติดตั้งแอป',MI.qr],['places','ที่เก็บ & รหัส','สถานที่ · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
   return {G1,AD};
 }
 function vTray(){
@@ -3210,9 +3212,10 @@ function vSheet(){
     return `<div class="sh"><h3>${x.id?'แก้ไข':'เพิ่ม'}${kind==='tool'?'อุปกรณ์':RW(kind)?'วัตถุดิบ':'สินค้า'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">
         <label class="f"><span>ชื่อ</span><input id="f-name" value="${esc(x.name||'')}" placeholder="${kind==='tool'?'เช่น ถุงมือยาง, แก้ว 16 oz':RW(kind)?'เช่น นมสด, ขี้ผึ้งดิบ':'เช่น น้ำผึ้งป่า 250 ml'}"></label>
-        ${!x.id&&RW(kind)?`<button class="ghost small" data-a="toinf" style="align-self:flex-start;color:var(--clay);min-height:30px;padding:0">ยังไม่รู้ที่เก็บ? ใส่ “รอเก็บ” ไว้ก่อน →</button>`:''}
+        ${0?`<button class="ghost small" data-a="toinf" style="align-self:flex-start;color:var(--clay);min-height:30px;padding:0">ยังไม่รู้ที่เก็บ? ใส่ “รอเก็บ” ไว้ก่อน →</button>`:''}
         ${phField(x.photo,'item')}
-        <label class="f"><span>หมวด</span><input id="f-cat" list="catl" value="${esc(x.cat||'')}" placeholder="${kind==='tool'?'เช่น บาร์, ทำความสะอาด':RW(kind)?'เช่น บาร์, ทำของ':'เช่น Waang pi, ของที่ระลึก'}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+        ${RW(kind)?`<div class="f"><span class="small mute" style="font-weight:500">หมวด</span><div class="chips bcs">${[...bCats(),...(x.cat&&x.cat!=='อื่นๆ'&&!bCats().includes(x.cat)?[x.cat]:[])].map(c=>`<button class="chip bcc ${x.cat===c?'on':''}" data-a="icat" data-v="${esc(c)}">${bCi(c)}${esc(c)}</button>`).join('')}<button class="chip bcc ${x.cat==='อื่นๆ'?'on':''}" data-a="icat" data-v="อื่นๆ">${BIC.tag}อื่นๆ</button></div></div>`:''}
+        ${RW(kind)?'':`<label class="f"><span>หมวด</span><input id="f-cat" list="catl" value="${esc(x.cat||'')}" placeholder="${kind==='tool'?'เช่น บาร์, ทำความสะอาด':RW(kind)?'เช่น บาร์, ทำของ':'เช่น Waang pi, ของที่ระลึก'}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`}
         <div class="f"><span class="small mute" style="font-weight:500">หน่วย</span><div class="units">${UNITS[kind].map(u=>`<button class="${x.unit===u?'on':''}" data-a="unit" data-v="${u}">${u}</button>`).join('')}<input id="f-unit" style="width:110px;min-height:36px;padding:4px 12px;border-radius:999px" placeholder="อื่นๆ" value="${UNITS[kind].includes(x.unit)?'':esc(x.unit||'')}"></div></div>
         <div class="row">${x.id?'':`<label class="f grow"><span>ยอดตั้งต้น</span><input id="f-qty" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="0"></label>`}<label class="f grow"><span>เตือนเมื่อเหลือ ≤</span><input id="f-min" inputmode="decimal" value="${esc(x.min||'')}" placeholder="ไม่เตือน"></label></div>
         ${kind==='raw'?`<label class="f"><span>ราคาทุน (บาท ต่อ 1 ${esc(x.unit||'หน่วย')}) · ไม่บังคับ</span><input id="f-cost" inputmode="decimal" value="${esc(x.cost??'')}" placeholder="เช่น ซื้อ 1 kg 160 บาท = 160"></label>
@@ -3223,8 +3226,9 @@ function vSheet(){
           ${mm&&mm.opts&&mm.opts.length?`<label class="f"><span>เฉพาะขนาด</span><select id="f-opt"><option value="">ทุกขนาด</option>${mm.opts.map(o=>`<option ${o.n===x.opt?'selected':''}>${esc(o.n)}</option>`).join('')}</select></label>`:''}
           <p class="tiny mute" style="margin:-6px 0 0">ผูกแล้ว ทุกครั้งที่ขายในแอปร้าน ระบบจะตัดสต๊อกนี้ให้เอง (นับเฉพาะออเดอร์หลังจากผูก)</p>`:''}
         <div class="f"><span class="small mute" style="font-weight:500">ที่เก็บ (เลือกได้หลายที่)</span>
+          ${RW(kind)&&D.places.some(p=>!p.parent)?`<div class="chips bcs">${D.places.filter(p=>!p.parent).map(p=>`<button class="chip bcc ${(x.locs||[]).includes(p.id)?'on':''}" data-a="iarea" data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div><span class="tiny mute">กดสถานที่เก็บไว้ก่อนได้ ตู้/กล่องค่อยลงทีหลัง</span>`:''}
           <div style="display:grid;gap:8px">${(x.locs||[]).map((l,k)=>`<div class="pbox">${pathHtml(l)}<button class="ib" style="margin-left:auto" data-a="locdel" data-v="${k}" aria-label="เอาออก">✕</button></div>`).join('')}
-          <button data-a="pick" style="border-style:dashed">+ เลือกที่เก็บ</button></div></div>
+          <button data-a="pick" style="border-style:dashed">${RW(kind)?'+ เลือกตู้ / กล่อง':'+ เลือกที่เก็บ'}</button></div></div>
         <label class="f"><span>บอกตำแหน่งเพิ่ม (ไม่บังคับ)</span><input id="f-locNote" value="${esc(x.locNote||'')}" placeholder="เช่น ขวดเปิดแล้วอยู่หน้าบาร์, ชั้นล่างสุด"></label>
         <label class="f"><span>หมายเหตุ</span><input id="f-note" value="${esc(x.note||'')}" placeholder="เช่น ซื้อจากที่ไหน"></label>
       </div>
@@ -3284,12 +3288,13 @@ function vSheet(){
       if(lv===0&&kids.length){const k='pl:'+x.id,op=isOpen(k,pick);return `<div class="pah ${op?'open':''}">${row}<button class="fb" data-a="fold" data-v="${k}" data-d="${pick?1:0}" aria-label="ย่อ/ขยาย">${CHEV}</button></div>`+(op?kids.map(c=>node(c,1)).join(''):'')}
       return row+kids.map(k=>node(k,Math.min(3,lv+1))).join('')};
     const roots=kidsOf('');
-    return `<div class="sh"><div><span class="small mute">${pick?'แตะเพื่อเลือก · เลือกระดับไหนก็ได้':'อาคาร › ตู้/ชั้น › กล่อง'}</span><h3>${pick?'เลือกที่เก็บ':'ที่เก็บของ'}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    return `<div class="sh"><div><span class="small mute">${pick?'แตะเพื่อเลือก · เลือกระดับไหนก็ได้':'สถานที่ › ตู้/ชั้น › กล่อง'}</span><h3>${pick?'เลือกที่เก็บ':'ที่เก็บของ'}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       ${pick?'':`<div class="search" style="margin-bottom:12px">${IC.search}<input id="pq" type="search" placeholder="พิมพ์รหัสกล่อง เช่น L2-01" value="${esc(s.q||'')}"></div>`}
       ${s.q?(()=>{const q=s.q.toLowerCase(),hit=D.places.filter(x=>(x.code+' '+x.name).toLowerCase().includes(q));return `<div class="list">${hit.map(x=>`<button class="pn" data-a="place" data-id="${x.id}">${pIco(x)}<span style="flex:1">${pathHtml(x.id)}</span><span class="cnt">${itemsIn(x.id).length} รายการ</span></button>`).join('')||'<div class="empty">ไม่พบรหัสนี้</div>'}</div>`})()
-      :roots.length?`<div style="display:grid;gap:12px">${roots.map(r=>`<div class="list">${node(r,0)}</div>`).join('')}</div>`:'<div class="list"><div class="empty">ยังไม่มีที่เก็บ เริ่มจากเพิ่มอาคารหรือห้องก่อน</div></div>'}
-      <div class="acts">${pick?`<button data-a="close">เสร็จ</button>`:''}<button class="${pick?'':'pri'}" data-a="newplace" data-v="">+ เพิ่มอาคาร / ห้อง</button></div>
-      ${pick?'':`<p class="tiny mute" style="margin:14px 0 0">รหัสแนะนำ: อาคาร/ห้อง = ตัวอักษร (A, L, K) · ตู้/ชั้น = ต่อเลข (L2) · กล่อง = ต่อขีดเลข 2 หลัก (L2-01) เขียนรหัสติดหน้ากล่องจริงให้ตรงกัน</p>`}`;
+      :roots.length?`<div style="display:grid;gap:12px">${roots.map(r=>`<div class="list">${node(r,0)}</div>`).join('')}</div>`:'<div class="list"><div class="empty">ยังไม่มีที่เก็บ เริ่มจากเพิ่มสถานที่เก็บก่อน</div></div>'}
+      ${!pick&&!s.q&&isA()&&place0Miss().length?`<button data-a="seedplaces" style="width:100%;margin-top:12px;border-style:dashed" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':`+ เพิ่มสถานที่เก็บตั้งต้น ${place0Miss().length} ที่`}</button>`:''}
+      <div class="acts">${pick?`<button data-a="close">เสร็จ</button>`:''}<button class="${pick?'':'pri'}" data-a="newplace" data-v="">+ เพิ่มสถานที่เก็บ</button></div>
+      ${pick?'':`<p class="tiny mute" style="margin:14px 0 0">รหัสแนะนำ: สถานที่เก็บ = ตัวอักษร (A, L, K) · ตู้/ชั้น = ต่อเลข (L2) · กล่อง = ต่อขีดเลข 2 หลัก (L2-01) เขียนรหัสติดหน้ากล่องจริงให้ตรงกัน</p>`}`;
   }
   if(s.t==='place'){
     const x=placeOf(s.id);if(!x)return '';const its=itemsIn(x.id),kids=kidsOf(x.id);
@@ -3308,7 +3313,7 @@ function vSheet(){
       <div class="frm">
         <div class="seg">${Object.entries(PK).map(([k,v])=>`<button class="${x.kind===k?'on':''}" data-a="pkind" data-v="${k}">${v[0]}</button>`).join('')}</div>
         ${x.kind!=='area'?`<label class="f"><span>อยู่ใน</span><select id="pf-parent"><option value="">— ไม่อยู่ในที่ไหน —</option>${opts.map(y=>`<option value="${y.id}" ${y.id===x.parent?'selected':''}>${pathOf(y.id).map(z=>z.code||z.name).join(' › ')} · ${esc(y.name)}</option>`).join('')}</select></label>`:''}
-        <label class="f"><span>ชื่อ</span><input id="pf-name" value="${esc(x.name||'')}" placeholder="${x.kind==='area'?'เช่น ห้องแล็บ, อาคารร้าน, โกดัง':x.kind==='spot'?'เช่น ตู้เหล็ก ชั้น 2, ชั้นวางมุมซ้าย':'เช่น กล่องขี้ผึ้ง, กล่องสติกเกอร์'}"></label>
+        <label class="f"><span>ชื่อ</span><input id="pf-name" value="${esc(x.name||'')}" placeholder="${x.kind==='area'?'เช่น บาร์เก่า, ห้องตู้อบ, ใต้บ้าน':x.kind==='spot'?'เช่น ตู้เหล็ก ชั้น 2, ชั้นวางมุมซ้าย':'เช่น กล่องขี้ผึ้ง, กล่องสติกเกอร์'}"></label>
         <label class="f"><span>รหัส (เขียนติดของจริง)</span><input id="pf-code" value="${esc(x.code||'')}" placeholder="${esc(sugCode(x.kind,x.parent))}" style="text-transform:uppercase;font-family:var(--disp);letter-spacing:.08em;font-size:18px"></label>
         <label class="f"><span>หมายเหตุ</span><input id="pf-note" value="${esc(x.note||'')}" placeholder="เช่น กุญแจอยู่ที่บาร์"></label>
       </div>
@@ -3331,7 +3336,7 @@ function vSheet(){
         <span class="tiny mute">ถ้าน้องลืมกด GOOD NIGHT, LAB. ระบบจะเลิกงานให้ โดยใช้ “เวลาที่ใช้แอปครั้งล่าสุด” เป็นเวลาออก และติดป้าย “ลืมออก” ให้แอดมินเช็ก · ทุกตี ${D.cfg.cutoff??5} ก็ปิดให้เหมือนกัน · ไม่มีผลกับแอดมินหลักและ ${CHIEF}</span></div>
       <div class="list"><a class="it" href="../index.html#setup" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span style="flex:1">แก้เวลาเข้า–ออก · ดาวน์โหลด CSV<br><span class="small mute">อยู่ในแอปร้าน › ตั้งค่า › เวลางาน staff</span></span><span class="mute">→</span></a></div>
       <div class="sec"><h3>${IC.box}สต๊อก & ที่เก็บ</h3></div>
-      <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (อาคาร › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
+      <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (สถานที่ › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
       ${D.me?`<div class="sec"><h3>🔑 ของฉัน</h3></div><div class="list"><button class="it" data-a="mypin"><span style="flex:1">เปลี่ยน PIN ของฉัน</span><span class="mute">→</span></button></div>`:''}`;}
   if(s.t==='qr')return `<div class="sh"><div><span class="small mute">สแกนเพื่อโหลดแอป</span><h3 class="lt" style="letter-spacing:.2em;--ls:.2em">${NM('LAB/HOUSE.')}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="qrb big">${qrHtml()}</div>
@@ -3526,6 +3531,8 @@ document.addEventListener('click',async e=>{
     case 'newplace':{const par=v?placeOf(v):null,kind=par?(par.kind==='area'?'spot':'box'):'area';sheet={t:'placef',d:{kind,parent:v||'',name:'',code:'',note:''},back:sheet};render();setTimeout(()=>$('#pf-name')?.focus(),60);break}
     case 'editplace':sheet={t:'placef',d:{...placeOf(id)},back:sheet};render();break;
     case 'pkind':sheet.d.kind=v;if(v==='area')sheet.d.parent='';render();break;
+    case 'seedplaces':{if(busy)break;const miss=place0Miss();if(!miss.length)break;busy=true;render();const used=new Set(D.places.map(x=>String(x.code||'')));let n=0;
+      try{for(const nm of miss){let code='';for(const ch of 'ABCDEFGHJKLMNPQRSTUVWXYZ')if(!used.has(ch)){code=ch;break}used.add(code);await api('hsPlace',{place:{kind:'area',parent:'',name:nm,code,note:''}});n++}busy=false;toast(`เพิ่มสถานที่เก็บ ${n} ที่แล้ว`)}catch(e){busy=false;toast((n?`เพิ่มได้ ${n} ที่ · `:'')+e.message)}await load(true);break}
     case 'saveplace':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อที่เก็บ');return}const code=(x.code||sugCode(x.kind,x.parent)).trim().toUpperCase();const back=sheet.back;
       if(await write('hsPlace',{place:{id:x.id,kind:x.kind,parent:x.kind==='area'?'':x.parent,name:x.name,code,note:x.note}},`บันทึก ${code||x.name} แล้ว`)){sheet=back||null;render()}break}
     case 'delplace':{if(!sheet.pend){sheet.pend=1;render();return}const id2=sheet.d.id;if(await write('hsPlaceDel',{id:id2},'ลบแล้ว')){sheet={t:'places',q:''};render()}break}
@@ -3540,8 +3547,10 @@ document.addEventListener('click',async e=>{
       await write('hsMove',{id:it3.id,type:sheet.type,qty:+sheet.q,note:sheet.note},`${TYPES[sheet.type]} ${it3.name} แล้ว`,()=>{sheet.q='';sheet.note=''});break}
     case 'newitem':sheet={t:'itemf',d:{kind:v,name:'',cat:F[v==='prod'?'stock':v].c.match(/^(all|low)$/)?'':F[v==='prod'?'stock':v].c,unit:UNITS[v][0],qty:'',min:'',menuId:'',opt:'',cost:'',note:'',locs:[],locNote:''}};render();setTimeout(()=>$('#f-name')?.focus(),60);break;
     case 'edititem':{const x=stockOf(id);sheet={t:'itemf',d:{...x,locs:[...x.locs],min:x.min||''}};render();break}
+    case 'iarea':{grab();const L=sheet.d.locs=sheet.d.locs||[];const i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);render();break}
+    case 'icat':grab();sheet.d.cat=v;render();break;
     case 'unit':sheet.d.unit=v;const fu=$('#f-unit');if(fu)fu.value='';render();break;
-    case 'saveitem':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อรายการ');return}const u=val('f-unit');if(u&&u.trim())x.unit=u.trim();
+    case 'saveitem':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อรายการ');return}if(RW(x.kind)&&!x.cat){toast('เลือกหมวด');return}const u=val('f-unit');if(u&&u.trim())x.unit=u.trim();
       if(x.toShop&&!x.id){if(!(+x.price>0)){toast('ใส่ราคาขาย');return}busy=true;render();try{const r=await api('hsShopItem',{name:x.name,price:+x.price,brand:x.brand||x.cat});x.menuId=r.id;x.opt='';x.toShop=0;if(!x.cat&&x.brand)x.cat=x.brand}catch(er){busy=false;toast(er.message);render();return}busy=false}
       const ok=await write('hsItem',{item:{id:x.id,kind:x.kind,name:x.name,cat:x.cat,unit:x.unit,qty:+x.qty||0,min:+x.min||0,cost:x.cost,costOff:x.kind==='raw'?(x.costOff?1:0):undefined,menuId:x.menuId,opt:x.opt,note:x.note,locs:x.locs||[],locNote:x.locNote||'',photo:x.photo===undefined?undefined:x.photo||''}},'บันทึกแล้ว');if(ok){sheet=x.id?{t:'item',id:x.id,type:RW(x.kind)?'out':'in',q:'',note:''}:null;render()}break}
     case 'delitem':if(!sheet.pend){sheet.pend=1;render();return}if(await write('hsItemDel',{id:sheet.d.id},'ลบแล้ว')){sheet=null;render()}break;
