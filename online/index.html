@@ -1393,15 +1393,17 @@ function jpegPdf(c,pw){const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1
   obj(4,()=>add(`<< /Length ${cnt.length} >>\nstream\n${cnt}\nendstream`));obj(5,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);add(img);add('\nendstream')});
   const xr=len;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join(''));add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 async function toCanvas(html){await Promise.all([...html.matchAll(/url\(([^)]+)\)/g)].map(m=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=m[1]})));const box=$('#render');box.innerHTML=html;const el=box.firstElementChild;
-  try{await document.fonts.ready}catch(e){}
-  await Promise.all([...el.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+  const cap=(q,ms)=>Promise.race([q,new Promise(r=>setTimeout(r,ms))]);try{await cap(document.fonts.ready,3000)}catch(e){}
+  await cap(Promise.all([...el.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r}))),8000);
   await needH2C();const W=el.offsetWidth||600,H=el.offsetHeight||800,sc=Math.max(1,Math.min(2,Math.sqrt(9e6/(W*H))));
-  try{return await html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false})}finally{box.innerHTML=''}}
-const toImg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('สร้างรูปไม่ได้')),'image/jpeg',.9));
+  const skip=n=>n.nodeType===1&&n.tagName!=='HEAD'&&n.tagName!=='STYLE'&&n.tagName!=='LINK'&&!n.contains(box)&&!box.contains(n);
+  try{return await html2canvas(el,{scale:sc,backgroundColor:'#ffffff',logging:false,ignoreElements:skip})}finally{box.innerHTML=''}}
+const freeC=c=>{try{c.width=c.height=0}catch(e){}};
+const toImg=c=>new Promise((ok,no)=>c.toBlob(b=>{freeC(c);b?ok(b):no(new Error('สร้างรูปไม่ได้ (หน่วยความจำเต็ม) ลองปิดแอปแล้วเปิดใหม่'))},'image/jpeg',.9));
 const safe=s=>s.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
 async function shareFiles(files){try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   for(const f of files){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}return 'saved'}
-async function makeFile(html,name,fmt,a4){const c=await toCanvas(html);if(fmt==='pdf')return new File([jpegPdf(c,a4?595:420)],safe(name)+'.pdf',{type:'application/pdf'});return new File([await toImg(c)],safe(name)+'.jpg',{type:'image/jpeg'})}
+async function makeFile(html,name,fmt,a4){const c=await toCanvas(html);if(fmt==='pdf'){const pdf=jpegPdf(c,a4?595:420);freeC(c);return new File([pdf],safe(name)+'.pdf',{type:'application/pdf'})}return new File([await toImg(c)],safe(name)+'.jpg',{type:'image/jpeg'})}
 function docName(o,k){const en=o.lang==='en';const N={sum:en?'Order summary':'สรุปออเดอร์',qt:en?'Quotation':'ใบเสนอราคา',inv:en?'Invoice':'ใบเรียกเก็บเงิน',rc:en?'Receipt':'ใบเสร็จ',tk:en?'Payment confirmed':'ยืนยันการชำระค่าสมัคร',rg:en?'Registration confirmed':'ยืนยันการลงทะเบียน'}[k];
   const no={sum:o.no,qt:o.qt,inv:o.inv,rc:o.rc,tk:o.no,rg:o.no}[k];return `${N} ${no} ${dispName(o)}`}
 async function docFiles(o,k,fmt){
@@ -1410,7 +1412,7 @@ async function docFiles(o,k,fmt){
   if(k==='qt'&&!o.qt){o.qt=nextNo('QT');save()} if(k==='inv'&&!o.inv){o.inv=nextNo('INV');save()}
   return [await makeFile(docA4(o,k),docName(o,k),fmt,true)];
 }
-let GENQ=Promise.resolve();const gen=fn=>{const p=GENQ.then(fn,fn);GENQ=p.catch(()=>{});return p};
+let GENQ=Promise.resolve();const gen=fn=>{const p=GENQ.then(fn,fn);GENQ=Promise.race([p.catch(()=>{}),new Promise(r=>setTimeout(r,45000))]);return p};
 const FMT={png:['รูปภาพ','แชร์รูปภาพ','ส่งในแชทได้ทุกแอป'],pdf:['PDF','แชร์ PDF','เหมาะกับส่งอีเมลหรือบริษัท'],text:['ข้อความ','คัดลอกข้อความ','คัดลอกแล้วไปวางในแชท'],mix:['ไฟล์','แชร์','']};
 const A4K=['qt','inv','rc'];
 function shrCfg(st){if(!st)return null;const l=st.lang||'th';
