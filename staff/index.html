@@ -269,7 +269,8 @@ header .tools{gap:4px}header .ib{min-width:36px;min-height:36px;padding:0}header
 :root[data-theme=dark]{--nmo:0 5px 12px rgb(0 0 0/.65),0 0 0 1px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.08);--nmo2:0 3px 8px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.09);--nmi:inset 0 3px 9px rgb(0 0 0/.75),0 1px 0 rgb(255 255 255/.04);--nmt:#0c0d0b;--nmk:#2f302b}
 .ksw{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--nmt);box-shadow:var(--nmi);border-radius:999px;padding:5px;margin:14px 0 14px}
 .ksw .knob{position:absolute;top:5px;bottom:5px;left:calc(5px + (100% - 10px) / 3 * var(--i));width:calc((100% - 10px) / 3);border-radius:999px;background:var(--nmk);box-shadow:var(--nmo2);animation:knob .3s cubic-bezier(.3,.7,.3,1)}
-.ksw.k2{grid-template-columns:repeat(2,1fr)}.ksw.k2 .knob{left:calc(5px + (100% - 10px) / 2 * var(--i));width:calc((100% - 10px) / 2);animation:none}.sheet.full{height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column}.sheet.full .grab{display:none}.sheet.full .frm{flex:1;align-content:start}.sheet.full .acts{position:sticky;bottom:0;background:var(--bg);padding-top:12px}
+.ksw.k2{grid-template-columns:repeat(2,1fr)}.ksw.k2 .knob{left:calc(5px + (100% - 10px) / 2 * var(--i));width:calc((100% - 10px) / 2);animation:none}.sprog{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 2px 0;font-size:13px;color:var(--mute)}.sprog svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}.sprog b{color:var(--ink);font-weight:600}.bsm>[data-a]{cursor:pointer}.bsm b.o{color:var(--clay)}.r2.sr .r2n{display:flex;align-items:center;gap:12px}.r2.sr .thumb,.r2.sr .r2n>img{flex:none}.srt{display:grid;min-width:0}.srt small{display:flex;flex-wrap:wrap;gap:2px 10px}.srq{display:grid;justify-items:end;line-height:1.1}.srq small{font-size:12px;color:var(--mute);font-weight:400}.srq.low{color:var(--clay)}.sby{font-size:13px;color:var(--clay);padding:0;min-height:0;border:0;background:none}
+.sheet.full{height:100vh;height:100dvh;max-height:none;border-radius:0;display:flex;flex-direction:column}.sheet.full .grab{display:none}.sheet.full .frm{flex:1;align-content:start}.sheet.full .acts{position:sticky;bottom:0;background:var(--bg);padding-top:12px}
 .sheet.full .frm{gap:14px}.sheet.full .sh{margin-bottom:6px}.sheet.full .ksw button{min-height:34px}.ilb{display:inline-flex;align-items:center;gap:10px}.ilb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--ink);opacity:.7}.ihd #f-name{min-height:60px}.imore{min-height:46px;padding:0 16px}
 .ihd{display:flex;gap:12px;align-items:center}.ihd #f-name{flex:1;font-size:18px}.phf.iph{width:60px;height:60px;min-height:0;flex:none;padding:0}.phf.iph img{width:100%;height:100%;object-fit:cover}
 .list .it{min-height:50px;padding:6px 16px;gap:12px}.ilb{color:var(--mute);font-size:14px;width:96px;flex:none}.ival{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[data-app=house] .list input.iin.zz.zz.zz.zz.zz.zz{border-radius:0!important;flex:1;min-width:0;height:auto;min-height:36px;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;text-align:right;font:400 16px var(--ui);color:var(--ink);outline:none!important}.iin{flex:1;min-width:0;border:0!important;box-shadow:none!important;background:transparent!important;text-align:right;padding:0!important;min-height:36px}.iun{flex:none;border:0;background:transparent;color:var(--mute);min-height:36px;padding:0 0 0 8px}.iic{display:inline-flex;color:var(--mute)}.iic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ick{color:var(--clay);font-weight:600}
@@ -2816,20 +2817,30 @@ function vSupply(){
   if(f.v==='in')return supBack(IC.inbox+'/รอเก็บ','ของเข้า · ยังไม่ได้เก็บเข้าที่','<button class="pri" data-a="newin">+ ของเข้า</button>')+vInbox();
   if(f.v==='buy')return supBack(IC.cart+'/สั่งของ','ของที่ต้องซื้อ · ทุกคนเพิ่มได้')+vBuy(1);
   if(f.v==='make')return supBack(IC.box+'/สั่งผลิต','แยกจากสั่งของ · ระบบสั่งผลิตจะออกแบบแยกอีกที')+vMake();
-  const all=D.stock.filter(x=>RW(x.kind)),lowN=all.filter(isLow).length,inN=inWait().length,inOld=inWait().some(r=>Date.now()-r.at>864e5),bN=(D.buy||[]).filter(b=>b.status!=='bought').length,bU=(D.buy||[]).some(b=>b.urgent&&b.status!=='bought');
-  let L=all.filter(x=>(f.k==='all'||x.kind===f.k)&&(f.c!=='low'||isLow(x))&&(!f.q||(x.name+' '+x.cat+' '+locText(x)+' '+(x.locNote||'')).toLowerCase().includes(f.q.toLowerCase())));
-  const groups={};L.forEach(x=>{(groups[x.cat||'อื่นๆ']=groups[x.cat||'อื่นๆ']||[]).push(x)});
-  const fo=!!f.q||f.c!=='all'||f.k!=='all';
+  return vSupHome();
+}
+function vSupHome(){const f=F.raw,all=D.stock.filter(x=>RW(x.kind)),lowN=all.filter(isLow).length,inN=inWait().length,inOld=inWait().some(r=>Date.now()-r.at>864e5),bN=(D.buy||[]).filter(b=>b.status!=='bought').length,bU=(D.buy||[]).some(b=>b.urgent&&b.status!=='bought');
+  const by=G.sby||'cat',C=bCatL(),roots=D.places.filter(p=>!p.parent);
+  const catOf=x=>C.some(c=>c.n===x.cat)?x.cat:'อื่นๆ';
+  const rootOf=x=>{const l=(x.locs||[])[0];const a=l?pathOf(l):[];return a.length?a[0].id:'-'};
+  const q=(f.q||'').trim().toLowerCase();
+  const L=all.filter(x=>(f.c!=='low'||isLow(x))&&(!q||(x.name+' '+x.cat+' '+locText(x)+' '+(x.locNote||'')).toLowerCase().includes(q)));
+  const groups=by==='cat'?C.map(c=>({k:c.n,ic:BIC[c.ic]||BIC.tag,l:c.n})).concat([{k:'อื่นๆ',ic:BIC.tag,l:'อื่นๆ'}]).map(g=>({...g,a:L.filter(x=>catOf(x)===g.k)}))
+    :roots.map(p=>({k:p.id,ic:IC.area,l:p.name})).concat([{k:'-',ic:IC.alert,l:'ยังไม่มีที่เก็บ'}]).map(g=>({...g,a:L.filter(x=>rootOf(x)===g.k)}));
+  const fo=!!q||f.c==='low';
+  const born=x=>+x.sort||+String(x.id).replace(/\D/g,'').slice(0,13)||0,today=new Date(D.day+'T00:00:00').getTime();
+  const newT=all.filter(x=>born(x)>=today).length,noPh=all.filter(x=>!x.photo).length,noBox=all.filter(x=>!(x.locs||[]).some(l=>pathOf(l).length>1)).length;
   const top=inOld?'in':bU?'buy':lowN?'low':'';
-  const tile=(v,n,ic,l,hot0)=>{const hot=v===top;return `<button class="stile ${hot?'hot':''} ${v==='low'&&f.c==='low'?'on':''}" data-a="${v==='low'?'suplow':'rawv'}" data-v="${v}"><b>${n}</b><span>${IC[ic]}${l}</span></button>`};
+  const tile=(v,n,ic,l)=>`<button class="stile ${v===top?'hot':''} ${v==='low'&&f.c==='low'?'on':''}" data-a="${v==='low'?'suplow':'rawv'}" data-v="${v}"><b>${n}</b><span>${IC[ic]}${l}</span></button>`;
   const recent=D.logs.filter(l=>RW(l.kind)).slice(0,6);
   return `<div class="vsup"><div class="ph"><div><h2 class="hico">${IC.raw}/SUPPLY</h2><p>วัตถุดิบ & อุปกรณ์ · ${all.length} รายการ</p></div><div class="row"><button class="pri plp" data-a="places">${IC.grid}ที่เก็บ</button></div></div>
-    <div class="stiles">${tile('in',inN,'inbox','รอเก็บ',inOld)}${tile('buy',bN,'cart','ต้องสั่ง',bU)}${tile('low',lowN,'alert','ใกล้หมด',lowN>0)}</div>
-    <div class="search">${IC.search}<input id="q-raw" type="search" placeholder="ค้นหาชื่อ หรือรหัสกล่อง เช่น A2-01" value="${esc(f.q)}" data-f="raw"></div>
-    <div class="kwrap"><div class="ksw" style="--i:${['all','raw','tool'].indexOf(f.k)};--f:${F.raw.kp??['all','raw','tool'].indexOf(f.k)}"><i class="knob"></i>${[['all','ทั้งหมด',''],['raw','วัตถุดิบ','flask'],['tool','อุปกรณ์','tool']].map(([k,l,ic])=>`<button class="${f.k===k?'on':''}" data-a="supk" data-v="${k}">${ic?IC[ic]:''}<span>${l}</span></button>`).join('')}</div></div>
+    <div class="stiles">${tile('in',inN,'inbox','รอเก็บ')}${tile('buy',bN,'cart','ต้องสั่ง')}${tile('low',lowN,'alert','ใกล้หมด')}</div>
+    <div class="search">${IC.search}<input id="q-raw" type="search" placeholder="ค้นหาชื่อ ที่เก็บ หรือรหัสกล่อง" value="${esc(f.q)}" data-f="raw"></div>
+    <div class="kwrap"><div class="ksw k2" style="--i:${by==='cat'?0:1};--f:${by==='cat'?0:1}"><i class="knob"></i><button class="${by==='cat'?'on':''}" data-a="sby" data-v="cat">${IC.tag}<span>ตามหมวด</span></button><button class="${by==='place'?'on':''}" data-a="sby" data-v="place">${IC.area}<span>ตามที่เก็บ</span></button></div></div>
+    ${all.length?`<p class="sprog"><span>วันนี้เพิ่ม <b>${newT}</b></span><span>ไม่มีรูป <b>${noPh}</b></span><span>ยังไม่ลงตู้/กล่อง <b>${noBox}</b></span></p>`:''}
     ${f.c==='low'?`<div class="chips"><button class="chip warn on" data-a="suplow">ใกล้หมด ✕</button></div>`:''}
-    ${L.length?Object.keys(groups).sort().map(g=>{const k='sup:'+g;return `${foldH(k,true,`${IC.tag}${esc(g)}<span class="n">${groups[g].length}</span>${groups[g].some(isLow)?`<span class="lowb">ใกล้หมด ${groups[g].filter(isLow).length}</span>`:''}`,'',fo)}${isOpen(k,true,fo)?`<div class="list">${groups[g].map(sRowL).join('')}</div>`:''}`}).join(''):`<div class="list" style="margin-top:14px"><div class="empty">${all.length?'ไม่พบรายการ':'ยังไม่มีของ กด “+ เพิ่ม” เพื่อเริ่ม'}</div></div>`}
-    <div class="addbar"><button data-a="addc"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่ม</span><em>ของเข้า · ของใหม่ · สั่งซื้อ</em></button></div>
+    ${L.length?groups.filter(g=>g.a.length).map(g=>{const k='sup:'+by+':'+g.k;return `${foldH(k,false,`${g.ic}${esc(g.l)}<span class="n">${g.a.length}</span>${g.a.some(isLow)?`<span class="lowb">ใกล้หมด ${g.a.filter(isLow).length}</span>`:''}`,'',fo)}${isOpen(k,false,fo)?`<div class="list">${g.a.sort((a,b)=>String(a.name).localeCompare(b.name,'th')).map(sRowL).join('')}</div>`:''}`}).join(''):`<div class="list" style="margin-top:14px"><div class="empty">${all.length?'ไม่พบรายการ':'ยังไม่มีของ กด “+ เพิ่มของ” เพื่อเริ่ม'}</div></div>`}
+    <div class="addbar"><button data-a="newitem" data-v="raw"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่มของ</span><em>ถ่ายรูป · ใส่ชื่อ · เลือกที่เก็บ</em></button></div>
     ${recent.length?`${foldH('recent:sup',false,`${IC.hist}เคลื่อนไหวล่าสุด`)}${isOpen('recent:sup',false)?`<div class="card" style="padding:4px 16px">${recent.map(l=>logRow(l,true)).join('')}</div>`:''}`:''}</div>`;
 }
 function vStock(kind){
@@ -2864,7 +2875,7 @@ function sRowL(x){   // แถวแบบเบาตา (หน้า SUPPLY):
   const pl=x.locs.map(placeOf).filter(Boolean)[0],more=x.locs.length>1?` +${x.locs.length-1}`:'';
   return `<div class="itw lite"><button class="it" data-a="item" data-id="${x.id}">${thumb(x.photo)}<div style="flex:1;min-width:0">
     <div class="nm">${esc(x.name)}</div>
-    <div class="mt">${pl?`<span class="code">${esc(pl.code||pl.name)}</span>${more}`:'<span style="opacity:.7">ยังไม่ระบุที่เก็บ</span>'}</div>
+    <div class="mt">${pl?`${pl.parent?`<span class="code">${esc(pl.code)}</span>`:''}<span>${esc(pathOf(pl.id).map(p=>p.name).join(' › '))}</span>${more}`:'<span style="opacity:.7">ยังไม่มีที่เก็บ</span>'}${x.locNote?`<span style="opacity:.7">· ${esc(x.locNote)}</span>`:''}</div>
   </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}</button></div>`;
 }
 function logRow(l,showName){
@@ -3522,6 +3533,9 @@ document.addEventListener('click',async e=>{
     case 'theme':{if(window.KIT){KIT.toggle();render();break}const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;LS.set('labcafe.theme',t);render();break}
     case 'goin':G.abOpen=false;tab='raw';F.raw.v='in';location.hash='raw';sheet=null;window.scrollTo(0,0);render();break;
     case 'gobuy':G.abOpen=false;tab='raw';F.raw.v='buy';location.hash='raw';sheet=null;window.scrollTo(0,0);render();break;
+    case 'scf':G.scf=G.scf===v?'':v;render();break;
+    case 'sby':G.sby=v;render();break;
+    case 'ssr':G.ssr=!G.ssr;if(!G.ssr)F.raw.q='';render();if(G.ssr)setTimeout(()=>$('#q-raw')?.focus(),60);break;
     case 'rawv':F.raw.v=v;window.scrollTo(0,0);render();break;
     case 'supk':F.raw.kp=['all','raw','tool'].indexOf(F.raw.k);F.raw.k=v;render();setTimeout(()=>{F.raw.kp=undefined},400);break;
     case 'suplow':F.raw.c=F.raw.c==='low'?'all':'low';F.raw.v='items';render();break;
