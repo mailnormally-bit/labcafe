@@ -86,7 +86,7 @@ nav.tabs a b{position:absolute;top:7px;left:calc(50% + 10px);background:var(--cl
 /* stock rows */
 .it{display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;text-align:left;border:0;border-radius:0;background:transparent;min-height:64px}
 .it .nm{font-weight:500;line-height:1.35}.it .mt{font-size:13px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.it .q{margin-left:auto;text-align:right;flex:none}.it .q b{font-family:var(--disp);font-size:22px;font-weight:500;letter-spacing:.02em}.it .q small{display:block;font-size:12.5px;color:var(--mute);margin-top:-2px}
+.it .q{margin-left:auto;text-align:right;flex:none;white-space:nowrap;display:flex;align-items:baseline;gap:4px;justify-content:flex-end}.it .q b{font-family:var(--disp);font-size:22px;font-weight:500;letter-spacing:.02em}.it .q small{display:inline;font-size:14px;font-weight:500;color:var(--ink);opacity:.62;margin:0}
 .bar{height:3px;border-radius:2px;background:var(--fill);margin-top:7px;overflow:hidden;width:100%;max-width:220px}.bar i{display:block;height:100%;background:var(--ink)}.bar i.low{background:var(--bad)}
 .grp{display:flex;align-items:center;gap:8px;font:500 16px/1.3 var(--ui);color:var(--ink);margin:24px 4px 10px}.grp.bad,.grp.bad svg{color:var(--bad)}
 button.grp.fold{width:100%;border:0;border-radius:10px;background:transparent;padding:8px 4px;min-height:44px;margin:16px 0 4px;text-align:left}
@@ -2350,13 +2350,16 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-16.h59';
+const APP_VERSION='2026-12-16.h60';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n3=v=>Math.round((+v||0)*1000)/1000;
 const fq=v=>{v=n3(v);return Math.abs(v)>=1000?v.toLocaleString('en-US',{maximumFractionDigits:2}):String(v)};
+// แสดงผลอย่างเดียว: 1,000 ml → 1 l · 5,100 g → 5.1 kg (ข้อมูลที่เก็บไม่เปลี่ยน)
+const qShow=(v,u)=>{v=n3(v);const uu=String(u||'').trim(),big={g:'kg',ml:'L',มล:'ลิตร','มล.':'ลิตร',กรัม:'กก.'}[uu];if(big&&Math.abs(v)>=1000)return [fq(Math.round(v/10)/100),big];return [fq(v),uu==='l'?'L':uu]};
+const qCell=(v,u,low)=>{const [n,un]=qShow(v,u);return `<div class="q"><b class="${low?'low':''}">${n}</b> <small>${esc(un)}</small></div>`};
 const hm=t=>{if(!t)return '–';const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return (h?h+' ชม. ':'')+(m%60)+' น.'};
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
@@ -3012,7 +3015,7 @@ function sRow(x){
     <div class="nm">${esc(x.name)}${low?'<span class="lowb">ใกล้หมด</span>':''}</div>
     <div class="mt">${x.locs.length?x.locs.map(l=>{const pl=placeOf(l);return pl?`<span class="loc">${pl.code?pcode(pl):'📍'} ${esc(pl.name)}</span>`:''}).join(''):'<span class="loc" style="opacity:.7">ยังไม่ระบุที่เก็บ</span>'}${m?`<span class="lnk">⇄ ร้าน${(()=>{const pr=x.opt?(m.opts.find(o=>o.n===x.opt)||{}).p:m.price;return pr?' ฿'+fq(pr):''})()}</span>`:''}${linked.length?`<span class="lnk">⇄ สูตร: ${linked.map(n=>esc(n.title)).join(', ')}</span>`:''}${x.min?`<span>ขั้นต่ำ ${fq(x.min)}</span>`:''}</div>
     ${pct!=null?`<div class="bar"><i class="${low?'low':''}" style="width:${Math.max(3,pct)}%"></i></div>`:''}
-  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}<span>${inB?'สั่งแล้ว':OW(x.kind)}</span></button></div>`;
+  </div>${qCell(x.qty,x.unit,low)}</button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}<span>${inB?'สั่งแล้ว':OW(x.kind)}</span></button></div>`;
 }
 function sRowL(x){   // แถวแบบเบาตา (หน้า SUPPLY): ชื่อ · รหัสที่เก็บ · จำนวน · ปุ่มสั่ง
   const low=isLow(x),inB=(D.buy||[]).some(b=>b.itemId===x.id&&b.status!=='bought');
@@ -3021,7 +3024,7 @@ function sRowL(x){   // แถวแบบเบาตา (หน้า SUPPLY):
   return `<div class="swr${op?' op':''}${isL()?' w2':''}" data-sw="${x.id}"><div class="swa"><button class="swe" data-a="swedit" data-id="${x.id}">${PEN}<span>แก้ไข</span></button>${isL()?`<button class="swd${dl?' cf':''}" data-a="swdel" data-id="${x.id}">${TRASH}<span>${dl?'ยืนยันลบ':'ลบ'}</span></button>`:''}</div><div class="itw lite"><button class="it" data-a="item" data-id="${x.id}">${thumb(x.photo)}<div style="flex:1;min-width:0">
     <div class="nm">${esc(x.name)}</div>
     <div class="mt">${pl?`${pl.parent?`<span class="code">${esc(pl.code)}</span>`:''}<span>${esc(pathOf(pl.id).map(p=>p.name).join(' › '))}</span>${more}`:'<span style="opacity:.7">ยังไม่มีที่เก็บ</span>'}${x.locNote?`<span style="opacity:.7">· ${esc(x.locNote)}</span>`:''}</div>
-  </div><div class="q"><b class="${low?'low':''}">${fq(x.qty)}</b><small>${esc(x.unit)}</small></div></button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}</button></div></div>`;
+  </div>${qCell(x.qty,x.unit,low)}</button><button class="ob ${inB?'in':low?'lo':''}" data-a="${inB?'gobuy':'newbuy'}" data-id="${x.id}" aria-label="${inB?'อยู่ในรายการสั่งแล้ว':OW(x.kind)}">${inB?IC.check:IC.cart}</button></div></div>`;
 }
 function logRow(l,showName){
   const d=n3(l.delta),cls=d>0?'p':d<0?'n':'';
