@@ -2350,7 +2350,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-16.h57';
+const APP_VERSION='2026-12-16.h58';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2583,7 +2583,7 @@ async function migrateNow(pin){if(G.mv)return;if(!/^\d{4,8}$/.test(pin)){toast('
     alertDone(st.counts||{});
   }catch(e){G.mv='';toast(e.message||'ย้ายไม่สำเร็จ');render()}}
 function alertDone(c){const n=Object.values(c).reduce((a,b)=>a+b,0);toast('ย้ายเสร็จแล้ว · '+n+' รายการ · กำลังเปิดใหม่');setTimeout(()=>location.reload(),1800)}
-async function reloadNow(){if(G.rl==='go')return;G.rl='go';render();const t0=Date.now();err='';await load(true);const w=700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));G.rl=err?'':'ok';render();toast(err||'อัปเดตแล้ว · '+hm(Date.now()));if(!err)setTimeout(()=>{if(G.rl==='ok'){G.rl='';render()}},1400)}
+async function reloadNow(){if(G.rl==='go')return;G.rl='go';render();const t0=Date.now();err='';await load(true);const w=700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));G.rl=err?'':'ok';render();toast(err||'อัปเดตแล้ว · '+hm(Date.now()));checkVersion();if(!err)setTimeout(()=>{if(G.rl==='ok'){G.rl='';render()}},1400)}
 async function load(quiet){
   if(!cfg){view='setup';render();return}
   try{
@@ -3973,10 +3973,10 @@ async function adminIn(){
 setInterval(()=>{if(document.visibilityState==='visible'&&view==='app'&&!busy&&(!sheet||sheet.t==='item'&&sheet.q===''||sheet.t==='note'))load(true)},60000);
 setInterval(()=>{if(view==='app'&&tab==='time'&&!sheet){lastHtml='';render()}},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='app')load(true)});
-async function checkVersion(){if(!onSite)return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/APP_VERSION='([^']+)'/)||[])[1];if(v&&v!==APP_VERSION&&!document.getElementById('upd')){const d=document.createElement('button');d.id='upd';d.className='pri';d.style.cssText='position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;border-radius:999px';d.textContent='↻ มีเวอร์ชันใหม่ แตะเพื่ออัปเดต';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
+async function checkVersion(){if(!onSite)return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/APP_VERSION='([^']+)'/)||[])[1];if(v&&v!==APP_VERSION&&!document.getElementById('upd')){const d=document.createElement('button');d.id='upd';d.className='pri';d.style.cssText='position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;border-radius:999px';d.textContent='↻ มีเวอร์ชันใหม่ แตะเพื่ออัปเดต';d.onclick=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);document.body.appendChild(d)}}catch(e){}}
 {const th=LS.get('labcafe.theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}
 if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.demo&&false)load();else loadStaff()}
-setTimeout(checkVersion,4000);
+setTimeout(checkVersion,4000);setInterval(()=>{if(!document.hidden)checkVersion()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 </script>
 <script>document.addEventListener('pointerdown',e=>{if(typeof G!=='undefined'&&G.abOpen&&!e.target.closest('.atag')){G.abOpen=false;render()}},true);</script>
 </body>
