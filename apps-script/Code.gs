@@ -106,8 +106,11 @@ function ensureHeaders_() {
 
 function run_(p) {
   try {
+    if (p.bridge) return bridge_(p);   // เรียกจากระบบใหม่ (Cloudflare): รูป อีเมล ปฏิทิน ย้ายข้อมูล
     ensureHeaders_();
     const s = settings_();
+    // ย้ายไประบบใหม่แล้ว: ไม่รับคำสั่งที่นี่อีก (กันเครื่องที่ยังเปิดแอปเก่าเขียนข้อมูลผิดที่)
+    if (s.movedTo) return { error: 'ระบบย้ายไปที่ใหม่แล้ว · ปิดแล้วเปิดแอปใหม่ หรือแตะอัปเดตแอป', movedTo: s.movedTo };
     if (p.action === 'regGet' || p.action === 'regSave') return reg_(p);
     if (p.action === 'chkGet' || p.action === 'chkSet') return chk_(p, s);
     if (String(p.action || '').indexOf('ol') === 0) return online_(p, s);
@@ -1341,4 +1344,67 @@ function hsSync_() {
     });
     patch_('Notes', [n.id], { syncAt: r.last });
   });
+}
+
+
+/* =====================================================================
+ * Google bridge: ระบบใหม่บน Cloudflare (oldlab.co/api) เรียกมาที่นี่เฉพาะงานที่ต้องใช้ Google
+ * (อัปโหลดรูป/ไฟล์ขึ้น Drive · ส่งอีเมล · ปฏิทิน Oldlab Workshop) + ส่งออกข้อมูลตอนย้ายระบบ
+ * ===================================================================== */
+function bridge_(p) {
+  const props = PropertiesService.getScriptProperties();
+  const s = settings_();
+  const isAdmin = !!s.adminPin && String(p.admin || '') === String(s.adminPin);
+  // ส่งออกข้อมูลทั้งหมด + ตั้งรหัสเชื่อม: ต้องใช้ PIN ผู้ดูแล (กดจากแอปในเครื่องแอดมิน)
+  if (p.op === 'dump') {
+    if (!isAdmin) return { error: 'pin' };
+    const ss = SpreadsheetApp.getActive(), out = {};
+    Object.keys(TABLES).concat(['Settings']).forEach(function (n) {
+      const sh = ss.getSheetByName(n); if (!sh) return;
+      out[n] = sh.getDataRange().getValues().map(function (r) { return r.map(function (v) { return v instanceof Date ? { $d: v.getTime() } : v; }); });
+    });
+    return { ok: true, sheets: out };
+  }
+  if (p.op === 'setKey') {
+    if (!isAdmin || !/^[a-f0-9]{40,}$/.test(String(p.newKey || ''))) return { error: 'pin' };
+    props.setProperty('bridgeKey', String(p.newKey));
+    if (p.movedTo) setSetting_('movedTo', String(p.movedTo));
+    return { ok: true };
+  }
+  if (p.op === 'unmove') {   // ถอยกลับมาใช้ระบบเดิม
+    if (!isAdmin) return { error: 'pin' };
+    setSetting_('movedTo', '');
+    return { ok: true };
+  }
+  const key = props.getProperty('bridgeKey');
+  if (!key || String(p.key || '') !== key) return { error: 'bridge key' };
+  if (p.op === 'upload') {
+    const blob = Utilities.newBlob(Utilities.base64Decode(String(p.b64 || '')), p.mime || 'application/octet-stream', p.name || ('file-' + Date.now()));
+    const file = (p.kind === 'house' ? houseFolder_() : folder_()).createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    return { ok: true, id: file.getId(), size: file.getSize() };
+  }
+  if (p.op === 'effects') {
+    const done = [];
+    (p.effects || []).forEach(function (e) {
+      try {
+        if (e.op === 'mail') MailApp.sendEmail(e.mail);
+        else if (e.op === 'trash') DriveApp.getFileById(String(e.id)).setTrashed(true);
+        else if (e.op === 'calSet' || e.op === 'calDel') {
+          const cal = calendar_(), evId = props.getProperty(e.key);
+          let ev = null;
+          if (evId) { try { ev = cal.getEventById(evId); } catch (x) {} }
+          if (e.op === 'calDel') { if (ev) ev.deleteEvent(); props.deleteProperty(e.key); }
+          else {
+            const a = toDate_(e.a), b = toDate_(e.b);
+            if (ev) { ev.setTitle(e.title); ev.setAllDayDates(a, b); ev.setDescription(e.desc || ''); }
+            else { ev = cal.createAllDayEvent(e.title, a, b, { description: e.desc || '' }); props.setProperty(e.key, ev.getId()); }
+          }
+        }
+        done.push(e.op);
+      } catch (x) { done.push(e.op + ':' + String(x && x.message || x)); }
+    });
+    return { ok: true, done: done };
+  }
+  return { error: 'unknown bridge op' };
 }

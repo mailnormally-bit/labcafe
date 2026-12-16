@@ -136,7 +136,7 @@ async function __sys(env, p) {
   const admin = set ? JSON.parse(set.v)[1] : null;
   const empty = !(await db.prepare('SELECT 1 FROM rows LIMIT 1').first());
   if (!empty && String(p.admin || '') !== String(admin)) return { error: 'pin' };
-  if (empty) {
+  if (empty && !env.DEV_OPEN) {
     // first import: the admin PIN must be the one the current Google system accepts
     const a = String(p.admin || '');
     if (!/^\d{4,8}$/.test(a) || !env.GOOGLE_URL) return { error: 'pin' };
@@ -152,7 +152,8 @@ async function __sys(env, p) {
     if (!empty && !p.replace) return { error: 'มีข้อมูลอยู่แล้ว' };
     const st = [db.prepare('DELETE FROM rows'), db.prepare('DELETE FROM meta')];
     for (const n in p.sheets) {
-      const v = p.sheets[n]; if (!v || !v.length) continue;
+      let v = p.sheets[n]; if (!v || !v.length) continue;
+      if (n === 'Settings') v = v.filter(r => r[0] !== 'movedTo');   // the old system's "moved" flag must not lock the new one
       st.push(db.prepare('INSERT INTO meta (sheet, head, ver) VALUES (?, ?, 1)').bind(n, JSON.stringify(v[0].map(String))));
       const seen = new Set(), ups = [];
       v.slice(1).forEach((row, i) => { const rid = __rowKey(row); if (!rid || seen.has(rid)) return; seen.add(rid); ups.push([rid, i + 1, __trim(row.map(__dec))]); });
@@ -188,6 +189,7 @@ export default {
     if (!p.action) return __json({ ok: true, service: 'oldlab-api' });
     await __schema(env.DB);
     if (/^sys/.test(p.action)) return __json(await __sys(env, p));
+    if (p.bridge) return __json({ error: 'unknown action' });
     const r = await __runAction(env, p);
     if (r.effects && r.effects.length) ctx.waitUntil(__bridge(env, { op: 'effects', effects: r.effects }).catch(() => {}));
     return __json(r.out);

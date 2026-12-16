@@ -546,10 +546,11 @@ const blankCart=()=>({items:[],phone:'',name:'',channel:'LINE',handle:'',ship:''
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.orders)S={orders:[],seq:{},cart:blankCart(),rounds:[]};
 /* ---------- sync กับ Google Sheets ---------- */
-const API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec',PK='labonline-pin';
+let API=(()=>{try{const u=localStorage.getItem('labonline-api');if(u==='https://oldlab.co/api')return u}catch(e){}return 'https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec'})();const PK='labonline-pin';
 let PAGE=localStorage.getItem(PK)||sessionStorage.getItem(PK)||'';
 const SYNC={h:{},t:null,busy:false,again:false,label:'',admin:false,del:[],ready:false};
 async function call(action,p={}){const r=await fetch(API,{method:'POST',body:JSON.stringify({action,page:PAGE,...p})});let d;try{d=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบไม่ถูกต้อง')}
+  if(d.movedTo==='https://oldlab.co/api'&&API!==d.movedTo){API=d.movedTo;try{localStorage.setItem('labonline-api',API)}catch(e){}return call(action,p)}
   if(d.error==='pin'){const e=new Error('PIN ไม่ถูกต้อง');e.pin=true;throw e}if(d.error)throw new Error(d.error);return d}
 function syncAt(){try{return +localStorage.getItem('labonline.syncAt')||0}catch(e){return 0}}
 function syncTime(t){if(!t)return '';const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return iso(d)===today()?hm:d.getDate()+' '+MTH[d.getMonth()]+' '+hm}

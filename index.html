@@ -671,7 +671,7 @@ if(GAS&&cfg&&!cfg.gas)cfg=null;
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';let showAdv=false;
 if(!cfg&&!GAS&&/github\.io$/.test(location.hostname)&&!/[?&]api=/.test(location.search))cfg={url:DEFAULT_API,pin:'',auto:1};   // เข้าด้วยชื่อ + PIN ส่วนตัวอย่างเดียว
 let brandF='all';
-let prefillUrl=(()=>{try{const u=new URLSearchParams(location.search).get('api')||'';return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:''}catch(e){return ''}})(),pinOpen=false,adminKeep=false,sheet=null,billF='all',lastHtml='',lastSig='',role='staff',hasAdminPin=true,adminPin=null,lastAct=Date.now();
+let prefillUrl=(()=>{try{const u=new URLSearchParams(location.search).get('api')||'';return /^https:\/\/(script\.google(usercontent)?\.com\/|oldlab\.co\/api)/.test(u)?u:''}catch(e){return ''}})(),pinOpen=false,adminKeep=false,sheet=null,billF='all',lastHtml='',lastSig='',role='staff',hasAdminPin=true,adminPin=null,lastAct=Date.now();
 const isA=()=>role==='admin';
 let stok=LS.get('labcafe.stok')||'',ME=null,attOn=false,needClock=false,CK={list:null,sid:'',pin:'',busy:false,err:''},AT={key:'',d:null,err:'',p:'day',dt:null,busy:false};
 {const k=LS.get('labcafe.admin');if(k){adminPin=k;adminKeep=true}}
@@ -726,6 +726,7 @@ async function api(action,p={}){
   if(action==='load'){const u=new URLSearchParams({action,pin:cfg.pin,...p});res=await fetch(cfg.url+(cfg.url.includes('?')?'&':'?')+u)}
   else res=await fetch(cfg.url,{method:'POST',body:JSON.stringify({action,pin:cfg.pin,...p})});
   let d;try{d=await res.json()}catch(e){throw new Error(L('ลิงก์ Apps Script ไม่ถูกต้อง หรือยังไม่ได้ตั้งเป็น Anyone'))}
+  if(d&&d.movedTo&&cfg&&!cfg.demo&&cfg.url!==d.movedTo&&/^https:\/\/oldlab\.co\/api$/.test(d.movedTo)){cfg.url=d.movedTo;LS.set('labcafe.cfg',JSON.stringify(cfg));location.reload();await new Promise(()=>{})}
   if(d.error==='pin'){const e=new Error(L('PIN ไม่ถูกต้อง'));e.pin=true;throw e}
   if(d.error==='clock'){const e=new Error(L('ต้องเข้างานก่อน'));e.clock=true;throw e}
   if(d.error==='forbidden')throw new Error(L('เฉพาะผู้ดูแลเท่านั้น'));
@@ -1343,7 +1344,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=new
   if(f.id==='fAttCfg'){write(()=>api('attSet',{cutoff:+d.get('cutoff'),radius:+d.get('radius')}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
   if(f.id==='fAttE'){const r=sheet.r,ia=d.get('inAt'),oa=d.get('outAt');const inAt=ia?new Date(ia).getTime():r.inAt,outAt=oa?new Date(oa).getTime():'';if(outAt&&outAt<=inAt){toast(L('เวลาออกต้องหลังเวลาเข้า'),true);return}sheet=null;write(()=>api('attEdit',{id:r.id,inAt,outAt,note:String(d.get('note')||'')}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
   if(f.id==='fStaff'){const x=sheet.x,pin=String(d.get('spin')||'').trim();if(pin&&!/^\d{4}$/.test(pin)){toast(L('PIN ต้องเป็นตัวเลข 4 หลัก'),true);return}sheet=null;write(()=>api('staffSave',{staff:{id:x?x.id:'',name:String(d.get('name')||'').trim(),pin,active:x?d.get('active')==='on':true}}),L('บันทึกแล้ว')).then(()=>{AT.key='';render()});return}
-  if(f.id==='fConn'){let url=String(d.get('url')||'').trim();try{const a=new URL(url).searchParams.get('api');if(a)url=a}catch(x){}const pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
+  if(f.id==='fConn'){let url=String(d.get('url')||'').trim();try{const a=new URL(url).searchParams.get('api');if(a)url=a}catch(x){}const pin=String(d.get('pin')).trim();if(!GAS&&!/^https:\/\/(script\.google(usercontent)?\.com\/|oldlab\.co\/api)/.test(url)){cErr=L('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');render();return}
     cfg=GAS?{gas:true,pin}:{url,pin};busy=true;render();api('load',{roundId:''}).then(()=>{busy=false;cErr='';LS.set('labcafe.cfg',JSON.stringify(cfg));loaded=false;load()}).catch(x=>{busy=false;cErr=x.message;cfg=null;render()})}
   else if(f.id==='fAdmin'){const a=String(d.get('apin')||'').trim(),rem=d.get('remember')==='on';if(!a)return;adminPin=a;adminKeep=rem;lastAct=Date.now();lastSig='';busy=true;api('load',{roundId:roundId||''}).then(x=>{busy=false;if(x.role==='admin'){sheet=null;if(adminKeep)LS.set('labcafe.admin',a);toast(L('เข้าโหมดผู้ดูแลแล้ว'))}else{adminPin=null;adminKeep=false;toast(L('PIN ผู้ดูแลไม่ถูกต้อง'),true)}load()}).catch(x=>{busy=false;adminPin=null;toast(x.message,true);load()})}
   else if(f.id==='fPins'){const np=String(d.get('np')||'').trim(),na=String(d.get('na')||'').trim();if(!/^\d{4,8}$/.test(np)||!/^\d{4,8}$/.test(na)||np===na){toast(L('PIN ต้องเป็นตัวเลข 4–8 หลัก และห้ามซ้ำกัน'),true);return}
@@ -1395,7 +1396,7 @@ const poll=setInterval(()=>{if(adminPin&&!adminKeep&&Date.now()-lastAct>300000){
 function drawQR(){const el=document.getElementById('qr');if(!el||el.dataset.done)return;
   const go=()=>{try{el.innerHTML='';new QRCode(el,{text:el.dataset.url,width:180,height:180,colorDark:'#141412',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});el.dataset.done='1'}catch(e){}};
   if(window.QRCode)return go();if(drawQR.loading)return;drawQR.loading=1;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>{drawQR.loading=0;const e2=document.getElementById('qr');if(e2&&!e2.dataset.done)drawQR()};s.onerror=()=>{drawQR.loading=0;el.textContent=L('โหลด QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน')};document.head.appendChild(s)}
-const APP_VERSION='2026-12-16.4';let lastLoad=0;
+const APP_VERSION='2026-12-16.5';let lastLoad=0;
 function hideSplash(){const s=document.getElementById('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.remove(),400)}}
 function splashErr(){const s=document.getElementById('splash');if(!s)return;$('#spMsg').textContent=err||L('เชื่อมต่อไม่ได้');const b=$('#spRetry');b.hidden=false;b.textContent=L('ลองใหม่');b.onclick=()=>{b.hidden=true;$('#spMsg').textContent=L('กำลังโหลด…');load()};const k=$('#spKeep');if(!k){const a=document.createElement('button');a.id='spKeep';a.textContent=L('เข้าแอปต่อ');a.onclick=hideSplash;s.querySelector('.sp-in').appendChild(a)}}
 setTimeout(()=>{if(document.getElementById('splash')&&!loaded&&cfg){$('#spMsg').textContent=L('ใช้เวลานานกว่าปกติ ตรวจสอบอินเทอร์เน็ต')}},10000);
