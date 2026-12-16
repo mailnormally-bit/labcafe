@@ -697,6 +697,14 @@ nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important
 @media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
 /* แท็กสั่งของ: ไฟกะพริบเรื่องด่วนอยู่หน้าสุด (ซ้าย) ใหญ่ขึ้น มีวงเรือง */
 [data-app=house] .tg2 i{width:8px!important;height:8px!important;margin-right:2px;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
+
+/* ปุ่มรีเฟรช (ทั้ง 2 แอป): กดแล้วยุบค้าง + ไอคอนหมุนสีส้มระหว่างโหลด → ขึ้น ✓ แป๊บนึง (หมุนแม้เปิดลดการเคลื่อนไหว เพราะเป็นตัวบอกสถานะ) */
+[data-app] .rl.rl.rl.rl.rl.rl.go{box-shadow:var(--k-dn)!important;transform:translateY(1px)!important}
+[data-app] .rl.rl.rl.rl.rl .rok{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.go svg.ri{display:block;color:var(--acc);animation:rlsp .75s linear infinite!important}
+[data-app] .rl.rl.rl.rl.rl.rl.ok svg.ri{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.ok .rok{display:block;color:var(--acc);animation:rlpop .3s ease-out!important}
+@keyframes rlsp{to{transform:rotate(360deg)}}@keyframes rlpop{from{transform:scale(.4);opacity:0}}
 </style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
 (function(){
 var D=document.documentElement,SK=[];
@@ -2342,7 +2350,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-16.h54';
+const APP_VERSION='2026-12-16.h55';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2561,6 +2569,7 @@ function gps(){return new Promise(ok=>{if(!navigator.geolocation)return ok({});l
 const typing=()=>{const a=document.activeElement;return !!(sheet&&a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest('.sheet'))};
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(sheet&&e.target.closest&&e.target.closest('.sheet'))try{grab()}catch(x){}},true));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(G.rPend&&!typing()){G.rPend=0;render()}},80));
+async function reloadNow(){if(G.rl==='go')return;G.rl='go';render();const t0=Date.now();err='';await load(true);const w=700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));G.rl=err?'':'ok';render();toast(err||'อัปเดตแล้ว · '+hm(Date.now()));if(!err)setTimeout(()=>{if(G.rl==='ok'){G.rl='';render()}},1400)}
 async function load(quiet){
   if(!cfg){view='setup';render();return}
   try{
@@ -2730,7 +2739,7 @@ function vApp(){
   return `<header><div class="hrow"><h1 class="lt">${NM('LAB/HOUSE.')}</h1><div class="tools">
       
       ${isA()?`<button class="ib" data-a="settings" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg></button>`:''}
-      ${THB()}<button class="ib" data-a="reload" aria-label="รีเฟรช">${busy?'<span class="spin"></span>':IC.ref}</button></div></div>${bar}</header>
+      ${THB()}<button class="ib rl ${G.rl||''}" data-a="reload" aria-label="รีเฟรช">${busy&&!G.rl?'<span class="spin"></span>':IC.ref.replace('<svg','<svg class="ri"')+'<svg class=\"rok\" viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>'}</button></div></div>${bar}</header>
 ${simple?'':''}<main>${body}<div class="foot"><img src="${OLDLAB}" alt="Oldlab."></div></main>
     <div class="mpanel ${G.mOpen?'open':''}"><nav class="tabs"><div class="in">${navH(nav)}</div></nav>${vTray()}</div><div class="mback ${G.mOpen?'open':''}" data-a="mclose"></div>`;
 }
@@ -3707,7 +3716,7 @@ document.addEventListener('click',async e=>{
     case 'mclose':mSnap(false);break;
     case 'mgo':mGo(v);break;
     case 'mpg':G.mpg=v==='1'?1:0;document.querySelector('.mtray')?.classList.toggle('adm',!!G.mpg);break;
-    case 'reload':load(true);break;
+    case 'reload':reloadNow();break;
     case 'admout':adminPin=null;LS.del('labcafe.admin');D=null;view='gate';G.list=null;G.mode='staff';render();loadStaff();break;
     case 'close':sheet=sheet&&sheet.back||null;render();break;
     case 'places':sheet={t:'places',q:''};render();break;

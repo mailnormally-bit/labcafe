@@ -275,3 +275,11 @@
 @media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
 /* แท็กสั่งของ: ไฟกะพริบเรื่องด่วนอยู่หน้าสุด (ซ้าย) ใหญ่ขึ้น มีวงเรือง */
 [data-app=house] .tg2 i{width:8px!important;height:8px!important;margin-right:2px;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
+
+/* ปุ่มรีเฟรช (ทั้ง 2 แอป): กดแล้วยุบค้าง + ไอคอนหมุนสีส้มระหว่างโหลด → ขึ้น ✓ แป๊บนึง (หมุนแม้เปิดลดการเคลื่อนไหว เพราะเป็นตัวบอกสถานะ) */
+[data-app] .rl.rl.rl.rl.rl.rl.go{box-shadow:var(--k-dn)!important;transform:translateY(1px)!important}
+[data-app] .rl.rl.rl.rl.rl .rok{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.go svg.ri{display:block;color:var(--acc);animation:rlsp .75s linear infinite!important}
+[data-app] .rl.rl.rl.rl.rl.rl.ok svg.ri{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.ok .rok{display:block;color:var(--acc);animation:rlpop .3s ease-out!important}
+@keyframes rlsp{to{transform:rotate(360deg)}}@keyframes rlpop{from{transform:scale(.4);opacity:0}}
