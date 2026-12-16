@@ -17,20 +17,25 @@ async function __schema(db) { if (__schemaOk) return; await db.batch(__SCHEMA.ma
 
 const __HEAD = n => n === 'Settings' ? ['key', 'value'] : (TABLES[n] || null);
 
+// Sheets stay parsed in memory between requests (per isolate) and are re-read only when their version changed.
+const __cache = {};
 async function __loadSheets(db, names, raw) {
   const todo = names.filter(n => !(n in raw));
   if (!todo.length) return;
-  const st = [];
+  const metas = await db.prepare('SELECT sheet, head, ver FROM meta WHERE sheet IN (' + todo.map(() => '?').join(', ') + ')').bind(...todo).all();
+  const mv = {}; metas.results.forEach(m => { mv[m.sheet] = m; });
+  const need = todo.filter(n => { const m = mv[n], c = __cache[n]; return m && !(c && c.ver === m.ver); });
+  if (need.length) {
+    const res = await db.batch(need.map(n => db.prepare('SELECT rid, pos, v FROM rows WHERE sheet = ? ORDER BY pos').bind(n)));
+    need.forEach((n, i) => {
+      const rows = res[i].results.map(r => ({ rid: r.rid, pos: r.pos, v: r.v, a: JSON.parse(r.v).map(__dec) }));
+      __cache[n] = { ver: mv[n].ver, head: JSON.parse(mv[n].head), rows };
+    });
+  }
   todo.forEach(n => {
-    st.push(db.prepare('SELECT head, ver FROM meta WHERE sheet = ?').bind(n));
-    st.push(db.prepare('SELECT rid, pos, v FROM rows WHERE sheet = ? ORDER BY pos').bind(n));
-  });
-  const res = await db.batch(st);
-  todo.forEach((n, i) => {
-    const m = res[2 * i].results[0], rs = res[2 * i + 1].results;
-    const head = m ? JSON.parse(m.head) : __HEAD(n);
-    if (!head) { raw[n] = null; return; }   // unknown sheet: getSheetByName → null
-    raw[n] = { head, ver: m ? m.ver : -1, rows: rs.map(r => ({ rid: r.rid, pos: r.pos, v: r.v })) };
+    if (mv[n]) { raw[n] = __cache[n]; return; }
+    const head = __HEAD(n);
+    raw[n] = head ? { head, ver: -1, rows: [] } : null;   // unknown sheet: getSheetByName → null
   });
 }
 
@@ -38,7 +43,8 @@ function __build(raw) {
   const sheets = {};
   for (const n in raw) {
     if (!raw[n]) { sheets[n] = null; continue; }
-    sheets[n] = new __Sheet(n, [raw[n].head.slice()].concat(raw[n].rows.map(r => JSON.parse(r.v).map(__dec))));
+    // row arrays are shared with the cache: the sheet emulation never edits a row in place (setValues swaps in a copy)
+    sheets[n] = new __Sheet(n, [raw[n].head.slice()].concat(raw[n].rows.map(r => r.a)));
   }
   return sheets;
 }
@@ -64,6 +70,7 @@ function __commitStatements(db, raw, sheets, S) {
       const rid = __rowKey(row);
       if (!rid || seen.has(rid)) return;
       seen.add(rid);
+      if (snap[rid] && snap[rid].a === row) return;   // untouched row (same array as loaded)
       const v = __trim(row), old = snap[rid];
       if (old && old.v === v) return;
       ups.push([rid, old ? old.pos : ++maxPos, v]);
@@ -154,7 +161,7 @@ async function __sys(env, p) {
     for (const n in p.sheets) {
       let v = p.sheets[n]; if (!v || !v.length) continue;
       if (n === 'Settings') v = v.filter(r => r[0] !== 'movedTo');   // the old system's "moved" flag must not lock the new one
-      st.push(db.prepare('INSERT INTO meta (sheet, head, ver) VALUES (?, ?, 1)').bind(n, JSON.stringify(v[0].map(String))));
+      st.push(db.prepare('INSERT INTO meta (sheet, head, ver) VALUES (?, ?, ?)').bind(n, JSON.stringify(v[0].map(String)), Date.now() % 1e9));   // fresh version: no isolate keeps a stale cached copy
       const seen = new Set(), ups = [];
       v.slice(1).forEach((row, i) => { const rid = __rowKey(row); if (!rid || seen.has(rid)) return; seen.add(rid); ups.push([rid, i + 1, __trim(row.map(__dec))]); });
       for (let i = 0; i < ups.length; i += 25) {
@@ -163,6 +170,7 @@ async function __sys(env, p) {
       }
     }
     for (let i = 0; i < st.length; i += 400) await db.batch(st.slice(i, i + 400));
+    for (const k in __cache) delete __cache[k];
     return { ok: true };
   }
   if (p.action === 'sysBridgeKey') {
