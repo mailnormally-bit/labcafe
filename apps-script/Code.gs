@@ -213,7 +213,8 @@ function run_(p) {
           rounds: olRooms_(read_('Rounds').map(function (r) { r.guests = parse_(r.guests); return r; }), p.roundId),
           ver: CODE_VER_,
           brands: read_('Brands'),
-          orders: p.roundId ? read_('Orders').filter(function (o) { return o.roundId === p.roundId; }) : []
+          // รอบหน้าร้าน (walk-in) ไม่มีวันปิด: ส่งเฉพาะ 60 วันล่าสุด + ที่ยังไม่จ่าย (ของเก่าดูในสรุปยอด)
+          orders: p.roundId ? read_('Orders').filter(function (o) { return o.roundId === p.roundId && (p.roundId !== 'shop' || !yes_(o.paid) || (Number(o.createdAt) || 0) > Date.now() - 60 * 864e5); }) : []
         };
       case 'sumAll': {
         const from = Number(p.from) || 0, to = Number(p.to) || 0;

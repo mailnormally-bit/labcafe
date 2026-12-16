@@ -193,10 +193,11 @@ export default {
       else p = Object.fromEntries(new URL(req.url).searchParams);
     } catch (e) { return __json({ error: 'bad request' }); }
     if (!p.action) return __json({ ok: true, service: 'oldlab-api' });
-    await __schema(env.DB);
-    if (/^sys/.test(p.action)) return __json(await __sys(env, p));
+    // tables are created only when missing (no extra round trip on every cold start)
+    const once = async fn => { try { return await fn(); } catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e; await __schema(env.DB); return fn(); } };
+    if (/^sys/.test(p.action)) return __json(await once(() => __sys(env, p)));
     if (p.bridge) return __json({ error: 'unknown action' });
-    const r = await __runAction(env, p);
+    const r = await once(() => __runAction(env, p));
     if (r.effects && r.effects.length) ctx.waitUntil(__bridge(env, { op: 'effects', effects: r.effects }).catch(() => {}));
     return __json(r.out);
   }
