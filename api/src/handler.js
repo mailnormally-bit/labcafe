@@ -18,13 +18,16 @@ async function __schema(db) { if (__schemaOk) return; await db.batch(__SCHEMA.ma
 const __HEAD = n => n === 'Settings' ? ['key', 'value'] : (TABLES[n] || null);
 
 // Sheets stay parsed in memory between requests (per isolate) and are re-read only when their version changed.
+// One round trip reads every sheet's version (+ the kv rows); a second one only when some sheet changed.
 const __cache = {};
-async function __loadSheets(db, names, raw) {
-  const todo = names.filter(n => !(n in raw));
-  if (!todo.length) return;
-  const metas = await db.prepare('SELECT sheet, head, ver FROM meta WHERE sheet IN (' + todo.map(() => '?').join(', ') + ')').bind(...todo).all();
+async function __loadAll(db, raw) {
+  const [kvr, metas] = await db.batch([
+    db.prepare('SELECT k, v, exp FROM kv WHERE exp = 0 OR exp IS NULL OR exp > ?').bind(Date.now()),
+    db.prepare('SELECT sheet, head, ver FROM meta')
+  ]);
+  const kv = {}; kvr.results.forEach(x => { kv[x.k] = { v: x.v, exp: x.exp || 0 }; });
   const mv = {}; metas.results.forEach(m => { mv[m.sheet] = m; });
-  const need = todo.filter(n => { const m = mv[n], c = __cache[n]; return m && !(c && c.ver === m.ver); });
+  const need = Object.keys(mv).filter(n => !(__cache[n] && __cache[n].ver === mv[n].ver));
   if (need.length) {
     const res = await db.batch(need.map(n => db.prepare('SELECT rid, pos, v FROM rows WHERE sheet = ? ORDER BY pos').bind(n)));
     need.forEach((n, i) => {
@@ -32,11 +35,12 @@ async function __loadSheets(db, names, raw) {
       __cache[n] = { ver: mv[n].ver, head: JSON.parse(mv[n].head), rows };
     });
   }
-  todo.forEach(n => {
-    if (mv[n]) { raw[n] = __cache[n]; return; }
-    const head = __HEAD(n);
-    raw[n] = head ? { head, ver: -1, rows: [] } : null;   // unknown sheet: getSheetByName → null
-  });
+  for (const n in mv) raw[n] = __cache[n];
+  return kv;
+}
+// a sheet that does not exist yet (no rows ever written)
+function __loadMissing(names, raw) {
+  names.forEach(n => { if (n in raw) return; const head = __HEAD(n); raw[n] = head ? { head, ver: -1, rows: [] } : null; });
 }
 
 function __build(raw) {
@@ -49,10 +53,6 @@ function __build(raw) {
   return sheets;
 }
 
-async function __loadKv(db) {
-  const r = await db.prepare('SELECT k, v, exp FROM kv WHERE exp = 0 OR exp IS NULL OR exp > ?').bind(Date.now()).all();
-  const o = {}; r.results.forEach(x => { o[x.k] = { v: x.v, exp: x.exp || 0 }; }); return o;
-}
 
 function __trim(a) { a = a.map(__enc); while (a.length && (a[a.length - 1] === '' || a[a.length - 1] == null)) a.pop(); return JSON.stringify(a); }
 
@@ -100,22 +100,18 @@ function __commitStatements(db, raw, sheets, S) {
   return st;
 }
 
-// sheets an action is known to touch: loaded up front in one round trip (learned per isolate)
-const __seen = {};
 
 async function __runAction(env, p) {
   const db = env.DB;
   for (let attempt = 0; attempt < 4; attempt++) {
-    const raw = {}, key = String(p.action || '');
-    const kv = await __loadKv(db);
-    await __loadSheets(db, ['Settings'].concat(__seen[key] || []), raw);
+    const raw = {};
+    const kv = await __loadAll(db, raw);
     let upload = null;
     for (let pass = 0; pass < 25; pass++) {
       __S = { sheets: __build(raw), need: new Set(), kv: Object.assign({}, kv), kvDirty: new Set(), effects: [], upload, wantUpload: null };
       const out = run_(JSON.parse(JSON.stringify(p)));
-      if (__S.need.size) { await __loadSheets(db, [...__S.need], raw); continue; }
-      if (__S.wantUpload) { upload = await __bridge(env, { op: 'upload', ...__S.wantUpload }); if (!upload || !upload.id) return { error: 'อัปโหลดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง' }; continue; }
-      __seen[key] = Object.keys(raw);
+      if (__S.need.size) { __loadMissing([...__S.need], raw); continue; }
+      if (__S.wantUpload) { upload = await __bridge(env, { op: 'upload', ...__S.wantUpload }); if (!upload || !upload.id) return { out: { error: 'อัปโหลดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง' }, effects: [] }; continue; }
       const S = __S, st = __commitStatements(db, raw, S.sheets, S);
       if (st.length) {
         try { await db.batch(st); }
