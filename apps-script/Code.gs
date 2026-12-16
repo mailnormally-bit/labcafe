@@ -1387,8 +1387,20 @@ function bridge_(p) {
     if (p.movedTo) setSetting_('movedTo', String(p.movedTo));
     return { ok: true };
   }
-  if (p.op === 'unmove') {   // ถอยกลับมาใช้ระบบเดิม
+  if (p.op === 'unmove' || p.op === 'restore') {   // ถอยกลับมาใช้ระบบเดิม (restore = เขียนข้อมูลจากระบบใหม่กลับลงชีตก่อน)
     if (!isAdmin) return { error: 'pin' };
+    if (p.op === 'restore') {
+      const ss = SpreadsheetApp.getActive(), sheets = p.sheets || {};
+      Object.keys(sheets).forEach(function (n) {
+        if (!TABLES[n] && n !== 'Settings') return;
+        const v = sheets[n]; if (!v || !v.length) return;
+        const w = v.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+        const vals = v.map(function (r) { const o = []; for (let i = 0; i < w; i++) { const x = r[i]; o.push(x && typeof x === 'object' && '$d' in x ? new Date(x.$d) : (x == null ? '' : x)); } return o; });
+        const sh = ss.getSheetByName(n) || ss.insertSheet(n);
+        sh.clearContents();
+        sh.getRange(1, 1, vals.length, w).setNumberFormat('@').setValues(vals);
+      });
+    }
     setSetting_('movedTo', '');
     return { ok: true };
   }

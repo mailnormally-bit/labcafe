@@ -2350,7 +2350,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-16.h58';
+const APP_VERSION='2026-12-16.h59';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2556,7 +2556,7 @@ async function api(action,p={}){
     else res=await fetch(cfg.url,{method:'POST',body:JSON.stringify(body)});
     try{d=await res.json()}catch(e){throw new Error('เชื่อมต่อ Google ไม่ได้ ลองใหม่อีกครั้ง')}
   }
-  if(d&&d.movedTo&&cfg&&!cfg.demo&&cfg.url!==d.movedTo&&/^https:\/\/oldlab\.co\/api$/.test(d.movedTo)){cfg.url=d.movedTo;LS.set('labcafe.cfg',JSON.stringify(cfg));location.reload();await new Promise(()=>{})}
+  if(d&&d.movedTo&&cfg&&!cfg.demo&&cfg.url!==d.movedTo&&(d.movedTo===NEW_API||d.movedTo===DEFAULT_API)){cfg.url=d.movedTo;LS.set('labcafe.cfg',JSON.stringify(cfg));location.reload();await new Promise(()=>{})}
   if(d&&d.error==='clock'){const e=new Error('ต้องเข้างานก่อน');e.clock=true;throw e}
   if(d&&d.error==='pin'){const e=new Error('PIN ไม่ถูกต้อง');e.pin=true;throw e}
   if(d&&d.error==='forbidden')throw new Error('เฉพาะเจ้าของเท่านั้น');
@@ -2582,6 +2582,14 @@ async function migrateNow(pin){if(G.mv)return;if(!/^\d{4,8}$/.test(pin)){toast('
     cfg.url=NEW_API;LS.set('labcafe.cfg',JSON.stringify(cfg));G.mv='';
     alertDone(st.counts||{});
   }catch(e){G.mv='';toast(e.message||'ย้ายไม่สำเร็จ');render()}}
+async function rollbackNow(pin){if(G.rb)return;if(!/^\d{4,8}$/.test(pin)){toast('ใส่ PIN ผู้ดูแล');return}
+  const post=async(u,b)=>{const r=await fetch(u,{method:'POST',body:JSON.stringify(b)});return r.json()};
+  const step=t=>{G.rb=t;render()};
+  try{step('ดึงข้อมูลจากระบบใหม่…');const d=await post(NEW_API,{action:'sysExport',admin:pin});if(!d.ok)throw new Error(d.error==='pin'?'PIN ผู้ดูแลไม่ถูกต้อง':d.error||'ดึงข้อมูลไม่ได้');
+    step('เขียนกลับลง Google…');const r=await post(DEFAULT_API,{bridge:1,op:'restore',admin:pin,sheets:d.sheets});if(!r.ok)throw new Error('เขียนลง Google ไม่ได้: '+(r.error||''));
+    step('สลับทุกเครื่องกลับ…');const m=await post(NEW_API,{action:'sysMoveBack',admin:pin});if(!m.ok)throw new Error('สลับไม่สำเร็จ');
+    cfg.url=DEFAULT_API;LS.set('labcafe.cfg',JSON.stringify(cfg));G.rb='';toast('กลับไปใช้ระบบเดิมแล้ว · กำลังเปิดใหม่');setTimeout(()=>location.reload(),1500);
+  }catch(e){G.rb='';toast(e.message||'ถอยกลับไม่สำเร็จ');render()}}
 function alertDone(c){const n=Object.values(c).reduce((a,b)=>a+b,0);toast('ย้ายเสร็จแล้ว · '+n+' รายการ · กำลังเปิดใหม่');setTimeout(()=>location.reload(),1800)}
 async function reloadNow(){if(G.rl==='go')return;G.rl='go';render();const t0=Date.now();err='';await load(true);const w=700-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));G.rl=err?'':'ok';render();toast(err||'อัปเดตแล้ว · '+hm(Date.now()));checkVersion();if(!err)setTimeout(()=>{if(G.rl==='ok'){G.rl='';render()}},1400)}
 async function load(quiet){
@@ -3543,7 +3551,8 @@ function vSheet(){
       <div class="sec"><h3>${IC.box}สต๊อก & ที่เก็บ</h3></div>
       <div class="list"><button class="it" data-a="places"><span style="flex:1">จัดการที่เก็บของ (สถานที่ › ตู้ › กล่อง)</span><span class="mute">→</span></button>${unlinked().length?`<button class="it" data-a="import"><span style="flex:1">ดึงสินค้าจากแอปร้านเข้าสต๊อก<br><span class="small mute">ยังไม่อยู่ในสต๊อก ${unlinked().length} รายการ</span></span><span class="mute">→</span></button>`:''}</div>
       ${D.me?`<div class="sec"><h3>🔑 ของฉัน</h3></div><div class="list"><button class="it" data-a="mypin"><span style="flex:1">เปลี่ยน PIN ของฉัน</span><span class="mute">→</span></button></div>`:''}
-      ${/script\.google/.test((cfg&&cfg.url)||'')?`<div class="sec"><h3>☁️ ย้ายไประบบใหม่</h3></div><div class="card"><p class="small mute" style="margin:0 0 10px">ย้ายข้อมูลทั้งหมดไป oldlab.co (เร็วขึ้น) · ใช้ PIN ผู้ดูแล · ระหว่างย้ายอย่าเพิ่งบันทึกอะไร</p><input id="mvPin" class="zz" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล" autocomplete="off" style="width:100%;margin-bottom:10px"><button class="pri" data-a="migrate" style="width:100%">${G.mv?'<span class="spin"></span> '+G.mv:'ย้ายข้อมูลตอนนี้'}</button></div>`:''}`;}
+      ${/script\.google/.test((cfg&&cfg.url)||'')?`<div class="sec"><h3>☁️ ย้ายไประบบใหม่</h3></div><div class="card"><p class="small mute" style="margin:0 0 10px">ย้ายข้อมูลทั้งหมดไป oldlab.co (เร็วขึ้น) · ใช้ PIN ผู้ดูแล · ระหว่างย้ายอย่าเพิ่งบันทึกอะไร</p><input id="mvPin" class="zz" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล" autocomplete="off" style="width:100%;margin-bottom:10px"><button class="pri" data-a="migrate" style="width:100%">${G.mv?'<span class="spin"></span> '+G.mv:'ย้ายข้อมูลตอนนี้'}</button></div>`:''}
+      ${(cfg&&cfg.url)===NEW_API?`<div class="sec"><h3>↩ ถอยกลับระบบเดิม (ฉุกเฉิน)</h3></div><div class="card"><p class="small mute" style="margin:0 0 10px">ใช้เมื่อระบบใหม่มีปัญหาหนักเท่านั้น · เขียนข้อมูลทั้งหมดกลับลง Google Sheets แล้วทุกเครื่องกลับไปใช้ระบบเดิม · ย้ายกลับมาใหม่ได้ด้วยปุ่มย้ายข้อมูล</p><input id="rbPin" class="zz" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล" autocomplete="off" style="width:100%;margin-bottom:10px"><button data-a="rollback" style="width:100%">${G.rb?'<span class="spin"></span> '+G.rb:G.rbAsk?'แตะอีกครั้งเพื่อยืนยัน':'ถอยกลับไป Google'}</button></div>`:''}`;}
   if(s.t==='qr')return `<div class="sh"><div><span class="small mute">สแกนเพื่อโหลดแอป</span><h3 class="lt" style="letter-spacing:.2em;--ls:.2em">${NM('LAB/HOUSE.')}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="qrb big">${qrHtml()}</div>
       <p class="small mute" style="text-align:center;margin:10px 0 18px;word-break:break-all">${esc(APP_URL)}</p>
@@ -3734,6 +3743,7 @@ document.addEventListener('click',async e=>{
     case 'mpg':G.mpg=v==='1'?1:0;document.querySelector('.mtray')?.classList.toggle('adm',!!G.mpg);break;
     case 'reload':reloadNow();break;
     case 'migrate':migrateNow(($('#mvPin')||{}).value||'');break;
+    case 'rollback':{const pin=($('#rbPin')||{}).value||'';if(!G.rbAsk){G.rbAsk=1;render();setTimeout(()=>{G.rbAsk=0;render()},4000);break}G.rbAsk=0;rollbackNow(pin);break}
     case 'admout':adminPin=null;LS.del('labcafe.admin');D=null;view='gate';G.list=null;G.mode='staff';render();loadStaff();break;
     case 'close':sheet=sheet&&sheet.back||null;render();break;
     case 'places':sheet={t:'places',q:''};render();break;

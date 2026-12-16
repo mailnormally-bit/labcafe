@@ -106,6 +106,7 @@ async function __runAction(env, p) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const raw = {};
     const kv = await __loadAll(db, raw);
+    if (kv['sys:movedTo'] && kv['sys:movedTo'].v) return { out: { error: 'ระบบย้ายกลับไปที่เดิมแล้ว · ปิดแล้วเปิดแอปใหม่', movedTo: kv['sys:movedTo'].v }, effects: [] };
     let upload = null;
     for (let pass = 0; pass < 25; pass++) {
       __S = { sheets: __build(raw), need: new Set(), kv: Object.assign({}, kv), kvDirty: new Set(), effects: [], upload, wantUpload: null };
@@ -168,7 +169,18 @@ async function __sys(env, p) {
       }
     }
     for (let i = 0; i < st.length; i += 400) await db.batch(st.slice(i, i + 400));
+    await db.prepare("DELETE FROM kv WHERE k = 'sys:movedTo'").run();
     for (const k in __cache) delete __cache[k];
+    return { ok: true };
+  }
+  if (p.action === 'sysExport') {   // ข้อมูลทั้งหมด (ไว้เขียนกลับลง Google ตอนถอยกลับ)
+    const raw = {}; await __loadAll(db, raw);
+    const out = {};
+    for (const n in raw) if (raw[n]) out[n] = [raw[n].head].concat(raw[n].rows.map(r => r.a.map(__enc)));
+    return { ok: true, sheets: out };
+  }
+  if (p.action === 'sysMoveBack') {   // หลังเขียนกลับลง Google แล้ว: ทุกเครื่องย้ายกลับไปใช้ Google
+    await db.prepare("INSERT INTO kv (k, v, exp) VALUES ('sys:movedTo', ?, 0) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(env.GOOGLE_URL || '')).run();
     return { ok: true };
   }
   if (p.action === 'sysBridgeKey') {
