@@ -128,8 +128,10 @@ async function __bridge(env, body) {
   const k = await env.DB.prepare("SELECT v FROM kv WHERE k = 'sys:bridgeKey'").first();
   const url = env.BRIDGE_URL;
   if (!url || !k) return { error: 'bridge not set' };
-  const r = await fetch(url, { method: 'POST', body: JSON.stringify({ bridge: 1, key: k.v, ...body }), redirect: 'follow' });
-  try { return await r.json(); } catch (e) { return { error: 'bridge ' + r.status }; }
+  try {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify({ bridge: 1, key: k.v, ...body }), redirect: 'follow' });
+    try { return await r.json(); } catch (e) { return { error: 'bridge ' + r.status }; }
+  } catch (e) { return { error: 'bridge offline' }; }   // Google unreachable: report, never crash the request
 }
 
 // ===== system actions: first import and bridge key =====
