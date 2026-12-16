@@ -3976,7 +3976,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function checkVersion(){if(!onSite)return;try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/APP_VERSION='([^']+)'/)||[])[1];if(v&&v!==APP_VERSION&&!document.getElementById('upd')){const d=document.createElement('button');d.id='upd';d.className='pri';d.style.cssText='position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;border-radius:999px';d.textContent='↻ มีเวอร์ชันใหม่ แตะเพื่ออัปเดต';d.onclick=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);document.body.appendChild(d)}}catch(e){}}
 {const th=LS.get('labcafe.theme');if(th==='light'||th==='dark')document.documentElement.dataset.theme=th}
 if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.demo&&false)load();else loadStaff()}
-setTimeout(checkVersion,4000);setInterval(()=>{if(!document.hidden)checkVersion()},180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
+setTimeout(checkVersion,4000);setInterval(()=>{if(!document.hidden)checkVersion()},900000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 </script>
 <script>document.addEventListener('pointerdown',e=>{if(typeof G!=='undefined'&&G.abOpen&&!e.target.closest('.atag')){G.abOpen=false;render()}},true);</script>
 </body>
