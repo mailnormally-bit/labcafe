@@ -505,6 +505,15 @@ function online_(p, s) {
   const okAdmin = !!s.adminPin && key === s.adminPin;
   if (!okPage && !okAdmin) return { error: 'pin' };
   switch (p.action) {
+    case 'olUpload': {   // สลิปโอน → Google Drive โฟลเดอร์ "สลิปโอน" (ในออเดอร์เก็บแค่รหัสไฟล์)
+      const b64 = String(p.data || '');
+      if (!b64) return { error: 'ไม่มีไฟล์' };
+      if (b64.length > 8e6) return { error: 'รูปใหญ่เกินไป' };
+      const name = String(p.name || 'slip.jpg').slice(0, 80), mime = String(p.mime || 'image/jpeg').slice(0, 60);
+      const file = slipFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), mime, Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HHmm') + ' ' + name));
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return { ok: true, file: { id: file.getId(), name: name } };
+    }
     case 'olIns': {   // รายชื่อทำประกัน: เลขบัตร + วันเกิดเต็ม · เฉพาะ PIN ผู้ดูแล · บันทึกทุกครั้งที่เปิด
       if (!okAdmin) return { error: 'เฉพาะ PIN ผู้ดูแล' };
       const rid = String(p.round || ''), all = readOnline_();
@@ -1298,6 +1307,13 @@ function hsFiles_(v) {
     return { id: String(f.id || '').slice(0, 80), name: String(f.name || '').slice(0, 80), mime: String(f.mime || '').slice(0, 80) };
   }).filter(function (f) { return f.id; });
 }
+function slipFolder_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('slipFolderId');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('สลิปโอน');
+  props.setProperty('slipFolderId', f.getId());
+  return f;
+}
 function houseFolder_() {
   const props = PropertiesService.getScriptProperties(), id = props.getProperty('houseFolderId');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
@@ -1408,7 +1424,7 @@ function bridge_(p) {
   if (!key || String(p.key || '') !== key) return { error: 'bridge key' };
   if (p.op === 'upload') {
     const blob = Utilities.newBlob(Utilities.base64Decode(String(p.b64 || '')), p.mime || 'application/octet-stream', p.name || ('file-' + Date.now()));
-    const file = (p.kind === 'house' ? houseFolder_() : folder_()).createFile(blob);
+    const file = (p.kind === 'house' ? houseFolder_() : p.kind === 'slip' ? slipFolder_() : folder_()).createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return { ok: true, id: file.getId(), size: file.getSize() };
   }

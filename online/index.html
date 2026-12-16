@@ -572,7 +572,8 @@ let lastPtr=0;document.addEventListener('pointerdown',()=>{lastPtr=Date.now()},t
 function safeRender(){const w=lastPtr+450-Date.now();if(w>0)return setTimeout(safeRender,w);render()}
 function outRows(){const out=[];S.orders.forEach(o=>{const h=H(o);if(SYNC.h['o:'+o.id]!==h)out.push({id:o.id,kind:'order',data:o,k:'o:'+o.id,h})});
   ROUNDS.forEach(r=>{const d={...r,title:WSM[r.ws]?WSM[r.ws].name:''};const h=H(d);if(SYNC.h['r:'+r.id]!==h)out.push({id:r.id,kind:'round',data:d,k:'r:'+r.id,h})});
-  const sh=H(S.seq);if(SYNC.h.seq!==sh)out.push({id:'seq',kind:'seq',data:{...S.seq},k:'seq',h:sh});return out}
+  const sh=H(S.seq);if(SYNC.h.seq!==sh)out.push({id:'seq',kind:'seq',data:{...S.seq},k:'seq',h:sh});
+  if(S.cm){const ch=H(S.cm);if(SYNC.h.cm!==ch)out.push({id:'cmeta',kind:'cmeta',data:S.cm,k:'cm',h:ch})}return out}
 async function push(){if(!SYNC.ready)return;if(SYNC.busy){SYNC.again=true;return}const rows=outRows(),dels=SYNC.del.splice(0);if(!rows.length&&!dels.length)return setSync('ok');SYNC.busy=true;setSync('saving');
   try{for(const id of dels)await call('olDel',{id});if(rows.length){const d=await call('olPut',{rows:rows.map(({id,kind,data})=>({id,kind,data}))});rows.forEach(r=>SYNC.h[r.k]=r.h);
     if(d.seq){Object.keys(d.seq).forEach(k=>S.seq[k]=Math.max(S.seq[k]||0,+d.seq[k]||0));SYNC.h.seq=H(S.seq)}}setSync('ok')}
@@ -581,7 +582,7 @@ async function push(){if(!SYNC.ready)return;if(SYNC.busy){SYNC.again=true;return
 const save=()=>{S.rounds=ROUNDS;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(SYNC.t);SYNC.t=setTimeout(push,500)};
 function fixOrder(o){if(o.wht&&o.feeRate==null)o.feeRate='legacy';(o.items||[]).forEach(i=>{if(i.type==='ws'&&WSM[i.ws]){const w=WSM[i.ws];if(i.price===''||i.price==null)i.price=i.opt==='own'?w.price-w.own:w.price;if(i.follow&&!i.fprice)i.fprice=i.price/2;if(i.lodge===undefined)i.lodge=[]}});if(!o.co)o.co={name:'',addr:'',tax:'',branch:''};return o}
 async function pull(manual){if(SYNC.ready)await push();setSync('load');const d=await call('olLoad');SYNC.admin=!!d.admin;SYNC.h={};
-  const orders=[],rounds=[],hist=[];let seq={};d.rows.forEach(r=>{if(!r.data)return;if(r.kind==='order')orders.push(fixOrder(r.data));else if(r.kind==='round')rounds.push(r.data);else if(r.id==='seq')seq=r.data;else if(r.kind==='hist'&&r.data&&r.data.list)hist.push(...r.data.list)});S.hist=hist;if(Array.isArray(d.menu))STORE=d.menu.map(m=>({id:String(m.id),name:m.name,price:+m.price||0,img:m.img||'',brand:m.brand||''}));
+  const orders=[],rounds=[],hist=[];let seq={};d.rows.forEach(r=>{if(!r.data)return;if(r.kind==='order')orders.push(fixOrder(r.data));else if(r.kind==='round')rounds.push(r.data);else if(r.id==='seq')seq=r.data;else if(r.kind==='hist'&&r.data&&r.data.list)hist.push(...r.data.list);else if(r.kind==='cmeta')S.cm=r.data});S.hist=hist;SYNC.h.cm=H(S.cm||null);if(Array.isArray(d.menu))STORE=d.menu.map(m=>({id:String(m.id),name:m.name,price:+m.price||0,img:m.img||'',brand:m.brand||''}));
   orders.forEach(o=>SYNC.h['o:'+o.id]=H(o));rounds.forEach(r=>{const x={...r};delete x.title;SYNC.h['r:'+r.id]=H({...x,title:WSM[r.ws]?WSM[r.ws].name:''});delete r.title});
   S.orders=orders.sort((a,b)=>(a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:a.id<b.id?-1:1);
   S.seq=seq;SYNC.h.seq=H(seq);
@@ -779,7 +780,7 @@ function vCust(){const cv=UI.cv||'p';
     return seg+`<p class="sub">ลูกค้าที่มาตั้งแต่ 2 ครั้ง เรียงจากมาบ่อยที่สุด</p>`+(L.map(c=>{const has=new Set([...c.done,...c.next].map(e=>e.ws));const not=WS.filter(w=>!has.has(w.id)).slice(0,4).map(w=>w.name);return custCard(c).replace(/<\/div>$/,`<div class="sub" style="margin-top:6px">ยังไม่เคยมา: ${esc(not.join(' · ')||'ครบทุกเรื่อง')}</div></div>`)}).join('')||'<div class="empty">ยังไม่มีลูกค้าประจำ<br><span class="sub">ต้องนำเข้าประวัติเก่าก่อน</span></div>')}
   const f=UI.cf||'next',n=k=>all.filter(c=>k==='all'||(k==='next'&&c.next.length)||(k==='pend'&&c.pend.length)||(k==='hold'&&c.hold.length)).length;
   return seg+`<input id="cq" type="search" placeholder="ค้นหาชื่อ ชื่อเล่น หรือเบอร์" value="${esc(UI.cq||'')}" style="width:100%;margin-top:12px;box-sizing:border-box">
-  <div class="chips">${[['next','กำลังจะมา'],['pend','ค้างจ่าย'],['hold','เลื่อน/คืนเงิน'],['all','ทั้งหมด']].map(([k,l])=>`<button class="${f===k?'on':''}" data-a="cf" data-v="${k}">${l} ${n(k)}</button>`).join('')}</div><div id="clist">${custList()}</div>`;
+  <div class="chips">${[['next','กำลังจะมา'],['pend','ค้างจ่าย'],['hold','เลื่อน/คืนเงิน'],['all','ทั้งหมด']].map(([k,l])=>`<button class="${f===k?'on':''}" data-a="cf" data-v="${k}">${l} ${n(k)}</button>`).join('')}${cm().tags.map(t=>{const m=all.filter(c=>cmOf(c.k).t.includes(t)).length;return m?`<button class="${f==='tag:'+t?'on':''}" data-a="cf" data-v="tag:${esc(t)}">🏷 ${esc(t)} ${m}</button>`:''}).join('')}</div><div id="clist">${custList()}</div>`;
 }
 
 /* ---------- sheets ---------- */
@@ -827,6 +828,28 @@ function sCart(){
     <div class="row"><span>ยอดที่ต้องโอน</span><span class="num" style="font-size:24px;font-weight:500">${f2(k.net)}</span></div></div>
   <button class="btn-dark btn-big" data-a="createOrder">สร้างออเดอร์</button><button class="btn-big warn" style="margin-top:8px;padding:11px" data-a="clearCart">ล้างตะกร้า</button>`;
 }
+/* ---------- สลิปโอน: แนบรูปไว้กับออเดอร์ (เก็บ Google Drive โฟลเดอร์ "สลิปโอน") ---------- */
+const slipUrl=id=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w600';
+function slipBlock(o){const L=o.slips||[],up=UI.slipUp===o.id;
+  return `<div class="card" style="margin-top:8px"><div class="row"><b style="font-weight:500">สลิปโอน</b><span class="sub">${L.length?L.length+' รูป':'ยังไม่มี · ไม่บังคับ'}</span></div>
+  ${L.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${L.map((x,i)=>`<div style="position:relative"><a href="https://drive.google.com/file/d/${encodeURIComponent(x.id)}/view" target="_blank" rel="noopener"><img src="${slipUrl(x.id)}" alt="สลิป" style="width:84px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></a><div class="sub" style="font-size:11px;text-align:center">${esc(x.d||'')}</div><button data-a="slipDel" data-v="${o.id}" data-i="${i}" aria-label="ลบสลิป" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%">✕</button></div>`).join('')}</div>`:''}
+  <label class="btn-big" style="display:block;text-align:center;margin-top:8px;padding:11px;cursor:pointer">${up?'กำลังส่งรูป…':'📷 แนบสลิป'}<input type="file" accept="image/*" data-slip="${o.id}" hidden ${up?'disabled':''}></label></div>`}
+function shrinkImg(file,max=1400){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('เปิดรูปนี้ไม่ได้'))};im.src=u})}
+document.addEventListener('change',async e=>{const oid=e.target&&e.target.dataset&&e.target.dataset.slip;if(!oid||!e.target.files||!e.target.files[0])return;const f=e.target.files[0];e.target.value='';
+  const o=S.orders.find(x=>x.id===oid);if(!o)return;UI.slipUp=oid;renderSheet();
+  try{const url=await shrinkImg(f);const d=await call('olUpload',{data:url.split(',')[1],mime:'image/jpeg',name:'สลิป '+(o.no||o.id)+'.jpg'});o.slips=[...(o.slips||[]),{id:d.file.id,d:today()}];save();toast('แนบสลิปแล้ว')}
+  catch(x){toast(x.message||'แนบสลิปไม่สำเร็จ')}UI.slipUp='';renderSheet()});
+
+/* ---------- แท็ก + โน้ตลูกค้า (เก็บรวมเป็นแถว cmeta ในชีต Online) ---------- */
+const CTAGS0=['ลูกค้าประจำ','VIP','กลุ่ม / บริษัท','Private'];
+const cm=()=>{if(!S.cm||!S.cm.c)S.cm={tags:CTAGS0.slice(),c:{}};return S.cm};
+const cmOf=k=>cm().c[k]||{t:[],n:''};
+function cmSet(k,f){const c=cm().c,x={...cmOf(k),...f};if(!x.t.length&&!x.n)delete c[k];else c[k]=x;save()}
+function tagPills(k){const t=cmOf(k).t;return t.length?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${t.map(x=>`<span class="badge" style="background:var(--ink);color:var(--on-ink)">${esc(x)}</span>`).join('')}</div>`:''}
+function tagBlock(k){const m=cmOf(k);
+  return `<div class="lab">แท็ก</div><div class="chips">${cm().tags.map(t=>`<button class="${m.t.includes(t)?'on':''}" data-a="ctag" data-v="${esc(k)}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button data-a="ctagNew" data-v="${esc(k)}">+ แท็กใหม่</button></div>
+  <div class="lab">โน้ต</div><textarea id="cnote" data-k="${esc(k)}" rows="2" placeholder="เช่น ชอบห้องเต็นท์ · ไม่กินเผ็ด" style="width:100%;box-sizing:border-box">${esc(m.n||'')}</textarea>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cnote'){cmSet(e.target.dataset.k,{n:e.target.value.trim().slice(0,500)});toast('บันทึกโน้ตแล้ว')}});
 function sOrder(o){
   if(!o)return '';const c=calc(o),en=o.lang==='en',paid=o.status==='paid';
   const D=(done,n,t,sub,btns)=>`<div class="doc"><span class="step ${done?'done':''}">${done?'✓':n}</span><div class="t"><div style="font-weight:500">${t}</div><div class="sub">${sub}</div></div>${btns}</div>`;
@@ -840,6 +863,7 @@ function sOrder(o){
   <div class="row"><span>${paid?'รับแล้ว':'ยอดที่ต้องโอน'}</span><span class="num" style="font-size:20px">${f2(c.net)}</span></div></div></div>
   ${o.refundAt?`<div class="card sub">คืนเงิน ${f2(o.refundAmt||0)} บาท · ${dd(o.refundAt)}</div>`:''}${o.moved?`<div class="sub" style="margin:-4px 0 8px">${esc(o.moved)}</div>`:''}
   ${o.status!=='cancel'?mainBtn(o):''}
+  ${o.pre||o.status==='quote'?'':slipBlock(o)}
   ${isJob(o)?jobBlock(o):''}
   ${hasWs(o)&&live(o)?`<div class="lks" style="margin-top:10px">${o.items.map((i,ix)=>i.type==='ws'?`<button class="lk" data-a="lodgeEdit" data-v="${o.id}" data-i="${ix}">ที่พัก / ผู้ติดตาม</button>`:'').join('')}<button class="lk" data-a="moveOpen" data-v="${o.id}">ย้ายรอบ</button>${xEdit(o)?`<button class="lk" data-a="xOpen" data-v="${o.id}">+ ค่าบริการเพิ่ม</button>`:''}${o.status==='paid'?`<button class="lk" data-a="postpone" data-v="${o.id}">เลื่อน (ยังไม่เลือกรอบ)</button>`:''}</div>`:''}
   <div class="row" style="margin:16px 0 8px"><span class="sub">เอกสาร</span><div class="seg" style="width:120px"><button class="${!en?'on':''}" data-a="olang" data-v="${o.id}" data-l="th">ไทย</button><button class="${en?'on':''}" data-a="olang" data-v="${o.id}" data-l="en">EN</button></div></div>
@@ -1051,9 +1075,9 @@ function custAll(){const m=new Map(),T=today();
   return [...m.values()].map(c=>{c.label=c.nick&&c.name&&c.nick!==c.name?c.nick+' · '+c.name:(c.name||c.nick);c.n=c.done.length;return c})}
 const wsShort=id=>WSM[id]?WSM[id].name:id;
 function custPills(c){const d=[...new Set(c.done.map(e=>e.ws))];return `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${d.map(w=>`<span class="badge b-paid">${esc(wsShort(w))}</span>`).join('')}${c.jobs.length?`<span class="badge" style="background:var(--line)">รับผลิต ${c.jobs.length}</span>`:''}${c.hold.map(e=>`<span class="badge b-wait">${esc(ST[e.o.status][0].replace('ยกเลิก · ',''))} · ${esc(wsShort(e.ws))}</span>`).join('')}${[...c.next,...c.pend].map(e=>`<span class="badge b-wait">${esc(wsShort(e.ws))}${e.start?' '+dd(e.start):''}</span>`).join('')}</div>`}
-function custCard(c){return `<div class="card" data-a="custOpen" data-v="${esc(c.k)}" style="cursor:pointer"><div class="row"><b style="font-weight:500">${esc(c.label)}</b><span class="sub">${c.n?'มา '+c.n+' ครั้ง':'ครั้งแรก'}</span></div>${c.channel||c.phone?`<div class="sub">${esc([c.channel,c.phone].filter(Boolean).join(' · '))}</div>`:''}${custPills(c)}</div>`}
+function custCard(c){return `<div class="card" data-a="custOpen" data-v="${esc(c.k)}" style="cursor:pointer"><div class="row"><b style="font-weight:500">${esc(c.label)}</b><span class="sub">${c.n?'มา '+c.n+' ครั้ง':'ครั้งแรก'}</span></div>${c.channel||c.phone?`<div class="sub">${esc([c.channel,c.phone].filter(Boolean).join(' · '))}</div>`:''}${tagPills(c.k)}${custPills(c)}</div>`}
 function custList(){const all=custAll(),q=(UI.cq||'').trim().toLowerCase(),f=UI.cf||'next';
-  let L=all.filter(c=>f==='all'||(f==='next'&&c.next.length)||(f==='pend'&&c.pend.length)||(f==='hold'&&c.hold.length));
+  let L=all.filter(c=>f==='all'||(f==='next'&&c.next.length)||(f==='pend'&&c.pend.length)||(f==='hold'&&c.hold.length)||(f.startsWith('tag:')&&cmOf(c.k).t.includes(f.slice(4))));
   if(q){const qd=q.replace(/\D/g,'');L=all.filter(c=>c.label.toLowerCase().includes(q)||(qd.length>=3&&String(c.phone).replace(/\D/g,'').includes(qd)))}
   L.sort((a,b)=>{const x=(a.next[0]||a.pend[0]||{}).start||'',y=(b.next[0]||b.pend[0]||{}).start||'';return f==='all'&&!q?b.n-a.n||a.label.localeCompare(b.label):x<y?-1:x>y?1:0});
   return (L.length?L.slice(0,150).map(custCard).join(''):'<div class="empty">ไม่พบลูกค้า</div>')+(L.length>150?`<p class="sub" style="text-align:center">แสดง 150 จาก ${L.length} คน · พิมพ์ค้นหาเพื่อหาคนอื่น</p>`:'')}
@@ -1062,6 +1086,7 @@ function sCust(){const c=custAll().find(x=>x.k===UI.sheet.id);if(!c)return '';co
   return `<div class="row"><h3>${esc(c.label)}</h3></div>
   <div class="sub" style="margin-top:-8px">${esc(c.channel||'')}${c.channel?' · ':''}${c.n?'มาแล้ว '+c.n+' ครั้ง':'ครั้งแรก'}${c.spend?' · รวม '+f0(c.spend)+' บาท':''}</div>
   ${c.phone?`<div class="row" style="gap:8px;margin:12px 0 0;justify-content:flex-start"><a href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,''))}" style="color:inherit"><button>โทร ${esc(c.phone)}</button></a><button data-a="copyTxt" data-v="${esc(c.phone)}">คัดลอกเบอร์</button></div>`:''}
+  ${tagBlock(c.k)}
   ${c.pend.length?'<div class="lab">ค้างจ่าย / เสนอราคา</div>'+c.pend.map(ent).join(''):''}
   ${c.next.length?'<div class="lab">กำลังจะมา</div>'+c.next.map(ent).join(''):''}
   ${c.hold.length?'<div class="lab">เลื่อน / คืนเงิน</div>'+c.hold.map(ent).join(''):''}
@@ -1518,6 +1543,9 @@ const A={
 
   cv:e=>{UI.cv=e.dataset.v;render()},cf:e=>{UI.cf=e.dataset.v;render()},
   custOpen:e=>{UI.sheet={t:'cust',id:e.dataset.v};renderSheet()},
+  ctag:e=>{const k=e.dataset.v,t=e.dataset.t,m=cmOf(k);cmSet(k,{t:m.t.includes(t)?m.t.filter(x=>x!==t):[...m.t,t]});renderSheet()},
+  ctagNew:e=>{const t=(prompt('ชื่อแท็กใหม่')||'').trim().slice(0,30);if(!t)return;const g=cm();if(!g.tags.includes(t))g.tags.push(t);const k=e.dataset.v,m=cmOf(k);if(!m.t.includes(t))cmSet(k,{t:[...m.t,t]});else save();renderSheet()},
+  slipDel:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);if(!o||!confirm('ลบสลิปนี้ออกจากออเดอร์?'))return;o.slips=(o.slips||[]).filter((x,i)=>i!==+e.dataset.i);save();renderSheet()},
   wscOpen:e=>{UI.sheet={t:'wsc',id:e.dataset.v,ex:''};renderSheet()},
   wscCopy:()=>{UI.sheet={t:'shr',kind:'wsc',id:UI.sheet.id,ex:UI.sheet.ex||'',title:'คัดลอกรายชื่อ · '+WSM[UI.sheet.id].name};renderSheet()},
   copyTxt:async e=>{const ok=await copyText(e.dataset.v);toast(ok?'คัดลอกแล้ว':'คัดลอกไม่สำเร็จ')},

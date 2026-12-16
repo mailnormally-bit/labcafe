@@ -4,6 +4,7 @@ function ensureHeaders_() {}
 function out_(o) { return o; }
 function folder_() { return __folder('item'); }
 function houseFolder_() { return __folder('house'); }
+function slipFolder_() { return __folder('slip'); }
 
 // ===== D1 storage =====
 const __SCHEMA = [

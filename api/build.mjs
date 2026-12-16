@@ -3,7 +3,7 @@ import fs from 'fs';
 const gas = process.argv[2] || '../labcafe/apps-script/Code.gs';
 const outFile = process.argv[3] || 'dist/worker.js';
 let code = fs.readFileSync(gas, 'utf8');
-for (const f of ['ensureHeaders_', 'out_', 'folder_', 'houseFolder_']) {
+for (const f of ['ensureHeaders_', 'out_', 'folder_', 'houseFolder_', 'slipFolder_']) {
   const re = new RegExp('\\bfunction ' + f + '\\(');
   if (!re.test(code)) throw new Error('missing ' + f);
   code = code.replace(re, 'function ' + f + 'orig_(');
