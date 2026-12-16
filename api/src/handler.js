@@ -136,6 +136,13 @@ async function __sys(env, p) {
   const admin = set ? JSON.parse(set.v)[1] : null;
   const empty = !(await db.prepare('SELECT 1 FROM rows LIMIT 1').first());
   if (!empty && String(p.admin || '') !== String(admin)) return { error: 'pin' };
+  if (empty) {
+    // first import: the admin PIN must be the one the current Google system accepts
+    const a = String(p.admin || '');
+    if (!/^\d{4,8}$/.test(a) || !env.GOOGLE_URL) return { error: 'pin' };
+    const g = await fetch(env.GOOGLE_URL + '?' + new URLSearchParams({ action: 'load', pin: a, admin: a }), { redirect: 'follow' }).then(r => r.json()).catch(() => ({}));
+    if (g.role !== 'admin') return { error: 'pin' };
+  }
   if (p.action === 'sysStatus') {
     const r = await db.prepare('SELECT sheet, COUNT(*) n FROM rows GROUP BY sheet').all();
     return { ok: true, empty, counts: Object.fromEntries(r.results.map(x => [x.sheet, x.n])) };
@@ -170,6 +177,8 @@ const __json = o => new Response(JSON.stringify(o), { headers: { 'Content-Type':
 
 export default {
   async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (env.ASSETS && !url.pathname.startsWith('/api')) return env.ASSETS.fetch(req);   // website files
     if (req.method === 'OPTIONS') return new Response(null, { headers: __CORS });
     let p = {};
     try {
