@@ -2350,7 +2350,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-16.h56';
+const APP_VERSION='2026-12-16.h57';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -3645,15 +3645,16 @@ function vSheet(){
   }
   if(s.t==='send'){
     const t=D.tasks.find(y=>y.id===s.id);if(!t)return '';const online=t.mode==='online',up=s.files.some(f=>f.tmp);
-    return `<div class="sh"><div><span class="small mute">ส่งงานให้ ${CHIEF} ตรวจ</span><h3>${esc(t.title)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    const selfOk=isL();
+    return `<div class="sh"><div><span class="small mute">${selfOk?'ส่งงาน · บันทึกรูปไว้กับงาน':`ส่งงานให้ ${CHIEF} ตรวจ`}</span><h3>${esc(t.title)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">
         ${t.reviewNote?`<span class="back">↩ ครั้งก่อน: ${esc(t.reviewNote)}</span>`:''}
-        <p class="small" style="margin:0">${online?`📷 งานนี้ตรวจแบบออนไลน์ · <b>แนบรูปหรือไฟล์อย่างน้อย 1 อย่าง</b>`:`◎ งานนี้ ${CHIEF} จะไปตรวจที่ตัวงาน (ชิม / ดูของจริง) · แนบรูปได้ถ้าอยากให้ดูก่อน`}</p>
+        <p class="small" style="margin:0">${online?`📷 งานนี้ส่งแบบออนไลน์ · <b>แนบรูปหรือไฟล์อย่างน้อย 1 อย่าง</b>`:`◎ งานนี้ ${CHIEF} จะไปตรวจที่ตัวงาน (ชิม / ดูของจริง) · แนบรูปได้ถ้าอยากให้ดูก่อน`}</p>
         <div class="drop"><label>📷 ถ่าย / เลือกรูป<span class="tiny mute">ย่อขนาดให้อัตโนมัติ</span><input type="file" accept="image/*" multiple data-up="img"></label><label>📎 แนบไฟล์<span class="tiny mute">PDF, เอกสาร ไม่เกิน 10 MB</span><input type="file" multiple data-up="file"></label></div>
         ${s.files.length?attHtml(s.files,true):''}
         <label class="f"><span>ข้อความถึง ${CHIEF} (ไม่บังคับ)</span><textarea id="s-note" rows="2" placeholder="เช่น ชิมแล้วหวานน้อยกว่าครั้งก่อน">${esc(s.note||'')}</textarea></label>
       </div>
-      <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="sendok" ${busy||up||(online&&!s.files.length)?'disabled':''}>${busy?'<span class="spin"></span>':up?'รอส่งไฟล์…':`ส่งให้ ${CHIEF} ตรวจ`}</button></div>`;
+      <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="sendok" ${busy||up||(online&&!s.files.length)?'disabled':''}>${busy?'<span class="spin"></span>':up?'รอส่งไฟล์…':selfOk?'เสร็จแล้ว ✓':`ส่งให้ ${CHIEF} ตรวจ`}</button></div>`;
   }
   if(s.t==='out'){
     const me=D.me,nt=noTimeIds().has(me.id);return `<div style="position:relative;text-align:center;padding:8px 4px 0">
@@ -3783,7 +3784,7 @@ document.addEventListener('click',async e=>{
     case 'tdone':{const t=D.tasks.find(y=>y.id===id);if(!t)return;
       if(t.status==='review'&&isL()){sheet={t:'taskf',d:{...t}};render();return}
       if(t.status==='done'&&t.check&&!isL()){toast(`งานนี้ ${CHIEF} ตรวจผ่านแล้ว`);return}
-      if(t.status==='todo'&&t.check&&!isL()){sheet={t:'send',id,files:[],note:''};render();return}
+      if(t.status==='todo'&&((t.check&&!isL())||t.mode==='online')){sheet={t:'send',id,files:[],note:''};render();return}
       const st=t.status==='todo'?'done':'todo';const nm=D.me?D.me.name:'เจ้าของ';t.status=st==='done'&&t.check&&!isL()?'review':st;t.doneAt=st==='done'?Date.now():'';t.doneBy=st==='done'?nm:'';render();
       try{const r=await api('hsTaskSet',{id,status:st});if(r.status==='review')toast(`ส่งให้ ${CHIEF} ตรวจแล้ว`);else if(st==='done')toast(t.repeat?'เสร็จแล้ว · สร้างรอบถัดไปให้แล้ว':'เสร็จแล้ว ✓');load(true)}catch(x){toast(x.message);load(true)}break}
     case 'newtask':sheet={t:'taskf',d:{title:'',detail:'',who:'',due:D.day,repeat:'',prio:0,check:isL()?1:0,mode:'onsite',priv:F.task.v==='priv'?1:0}};render();setTimeout(()=>$('#t-title')?.focus(),60);break;
@@ -3900,7 +3901,7 @@ document.addEventListener('click',async e=>{
     case 'impall':{const all=unlinked().map(it=>it.menuId+'|'+it.opt);sheet.sel=sheet.sel.length===all.length?[]:all;render();break}
     case 'impok':{const items=unlinked().filter(it=>sheet.sel.includes(it.menuId+'|'+it.opt)).map(it=>({menuId:it.menuId,opt:it.opt,name:it.name,cat:it.cat,unit:'ชิ้น'}));if(await write('hsImport',{items},`เพิ่ม ${items.length} รายการเข้าสต๊อกแล้ว`)){sheet=null;render()}break}
     case 'attdel':e.preventDefault();sheet.files.splice(+v,1);render();break;
-    case 'sendok':{const sid=sheet.id;if(await write('hsTaskSet',{id:sid,status:'done',files:sheet.files.filter(f=>!f.tmp),note:sheet.note||''},`ส่งให้ ${CHIEF} ตรวจแล้ว`)){sheet=null;render()}break}
+    case 'sendok':{const sid=sheet.id;if(await write('hsTaskSet',{id:sid,status:'done',files:sheet.files.filter(f=>!f.tmp),note:sheet.note||''},isL()?'เสร็จแล้ว ✓':`ส่งให้ ${CHIEF} ตรวจแล้ว`)){sheet=null;render()}break}
     case 'review':{const ok=v==='1',note=val('t-rnote')||'';if(!ok&&!note.trim()){toast('บอกเหตุผลที่ตีกลับก่อน');$('#t-rnote')?.focus();return}
       if(await write('hsReview',{id:sheet.d.id,ok,note},ok?'ตรวจผ่านแล้ว ✓':'ตีกลับแล้ว')){sheet=null;render()}break}
     case 'role':await write('hsRole',{id,lead:v==='1'},v==='1'?`ตั้งเป็น ${CHIEF} แล้ว`:`ยกเลิก ${CHIEF} แล้ว`);break;
