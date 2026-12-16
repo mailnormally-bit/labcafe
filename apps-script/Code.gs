@@ -31,7 +31,9 @@ const TABLES = {
   BuyFav: ['id', 'name', 'qty', 'unit', 'cat', 'note', 'photo', 'itemId', 'by', 'at'],
   // ของรอเก็บ: ของเข้า (ซื้อ / จากสวน / อื่นๆ) ที่ยังไม่ได้เก็บเข้าที่ · status wait → stored
   Inbox: ['id', 'name', 'qty', 'unit', 'src', 'itemId', 'kind', 'photo', 'note', 'buyId', 'by', 'at', 'status', 'doneBy', 'doneAt', 'place'],
-  Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt']
+  Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt'],
+  // ใครเปิดดูรายชื่อทำประกัน (เลขบัตร/วันเกิด) เมื่อไหร่
+  RegLog: ['id', 'at', 'who', 'round', 'n']
 };
 const DATE_COLS = ['createdAt', 'paidAt', 'doneAt', 'inAt', 'outAt'];
 
@@ -502,7 +504,20 @@ function online_(p, s) {
   const okAdmin = !!s.adminPin && key === s.adminPin;
   if (!okPage && !okAdmin) return { error: 'pin' };
   switch (p.action) {
+    case 'olIns': {   // รายชื่อทำประกัน: เลขบัตร + วันเกิดเต็ม · เฉพาะ PIN ผู้ดูแล · บันทึกทุกครั้งที่เปิด
+      if (!okAdmin) return { error: 'เฉพาะ PIN ผู้ดูแล' };
+      const rid = String(p.round || ''), all = readOnline_();
+      const toks = {};
+      all.forEach(function (r) { if (r.kind === 'order' && r.data && r.data.regTok && ['cancel', 'refund', 'refunded'].indexOf(r.data.status) < 0 && (r.data.items || []).some(function (i) { return i.type === 'ws' && i.round === rid; })) toks[r.data.regTok] = r.data; });
+      const ppl = read_('Reg').filter(function (x) { return toks[String(x.tok)]; }).map(function (x) {
+        const o = toks[String(x.tok)];
+        return { order: o.no || '', group: o.co && o.co.name ? o.co.name : o.name, k: Number(x.k), name: x.name, nick: x.nick, phone: x.phone, ins: x.ins !== 'no', dob: x.dob, idno: String(x.idno || '') };
+      }).sort(function (a, b) { return a.order < b.order ? -1 : a.order > b.order ? 1 : a.k - b.k; });
+      locked_(function () { upsert_('RegLog', { id: 'rl' + Date.now(), at: Date.now(), who: 'admin', round: rid, n: ppl.length }); });
+      return { ok: true, people: ppl, keepDays: REG_KEEP_DAYS_ };
+    }
     case 'olLoad':
+      regPurge_();
       return { ok: true, admin: okAdmin, hasPagePin: !!s.pagePin, rows: readOnline_(), now: Date.now(),
         menu: read_('Menu').filter(function (m) { return m.cat === 'store' && String(m.active) !== 'false' && m.active !== false; })
           .sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); })
@@ -1407,4 +1422,18 @@ function bridge_(p) {
     return { ok: true, done: done };
   }
   return { error: 'unknown bridge op' };
+}
+
+
+// ลบเลขบัตร + วันเกิด หลังวันเริ่ม workshop เกิน REG_KEEP_DAYS_ วัน (ชื่อ ชื่อเล่น เบอร์ อาหาร ยังเก็บไว้)
+const REG_KEEP_DAYS_ = 90;
+function regPurge_() {
+  const today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
+  const old = read_('Reg').filter(function (x) {
+    const st = typeof x.start === 'number' ? Utilities.formatDate(new Date(x.start), 'Asia/Bangkok', 'yyyy-MM-dd') : String(x.start || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(st) && (x.dob || x.idno) && addDays_(st, REG_KEEP_DAYS_) < today;
+  });
+  if (!old.length) return 0;
+  locked_(function () { patch_('Reg', old.map(function (x) { return x.id; }), { dob: '', idno: '' }); });
+  return old.length;
 }
