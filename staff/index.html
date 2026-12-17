@@ -1211,7 +1211,7 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .lgdoc{--sr:'Crimson Pro',Georgia,'IBM Plex Sans Thai',serif;--ss:'Source Sans 3','IBM Plex Sans Thai',sans-serif;width:600px;box-sizing:border-box;background:#fff;color:#111;padding:40px 34px 26px;font:400 16px/1.35 var(--ss);text-align:left}
 .lgdoc *{box-sizing:border-box}.lgdoc label{font:700 17.5px/1.15 var(--sr);color:#111;white-space:nowrap;letter-spacing:0;text-transform:none}
 .lgdoc small{font:400 13px/1.05 var(--sr);color:#111;letter-spacing:0}
-.lgdoc .lt0{margin-bottom:26px}.lgdoc .lt0 b{font:700 22px var(--sr)}
+.lgdoc .lt0{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}.lgdoc .lt0 b{font:700 24px var(--sr)}.lgdoc .lt0 span{font:700 9px Montserrat,var(--ss);letter-spacing:.24em;color:#111}.lgdoc .lb.em span{color:#bbb}
 .lgdoc .lhd{display:grid;gap:10px;margin:0 0 30px}.lgdoc .lhd .lr{justify-content:flex-end;gap:14px}.lgdoc .lhd label{flex:1;text-align:right}
 .lgdoc .ls{display:flex;flex-direction:column;gap:16px;margin:0 0 26px}.lgdoc .lr{display:flex;align-items:center;gap:12px}
 .lgdoc .lr.sp{justify-content:space-between}.lgdoc .lr.col{flex-direction:column;align-items:stretch;gap:4px}.lgdoc .lr.ctr{justify-content:center;gap:16px}
@@ -1224,7 +1224,7 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .lgdoc .ll div{border-bottom:1.3px dotted #666;min-height:25px;padding:2px 4px 0 90px;font:400 17px var(--ss);letter-spacing:.14em;white-space:pre-wrap}
 .lgdoc .lc{display:flex;flex-wrap:wrap;gap:8px 22px}.lgdoc .lr.col>.lc{padding-left:2px;margin-top:6px}.lgdoc .lc span{display:inline-flex;align-items:center;gap:8px;font:400 15px var(--sr)}
 .lgdoc .lc b{display:inline-flex;width:21px;height:21px;border:1.5px solid #111;align-items:center;justify-content:center;font:400 17px/1 var(--ss)}
-.lgdoc .lbar{background:#111;color:#fff;text-align:center;font:700 17px/1 Montserrat,var(--ss);letter-spacing:.2em;padding:8px 0 8px;margin:2px -34px 18px 0}
+.lgdoc .lbar{background:#111;color:#fff;text-align:center;font:700 17px/1 Montserrat,var(--ss);letter-spacing:.2em;padding:9px 0 9px;margin:6px -34px 20px}
 .lgdoc .lt{width:100%;border-collapse:collapse;font:400 15px var(--ss)}.lgdoc .lt th{font:700 13px var(--sr);text-align:left;border-bottom:1.5px solid #111;padding:3px 6px}
 .lgdoc .lt td{border-bottom:1.3px dotted #666;padding:4px 6px;height:26px;vertical-align:bottom;text-transform:none;letter-spacing:.06em}
 .lgdoc .lft{display:flex;justify-content:space-between;border-top:1px solid #111;padding-top:9px;margin-top:8px;font:400 10px var(--ss);letter-spacing:.22em;color:#555;text-transform:uppercase}
@@ -3758,7 +3758,7 @@ function vNote(){
   let L=D.notes.filter(n=>n.kind!=='msg'&&(f.k==='all'||(f.k==='log'?isLog(n):n.kind===f.k&&!isLog(n)))&&(!f.q||(n.title+' '+n.body+' '+n.tags).toLowerCase().includes(f.q.toLowerCase())));
   L.sort((a,b)=>(b.pin-a.pin)||(+b.updatedAt-+a.updatedAt));
   return `<div class="ph"><div><h2 class="hico">${IC.note}/NOTE</h2><p>สูตร · บันทึกทดลอง · ข้อมูลร้าน</p></div><button class="pri" data-a="newnote">+ เขียน</button></div>
-    <div class="lgtl"><div class="mgh">บันทึกผลิต · LAB LOG <small>แชร์เป็นรูป / PDF ให้ลูกค้าได้</small></div><div class="lgtiles">${Object.entries(LOGT).map(([k,T])=>`<button class="mrow lt" data-a="lgnew" data-v="${k}">${LGI[k]}<span><b>${esc(T.th)}</b><small>${esc(T.en)}</small></span></button>`).join('')}</div></div>
+    <div class="lgtl"><div class="mgh">บันทึกผลิต · LAB LOG <small>แชร์เป็นรูป / PDF ให้ลูกค้าได้</small></div><div class="lgtiles">${Object.entries(LOGT).filter(([k])=>LOGON.includes(k)).map(([k,T])=>`<button class="mrow lt" data-a="lgnew" data-v="${k}">${LGI[k]}<span><b>${esc(T.th)}</b><small>${esc(T.en)}</small></span></button>`).join('')}</div></div>
     <div class="seg">${[['all','ทั้งหมด'],['log','LOG'],['recipe','สูตร'],['trial','ทดลอง'],['info','ข้อมูล']].map(([k,l])=>`<button class="${f.k===k?'on':''}" data-a="nk" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="search" style="margin:12px 0 14px">${IC.search}<input id="q-note" type="search" placeholder="ค้นหาหัวข้อ เนื้อหา แท็ก" value="${esc(f.q)}" data-f="note"></div>
     <div class="list">${L.length?L.map(n=>{if(isLog(n)){const d=logData(n),T=LOGT[d.t]||{th:'',en:''};return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag log">LOG · ${esc(T.th)}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}<h4>${esc(n.title)}</h4><p>${esc([lgDate(d.v.date),d.v.name].filter(Boolean).join(' · '))}</p><div class="mt">${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}const m=n.menuId&&menuOf(n.menuId);return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag ${n.kind}">${KINDS[n.kind]}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}${m?` <span class="lnk">⇄ ${esc(m.name)}</span>`:''}<h4>${esc(n.title)}</h4><p>${esc(String(n.body||'').split('\n').filter(Boolean).slice(0,2).join(' · '))}</p><div class="mt">${n.tags?esc(n.tags)+' · ':''}${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}).join(''):`<div class="empty">${D.notes.length?'ไม่พบบันทึก':'ยังไม่มีบันทึก กด “+ เขียน” เพื่อเริ่ม'}</div>`}</div>`;
@@ -3807,6 +3807,7 @@ const LOGT={
       {k:'level',l:'Roast Level',th:'ระดับการคั่ว',t:'chk1',inl:1,o:['Light','Medium','Dark']}]},
     {h:'RESULT',f:[{k:'roasted',l:'Roasted Weight',th:'น้ำหนักหลังคั่ว',t:'num',u:'g.'},{k:'note',l:'Cupping Note',th:'กลิ่น รส',t:'area',r:4}]}]}
 };
+const LOGON=['distill'];   // เปิดใช้ทีละเรื่อง (โกโก้ / กาแฟ ทำไว้แล้ว ยังไม่เปิด)
 const logTpl=n=>LOGT[logData(n).t];
 const logsOf=t=>D.notes.filter(n=>isLog(n)&&logData(n).t===t);
 const lgNextBatch=t=>{let m=0;logsOf(t).forEach(n=>{const b=parseInt(logData(n).v.batch,10);if(b>m)m=b});return String(m+1).padStart(3,'0')};
@@ -3848,8 +3849,8 @@ async function lgFontsReady(){lgFonts();try{await Promise.race([Promise.all(['70
 function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.v,all=T.secs.flatMap(s=>s.f.flatMap(f=>f.t==='grp'?f.f:[f]));
   const fk=k=>all.find(f=>f.k===k)||{},th=x=>/[\u0E00-\u0E7F]/.test(String(x??''))?' class="th"':'';
   const u_=(f,out)=>f.u&&(!!f.uo===out)?(out?`<b class="uo">${esc(f.u)}</b>`:`<sup>${esc(f.u)}</sup>`):'';
-  const box=(f,cls,x)=>{const val=x!==undefined?x:v[f.k];return `<span class="lb ${cls||''}"><span${th(val)}>${esc(val??'')}</span>${u_(f,false)}</span>${u_(f,true)}`};
-  const lines=(x,r)=>{const L=String(x||'').split('\n');while(L.length<(r||2))L.push('');return `<div class="ll">${L.map(l=>`<div${th(l)}>${esc(l)||'&nbsp;'}</div>`).join('')}</div>`};
+  const box=(f,cls,x)=>{const val=x!==undefined?x:v[f.k];const em=val===undefined||val===null||String(val).trim()==='';return `<span class="lb ${cls||''}${em?' em':''}"><span${th(val)}>${em?'–':esc(val)}</span>${u_(f,false)}</span>${u_(f,true)}`};
+  const lines=(x,r)=>{const L=String(x||'').replace(/\s+$/,'').split('\n');while(L.length<(String(x||'').trim()?Math.min(r||2,2):1))L.push('');return `<div class="ll">${L.map(l=>`<div${th(l)}>${esc(l)||'&nbsp;'}</div>`).join('')}</div>`};
   const opts=(f,on)=>`<div class="lc">${f.o.map(o=>`<span><b>${on(o)?'X':''}</b>${esc(o)}</span>`).join('')}</div>`;
   const fld=f=>{const x=v[f.k];if(f.nodoc)return '';
     if(f.t==='grp'){
@@ -3864,7 +3865,7 @@ function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.
     if(f.ctr)return `<div class="lr ctr"><label>${esc(f.l)}</label>${box(f,'sm')}</div>`;
     return `<div class="lr sp"><label>${esc(f.l)}</label><span class="lr0">${box(f,f.t==='num'?'md':'wd')}</span></div>`};
   const calc=lgCalc(d.t,v);
-  return `<div class="lgdoc"><div class="lt0"><b>Oldlab.</b></div>
+  return `<div class="lgdoc"><div class="lt0"><b>Oldlab.</b><span>${esc(T.en)} RECORD</span></div>
     <div class="lhd"><div class="lr"><label>NAME</label>${box({},'hd',v.name)}</div><div class="lr"><label>Date</label>${box({},'hd',lgDate(v.date))}</div></div>
     <div class="ls">${T.secs[0].f.map(fld).join('')}<div class="lr ctr"><label>Batch Number</label>${box({},'md',v.batch)}</div></div>
     ${T.secs.slice(1).map(sc=>`<div class="lbar">${esc(sc.h)}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?`<div class="lr yl">${calc.map(([a,b])=>`<span class="lcol"><small>${esc(a)}</small><span class="lr0">${box({},'md',b)}</span></span>`).join('')}</div>`:''}</div>`).join('')}
