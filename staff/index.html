@@ -2555,7 +2555,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-17.h69';
+const APP_VERSION='2026-12-17.h70';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2869,7 +2869,10 @@ function sugCode(kind,parent){const par=placeOf(parent),sib=D.places.filter(x=>(
   if(kind==='area'||!par){for(const c of 'ABCDEFGHJKLMNPQRSTUVWXYZ')if(!D.places.some(x=>x.code===c))return c;return ''}
   for(let i=1;i<100;i++){const c=kind==='box'?`${par.code}-${String(i).padStart(2,'0')}`:`${par.code}${i}`;if(!D.places.some(x=>x.code===c))return c}return ''}
 const fmtB=n=>'฿'+Math.round(+n||0).toLocaleString('en-US');
-const OT_AFTER=9*3600e3,OT_RATE=100; // OT เริ่มนับหลังอยู่ครบ 9 ชม. (งาน 8 + พัก 1) · ชม.ละ 100 บาท
+// OT (ผู้ใช้ตั้ง 17 ธ.ค.): วันทำงาน 9 ชม. (08:00–17:00) · เผื่อ 30 นาที — อยู่เกิน 9 ชม. ครึ่งถึงนับ แล้วนับตั้งแต่ครบ 9 ชม. · ปัดลงทีละ 15 นาที (รายวัน) · ชม.ละ 100
+const OT_AFTER=9*3600e3,OT_GRACE=0.5*3600e3,OT_STEP=15*60e3,OT_RATE=100,OT_LAB='9';
+const dHr0=ms=>{const m=Math.round(ms/60000);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' ชม.'};
+const otOf=ms=>ms>OT_AFTER+OT_GRACE?Math.floor((ms-OT_AFTER)/OT_STEP)*OT_STEP:0; // ชม.ละ 100 บาท
 // ค่าแรงต่อชั่วโมง: รายวัน ÷ 8 ชม. · รายเดือน ÷ 30 วัน ÷ 8 ชม. · OT ขั้นต่ำตามกฎหมาย = 1.5 เท่า
 const hourOf=p=>{const r=+p.payRate||0;return p.payType==='day'?r/8:p.payType==='month'?r/30/8:0};
 const otMin=p=>Math.ceil(hourOf(p)*1.5);
@@ -3187,7 +3190,7 @@ function vTimeReal(){
   if(L){teamH=`<div class="sec"><h3>${IC.team}ทีมวันนี้<span class="n">${onN}/${crew.length}</span></h3><a href="#task" data-a="mgo" data-v="team">งานของทีม →</a></div>
     <div class="list">${crew.map(x=>{const [c,s]=st(x.id),o=openTasks().filter(t=>t.who===x.id),n=o.filter(t=>t.status==='todo').length,d=o.filter(od).length,w=o.filter(t=>t.status==='review').length,h=A?moAtt.filter(r=>r.staffId===x.id).reduce((a,r)=>a+attMs(r),0):0;
       const op=G.tmOpen===x.id;
-      return `<div class="it tmr ${op?'open':''}"><button class="tmm" data-a="pmenu" data-id="${x.id}" aria-expanded="${op}"><span class="who"><i>${esc(ini(x.name))}<em class="dot ${c}"></em></i></span><span style="flex:1;min-width:0"><span class="nm">${esc(x.name)}</span><span class="mt"><span>${s}</span></span><span class="tnum"><span>งาน ${n}</span>${d?`<span class="od">เลยกำหนด ${d}</span>`:''}${w?`<span>รอตรวจ ${w}</span>`:''}</span></span>${A?`<span class="hh2"><b>${hrs(h)}</b>ชม.${(()=>{const c=(D.crew||[]).find(y=>y.id===x.id),ds=moAtt.filter(r=>r.staffId===x.id&&r.flag!=='off'),dn=new Set(ds.map(r=>r.day)),otm=[...dn].reduce((a,d)=>a+Math.max(0,ds.filter(r=>r.day===d).reduce((b,r)=>b+attMs(r),0)-OT_AFTER),0),pc=payCalc(c,dn.size,otm);return pc?`<em class="pay">${fmtB(pc.total)}</em>`:''})()}</span>`:''}</button>${A?`<span class="tmx"><button class="ib" data-a="asview" data-id="${x.id}" aria-label="ดูหน้า ME ของ ${esc(x.name)}" title="ดูหน้า ME ที่น้องเห็น">${IC.eye}</button><button class="ib" data-a="staff" data-id="${x.id}" aria-label="แก้ข้อมูล ค่าแรง ${esc(x.name)}" title="แก้ข้อมูล · ค่าแรง">${IC.edit}</button></span>`:''}</div>${op?(()=>{const L2=o.slice().sort((a,b)=>((b.status==='todo'&&od(b))-(a.status==='todo'&&od(a)))||((b.status==='review')-(a.status==='review'))||tSort(a,b));
+      return `<div class="it tmr ${op?'open':''}"><button class="tmm" data-a="pmenu" data-id="${x.id}" aria-expanded="${op}"><span class="who"><i>${esc(ini(x.name))}<em class="dot ${c}"></em></i></span><span style="flex:1;min-width:0"><span class="nm">${esc(x.name)}</span><span class="mt"><span>${s}</span></span><span class="tnum"><span>งาน ${n}</span>${d?`<span class="od">เลยกำหนด ${d}</span>`:''}${w?`<span>รอตรวจ ${w}</span>`:''}</span></span>${A?`<span class="hh2"><b>${hrs(h)}</b>ชม.${(()=>{const c=(D.crew||[]).find(y=>y.id===x.id),ds=moAtt.filter(r=>r.staffId===x.id&&r.flag!=='off'),dn=new Set(ds.map(r=>r.day)),otm=[...dn].reduce((a,d)=>a+otOf(ds.filter(r=>r.day===d).reduce((b,r)=>b+attMs(r),0)),0),pc=payCalc(c,dn.size,otm);return pc?`<em class="pay">${fmtB(pc.total)}</em>`:''})()}</span>`:''}</button>${A?`<span class="tmx"><button class="ib" data-a="asview" data-id="${x.id}" aria-label="ดูหน้า ME ของ ${esc(x.name)}" title="ดูหน้า ME ที่น้องเห็น">${IC.eye}</button><button class="ib" data-a="staff" data-id="${x.id}" aria-label="แก้ข้อมูล ค่าแรง ${esc(x.name)}" title="แก้ข้อมูล · ค่าแรง">${IC.edit}</button></span>`:''}</div>${op?(()=>{const L2=o.slice().sort((a,b)=>((b.status==='todo'&&od(b))-(a.status==='todo'&&od(a)))||((b.status==='review')-(a.status==='review'))||tSort(a,b));
         return `<div class="tmp">${L2.length?L2.slice(0,5).map(t=>`<button class="tml" data-a="task" data-id="${t.id}"><span class="tdot ${t.status==='review'?'rv':od(t)?'od':''}"></span><span class="tt">${esc(t.title)}</span><span class="ts">${t.status==='review'?'รอตรวจ':od(t)?'เลยกำหนด':t.prio?'ด่วน':t.due===D.day?'วันนี้':t.due?dlabel(t.due):''}</span></button>`).join(''):'<div class="small mute" style="padding:8px 2px">ไม่มีงานค้าง 🌿</div>'}${L2.length>5?`<div class="small mute" style="padding:4px 2px">และอีก ${L2.length-5} งาน</div>`:''}<button class="tmall" data-a="pwork" data-id="${x.id}">ดูงานทั้งหมดในหน้า TASK →</button></div>`})():''}`}).join('')||'<div class="empty">ยังไม่มีทีม</div>'}</div>
     ${A?`<p class="tiny mute" style="margin:6px 4px 0">ชม. = รวมเดือน ${TH_M[+mo.slice(5)-1]} · แตะชื่อ = ดูงานคร่าวๆ${A?' · 👁 ดูหน้าที่น้องเห็น · ✎ แก้ข้อมูล/ค่าแรง':''}</p>${A?`<button class="addatt" data-a="attopen">＋ เพิ่ม / แก้วันทำงานของน้อง</button>`:''}`:''}`}
   else teamH=crew.length?`<div class="sec"><h3>${IC.team}ทีมวันนี้<span class="n">${onN}/${crew.length}</span></h3></div><div class="tchips">${crew.map(x=>{const [c]=st(x.id);return `<span class="tchip ${c}"><i>${esc(ini(x.name))}<em class="dot ${c}"></em></i>${esc(x.name)}${x.id===mid?' (ฉัน)':''}</span>`}).join('')}</div>`:'';
@@ -3247,24 +3250,24 @@ function vTimeReal(){
   else if(TV==='e'){ // TODAY: เดือนนี้ + แนะนำ + งานประจำ + แจ้งแอดมิน
     const H8=OT_AFTER,uid=me&&me.id;
     const dayMs=(id,d)=>D.myAtt.filter(r=>r.staffId===id&&r.day===d).reduce((a,r)=>a+attMs(r),0);
-    const tdMs=timed?dayMs(uid,D.day):0,tdOT=Math.max(0,tdMs-H8);
+    const tdMs=timed?dayMs(uid,D.day):0,tdOT=otOf(tdMs);
     // ---- ส่วนบน
     const hero=timed?`<div class="card now hstrip"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><span><span class="small mute">${dlabel(D.day)} · เข้างาน ${hm(me.inAt)}</span><br><span class="rnm">${esc(me.name)}</span></span><span class="hsb"><b>${dHr(tdMs)}</b><small>ชม. วันนี้</small></span></div>
       <div class="h8"><i style="width:${Math.min(100,tdMs/H8*100)}%"></i>${tdOT?`<em style="width:${Math.min(40,tdOT/H8*100)}%"></em>`:''}</div>
-      <div class="h8l"><span>${tdOT?`<b class="otx">OT +${dHr(tdOT)}</b>`:`อีก ${dHr(H8-tdMs)} ครบ 9 ชม.`}</span><span>9 ชม.</span></div>
-      ${(()=>{const ds=D.myAtt.filter(r=>r.staffId===uid&&String(r.day).slice(0,7)===mo&&r.flag!=='off'),dn=[...new Set(ds.map(r=>r.day))],otm=dn.reduce((a,d)=>a+Math.max(0,dayMs(uid,d)-H8),0),pc=payCalc(D.myPay,dn.length,otm);
+      <div class="h8l"><span>${tdOT?`<b class="otx">OT +${dHr(tdOT)}</b>`:`อีก ${dHr(H8-tdMs)} ครบ ${OT_LAB} ชม.`}</span><span>${OT_LAB} ชม.</span></div>
+      ${(()=>{const ds=D.myAtt.filter(r=>r.staffId===uid&&String(r.day).slice(0,7)===mo&&r.flag!=='off'),dn=[...new Set(ds.map(r=>r.day))],otm=dn.reduce((a,d)=>a+otOf(dayMs(uid,d)),0),pc=payCalc(D.myPay,dn.length,otm);
         return `<button class="mstat" data-a="payeye"><span><b>${dn.length}</b> วัน</span><span class="${otm?'o':''}"><b>${otm?'+'+hrs(otm):'0'}</b> ชม. OT</span>${pc?`<span><b>${G.payShow?fmtB(pc.total):'฿ •••••'}</b> คาดว่าจะได้</span>`:''}</button>`})()}
       ${GN('เลิกงาน')}</div>`:top;
     // ---- เดือนนี้ (คนที่นับเวลา)
     let monthH='';
     if(timed||(me&&!nt.has(me.id))){const dd=[...new Set(D.myAtt.filter(r=>r.staffId===uid&&String(r.day).slice(0,7)===mo&&r.flag!=='off').map(r=>r.day))];
-      const per=dd.map(d=>[d,dayMs(uid,d)]),tot=per.reduce((a,x)=>a+x[1],0),ot=per.reduce((a,x)=>a+Math.max(0,x[1]-H8),0),otD=per.filter(x=>x[1]>H8).length;
+      const per=dd.map(d=>[d,dayMs(uid,d)]),tot=per.reduce((a,x)=>a+x[1],0),ot=per.reduce((a,x)=>a+otOf(x[1]),0),otD=per.filter(x=>otOf(x[1])>0).length;
       const y=+mo.slice(0,4),m=+mo.slice(5),nd=new Date(y,m,0).getDate(),dow0=new Date(y,m-1,1).getDay(),mp=Object.fromEntries(per);
-      const cells=[...Array(dow0)].map(()=>'<span></span>').join('')+[...Array(nd)].map((_,i)=>{const d=mo+'-'+String(i+1).padStart(2,'0'),v=mp[d];return `<span class="${v?(v>H8?'ot':'wk'):''} ${d===D.day?'td':''} ${d>D.day?'fu':''}">${i+1}</span>`}).join('');
+      const cells=[...Array(dow0)].map(()=>'<span></span>').join('')+[...Array(nd)].map((_,i)=>{const d=mo+'-'+String(i+1).padStart(2,'0'),v=mp[d];return `<span class="${v?(otOf(v)?'ot':'wk'):''} ${d===D.day?'td':''} ${d>D.day?'fu':''}">${i+1}</span>`}).join('');
       monthH=`<div class="sec"><h3>${IC.cal}เดือน ${TH_M[m-1]} ของฉัน</h3></div>
       <div class="card mon"><div class="wkn"><div><b>${dd.length}</b><span>วันที่มาทำงาน</span></div><div><b>${hrs(tot)}</b><span>ชม. รวม</span></div><div class="${ot?'otc':''}"><b>${ot?'+'+hrs(ot):'0'}</b><span>ชม. OT · ${otD} วัน</span></div></div>
       <div class="cal7">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<small>${x}</small>`).join('')}${cells}</div>
-      <div class="calk"><span><i class="wk"></i>มาทำงาน</span><span><i class="ot"></i>เกิน 9 ชม. (OT)</span><span class="mute">OT นับหลังอยู่ครบ 9 ชม./วัน (งาน 8 + พักกินข้าว 1)</span></div>
+      <div class="calk"><span><i class="wk"></i>มาทำงาน</span><span><i class="ot"></i>เกิน ${OT_LAB} ชม. (OT)</span><span class="mute">OT: อยู่เกิน 9 ชม. ครึ่ง นับตั้งแต่ครบ 9 ชม. · ปัดลงทีละ 15 นาที</span></div>
       ${(()=>{const pc=payCalc(D.myPay,dd.length,ot),sh=G.payShow;if(!pc)return `<div class="payb none"><span class="small mute">เงินที่คาดว่าจะได้ · แอดมินยังไม่ได้ใส่ค่าแรง</span></div>`;
         return `<div class="payb"><div class="row" style="justify-content:space-between;align-items:center"><span><span class="small mute">คาดว่าจะได้ · ถึงวันนี้</span><br><b class="payt">${sh?fmtB(pc.total):'฿ • • • • •'}</b></span><button class="ib payeye" data-a="payeye" aria-label="แสดงยอดเงิน">${sh?IC.eye:IC.eyeoff}</button></div>
         ${sh?`<div class="payl"><span>${pc.type==='day'?`ค่าแรง ${dd.length} วัน × ${fmtB(pc.r)}`:'เงินเดือน'}</span><b>${fmtB(pc.base)}</b></div><div class="payl ${pc.oh?'o':''}"><span>OT ${hrs(ot)} ชม. × ${fmtB(pc.ot)}</span><b>${pc.oh?'+':''}${fmtB(pc.otB)}</b></div><p class="tiny mute" style="margin:2px 0 0">ประมาณการจากเวลาที่ลงไว้ ยังไม่หักหรือบวกรายการอื่น · ยอดจริงตามที่ร้านสรุป</p>`:'<p class="tiny mute" style="margin:4px 0 0">แตะรูปตาเพื่อดูยอด</p>'}</div>`})()}</div>`}
@@ -3279,7 +3282,7 @@ function vTimeReal(){
     const pr=mine.filter(t=>t.prio&&!od(t)&&!back(t));if(pr.length)tips.push(['task',pr[0].id,'bolt',`งานด่วน: ${esc(pr[0].title)}`,'',1]);
     if(urg.length)tips.push(['mgo','buy','cart',`ของต้องสั่งด่วน <b>${urg.length}</b> รายการ`,esc(urg.slice(0,3).map(b=>b.name).join(' · ')),1]);
     if(old>=1)tips.push(['mgo','in','inbox',`ของรอเก็บเข้าที่มา ${old} วันแล้ว`,`${inW.length} รายการ · ${esc(inW.slice(0,2).map(r=>r.name).join(' · '))}`,0]);
-    if(timed&&!tdOT&&H8-tdMs<3600e3)tips.push(['','','time',`อีก ${dHr(H8-tdMs)} ครบ 9 ชม. วันนี้`,'เกินจากนี้นับเป็น OT ชม.ละ '+fmtB((D.myPay&&+D.myPay.otRate)||OT_RATE),0]);
+    if(timed&&!tdOT&&H8-tdMs<3600e3)tips.push(['','','time',`อีก ${dHr(H8-tdMs)} ครบ ${OT_LAB} ชม. วันนี้`,'อยู่เกินอีก 30 นาทีนับ OT ชม.ละ '+fmtB((D.myPay&&+D.myPay.otRate)||OT_RATE),0]);
     if(!tips.length)tips.push(['mgo','today','sun','วันนี้ไม่มีเรื่องด่วน 🌿',mine.length?`มีงาน ${mine.length} งาน ทำตามลำดับได้เลย`:'ดูงานประจำวันด้านล่าง',0]);
     const tipsH=`<div class="sec"><h3>${IC.check}แนะนำตอนนี้</h3></div><div class="tips">${tips.slice(0,4).map(([a,v,ic,t,sub,w],i)=>`<button class="tip ${i===0&&w?'hot':''}" ${a?`data-a="${a}" ${a==='task'?`data-id="${v}"`:`data-v="${v}"`}`:''}><span class="tno">${i+1}</span><span style="flex:1;min-width:0"><span class="nm">${t}</span>${sub?`<span class="mt">${sub}</span>`:''}</span>${a?CHEV:''}</button>`).join('')}</div>`;
     // ---- งานประจำวัน + งานค้างอื่น
@@ -3303,11 +3306,11 @@ function vTimeReal(){
 
     const tips3=n=>`<div class="tips">${tips.slice(0,n).map(([a,v,ic,t,sub,w],i)=>`<button class="tip ${i===0&&w?'hot':''}" ${a?`data-a="${a}" ${a==='task'?`data-id="${v}"`:`data-v="${v}"`}`:''}><span class="tno">${i+1}</span><span style="flex:1;min-width:0"><span class="nm">${t}</span>${sub?`<span class="mt">${sub}</span>`:''}</span>${a?CHEV:''}</button>`).join('')}</div>`;
     const moLab=`เดือน ${TH_M[+mo.slice(5)-1]}`;
-    const mDays=[...new Set(D.myAtt.filter(r=>r.staffId===uid&&String(r.day).slice(0,7)===mo&&r.flag!=='off').map(r=>r.day))],mOT=mDays.reduce((a,d)=>a+Math.max(0,dayMs(uid,d)-H8),0);
+    const mDays=[...new Set(D.myAtt.filter(r=>r.staffId===uid&&String(r.day).slice(0,7)===mo&&r.flag!=='off').map(r=>r.day))],mOT=mDays.reduce((a,d)=>a+otOf(dayMs(uid,d)),0);
     const mSum=`${mDays.length} วัน${mOT?` · <span style="color:var(--clay)">OT +${hrs(mOT)}</span>`:''}`;
     const heroC=timed?`<div class="card now hc"><div class="hcr"><span><span class="rnm">${esc(me.name)}</span><span class="small mute"> · เข้า ${hm(me.inAt)}</span></span><span class="hcb"><b>${dHr(tdMs)}</b><small>ชม.</small></span></div>
       <div class="h8 sm"><i style="width:${Math.min(100,tdMs/H8*100)}%"></i>${tdOT?`<em style="width:${Math.min(40,tdOT/H8*100)}%"></em>`:''}</div>
-      ${(()=>{const pc=payCalc(D.myPay,mDays.length,mOT);return `<div class="hcs"><span>${tdOT?`<b class="otx">OT +${dHr(tdOT)}</b>`:`อีก ${dHr(H8-tdMs)} ครบ 9 ชม.`}</span><button data-a="payeye" class="hcp"><span>${mDays.length} วัน</span>${mOT?`<span class="otx">OT +${hrs(mOT)}</span>`:''}${pc?`<span><b>${G.payShow?fmtB(pc.total):'฿ •••••'}</b></span>`:''}</button></div>`})()}
+      ${(()=>{const pc=payCalc(D.myPay,mDays.length,mOT);return `<div class="hcs"><span>${tdOT?`<b class="otx">OT +${dHr(tdOT)}</b>`:`อีก ${dHr(H8-tdMs)} ครบ ${OT_LAB} ชม.`}</span><button data-a="payeye" class="hcp"><span>${mDays.length} วัน</span>${mOT?`<span class="otx">OT +${hrs(mOT)}</span>`:''}${pc?`<span><b>${G.payShow?fmtB(pc.total):'฿ •••••'}</b></span>`:''}</button></div>`})()}
       ${GN('เลิกงาน')}</div>`:hero;
     if(SV==='f'){ // แท็บย่อย
       const tb=G.mdt||'now',tipN=tips.filter(t=>t[0]).length,tabs=[['now','วันนี้',tipN],['task','งาน',rout.length-rDone+oth.length],monthH?['month','เวลา·เงิน',0]:['team','ทีม',0],['msg',A?'ข้อความ':'แจ้งแอดมิน',A?unread.length:0]];hideRec=!(tb==='month'||tb==='team');
@@ -4097,7 +4100,7 @@ function vSheet(){
         <div class="f"><span class="small mute" style="font-weight:500">1 · ของใคร</span><div class="units">${crew.map(x=>`<button class="${s.sid===x.id?'on':''}" data-a="attwho" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div></div>
         <div class="f"><span class="small mute" style="font-weight:500">2 · เวลาเข้า–ออก (ใช้กับวันที่เพิ่มใหม่)</span>
           <div class="row" style="gap:10px;align-items:center"><input id="att-in" type="time" value="${s.in}" style="flex:1"><span class="mute">–</span><input id="att-out" type="time" value="${s.out}" style="flex:1"></div>
-          <span class="tiny mute">ปกติ 08:00–17:00 = อยู่ 9 ชม. (งาน 8 + พัก 1) · ตอนนี้ ${hrsD.toFixed(1).replace(/\.0$/,'')} ชม./วัน${hrsD>9?` · OT ${(hrsD-9).toFixed(1).replace(/\.0$/,'')} ชม.`:''}</span></div>
+          <span class="tiny mute">ปกติ 08:00–17:00 = 9 ชม. · ตอนนี้ ${hrsD.toFixed(2).replace(/\.?0+$/,'')} ชม./วัน${otOf(hrsD*3600e3)?` · OT ${dHr0(otOf(hrsD*3600e3))}`:' · ไม่มี OT'}</span></div>
         <div class="f"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mute" style="font-weight:500">3 · แตะวันว่างเพื่อเพิ่ม · แตะวันสีเทาเพื่อแก้</span>
           <span class="row" style="gap:6px"><button class="mini2 ${mo===prevMo||mo!==curMo?'on':''}" data-a="attmo" data-v="${mo===curMo?prevMo:curMo}">${mo===curMo?'‹ เดือนก่อน':'เดือนนี้ ›'}</button></span></div>
           <b style="font-size:15px">${TH_M[m-1]} ${y+543}</b>
@@ -4326,7 +4329,7 @@ function vSheet(){
         ${x.noTime?'':`<div class="f"><span class="small mute" style="font-weight:500">ค่าแรง <span class="tiny">· เห็นเฉพาะแอดมินกับเจ้าตัว ใช้คำนวณเงินที่คาดว่าจะได้</span></span>
           <div class="seg2">${[['day','รายวัน'],['month','รายเดือน']].map(([k,l])=>`<button class="${x.payType===k?'on':''}" data-a="spay" data-v="${k}">${l}</button>`).join('')}</div>
           ${x.payType?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><label class="f"><span>${x.payType==='day'?'ค่าแรง/วัน (บาท)':'เงินเดือน (บาท)'}</span><input id="sf-rate" inputmode="decimal" value="${esc(x.payRate||'')}" placeholder="${x.payType==='day'?'เช่น 450':'เช่น 15000'}" oninput="otHint()"></label><label class="f"><span>OT/ชม. (บาท)</span><input id="sf-ot" inputmode="decimal" value="${esc(x.otRate||'')}" placeholder="${x.payRate?fmtB(otAuto(x)):fmtB(OT_RATE)}" oninput="otHint()"></label></div>
-          <div id="ot-hint" class="tiny">${otHintH(x)}</div><span class="tiny mute">ใส่เท่าไรก็ได้ ตัวเลขด้านบนเป็นแค่คำแนะนำ · OT เว้นว่าง = ${fmtB(OT_RATE)}/ชม. · นับหลังอยู่ครบ 9 ชม./วัน (งาน 8 + พักกินข้าว 1)</span>`:'<span class="tiny mute">เลือกแบบค่าแรงก่อน แล้วใส่จำนวนเงิน</span>'}</div>`}
+          <div id="ot-hint" class="tiny">${otHintH(x)}</div><span class="tiny mute">ใส่เท่าไรก็ได้ ตัวเลขด้านบนเป็นแค่คำแนะนำ · OT เว้นว่าง = ${fmtB(OT_RATE)}/ชม. · อยู่เกิน 9 ชม. ครึ่ง นับตั้งแต่ครบ 9 ชม. · ปัดลงทีละ 15 นาที</span>`:'<span class="tiny mute">เลือกแบบค่าแรงก่อน แล้วใส่จำนวนเงิน</span>'}</div>`}
         ${x.id?`<div class="sw"><span>เปิดใช้งาน<br><span class="tiny mute">ปิด = เข้าระบบไม่ได้ ข้อมูลเดิมยังอยู่</span></span><button class="tg ${x.active!==false?'on':''}" data-a="sflag" data-v="active" aria-label="เปิดใช้งาน"></button></div>`:''}
       </div>
       <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="savestaff" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`;
