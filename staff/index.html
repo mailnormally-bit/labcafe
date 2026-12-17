@@ -1300,6 +1300,25 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .acal button.ed{box-shadow:inset 0 0 0 2px var(--clay)!important}
 .aed{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--fill);border:1px solid var(--line)}.aer{display:grid;gap:8px}.aer+.aer{border-top:1px solid var(--line);padding-top:10px}
 .dz{color:var(--clay)!important;border:1px solid var(--clay)!important}
+
+/* TASK ใหม่: ฉัน · ทีม + งานว่าง + หยิบจากงานเคยทำ */
+.wseg button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;margin-right:6px;vertical-align:-3px}
+.freehd{margin-top:22px}.freehd h3{color:var(--ink)}
+.frow{display:flex;align-items:center;gap:10px;padding-right:12px!important}.frow .bd{flex:1;min-width:0;text-align:left}
+.pickb{flex:none;min-height:38px!important;padding:0 16px!important;border-radius:11px!important;font:600 14px var(--ui);background:var(--bg)!important;box-shadow:var(--k-up2)!important;color:var(--clay)!important}
+.pickb:active{box-shadow:var(--k-dn)!important}
+.frow.sg .sgi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);margin-left:12px}.frow.sg .sgi svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
+.frow.sg .bd{padding:12px 0}.sgf{color:var(--clay)}
+.tk.ro .ck{opacity:.3;pointer-events:none}
+.tpl{display:grid;gap:8px}.tpl button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px!important;padding:8px 14px!important;border-radius:12px!important;text-align:left}.tpl .tt{flex:1;min-width:0;font-size:14.5px}.tpl .tn{flex:none;font-size:12px;color:var(--mute)}
+
+/* TASK: สวิตช์เลื่อน ฉัน/ทีม (แบบเดียวกับ SUPPLY) + ปุ่มแถวล่างแยกเป็นปุ่มๆ */
+.tksw{margin:6px 0 12px!important}.tksw button{font:600 14px var(--ui)!important;letter-spacing:0!important;min-height:42px!important}.tksw .kn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--clay);color:#fff;font:600 11px var(--ui)}
+.tbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin:0 0 4px}
+.tbtns button{position:relative;min-height:44px!important;padding:0 6px!important;border-radius:12px!important;font:600 14px var(--ui);color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;border:0!important}
+.tbtns button:active{box-shadow:var(--k-dn)!important}
+.tbtns button.on{background:var(--clay)!important;color:#fff!important;box-shadow:var(--k-dn)!important}
+.tbtns i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--clay);color:#fff;font-size:11px;vertical-align:1px}.tbtns button.on i{background:#fff;color:var(--clay)}
 </style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
@@ -2555,7 +2574,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-17.h70';
+const APP_VERSION='2026-12-17.h71';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2717,7 +2736,7 @@ async function local(action,p){
     case 'hsStart':{if(DM.far)return{error:'ยังอยู่นอกพื้นที่ทำงาน (ห่าง 3.2 กม.)'};const r=DM.att.find(a=>a.id===DM.me.rid);if(r){r.inAt=Date.now();r.flag='';r.off=false;r.inDist=30}DM.me.off=false;DM.me.inAt=Date.now();DM.me.inDist=30;return{ok:true}}
     case 'hsLoad':return JSON.parse(JSON.stringify({role:A?'admin':LEAD?'lead':'staff',lead:LEAD,places:DM.places,day:DM.today,cfg:{cutoff:5,radius:200,idle:DM.idle??8},ver:'demo',me:DM.me?{id:DM.me.staffId,name:DM.me.name,inAt:DM.me.inAt,inDist:DM.me.inDist,off:!!DM.me.off,pinTmp:!!(DM.st.find(x=>x.id===DM.me.staffId)||{}).pinTmp}:null,
       staff:DM.st.filter(x=>x.active).map(x=>({id:x.id,name:x.name,role:x.role,noTime:!!x.noTime})),crew:A?DM.st.map(x=>({id:x.id,name:x.name,role:x.role,active:!!x.active,simple:!!x.simple,noTime:!!x.noTime,payType:x.payType||'',payRate:x.payRate||'',otRate:x.otRate||'',hasPin:true})):null,simple:!!(DM.me&&(DM.st.find(x=>x.id===DM.me.staffId)||{}).simple),team:DM.att.filter(a=>a.day===DM.today),myAtt:DM.att.filter(a=>A||(DM.me&&a.staffId===DM.me.staffId)),
-      myPay:(()=>{const o=DM.me&&DM.st.find(y=>y.id===DM.me.staffId);return o?{payType:o.payType||'',payRate:o.payRate||'',otRate:o.otRate||''}:null})(),stock:DM.stock.filter(x=>x.active),logs:DM.logs,buy:DM.buy,buyCats:DM.buyCats,buyFav:DM.buyFav,inbox:DM.inbox,tasks:DM.tasks.filter(t=>{const mine=t.by===by||(DM.me&&t.who===DM.me.staffId);if(t.priv)return A||mine;return LEAD||mine||!t.who}),notes:DM.notes,menu:DM.menu}));
+      myPay:(()=>{const o=DM.me&&DM.st.find(y=>y.id===DM.me.staffId);return o?{payType:o.payType||'',payRate:o.payRate||'',otRate:o.otRate||''}:null})(),stock:DM.stock.filter(x=>x.active),logs:DM.logs,buy:DM.buy,buyCats:DM.buyCats,buyFav:DM.buyFav,inbox:DM.inbox,tasks:DM.tasks.filter(t=>{const mine=t.by===by||(DM.me&&t.who===DM.me.staffId);if(t.priv)return A||mine;return true}),notes:DM.notes,menu:DM.menu}));
     case 'hsItem':{const x=p.item;if(!x.name)return{error:'ใส่ชื่อรายการ'};let it=x.id&&findI(x.id);
       if(it)Object.assign(it,{...x,qty:it.qty,updatedAt:t});else{it={...x,id:'sk'+t,qty:n3(x.qty),active:true,sort:t,updatedAt:t};DM.stock.push(it);if(it.qty)log(it,it.qty,'count','ยอดตั้งต้น',it.qty)}return{ok:true}}
     case 'hsMove':{const it=findI(p.id),q=n3(p.qty);if(p.type!=='count'&&!(q>0))return{error:'ใส่จำนวน'};const d=p.type==='count'?n3(q-it.qty):(['in','make'].includes(p.type)?q:-q);it.qty=n3(it.qty+d);log(it,d,p.type,p.note,it.qty);return{ok:true}}
@@ -3466,7 +3485,8 @@ function tRow(t){
   const done=t.status==='done',rv=t.status==='review',od=!done&&!rv&&t.due&&t.due<D.day;
   const due=t.due?(t.due===D.day?'วันนี้':t.due===addD(D.day,1)?'พรุ่งนี้':dlabel(t.due)):'';
   const back=t.status==='todo'&&t.reviewNote;
-  return `<div class="tk ${done?'done':''}"><button class="ck ${done?'on':''} ${rv?'rvw':''}" data-a="tdone" data-id="${t.id}" aria-label="${done?'ย้อนกลับ':rv?(isL()?'ตรวจงาน':'ยกเลิกส่งตรวจ'):'ทำเสร็จแล้ว'}">${IC.check}</button>
+  const ro=!isL()&&t.who&&t.who!==myId()&&t.by!==(D.me&&D.me.name);
+  return `<div class="tk ${done?'done':''} ${ro?'ro':''}"><button class="ck ${done?'on':''} ${rv?'rvw':''}" ${ro?'disabled aria-label="งานของเพื่อน ดูอย่างเดียว"':`data-a="tdone" data-id="${t.id}" aria-label="${done?'ย้อนกลับ':rv?(isL()?'ตรวจงาน':'ยกเลิกส่งตรวจ'):'ทำเสร็จแล้ว'}"`}>${IC.check}</button>
     <button class="bd" data-a="task" data-id="${t.id}"><div class="tt">${t.priv?'🔒 ':''}${qTag(t)}${esc(t.title)}</div>
     <div class="mt">${t.who?`<span class="who"><i>${esc(ini(nameOf(t.who)))}</i>${esc(nameOf(t.who)||'—')}</span>`:'<span class="gtag">งานกลาง</span>'}${due?`<span class="${od?'od':''}">${od?'เลยกำหนด · ':''}${due}</span>`:''}${t.repeat?`<span>↻ ${t.repeat==='day'?'ทุกวัน':'ทุกสัปดาห์'}</span>`:''}${rv?`<span class="rv">รอ ${CHIEF} ตรวจ${t.mode==='onsite'?'ที่ตัวงาน':''} · ${esc(t.doneBy||'')} ${hm(t.doneAt)}</span>`:t.check&&!done?`<span>${t.mode==='online'?'📷 ส่งรูป/ไฟล์ให้ตรวจ':`◎ ${CHIEF} ตรวจที่ตัวงาน`}</span>`:''}${t.files.length?`<span>📎 ${t.files.length}</span>`:''}${done?`<span>✓ ${esc(t.doneBy||'')} ${hm(t.doneAt)}${t.check&&t.reviewBy?` · ตรวจผ่านโดย ${esc(t.reviewBy)}`:''}</span>`:''}</div>
     ${back?`<span class="back">↩ ตีกลับโดย ${esc(t.reviewBy||CHIEF)}: ${esc(t.reviewNote)}</span>`:''}</button></div>`;
@@ -3480,32 +3500,55 @@ function vTeam(){
   return `<div class="list">${rows.join('')}</div>${anyone.length?`${foldH('team:all',true,`${IC.team}งานของทุกคน<span class="n">${anyone.length}</span>`)}${isOpen('team:all',true)?`<div class="list">${anyone.sort(tSort).map(tRow).join('')}</div>`:''}`:''}`;
 }
 function vTask(){
-  const f=F.task,me=myId(),rvN=D.tasks.filter(t=>t.status==='review'&&(isL()||t.doneBy===(D.me&&D.me.name))).length;
-  if(f.v==='team'&&!isL())f.v='today';
-  const isMine=t=>t.who===me||(!t.who&&t.status!=='todo'&&t.doneBy===(D.me&&D.me.name));
-  let L=D.tasks.filter(t=>!f.mine||!D.me||isMine(t));
+  const f=F.task,me=myId(),L_=isL(),myName=D.me&&D.me.name,w=f.w||'me';
+  const rvN=D.tasks.filter(t=>t.status==='review'&&(L_||t.doneBy===myName)).length;
+  if(!['today','all','done','review'].includes(f.v)||(f.v==='review'&&!rvN&&!L_))f.v='today';
+  const isMine=t=>t.who===me||(!t.who&&t.status!=='todo'&&t.doneBy===myName);
+  const dueOk=t=>f.v!=='today'||!t.due||t.due<=D.day;
   let body;
-  if(f.v==='team')body=vTeam();
-  else if(f.v==='priv'){const P=D.tasks.filter(t=>t.priv).sort((a,b)=>(a.status==='done')-(b.status==='done')||tSort(a,b));
-    body=`<p class="small mute" style="margin:4px 4px 10px">🔒 งานส่วนตัว เห็นแค่คุณ และคนที่คุณมอบงานให้เท่านั้น</p><div class="list">${P.length?P.map(tRow).join(''):'<div class="empty">ยังไม่มีงานส่วนตัว · ตอนสร้างงานเปิด “🔒 ส่วนตัว”</div>'}</div>`}
-  else if(f.v==='done'){L=L.filter(t=>t.status==='done').sort((a,b)=>b.doneAt-a.doneAt);body=L.length?`<div class="list">${L.map(tRow).join('')}</div>`:`<div class="list"><div class="empty">ยังไม่มีงานที่เสร็จใน 14 วันนี้</div></div>`}
-  else if(f.v==='review'){L=D.tasks.filter(t=>t.status==='review'&&(isL()||t.doneBy===(D.me&&D.me.name))).sort((a,b)=>a.doneAt-b.doneAt);
-    body=`${isL()?`<p class="small mute" style="margin:4px 4px 10px">แตะวงกลมหรือชื่องานเพื่อตรวจ · ผ่าน หรือ ตีกลับพร้อมบอกเหตุผล</p>`:''}<div class="list">${L.length?L.map(tRow).join(''):`<div class="empty">ไม่มีงานรอตรวจ</div>`}</div>`}
+  if(f.v==='review'){const R=D.tasks.filter(t=>t.status==='review'&&(L_||t.doneBy===myName)).sort((a,b)=>a.doneAt-b.doneAt);
+    body=`${L_?`<p class="small mute" style="margin:0 4px 10px">แตะงานเพื่อตรวจ · ผ่าน หรือ ตีกลับพร้อมบอกเหตุผล</p>`:''}<div class="list">${R.length?R.map(tRow).join(''):`<div class="empty">ไม่มีงานรอตรวจ</div>`}</div>`}
+  else if(w==='team')body=L_?vTeam():vTeamRO();
+  else if(f.v==='done'){const Dn=D.tasks.filter(t=>t.status==='done'&&isMine(t)).sort((a,b)=>b.doneAt-a.doneAt);body=`<div class="list">${Dn.length?Dn.map(tRow).join(''):'<div class="empty">ยังไม่มีงานที่เสร็จใน 14 วันนี้</div>'}</div>`}
   else{
-    L=L.filter(t=>t.status!=='done'||(f.v==='today'&&t.doneAt&&t.due===D.day));
-    if(f.v==='today')L=L.filter(t=>!t.due||t.due<=D.day);
+    const M=D.tasks.filter(t=>isMine(t)&&(t.status!=='done'||(f.v==='today'&&t.doneAt&&t.due===D.day))&&dueOk(t));
     const G2=[['เลยกำหนด',t=>t.status==='todo'&&t.due&&t.due<D.day,'alert','bad'],['วันนี้',t=>t.due===D.day,'sun'],['ไม่ระบุวัน',t=>!t.due,'dash'],['พรุ่งนี้',t=>t.due===addD(D.day,1),'next'],['ภายหลัง',t=>t.due>addD(D.day,1),'cal'],['รอตรวจ',t=>t.status==='review','eye']];
     const used=new Set();
-    body=G2.map(([n,fn,ic,cl])=>{const a=L.filter(t=>!used.has(t.id)&&fn(t)).sort((x,y)=>(x.status!=='todo')-(y.status!=='todo')||tSort(x,y));a.forEach(t=>used.add(t.id));const k='task:'+n,def=n!=='ภายหลัง';return a.length?`${foldH(k,def,`${IC[ic]}${n}<span class="n">${a.filter(t=>t.status==='todo').length||a.length}</span>`,cl)}${isOpen(k,def)?`<div class="list">${a.map(tRow).join('')}</div>`:''}`:''}).join('')||`<div class="list" style="margin-top:14px"><div class="empty">ไม่มีงานค้าง 🌿</div></div>`;
+    const mineH=G2.map(([n,fn,ic,cl])=>{const a=M.filter(t=>!used.has(t.id)&&fn(t)).sort((x,y)=>(x.status!=='todo')-(y.status!=='todo')||tSort(x,y));a.forEach(t=>used.add(t.id));const k='task:'+n,def=n!=='ภายหลัง';return a.length?`${foldH(k,def,`${IC[ic]}${n}<span class="n">${a.filter(t=>t.status==='todo').length||a.length}</span>`,cl)}${isOpen(k,def)?`<div class="list">${a.map(tRow).join('')}</div>`:''}`:''}).join('');
+    // งานว่าง: ยังไม่มีคนรับ + งานที่ระบบอื่นเสนอ
+    const free=D.tasks.filter(t=>!t.who&&t.status==='todo'&&dueOk(t)).sort(tSort);
+    const sug=taskSugg();
+    const nFree=free.length+sug.length;
+    const freeH=nFree?`<div class="sec freehd"><h3>✋ งานว่าง · หยิบได้<span class="n hot">${nFree}</span></h3></div><p class="tiny mute" style="margin:-4px 4px 8px">ยังไม่มีใครทำ แตะ <b>หยิบ</b> แล้วงานจะเป็นของคุณ</p>
+      <div class="list">${free.map(t=>`<div class="tk frow"><button class="bd" data-a="task" data-id="${t.id}"><div class="tt">${qTag(t)}${esc(t.title)}</div><div class="mt">${t.due?`<span>${t.due===D.day?'วันนี้':dlabel(t.due)}</span>`:''}${t.repeat?`<span>↻ ${t.repeat==='day'?'ทุกวัน':'ทุกสัปดาห์'}</span>`:''}${t.check?`<span>◎ ${CHIEF} ตรวจ</span>`:''}<span>สั่งโดย ${esc(t.by||'')}</span></div></button><button class="pickb" data-a="tclaim" data-id="${t.id}">หยิบ</button></div>`).join('')}
+      ${sug.map(x=>`<div class="tk frow sg"><span class="sgi">${IC[x.ic]||''}</span><div class="bd"><div class="tt">${esc(x.title)}</div><div class="mt"><span>${x.sub}</span><span class="sgf">จาก ${x.from}</span></div></div><button class="pickb" data-a="tpick" data-v="${x.k}">หยิบ</button></div>`).join('')}</div>`:'';
+    body=(mineH||`<div class="list" style="margin-top:4px"><div class="empty">${f.v==='today'?'วันนี้ไม่มีงานของคุณ 🌿':'ไม่มีงานค้าง 🌿'}${nFree?' · ลองหยิบงานว่างด้านล่าง':''}</div></div>`)+freeH;
   }
-  const pvN=D.tasks.filter(t=>t.priv&&t.status!=='done').length;
-  const segs=[['today','วันนี้','sun'],['all','ทั้งหมด','list'],['review','ตรวจ'+(rvN?' '+rvN:''),'eye']].concat(isL()?[['team','ทีม','team']]:[]).concat([['priv',pvN?String(pvN):'','lock'],['done','เสร็จ','check']]);
-  return `<div class="ph"><div><h2 class="hico">${IC.task}/TASK</h2><p>งาน staff · ค้าง ${openTasks().filter(t=>t.status==='todo').length} งาน${isA()?' · แอดมินหลัก':isL()?` · คุณเป็น ${CHIEF}`:''}</p></div><button class="pri" data-a="newtask">+ งานใหม่</button></div>
-    ${D.me&&!['team','review','priv'].includes(f.v)?(()=>{const op=t=>t.status==='todo'&&(!t.due||t.due<=D.day||f.v!=='today');const nM=D.tasks.filter(t=>isMine(t)&&op(t)).length,nA=D.tasks.filter(op).length;
-      return `<div class="seg mdseg wseg"><button class="${f.mine?'on':''}" data-a="tmine" data-v="1">งานของฉัน${nM?`<i>${nM}</i>`:''}</button><button class="${f.mine?'':'on'}" data-a="tmine" data-v="0">งานทุกคน${nA?`<i>${nA}</i>`:''}</button></div>`})():''}
-    <div class="seg iseg stk">${segs.map(([k,l,ic])=>`<button class="${f.v===k?'on':''}" data-a="tv" data-v="${k}" aria-label="${k==='priv'?'งานส่วนตัว':l}">${IC[ic]||''}<span>${k==='priv'?'ส่วนตัว':l.replace(/\s*\d+$/,'')}</span>${/\d/.test(l)?`<b class="sn">${l.match(/\d+/)[0]}</b>`:''}</button>`).join('')}</div>
+  const nMe=D.tasks.filter(t=>t.who===me&&t.status==='todo'&&(!t.due||t.due<=D.day)).length,nFreeAll=D.tasks.filter(t=>!t.who&&t.status==='todo'&&(!t.due||t.due<=D.day)).length+taskSugg().length;
+  const segs=[['today','วันนี้','sun'],['all','ทั้งหมด','list']].concat(L_||rvN?[['review','ตรวจ'+(rvN?' '+rvN:''),'eye']]:[]).concat([['done','เสร็จ','check']]);
+  return `<div class="ph"><div><h2 class="hico">${IC.task}/TASK<small class="hdate">${dlabel(D.day)}</small></h2></div><button class="pri" data-a="tnew">+ งานใหม่</button></div>
+    ${D.me||L_?`<div class="kwrap"><div class="ksw k2 tksw" style="--i:${w==='me'?0:1}"><i class="knob"></i><button class="${w==='me'?'on':''}" data-a="tw" data-v="me">${IC.me}<span>ฉัน</span>${nMe?`<b class="kn">${nMe}</b>`:''}</button><button class="${w==='team'?'on':''}" data-a="tw" data-v="team">${IC.team}<span>ทีม</span></button></div></div>`:''}
+    ${w==='team'&&f.v!=='review'?'':`<div class="tbtns">${segs.map(([k,l])=>`<button class="${f.v===k?'on':''}" data-a="tv" data-v="${k}">${l.replace(/\s*\d+$/,'')}${/\d/.test(l)?`<i>${l.match(/\d+/)[0]}</i>`:''}</button>`).join('')}</div>`}
     <div style="height:12px"></div>
     ${body}`;
+}
+// งานที่ระบบอื่นเสนอให้หยิบ (ไม่ซ้ำกับงานที่เปิดอยู่)
+function taskSugg(){
+  const open=new Set(D.tasks.filter(t=>t.status!=='done').map(t=>t.title)),out=[];
+  const inW=inWait(),old=inW.length?Math.floor((Date.now()-Math.min(...inW.map(r=>+r.at)))/864e5):0;
+  if(inW.length){const t=`เก็บของเข้าที่ ${inW.length} รายการ`;if(![...open].some(x=>x.startsWith('เก็บของเข้าที่')))out.push({k:'inbox',ic:'inbox',title:t,sub:esc(inW.slice(0,3).map(r=>r.name).join(' · '))+(old>=1?` · รอ ${old} วัน`:''),from:'SUPPLY › รอเก็บ',detail:inW.map(r=>'• '+r.name+(r.qty?' '+r.qty+(r.unit||''):'')).join('\n')})}
+  const urg=(D.buy||[]).filter(b=>b.status!=='bought'&&b.urgent);
+  if(urg.length&&![...open].some(x=>x.startsWith('ซื้อของด่วน')))out.push({k:'buy',ic:'cart',title:`ซื้อของด่วน ${urg.length} รายการ`,sub:esc(urg.slice(0,3).map(b=>b.name).join(' · ')),from:'SUPPLY › สั่งซื้อ',detail:urg.map(b=>'• '+b.name+(b.qty?' '+b.qty+(b.unit||''):'')).join('\n')});
+  const low=D.stock.filter(x=>isLow(x)&&x.kind==='prod');
+  if(low.length&&![...open].some(x=>x.startsWith('สั่งผลิต')))out.push({k:'prod',ic:'stock',title:`สั่งผลิตสินค้าใกล้หมด ${low.length} รายการ`,sub:esc(low.slice(0,3).map(x=>x.name).join(' · ')),from:'STOCK',detail:low.map(x=>'• '+x.name+' เหลือ '+x.qty+(x.unit||'')).join('\n')});
+  return out;
+}
+// ทีม (ทีมงานเห็นแบบดูอย่างเดียว)
+function vTeamRO(){
+  const all=openTasks(),me=myId();
+  const rows=D.staff.filter(st=>!st.noTime||all.some(t=>t.who===st.id)).map(st=>{const mine=all.filter(t=>t.who===st.id).sort(tSort),on=D.team.find(r=>r.staffId===st.id&&!r.outAt);
+    return `<div class="tmc" id="tm-${st.id}"><div class="hd"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:${on?'var(--ok)':'var(--line)'}"></span><b style="font-weight:500;flex:1">${esc(st.name)}${st.id===me?' (ฉัน)':''}</b><span class="small mute">${mine.length?`ค้าง ${mine.filter(t=>t.status==='todo').length}`:'ไม่มีงานค้าง'}</span></div>${mine.map(tRow).join('')}</div>`});
+  return `<p class="small mute" style="margin:0 4px 10px">👀 ดูอย่างเดียว · เห็นว่าเพื่อนทำอะไรอยู่ ช่วยกันได้ แต่ติ๊กแทนกันไม่ได้</p><div class="list">${rows.join('')}</div>`;
 }
 // ----- BUY (ของต้องซื้อ) -----
 const BK={raw:'วัตถุดิบ',prod:'สินค้า',tool:'อุปกรณ์',other:'อื่นๆ'};
@@ -4079,6 +4122,15 @@ function vSheet(){
       </div>
       <div class="acts">${x.id&&(isL()||x.by===(D.me?D.me.name:'เจ้าของ'))?`<button class="danger" data-a="deltask" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button class="pri ink" data-a="savetask" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':x.id?'บันทึกการแก้ไข':'สร้างงาน'}</button></div>`;
   }
+  if(s.t==='tnew'){
+    const cnt={};D.tasks.forEach(t=>{const k=t.title;if(!cnt[k])cnt[k]={t,n:0};cnt[k].n++;if(+t.createdAt>+cnt[k].t.createdAt)cnt[k].t=t});
+    const tp=Object.values(cnt).filter(x=>x.n>1||x.t.repeat||x.t.status==='done').sort((a,b)=>b.n-a.n||+b.t.createdAt-+a.t.createdAt).slice(0,14);
+    return `<div class="sh"><div><h3 style="margin:0">งานใหม่</h3><span class="small mute">${isL()?'เลือกงานที่เคยสั่ง แล้วเลือกคนทำได้':'แตะงานที่เคยทำ ใส่ในงานของฉันวันนี้'}</span></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      <div class="frm">
+        <button class="pri sendb" data-a="newtask">${IC.edit}<span><b>สร้างงานใหม่</b><small>พิมพ์ชื่องานเอง</small></span></button>
+        ${tp.length?`<div class="f"><span class="small mute" style="font-weight:500">หรือ หยิบจากงานที่เคยทำ</span><div class="tpl">${tp.map(x=>`<button data-a="ttpl" data-id="${x.t.id}"><span class="tt">${qTag(x.t)}${esc(x.t.title)}</span><span class="tn">${x.t.repeat?'↻ ':''}${x.n>1?x.n+' ครั้ง':'เคยทำ'}${x.t.check?' · ◎ ตรวจ':''}</span></button>`).join('')}</div></div>`:'<p class="small mute">ยังไม่มีงานที่เคยทำ · ทำไปสักพักจะมีให้หยิบเร็วๆ ตรงนี้</p>'}
+      </div>`;
+  }
   if(s.t==='attadd'){
     const hm2x=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
     const crew=(D.crew||[]).filter(x=>x.active!==false&&!x.noTime),st=crew.find(x=>x.id===s.sid),mo=s.mo||D.day.slice(0,7);
@@ -4136,11 +4188,13 @@ function vSheet(){
     const sub=t.status!=='todo'?'':needCheck?(online?`แนบรูป/ไฟล์ แล้วส่งให้ ${CHIEF} ตรวจ`:`ส่งให้ ${CHIEF} ไปตรวจที่ตัวงาน`):online?'แนบรูป/ไฟล์ แล้วปิดงาน':'กดเมื่อทำเสร็จแล้ว';
     const meta=[['ใครทำ',t.who?esc(nameOf(t.who)):'งานกลาง · ยังไม่มีคนรับ'],t.prio||t.imp?['ความสำคัญ',qTag(t)]:null,['กำหนด',t.due?`<span class="${odu?'odt':''}">${dlabel(t.due)}${odu?' · เลยกำหนด':''}</span>`:'ไม่ระบุ'],t.repeat&&['ทำซ้ำ',t.repeat==='day'?'ทุกวัน':'ทุกสัปดาห์'],t.check&&['ตรวจงาน',`${online?'📷 ส่งออนไลน์':'◎ ตรวจที่ตัวงาน'} โดย ${CHIEF}`],['สร้างโดย',`${esc(t.by||'')} · ${ago(t.createdAt)}`]].filter(Boolean);
     let main;
-    const canEdit=L||t.by===me,claim=t.status==='todo'&&!t.who&&D.me;
+    const ro=!L&&t.who&&D.me&&t.who!==D.me.id&&t.by!==me;
+    const canEdit=!ro&&(L||t.by===me),claim=t.status==='todo'&&!t.who&&D.me;
     if(t.status==='todo')main=(claim?`<button class="claimb" data-a="tclaim" data-id="${t.id}">✋ <span><b>ฉันรับงานนี้</b><small>งานกลาง · กดรับก่อน คนอื่นจะได้ไม่ทำซ้ำ</small></span></button>`:'')+`<button class="pri sendb" data-a="tdone" data-id="${t.id}">${online||needCheck?IC.send:IC.check}<span><b>${needCheck?'ส่งงาน':'ทำเสร็จแล้ว · ส่งงาน'}</b><small>${sub}</small></span></button>`;
     else if(t.status==='review'&&!L)main=`<div class="sendb wait">${IC.eye}<span><b>ส่งแล้ว · รอ ${CHIEF} ตรวจ</b><small>ส่งโดย ${esc(t.doneBy||'')} ${hm(t.doneAt)}</small></span></div>`;
     else if(t.status==='done')main=`<div class="sendb ok">${IC.check}<span><b>เสร็จแล้ว</b><small>${esc(t.doneBy||'')} · ${hm(t.doneAt)}</small></span></div>${!t.check||L?`<button class="ghost mute small" data-a="tdone" data-id="${t.id}" style="justify-self:center">ยกเลิกเสร็จ (กลับไปต้องทำ)</button>`:''}`;
     else main='';
+    if(ro)main=`<div class="sendb wait">${IC.eye}<span><b>งานของ ${esc(nameOf(t.who))} · ดูอย่างเดียว</b><small>ช่วยได้ บอกเพื่อน หรือแจ้ง ${CHIEF}</small></span></div>`;
     return `<div class="sh"><div style="min-width:0"><span class="tst ${st[0]}">${st[1]}</span>${t.prio?' <span class="tst od">ด่วน</span>':''}${t.priv?' <span class="tst">🔒 ส่วนตัว</span>':''}<h3 style="margin-top:8px">${esc(t.title)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">
         ${bk?`<span class="back">↩ ตีกลับโดย ${esc(t.reviewBy||CHIEF)}: ${esc(t.reviewNote)}</span>`:''}
@@ -4506,6 +4560,10 @@ document.addEventListener('click',async e=>{
     case 'tv':F.task.v=v;render();break;
     case 'tvgo':F.task.v=v;tab='task';location.hash='task';window.scrollTo(0,0);render();break;
     case 'tmine':F.task.mine=v==='1';render();break;
+    case 'tw':F.task.w=v;if(v==='team'&&F.task.v!=='review')F.task.v='today';render();break;
+    case 'tnew':sheet={t:'tnew'};render();break;
+    case 'tpick':{const x=taskSugg().find(y=>y.k===v);if(x&&await write('hsTask',{task:{title:x.title,detail:x.detail,who:D.me?D.me.id:'',due:D.day}},'หยิบแล้ว ✋ อยู่ในงานของฉัน'))render();break}
+    case 'ttpl':{const t=D.tasks.find(y=>y.id===id);if(!t)break;if(isL()){sheet={t:'taskf',d:{title:t.title,detail:t.detail||'',who:'',due:D.day,repeat:'',prio:t.prio||0,imp:t.imp||0,check:t.check||0,mode:t.mode||'onsite',priv:0}};render();break}if(await write('hsTask',{task:{title:t.title,detail:t.detail||'',who:D.me?D.me.id:'',due:D.day,prio:t.prio||0,imp:t.imp||0,check:t.check||0,mode:t.check?(t.mode||'onsite'):''}},'เพิ่มในงานของฉันแล้ว')){sheet=null;render()}break}
     case 'tdone':{const t=D.tasks.find(y=>y.id===id);if(!t)return;
       if(t.status==='review'&&isL()){sheet={t:'taskv',d:{...t}};render();return}
       if(t.status==='done'&&t.check&&!isL()){toast(`งานนี้ ${CHIEF} ตรวจผ่านแล้ว`);return}

@@ -904,7 +904,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       const tasks = read_('Tasks').map(function (t) { t.due = t.due ? dayStr_(t.due) : ''; t.files = parse_(t.files); return t; }).filter(function (t) {
         const mine = t.by === by || (me && String(t.who) === String(me.staffId));
         if (yes_(t.priv)) return OWNER || mine;   // งานส่วนตัว: คนสร้าง + คนรับงาน + แอดมินหลัก
-        return LEAD || mine || !t.who;            // ทีมงาน: เห็นงานของตัวเอง + งานกลาง (ยังไม่มีคนรับ) · ไม่เห็นงานของเพื่อน
+        return true;                               // งานไม่ส่วนตัว: ทุกคนเห็น (ทีมงานเห็นงานเพื่อนแบบดูอย่างเดียวในหน้า TASK › ทีม · ติ๊ก/แก้แทนไม่ได้ ตรวจที่ hsTaskSet/hsTask)
       }).filter(function (t) { return t.status !== 'done' || (Number(t.doneAt) || 0) > now - 14 * 864e5; });
       const logs = read_('StockLog').sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 300);
       return {
