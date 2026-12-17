@@ -1287,6 +1287,19 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .mrow mtx{font:400 14.5px/1.55 var(--ui);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 
 [data-app=house] .seg.mdseg.wseg{margin:4px 0 12px;grid-auto-columns:1fr}[data-app=house] .seg.mdseg.wseg button{min-height:50px!important;font-size:15.5px!important;font-weight:600}
+
+/* เพิ่มวันทำงานย้อนหลัง */
+.acal button{height:38px;min-height:0!important;padding:0!important;border-radius:10px!important;font:500 14px var(--disp);box-shadow:var(--k-up2)!important;background:var(--bg)!important;color:var(--ink)!important}
+.acal button.on{background:var(--clay)!important;color:#fff!important;box-shadow:var(--k-dn)!important}
+.acal button.has{background:color-mix(in srgb,var(--ink) 16%,transparent)!important;box-shadow:none!important;opacity:1}
+.acal button:disabled:not(.has){opacity:.35;box-shadow:none!important}
+.mini2{min-height:32px!important;padding:0 12px!important;font-size:12.5px!important;border-radius:999px!important}
+.addl{display:grid;border-radius:12px;background:var(--fill);padding:2px 12px}.addl div{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13.5px}.addl div+div{border-top:1px solid var(--line)}
+.addatt{display:block;margin:12px auto 0;min-height:40px!important;padding:0 16px!important;border-radius:12px!important;font-size:14px}
+
+.acal button.ed{box-shadow:inset 0 0 0 2px var(--clay)!important}
+.aed{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--fill);border:1px solid var(--line)}.aer{display:grid;gap:8px}.aer+.aer{border-top:1px solid var(--line);padding-top:10px}
+.dz{color:var(--clay)!important;border:1px solid var(--clay)!important}
 </style></head>
 <body>
 <div id="app"><div class="loading"><h1 class="lt" style="font-size:28px;letter-spacing:.26em;--ls:.26em"><span class="ctr">LAB/HOUSE<span class="hd">.</span></span></h1><span class="spin"></span></div></div>
@@ -2542,7 +2555,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-17.h68';
+const APP_VERSION='2026-12-17.h69';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2709,6 +2722,9 @@ async function local(action,p){
       if(it)Object.assign(it,{...x,qty:it.qty,updatedAt:t});else{it={...x,id:'sk'+t,qty:n3(x.qty),active:true,sort:t,updatedAt:t};DM.stock.push(it);if(it.qty)log(it,it.qty,'count','ยอดตั้งต้น',it.qty)}return{ok:true}}
     case 'hsMove':{const it=findI(p.id),q=n3(p.qty);if(p.type!=='count'&&!(q>0))return{error:'ใส่จำนวน'};const d=p.type==='count'?n3(q-it.qty):(['in','make'].includes(p.type)?q:-q);it.qty=n3(it.qty+d);log(it,d,p.type,p.note,it.qty);return{ok:true}}
     case 'hsItemDel':if(!A)return{error:'forbidden'};findI(p.id).active=false;return{ok:true};
+    case 'hsAttAdd':{if(!A)return{error:'forbidden'};const st=DM.st.find(y=>y.id===p.staffId);if(!st)return{error:'ไม่พบชื่อนี้'};const hm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?+m[1]*60+ +m[2]:-1},a1=hm(p.inTime),a2=hm(p.outTime);if(a2<=a1)return{error:'เวลาเข้า–ออกไม่ถูกต้อง'};let n=0;(p.days||[]).forEach((d,i)=>{if(DM.att.some(r=>r.staffId===st.id&&r.day===d))return;const b=new Date(d+'T00:00:00+07:00').getTime();DM.att.push({id:'ad'+t+i,staffId:st.id,name:st.name,day:d,inAt:b+a1*6e4,outAt:b+a2*6e4,flag:'added'});n++});return{ok:true,added:n}}
+    case 'hsAttDel':DM.att=DM.att.filter(y=>y.id!==p.id);return{ok:true};
+    case 'hsAttEdit':{const hm2=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};const r=DM.att.find(y=>y.id===p.id);if(!r)return{error:'ไม่พบรายการนี้'};const hm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?+m[1]*60+ +m[2]:-1},b=new Date(r.day+'T00:00:00+07:00').getTime();const was='เดิม '+hm2(r.inAt)+'–'+(r.outAt?hm2(r.outAt):'…');r.inAt=b+hm(p.inTime)*6e4;if(p.outTime)r.outAt=b+hm(p.outTime)*6e4;r.flag=r.flag==='added'?'added':'edited';r.note=(p.note||'แก้โดย '+by)+' · '+was;return{ok:true}}
     case 'hsClaim':{const o=DM.tasks.find(y=>y.id===p.id);if(!o)return{error:'ไม่พบงานนี้'};if(p.release){o.who='';return{ok:true}}if(o.who&&o.who!==DM.me.staffId)return{error:'มีคนรับงานนี้แล้ว'};o.who=DM.me.staffId;return{ok:true}}
     case 'hsTask':{const x=p.task;if(!x.title)return{error:'ใส่ชื่องาน'};const o=x.id&&DM.tasks.find(y=>y.id===x.id);if(!LEAD&&o&&o.by!==by)return{error:'แก้ได้เฉพาะงานที่ตัวเองสร้าง'};if(!LEAD&&x.who&&!(DM.me&&x.who===DM.me.staffId))return{error:'มอบงานให้คนอื่นได้เฉพาะ PROF. / แอดมิน'};if(o)Object.assign(o,x,{priv:o.by===by?(x.priv?1:0):o.priv});else DM.tasks.push({...x,priv:x.priv?1:0,id:'t'+t,status:'todo',by,createdAt:t});return{ok:true}}
     case 'hsTaskSet':{const o=DM.tasks.find(y=>y.id===p.id);const was=o.status;let st=p.status;if(st==='done'&&o.check&&!LEAD)st='review';const fin=st==='done'||st==='review';
@@ -3173,7 +3189,7 @@ function vTimeReal(){
       const op=G.tmOpen===x.id;
       return `<div class="it tmr ${op?'open':''}"><button class="tmm" data-a="pmenu" data-id="${x.id}" aria-expanded="${op}"><span class="who"><i>${esc(ini(x.name))}<em class="dot ${c}"></em></i></span><span style="flex:1;min-width:0"><span class="nm">${esc(x.name)}</span><span class="mt"><span>${s}</span></span><span class="tnum"><span>งาน ${n}</span>${d?`<span class="od">เลยกำหนด ${d}</span>`:''}${w?`<span>รอตรวจ ${w}</span>`:''}</span></span>${A?`<span class="hh2"><b>${hrs(h)}</b>ชม.${(()=>{const c=(D.crew||[]).find(y=>y.id===x.id),ds=moAtt.filter(r=>r.staffId===x.id&&r.flag!=='off'),dn=new Set(ds.map(r=>r.day)),otm=[...dn].reduce((a,d)=>a+Math.max(0,ds.filter(r=>r.day===d).reduce((b,r)=>b+attMs(r),0)-OT_AFTER),0),pc=payCalc(c,dn.size,otm);return pc?`<em class="pay">${fmtB(pc.total)}</em>`:''})()}</span>`:''}</button>${A?`<span class="tmx"><button class="ib" data-a="asview" data-id="${x.id}" aria-label="ดูหน้า ME ของ ${esc(x.name)}" title="ดูหน้า ME ที่น้องเห็น">${IC.eye}</button><button class="ib" data-a="staff" data-id="${x.id}" aria-label="แก้ข้อมูล ค่าแรง ${esc(x.name)}" title="แก้ข้อมูล · ค่าแรง">${IC.edit}</button></span>`:''}</div>${op?(()=>{const L2=o.slice().sort((a,b)=>((b.status==='todo'&&od(b))-(a.status==='todo'&&od(a)))||((b.status==='review')-(a.status==='review'))||tSort(a,b));
         return `<div class="tmp">${L2.length?L2.slice(0,5).map(t=>`<button class="tml" data-a="task" data-id="${t.id}"><span class="tdot ${t.status==='review'?'rv':od(t)?'od':''}"></span><span class="tt">${esc(t.title)}</span><span class="ts">${t.status==='review'?'รอตรวจ':od(t)?'เลยกำหนด':t.prio?'ด่วน':t.due===D.day?'วันนี้':t.due?dlabel(t.due):''}</span></button>`).join(''):'<div class="small mute" style="padding:8px 2px">ไม่มีงานค้าง 🌿</div>'}${L2.length>5?`<div class="small mute" style="padding:4px 2px">และอีก ${L2.length-5} งาน</div>`:''}<button class="tmall" data-a="pwork" data-id="${x.id}">ดูงานทั้งหมดในหน้า TASK →</button></div>`})():''}`}).join('')||'<div class="empty">ยังไม่มีทีม</div>'}</div>
-    ${A?`<p class="tiny mute" style="margin:6px 4px 0">ชม. = รวมเดือน ${TH_M[+mo.slice(5)-1]} · แตะชื่อ = ดูงานคร่าวๆ${A?' · 👁 ดูหน้าที่น้องเห็น · ✎ แก้ข้อมูล/ค่าแรง':''}</p>`:''}`}
+    ${A?`<p class="tiny mute" style="margin:6px 4px 0">ชม. = รวมเดือน ${TH_M[+mo.slice(5)-1]} · แตะชื่อ = ดูงานคร่าวๆ${A?' · 👁 ดูหน้าที่น้องเห็น · ✎ แก้ข้อมูล/ค่าแรง':''}</p>${A?`<button class="addatt" data-a="attopen">＋ เพิ่ม / แก้วันทำงานของน้อง</button>`:''}`:''}`}
   else teamH=crew.length?`<div class="sec"><h3>${IC.team}ทีมวันนี้<span class="n">${onN}/${crew.length}</span></h3></div><div class="tchips">${crew.map(x=>{const [c]=st(x.id);return `<span class="tchip ${c}"><i>${esc(ini(x.name))}<em class="dot ${c}"></em></i>${esc(x.name)}${x.id===mid?' (ฉัน)':''}</span>`}).join('')}</div>`:'';
   // ---- เวลางานของฉัน (คนที่นับเวลา)
   const mT=me&&!nt.has(me.id)?me:null;
@@ -4060,6 +4076,37 @@ function vSheet(){
       </div>
       <div class="acts">${x.id&&(isL()||x.by===(D.me?D.me.name:'เจ้าของ'))?`<button class="danger" data-a="deltask" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button class="pri ink" data-a="savetask" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':x.id?'บันทึกการแก้ไข':'สร้างงาน'}</button></div>`;
   }
+  if(s.t==='attadd'){
+    const hm2x=t=>{const d=new Date(+t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+    const crew=(D.crew||[]).filter(x=>x.active!==false&&!x.noTime),st=crew.find(x=>x.id===s.sid),mo=s.mo||D.day.slice(0,7);
+    const y=+mo.slice(0,4),m=+mo.slice(5),nd=new Date(y,m,0).getDate(),dow0=new Date(y,m-1,1).getDay();
+    const have=st?new Set(D.myAtt.filter(r=>r.staffId===st.id).map(r=>String(r.day))):new Set(),sel=new Set(s.days||[]);
+    const prevMo=(()=>{const d=new Date(y,m-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),curMo=D.day.slice(0,7);
+    const toMin=v=>{const q=/^(\d{1,2}):(\d{2})$/.exec(v||'');return q?+q[1]*60+ +q[2]:0},hrsD=Math.max(0,toMin(s.out)-toMin(s.in))/60;
+    const added=st?D.myAtt.filter(r=>r.staffId===st.id&&r.flag==='added'&&String(r.day).slice(0,7)===mo).sort((a,b)=>String(a.day).localeCompare(String(b.day))):[];
+    const cells=[...Array(dow0)].map(()=>'<span></span>').join('')+[...Array(nd)].map((_,i)=>{const d=mo+'-'+String(i+1).padStart(2,'0'),fu=d>D.day,h=have.has(d),on=sel.has(d);
+      return `<button class="${on?'on':''} ${h?'has':''} ${s.edit===d?'ed':''}" ${fu||!st?'disabled':''} data-a="${h?'attpick':'attday'}" data-v="${d}">${i+1}</button>`}).join('');
+    const eRecs=st&&s.edit?D.myAtt.filter(r=>r.staffId===st.id&&String(r.day)===s.edit).sort((a,b)=>a.inAt-b.inAt):[];
+    const editH=eRecs.length?`<div class="aed"><div class="row" style="justify-content:space-between;align-items:center"><b>แก้ ${dlabel(s.edit)} · ${esc(st.name)}</b><button class="ib" data-a="attpick" data-v="" aria-label="ปิด">✕</button></div>
+      ${eRecs.map(r=>`<div class="aer"><div class="row" style="gap:8px;align-items:center"><input id="ae-i-${r.id}" type="time" value="${hm2x(r.inAt)}" style="flex:1"><span class="mute">–</span><input id="ae-o-${r.id}" type="time" value="${r.outAt?hm2x(r.outAt):''}" style="flex:1"></div>
+        <span class="tiny mute">${r.flag==='added'?'เพิ่มย้อนหลัง':r.flag==='edited'?'แก้แล้ว':r.flag==='forgot'?'ลืมออก (ระบบออกให้)':r.flag==='off'?'นอกพื้นที่ · ไม่นับ':'บันทึกจากแอป'}${r.note?' · '+esc(r.note):''}</span>
+        <input id="ae-n-${r.id}" placeholder="เหตุผลที่แก้ (ไม่บังคับ) เช่น ระบบค้าง ลืมกดเข้า">
+        <div class="row" style="gap:8px"><button class="ghost small ${s.delc===r.id?'dz':''}" data-a="attdel" data-id="${r.id}" style="flex:0 0 auto">${s.delc===r.id?'แตะอีกครั้งเพื่อลบ':'ลบวันนี้'}</button><button class="pri grow" data-a="attedit" data-id="${r.id}" ${busy?'disabled':''}>บันทึกเวลาใหม่</button></div></div>`).join('')}</div>`:'';
+    return `<div class="sh"><div><h3 style="margin:0">วันทำงานของน้อง</h3><span class="small mute">เพิ่มวันที่ขาด · แตะวันสีเทาเพื่อแก้เวลา</span></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      <div class="frm">
+        <div class="f"><span class="small mute" style="font-weight:500">1 · ของใคร</span><div class="units">${crew.map(x=>`<button class="${s.sid===x.id?'on':''}" data-a="attwho" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div></div>
+        <div class="f"><span class="small mute" style="font-weight:500">2 · เวลาเข้า–ออก (ใช้กับวันที่เพิ่มใหม่)</span>
+          <div class="row" style="gap:10px;align-items:center"><input id="att-in" type="time" value="${s.in}" style="flex:1"><span class="mute">–</span><input id="att-out" type="time" value="${s.out}" style="flex:1"></div>
+          <span class="tiny mute">ปกติ 08:00–17:00 = อยู่ 9 ชม. (งาน 8 + พัก 1) · ตอนนี้ ${hrsD.toFixed(1).replace(/\.0$/,'')} ชม./วัน${hrsD>9?` · OT ${(hrsD-9).toFixed(1).replace(/\.0$/,'')} ชม.`:''}</span></div>
+        <div class="f"><div class="row" style="justify-content:space-between;align-items:center"><span class="small mute" style="font-weight:500">3 · แตะวันว่างเพื่อเพิ่ม · แตะวันสีเทาเพื่อแก้</span>
+          <span class="row" style="gap:6px"><button class="mini2 ${mo===prevMo||mo!==curMo?'on':''}" data-a="attmo" data-v="${mo===curMo?prevMo:curMo}">${mo===curMo?'‹ เดือนก่อน':'เดือนนี้ ›'}</button></span></div>
+          <b style="font-size:15px">${TH_M[m-1]} ${y+543}</b>
+          <div class="cal7 acal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<small>${x}</small>`).join('')}${cells}</div>
+          <div class="calk"><span><i class="ot"></i>จะเพิ่ม</span><span><i class="wk"></i>มีในระบบ (แตะเพื่อแก้)</span>${st?'':'<span class="mute">เลือกชื่อก่อน</span>'}</div></div>
+        ${editH}
+      </div>
+      <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="attsave" ${!st||!sel.size||busy?'disabled':''}>${busy?'<span class="spin"></span>':sel.size?`เพิ่ม ${sel.size} วัน${st?' ให้ '+esc(st.name):''}`:'เลือกวันก่อน'}</button></div>`;
+  }
   if(s.t==='msgv'){
     const n=(D.notes||[]).find(y=>y.id===s.id);if(!n)return '';const A=isA();
     return `<div class="sh"><div class="row" style="gap:12px;align-items:center"><span class="who"><i style="width:40px;height:40px;font-size:16px">${esc(ini(n.by||'?'))}</i></span><div><h3 style="margin:0">${esc(n.by||'')}</h3><span class="small mute">${msgWhen(n)}</span></div></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
@@ -4356,6 +4403,14 @@ document.addEventListener('click',async e=>{
     case 'asexit':G.asId='';G.mdt='team';render();break;
     case 'mdt':G.mdt=v;render();break;
     case 'mdo':G.mdo=G.mdo===v?'':v;render();break;
+    case 'attopen':sheet={t:'attadd',sid:id||'',days:[],in:'08:00',out:'17:00',mo:D.day.slice(0,7)};render();break;
+    case 'attwho':{const i=$('#att-in'),o=$('#att-out');if(i){sheet.in=i.value;sheet.out=o.value}sheet.sid=v;sheet.days=[];render();break}
+    case 'attmo':{const i=$('#att-in'),o=$('#att-out');if(i){sheet.in=i.value;sheet.out=o.value}sheet.mo=v;render();break}
+    case 'attday':{const i=$('#att-in'),o=$('#att-out');if(i){sheet.in=i.value;sheet.out=o.value}const S=new Set(sheet.days);S.has(v)?S.delete(v):S.add(v);sheet.days=[...S].sort();render();break}
+    case 'attsave':{const i=$('#att-in'),o=$('#att-out');if(i){sheet.in=i.value;sheet.out=o.value}const r=await write('hsAttAdd',{staffId:sheet.sid,days:sheet.days,inTime:sheet.in,outTime:sheet.out});if(r){toast(`เพิ่มแล้ว ${r.added!=null?r.added:sheet.days.length} วัน`);sheet.days=[];render()}break}
+    case 'attpick':{const i=$('#att-in'),o=$('#att-out');if(i){sheet.in=i.value;sheet.out=o.value}sheet.edit=v;sheet.delc='';render();break}
+    case 'attedit':{const r=await write('hsAttEdit',{id,inTime:($('#ae-i-'+id)||{}).value,outTime:($('#ae-o-'+id)||{}).value,note:($('#ae-n-'+id)||{}).value},'แก้เวลาแล้ว');if(r){sheet.edit='';render()}break}
+    case 'attdel':{if(sheet.delc!==id){sheet.delc=id;render();break}if(await write('hsAttDel',{id},'ลบแล้ว')){sheet.edit='';sheet.delc='';render()}break}
     case 'msgv':sheet={t:'msgv',id};render();break;
     case 'msgall':G.msgAll=1;render();break;
     case 'msgjump':{const e=$('#msgs');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});break}

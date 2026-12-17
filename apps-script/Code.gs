@@ -1244,6 +1244,53 @@ function house_(p, A, me, ac, OWNER, rank) {
       locked_(function () { patch_('Attendance', [me.id], f); });
       return { ok: true };
     }
+    case 'hsAttAdd': {   // แอดมินหลัก เพิ่มวันทำงานย้อนหลัง (ก่อนใช้ระบบ) · หลายวันพร้อมกัน · เวลาเข้า–ออกเดียวกัน
+      if (!OWNER) return NO;
+      const st = read_('Staff').filter(function (y) { return y.id === String(p.staffId || ''); })[0];
+      if (!st) return { error: 'ไม่พบชื่อนี้' };
+      const days = (Array.isArray(p.days) ? p.days : []).map(String).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).slice(0, 62);
+      const hm = function (v) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+      const a1 = hm(p.inTime), a2 = hm(p.outTime);
+      if (!days.length) return { error: 'เลือกวันก่อน' };
+      if (a1 < 0 || a2 < 0 || a2 <= a1) return { error: 'เวลาเข้า–ออกไม่ถูกต้อง' };
+      const today = bizDay_(now, attCfg_(settings_()));
+      return locked_(function () {
+        const have = {}; read_('Attendance').forEach(function (r) { if (r.staffId === st.id) have[dayStr_(r.day)] = 1; });
+        let n = 0;
+        days.forEach(function (d, i) {
+          if (d > today || have[d]) return;
+          const base = new Date(d + 'T00:00:00+07:00').getTime();
+          upsert_('Attendance', { id: 'at' + now + i, staffId: st.id, name: st.name, day: d, inAt: base + a1 * 60000, outAt: base + a2 * 60000, inDist: '', flag: 'added', tok: '', note: str(p.note, 120) || ('เพิ่มย้อนหลังโดย ' + by), seenAt: '' });
+          n++;
+        });
+        return { ok: true, added: n };
+      });
+    }
+    case 'hsAttEdit': {   // แอดมินหลัก แก้เวลาเข้า–ออกของวันที่บันทึกไปแล้ว (เก็บเวลาเดิมไว้ใน note)
+      if (!OWNER) return NO;
+      const hm = function (v) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+      const a1 = hm(p.inTime), a2 = p.outTime ? hm(p.outTime) : null;
+      if (a1 < 0 || (a2 !== null && (a2 < 0 || a2 <= a1))) return { error: 'เวลาเข้า–ออกไม่ถูกต้อง' };
+      return locked_(function () {
+        const r = read_('Attendance').filter(function (y) { return y.id === p.id; })[0];
+        if (!r) return { error: 'ไม่พบรายการนี้' };
+        const base = new Date(dayStr_(r.day) + 'T00:00:00+07:00').getTime(), fmt = function (t) { return t ? Utilities.formatDate(new Date(Number(t)), 'Asia/Bangkok', 'HH:mm') : '…'; };
+        const was = 'เดิม ' + fmt(r.inAt) + '–' + fmt(r.outAt);
+        const f = { inAt: base + a1 * 60000, flag: r.flag === 'added' ? 'added' : 'edited',
+          note: (str(p.note, 80) || 'แก้โดย ' + by) + ' · ' + (String(r.note || '').indexOf('เดิม ') >= 0 ? String(r.note).replace(/^.*?(เดิม [^·]*).*$/, '$1') : was) };
+        if (a2 !== null) { f.outAt = base + a2 * 60000; f.tok = ''; }
+        patch_('Attendance', [r.id], f);
+        return { ok: true };
+      });
+    }
+    case 'hsAttDel': {   // แอดมินหลัก ลบวันทำงาน (เช่น ระบบบันทึกผิด ไม่ได้มาจริง)
+      if (!OWNER) return NO;
+      return locked_(function () {
+        const r = read_('Attendance').filter(function (y) { return y.id === p.id; })[0];
+        if (!r) return { ok: true };
+        remove_('Attendance', r.id); return { ok: true };
+      });
+    }
     case 'hsMyPin': {   // ทุกคนเปลี่ยน PIN ของตัวเองได้ (ต้องใส่ PIN เดิม)
       if (!meRow) return { error: 'ต้องเข้าระบบด้วยชื่อตัวเองก่อน' };
       const np = String(p.newPin || '').trim();
