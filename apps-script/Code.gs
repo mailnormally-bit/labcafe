@@ -20,7 +20,7 @@ const TABLES = {
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
   Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
-  Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv', 'imp'],
+  Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv', 'imp', 'proj'],
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt', 'read'],
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
@@ -981,7 +981,7 @@ function house_(p, A, me, ac, OWNER, rank) {
           by: old ? old.by : by, createdAt: old ? old.createdAt : now, doneAt: old ? old.doneAt : '', doneBy: old ? old.doneBy : '', sort: old ? old.sort : now,
           check: x.check ? 1 : '', reviewBy: old ? old.reviewBy : '', reviewAt: old ? old.reviewAt : '', reviewNote: old ? old.reviewNote : '',
           mode: x.check && x.mode === 'online' ? 'online' : (x.check ? 'onsite' : ''), files: old ? parse_(old.files) : [], sendNote: old ? old.sendNote : '',
-          priv: old && old.by !== by ? old.priv : (x.priv ? 1 : ''), imp: x.imp ? 1 : ''
+          priv: old && old.by !== by ? old.priv : (x.priv ? 1 : ''), imp: x.imp ? 1 : '', proj: str(x.proj, 60)
         });
         return { ok: true };
       });
@@ -1395,7 +1395,7 @@ function hsRepeat_(t, ac) {
   let next = addDays_((t.due ? dayStr_(t.due) : '') || today, step);
   while (next <= today) next = addDays_(next, step);
   upsert_('Tasks', { id: 'tk' + now + 'r', title: t.title, detail: t.detail, who: t.who, due: next, status: 'todo', prio: t.prio, repeat: t.repeat, by: t.by,
-    createdAt: now, doneAt: '', doneBy: '', sort: now, check: t.check, reviewBy: '', reviewAt: '', reviewNote: '', mode: t.mode, files: [], sendNote: '', priv: t.priv, imp: t.imp });
+    createdAt: now, doneAt: '', doneBy: '', sort: now, check: t.check, reviewBy: '', reviewAt: '', reviewNote: '', mode: t.mode, files: [], sendNote: '', priv: t.priv, imp: t.imp, proj: t.proj || '' });
 }
 function hsLog_(it, delta, type, ref, by, note, after) {
   const sh = sheet_('StockLog');
