@@ -1219,7 +1219,7 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .lgdoc .lr.yl{justify-content:space-around;align-items:flex-end}.lgdoc .lr.yl>label{align-self:center}
 .lgdoc .lb{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-height:36px;padding:3px 10px;border:1.5px solid #111;font:400 18px var(--ss);letter-spacing:.12em}
 .lgdoc .lb.hd{width:246px;letter-spacing:.14em}.lgdoc .lb.md{width:128px}.lgdoc .lb.sm{width:84px;justify-content:center}.lgdoc .lb.wd{min-width:200px}
-.lgdoc .th{letter-spacing:.02em!important}.lgdoc .lb sup{font:400 12px var(--sr);letter-spacing:0;align-self:flex-start;margin-top:2px}.lgdoc .lb span{white-space:pre-wrap}
+.lgdoc .lab{display:inline-flex;flex-direction:column;line-height:1.05}.lgdoc .lab em{font:400 12.5px/1.2 'Noto Serif Thai',var(--sr);font-style:normal;color:#444;letter-spacing:0;margin-top:2px}.lgdoc .lhd .lab{flex:1;align-items:flex-end}.lgdoc .lab.sl label{font:400 13px/1.05 var(--sr)}.lgdoc .lab.sl em{font-size:11px}.lgdoc .lcol .lab{align-items:center}.lgdoc .lr.ctr .lab{align-items:flex-end}.lgdoc .oth{font:400 11.5px 'Noto Serif Thai',var(--sr);font-style:normal;color:#555;margin-left:4px}.lgdoc .lbar i{font:500 13px 'Noto Serif Thai',var(--ss);font-style:normal;letter-spacing:.04em;margin-left:14px;opacity:.85}.lgdoc .lt0 span{text-align:right}.lgdoc .lt0 span i{display:block;font:400 11px 'Noto Serif Thai',var(--sr);font-style:normal;letter-spacing:.02em;margin-top:4px;color:#444}.lgdoc .th{letter-spacing:.02em!important}.lgdoc .lb sup{font:400 12px var(--sr);letter-spacing:0;align-self:flex-start;margin-top:2px}.lgdoc .lb span{white-space:pre-wrap}
 .lgdoc .uo{font:700 17px var(--sr);margin-left:-2px}
 .lgdoc .ll div{border-bottom:1.3px dotted #666;min-height:25px;padding:2px 4px 0 90px;font:400 17px var(--ss);letter-spacing:.14em;white-space:pre-wrap}
 .lgdoc .lc{display:flex;flex-wrap:wrap;gap:8px 22px}.lgdoc .lr.col>.lc{padding-left:2px;margin-top:6px}.lgdoc .lc span{display:inline-flex;align-items:center;gap:8px;font:400 15px var(--sr)}
@@ -3778,15 +3778,15 @@ const LGI={
 };
 // ชนิดช่อง: text · num(u=หน่วย) · date · area · chk(เลือกได้หลายข้อ) · one(เลือกข้อเดียว) · rows(ตาราง)
 const LOGT={
-  distill:{th:'กลั่น',en:'DISTILLATION',raw:'raw',secs:[
+  distill:{th:'กลั่น',en:'DISTILLATION',doc:'บันทึกการกลั่น',raw:'raw',secs:[
     {f:[{k:'raw',l:'Raw Material',th:'วัตถุดิบ',t:'area',r:3,ph:'เช่น TEA : KISMET',aside:'weight'},{k:'weight',l:'Weight',th:'น้ำหนัก',t:'num',u:'g.',nodoc:1}]},
-    {h:'PRE DISTILLATION',f:[{k:'pre',l:'Pre-Treatment',th:'เตรียมวัตถุดิบ',t:'chk',o:['cutting','shredding','grinding','roasting']},
+    {h:'PRE DISTILLATION',hth:'ขั้นตอนก่อนกลั่น',f:[{k:'pre',l:'Pre-Treatment',th:'เตรียมวัตถุดิบ',dth:'การเตรียมวัตถุดิบ',t:'chk',o:['cutting','shredding','grinding','roasting']},
       {k:'infusion',l:'Infusion',th:'การแช่',t:'area',r:3},
       {t:'grp',st:'pair',f:[{k:'preHrs',l:'Duration',th:'ระยะเวลา',t:'num',u:'hrs.',uo:1},{k:'preTemp',l:'Temp.',th:'อุณหภูมิ',t:'num',u:'c'}]}]},
-    {h:'DISTILLATION',f:[{k:'place',l:'Material Placement',th:'วางวัตถุดิบที่',t:'chk',inl:1,o:['Boiler','Steam Chamber']},
-      {t:'grp',st:'temp',l:'Temperature',f:[{k:'boilT',l:'Boiler Temp.',th:'อุณหภูมิหม้อต้ม',t:'num',u:'c'},{k:'condT',l:'Cond. Temp.',th:'อุณหภูมิน้ำหล่อเย็น',t:'num',u:'c'}]},
-      {k:'hrs',l:'Duration',th:'ระยะเวลากลั่น',t:'num',u:'hrs.',uo:1,ctr:1},{k:'note',l:'Note',th:'บันทึก',t:'area',r:5},
-      {t:'grp',st:'yield',l:'Yield',f:[{k:'eo',l:'Essential Oil',th:'น้ำมันหอมระเหย',t:'num',u:'ML.',uo:1},{k:'hydro',l:'Hydrosol',th:'ไฮโดรซอล',t:'num',u:'ML.',uo:1}]}]}]},
+    {h:'DISTILLATION',hth:'การกลั่น',f:[{k:'place',l:'Material Placement',th:'วางวัตถุดิบที่',dth:'ตำแหน่งวางวัตถุดิบ',t:'chk',inl:1,o:['Boiler','Steam Chamber']},
+      {t:'grp',st:'temp',l:'Temperature',th:'อุณหภูมิ',f:[{k:'boilT',l:'Boiler Temp.',th:'อุณหภูมิหม้อต้ม',dth:'หม้อต้ม',t:'num',u:'c'},{k:'condT',l:'Cond. Temp.',th:'อุณหภูมิน้ำหล่อเย็น',dth:'คอนเดนเซอร์',t:'num',u:'c'}]},
+      {k:'hrs',l:'Duration',th:'ระยะเวลากลั่น',dth:'ระยะเวลา',t:'num',u:'hrs.',uo:1,ctr:1},{k:'note',l:'Note',th:'บันทึก',t:'area',r:5},
+      {t:'grp',st:'yield',l:'Yield',th:'ผลผลิต',f:[{k:'eo',l:'Essential Oil',th:'น้ำมันหอมระเหย',t:'num',u:'ML.',uo:1},{k:'hydro',l:'Hydrosol',th:'ไฮโดรซอล',t:'num',u:'ML.',uo:1}]}]}]},
   cocoa:{th:'หมักโกโก้',en:'COCOA FERMENTATION',raw:'source',secs:[
     {f:[{k:'source',l:'Cocoa Source',th:'แหล่ง / สายพันธุ์',t:'area',r:3,ph:'เช่น สวนน่าน · Trinitario',aside:'wet'},{k:'wet',l:'Wet Beans',th:'เมล็ดสด',t:'num',u:'kg.',nodoc:1}]},
     {h:'FERMENTATION',f:[{k:'method',l:'Method',th:'วิธีหมัก',t:'chk1',o:['Wooden box','Basket','Bag','Heap']},
@@ -3843,32 +3843,34 @@ function vLogForm(){const s=sheet,T=LOGT[s.d.t],v=s.d.v;
 }
 
 // ----- เอกสาร (หน้าตาแบบฟอร์ม Oldlab.) -----
-const LGFONT='https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Source+Sans+3:wght@400;500&family=Montserrat:wght@700&display=swap';
+const LGFONT='https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;500&family=Crimson+Pro:wght@400;700&family=Source+Sans+3:wght@400;500&family=Montserrat:wght@700&display=swap';
 function lgFonts(){if(document.getElementById('lgfont'))return;const l=document.createElement('link');l.id='lgfont';l.rel='stylesheet';l.href=LGFONT;document.head.appendChild(l)}
-async function lgFontsReady(){lgFonts();try{await Promise.race([Promise.all(['700 16px "Crimson Pro"','400 16px "Crimson Pro"','400 16px "Source Sans 3"','700 16px Montserrat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+async function lgFontsReady(){lgFonts();try{await Promise.race([Promise.all(['700 16px "Crimson Pro"','400 16px "Crimson Pro"','400 16px "Source Sans 3"','700 16px Montserrat','400 16px "Noto Serif Thai"','500 16px "Noto Serif Thai"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,4000))])}catch(e){}}
+const OTH={cutting:'หั่น',shredding:'ฉีก',grinding:'บด',roasting:'คั่ว',Boiler:'หม้อต้ม','Steam Chamber':'ช่องไอน้ำ'},CTH={'Weight Loss':'น้ำหนักที่หายไป',Development:'ช่วงพัฒนา'};
+const lab=(f,c)=>{const t=f.dth||f.th||'';const en=c&&c.includes('two')?esc(f.l).replace(' ','<br>'):esc(f.l);return `<span class="lab ${c||''}"><label>${en}</label>${t?`<em>${esc(t)}</em>`:''}</span>`};
 function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.v,all=T.secs.flatMap(s=>s.f.flatMap(f=>f.t==='grp'?f.f:[f]));
   const fk=k=>all.find(f=>f.k===k)||{},th=x=>/[\u0E00-\u0E7F]/.test(String(x??''))?' class="th"':'';
   const u_=(f,out)=>f.u&&(!!f.uo===out)?(out?`<b class="uo">${esc(f.u)}</b>`:`<sup>${esc(f.u)}</sup>`):'';
   const box=(f,cls,x)=>{const val=x!==undefined?x:v[f.k];const em=val===undefined||val===null||String(val).trim()==='';return `<span class="lb ${cls||''}${em?' em':''}"><span${th(val)}>${em?'–':esc(val)}</span>${u_(f,false)}</span>${u_(f,true)}`};
   const lines=(x,r)=>{const L=String(x||'').replace(/\s+$/,'').split('\n');while(L.length<(String(x||'').trim()?Math.min(r||2,2):1))L.push('');return `<div class="ll">${L.map(l=>`<div${th(l)}>${esc(l)||'&nbsp;'}</div>`).join('')}</div>`};
-  const opts=(f,on)=>`<div class="lc">${f.o.map(o=>`<span><b>${on(o)?'X':''}</b>${esc(o)}</span>`).join('')}</div>`;
+  const opts=(f,on)=>`<div class="lc">${f.o.map(o=>`<span><b>${on(o)?'X':''}</b>${esc(o)}${OTH[o]?`<i class="oth">${esc(OTH[o])}</i>`:''}</span>`).join('')}</div>`;
   const fld=f=>{const x=v[f.k];if(f.nodoc)return '';
     if(f.t==='grp'){
-      if(f.st==='pair')return `<div class="lr sp"><span class="lr0"><label>${esc(f.f[0].l)}</label>${box(f.f[0],'sm')}</span><span class="lr0"><small>${esc(f.f[1].l)}</small>${box(f.f[1],'md')}</span></div>`;
-      if(f.st==='temp')return `<div class="lr sp">${f.l?`<label>${esc(f.l)}</label>`:''}${f.f.map(s=>`<span class="lr0"><small class="two">${esc(s.l).replace(' ','<br>')}</small>${box(s,'sm')}</span>`).join('')}</div>`;
-      return `<div class="lr yl">${f.l?`<label>${esc(f.l)}</label>`:''}${f.f.map(s=>`<span class="lcol"><small>${esc(s.l)}</small><span class="lr0">${box(s,'sm')}</span></span>`).join('')}</div>`}
+      if(f.st==='pair')return `<div class="lr sp"><span class="lr0">${lab(f.f[0])}${box(f.f[0],'sm')}</span><span class="lr0">${lab(f.f[1],'sl')}${box(f.f[1],'md')}</span></div>`;
+      if(f.st==='temp')return `<div class="lr sp">${f.l?`${lab(f)}`:''}${f.f.map(s=>`<span class="lr0">${lab(s,'sl two')}${box(s,'sm')}</span>`).join('')}</div>`;
+      return `<div class="lr yl">${f.l?`${lab(f)}`:''}${f.f.map(s=>`<span class="lcol">${lab(s,'sl')}<span class="lr0">${box(s,'sm')}</span></span>`).join('')}</div>`}
     if(f.t==='chk'||f.t==='chk1'){const on=o=>f.t==='chk'?Array.isArray(x)&&x.includes(o):x===o;
-      return f.inl?`<div class="lr sp"><label>${esc(f.l)}</label>${opts(f,on)}</div>`:`<div class="lr col"><label>${esc(f.l)}</label>${opts(f,on)}</div>`}
-    if(f.t==='area'){const a=f.aside&&fk(f.aside);return `<div class="lr col">${a?`<div class="lr sp"><label>${esc(f.l)}</label><span class="lr0"><label>${esc(a.l)}</label>${box(a,'md')}</span></div>`:`<label>${esc(f.l)}</label>`}${lines(x,f.r)}</div>`}
+      return f.inl?`<div class="lr sp">${lab(f)}${opts(f,on)}</div>`:`<div class="lr col">${lab(f)}${opts(f,on)}</div>`}
+    if(f.t==='area'){const a=f.aside&&fk(f.aside);return `<div class="lr col">${a?`<div class="lr sp">${lab(f)}<span class="lr0">${lab(a)}${box(a,'md')}</span></div>`:`${lab(f)}`}${lines(x,f.r)}</div>`}
     if(f.t==='rows'){const R=(Array.isArray(x)?x:[]).filter(r=>f.c.some(c=>r[c.k]));const pad=Math.max(1,3-R.length);
-      return `<div class="lr col"><label>${esc(f.l)}</label><table class="lt"><tr>${f.c.map(c=>`<th style="${c.w?'width:'+c.w:''}">${esc(c.l)}</th>`).join('')}</tr>${R.map(r=>`<tr>${f.c.map(c=>`<td>${c.chk?(r[c.k]?'X':''):esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')}${('<tr>'+f.c.map(()=>'<td>&nbsp;</td>').join('')+'</tr>').repeat(pad)}</table></div>`}
-    if(f.ctr)return `<div class="lr ctr"><label>${esc(f.l)}</label>${box(f,'sm')}</div>`;
-    return `<div class="lr sp"><label>${esc(f.l)}</label><span class="lr0">${box(f,f.t==='num'?'md':'wd')}</span></div>`};
+      return `<div class="lr col">${lab(f)}<table class="lt"><tr>${f.c.map(c=>`<th style="${c.w?'width:'+c.w:''}">${esc(c.l)}</th>`).join('')}</tr>${R.map(r=>`<tr>${f.c.map(c=>`<td>${c.chk?(r[c.k]?'X':''):esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')}${('<tr>'+f.c.map(()=>'<td>&nbsp;</td>').join('')+'</tr>').repeat(pad)}</table></div>`}
+    if(f.ctr)return `<div class="lr ctr">${lab(f)}${box(f,'sm')}</div>`;
+    return `<div class="lr sp">${lab(f)}<span class="lr0">${box(f,f.t==='num'?'md':'wd')}</span></div>`};
   const calc=lgCalc(d.t,v);
-  return `<div class="lgdoc"><div class="lt0"><b>Oldlab.</b><span>${esc(T.en)} RECORD</span></div>
-    <div class="lhd"><div class="lr"><label>NAME</label>${box({},'hd',v.name)}</div><div class="lr"><label>Date</label>${box({},'hd',lgDate(v.date))}</div></div>
-    <div class="ls">${T.secs[0].f.map(fld).join('')}<div class="lr ctr"><label>Batch Number</label>${box({},'md',v.batch)}</div></div>
-    ${T.secs.slice(1).map(sc=>`<div class="lbar">${esc(sc.h)}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?`<div class="lr yl">${calc.map(([a,b])=>`<span class="lcol"><small>${esc(a)}</small><span class="lr0">${box({},'md',b)}</span></span>`).join('')}</div>`:''}</div>`).join('')}
+  return `<div class="lgdoc"><div class="lt0"><b>Oldlab.</b><span>${esc(T.en)} RECORD<i>${esc(T.doc||'')}</i></span></div>
+    <div class="lhd"><div class="lr">${lab({l:'NAME',dth:'ชื่อผู้ทำ'})}${box({},'hd',v.name)}</div><div class="lr">${lab({l:'Date',dth:'วันที่'})}${box({},'hd',lgDate(v.date))}</div></div>
+    <div class="ls">${T.secs[0].f.map(fld).join('')}<div class="lr ctr">${lab({l:'Batch Number',dth:'เลขล็อต'})}${box({},'md',v.batch)}</div></div>
+    ${T.secs.slice(1).map(sc=>`<div class="lbar">${esc(sc.h)}${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?`<div class="lr yl">${calc.map(([a,b])=>`<span class="lcol">${lab({l:a,dth:CTH[a]},'sl')}<span class="lr0">${box({},'md',b)}</span></span>`).join('')}</div>`:''}</div>`).join('')}
     <div class="lft"><span>Old Laboratory · oldlab.co</span><span>${esc(T.en)} · Batch ${esc(v.batch||'-')}</span></div></div>`;
 }
 function vLogView(){lgFonts();const n=D.notes.find(y=>y.id===sheet.id);if(!n)return '';const T=logTpl(n)||{th:'',en:''},s=sheet;
