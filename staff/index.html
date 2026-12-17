@@ -1208,26 +1208,36 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .claimb{display:flex!important;align-items:center;gap:12px;width:100%;min-height:58px!important;padding:10px 16px!important;border-radius:14px!important;text-align:left;font-size:22px}.claimb span{display:grid;gap:2px}.claimb b{font-size:16px;font-weight:600}.claimb small{font-size:12px;color:var(--mute)}
 .gnpend{display:block;width:100%;margin-top:14px;min-height:40px!important;border-radius:10px!important;font-size:13px;color:var(--mute);background:var(--fill)!important;border:0!important}.gnpend b{color:var(--clay)}.gnpend u{color:var(--ink);margin-left:4px}
 </style><style id="lablog">/* 17 ธ.ค. 2026: LAB LOG บันทึกผลิต (กลั่น · หมักโกโก้ · คั่วกาแฟ) */
-.lgdoc{--sr:'Crimson Pro',Georgia,'IBM Plex Sans Thai',serif;--ss:'Source Sans 3','IBM Plex Sans Thai',sans-serif;width:600px;box-sizing:border-box;background:#fff;color:#111;padding:40px 34px 26px;font:400 16px/1.35 var(--ss);text-align:left}
-.lgdoc *{box-sizing:border-box}.lgdoc label{font:700 17.5px/1.15 var(--sr);color:#111;white-space:nowrap;letter-spacing:0;text-transform:none}
-.lgdoc small{font:400 13px/1.05 var(--sr);color:#111;letter-spacing:0}
-.lgdoc .lt0{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}.lgdoc .lt0 b{font:700 24px var(--sr)}.lgdoc .lt0 span{font:700 9px Montserrat,var(--ss);letter-spacing:.24em;color:#111}.lgdoc .lb.em span{color:#bbb}
-.lgdoc .lhd{display:grid;gap:10px;margin:0 0 30px}.lgdoc .lhd .lr{justify-content:flex-end;gap:14px}.lgdoc .lhd label{flex:1;text-align:right}
-.lgdoc .ls{display:flex;flex-direction:column;gap:16px;margin:0 0 26px}.lgdoc .lr{display:flex;align-items:center;gap:12px}
-.lgdoc .lr.sp{justify-content:space-between}.lgdoc .lr.col{flex-direction:column;align-items:stretch;gap:4px}.lgdoc .lr.ctr{justify-content:center;gap:16px}
-.lgdoc .lr0{display:inline-flex;align-items:center;gap:10px}.lgdoc .lcol{display:inline-flex;flex-direction:column;align-items:center;gap:6px}
-.lgdoc .lr.yl{justify-content:space-around;align-items:flex-end}.lgdoc .lr.yl>label{align-self:center}
-.lgdoc .lb{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-height:36px;padding:3px 10px;border:1.5px solid #111;font:400 18px var(--ss);letter-spacing:.12em}
-.lgdoc .lb.hd{width:246px;letter-spacing:.14em}.lgdoc .lb.md{width:128px}.lgdoc .lb.sm{width:84px;justify-content:center}.lgdoc .lb.wd{min-width:200px}
-.lgdoc .lab{display:inline-flex;flex-direction:column;line-height:1.05}.lgdoc .lab em{font:400 12.5px/1.2 'Noto Serif Thai',var(--sr);font-style:normal;color:#444;letter-spacing:0;margin-top:2px}.lgdoc .lhd .lab{flex:1;align-items:flex-end}.lgdoc .lab.sl label{font:400 13px/1.05 var(--sr)}.lgdoc .lab.sl em{font-size:11px}.lgdoc .lcol .lab{align-items:center}.lgdoc .lr.ctr .lab{align-items:flex-end}.lgdoc .oth{font:400 11.5px 'Noto Serif Thai',var(--sr);font-style:normal;color:#555;margin-left:4px}.lgdoc .lbar i{font:500 13px 'Noto Serif Thai',var(--ss);font-style:normal;letter-spacing:.04em;margin-left:14px;opacity:.85}.lgdoc .lt0 span{text-align:right}.lgdoc .lt0 span i{display:block;font:400 11px 'Noto Serif Thai',var(--sr);font-style:normal;letter-spacing:.02em;margin-top:4px;color:#444}.lgdoc .th{letter-spacing:.02em!important}.lgdoc .lb sup{font:400 12px var(--sr);letter-spacing:0;align-self:flex-start;margin-top:2px}.lgdoc .lb span{white-space:pre-wrap}
-.lgdoc .uo{font:700 17px var(--sr);margin-left:-2px}
-.lgdoc .ll div{border-bottom:1.3px dotted #666;min-height:25px;padding:2px 4px 0 90px;font:400 17px var(--ss);letter-spacing:.14em;white-space:pre-wrap}
-.lgdoc .lc{display:flex;flex-wrap:wrap;gap:8px 22px}.lgdoc .lr.col>.lc{padding-left:2px;margin-top:6px}.lgdoc .lc span{display:inline-flex;align-items:center;gap:8px;font:400 15px var(--sr)}
-.lgdoc .lc b{display:inline-flex;width:21px;height:21px;border:1.5px solid #111;align-items:center;justify-content:center;font:400 17px/1 var(--ss)}
-.lgdoc .lbar{background:#111;color:#fff;text-align:center;font:700 17px/1 Montserrat,var(--ss);letter-spacing:.2em;padding:9px 0 9px;margin:6px -34px 20px}
-.lgdoc .lt{width:100%;border-collapse:collapse;font:400 15px var(--ss)}.lgdoc .lt th{font:700 13px var(--sr);text-align:left;border-bottom:1.5px solid #111;padding:3px 6px}
-.lgdoc .lt td{border-bottom:1.3px dotted #666;padding:4px 6px;height:26px;vertical-align:bottom;text-transform:none;letter-spacing:.06em}
-.lgdoc .lft{display:flex;justify-content:space-between;border-top:1px solid #111;padding-top:9px;margin-top:8px;font:400 10px var(--ss);letter-spacing:.22em;color:#555;text-transform:uppercase}
+.lgdoc{--sr:'Crimson Pro',Georgia,'Noto Serif Thai',serif;--ss:'Source Sans 3','IBM Plex Sans Thai',sans-serif;--th:'Noto Serif Thai','IBM Plex Sans Thai',serif;width:600px;box-sizing:border-box;background:#fff;color:#111;padding:0 40px 28px;font:400 16px/1.35 var(--ss);text-align:left}
+.lgdoc *{box-sizing:border-box}.lgdoc label{font:700 16.5px/1.1 var(--sr);color:#111;white-space:nowrap;letter-spacing:0;text-transform:none}
+.lgdoc .lab{display:inline-flex;flex-direction:column}.lgdoc .lab em{font:400 11.5px/1.25 var(--th);font-style:normal;color:#555;letter-spacing:0;margin-top:1px}
+.lgdoc .lab.sl label{font:400 12.5px/1.1 var(--sr);letter-spacing:.02em}.lgdoc .lab.sl em{font-size:10.5px}
+.lgdoc .lt0{display:flex;justify-content:space-between;align-items:flex-end;margin:0;padding:38px 0 18px;border-bottom:3px solid #111}
+.lgdoc .ltt{display:grid;gap:8px}.lgdoc .hic{display:inline-flex;align-items:center;font:400 27px/1 Jost,var(--ss);letter-spacing:.2em;color:#111}.lgdoc .hic em{font-style:normal;margin:0 1px 0 2px}
+.lgdoc .hic svg{width:34px;height:34px;fill:none;stroke:#111;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lgdoc .ltt i{font:400 13px var(--th);font-style:normal;color:#555;letter-spacing:.04em;padding-left:4px}
+.lgdoc .lno{display:grid;justify-items:end;gap:6px}.lgdoc .lno small{font:500 9px Jost,var(--ss);letter-spacing:.3em;color:#777;margin-right:-.3em}.lgdoc .lno b{font:400 28px/0.9 Jost,var(--ss);letter-spacing:.12em;margin-right:-.12em}
+.lgdoc .lhd{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;padding:18px 0 20px;border-bottom:1.5px solid #111;margin-bottom:18px}
+.lgdoc .hc{display:grid;gap:5px}.lgdoc .hc .bx,.lgdoc .hc .lb{width:100%}
+.lgdoc .ls{display:grid;gap:12px;margin:0 0 22px}
+.lgdoc .gr{display:grid;grid-template-columns:158px 1fr;align-items:center;gap:12px;min-height:38px}.lgdoc .gr.col{grid-template-columns:1fr;gap:6px}
+.lgdoc .gc{display:flex;align-items:center;gap:10px;min-width:0}.lgdoc .gc .sp{flex:1}.lgdoc .gc>.ll{flex:1}
+.lgdoc .sb{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}.lgdoc .sb .lab{flex-direction:row;gap:6px;align-items:baseline}.lgdoc .gc:has(.sb){align-items:flex-end}.lgdoc .gr:has(.sb){align-items:end}
+.lgdoc .bx{display:inline-flex;align-items:center;gap:6px}
+.lgdoc .lb{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;height:36px;padding:0 10px;border:1.4px solid #111;font:400 17px var(--ss);letter-spacing:.1em}
+.lgdoc .lb.n{width:96px}.lgdoc .lb.w{width:100%;min-width:0}.lgdoc .gc>.bx:only-child:has(.w){flex:1}
+.lgdoc .lb sup{font:400 11.5px var(--sr);letter-spacing:0;align-self:flex-start;margin-top:5px}.lgdoc .lb span{white-space:nowrap}.lgdoc .lb.em span{color:#bbb}
+.lgdoc .uo{font:700 14px var(--sr);width:28px}
+.lgdoc .ll div{border-bottom:1.2px dotted #777;min-height:30px;padding:6px 2px 0;font:400 17px var(--ss);letter-spacing:.12em;white-space:pre-wrap}
+.lgdoc .lc{display:flex;flex-wrap:wrap;gap:8px 14px;flex:1}.lgdoc .lc>span>span{white-space:nowrap}.lgdoc .lc>span{display:inline-flex;align-items:center;gap:7px;font:400 14px/1.05 var(--sr)}.lgdoc .lc>span>span{display:inline-flex;flex-direction:column}
+.lgdoc .lc i{font:400 10.5px/1.3 var(--th);font-style:normal;color:#555}
+.lgdoc .lc b{display:inline-flex;width:20px;height:20px;border:1.4px solid #111;align-items:center;justify-content:center;font:400 16px/1 var(--ss)}
+.lgdoc .lbar{display:flex;align-items:baseline;gap:12px;border-top:3px solid #111;border-bottom:1px solid #111;padding:8px 0 7px;margin:4px 0 16px}
+.lgdoc .lbar span{font:700 13px/1 Montserrat,var(--ss);letter-spacing:.26em}.lgdoc .lbar i{font:400 12px var(--th);font-style:normal;color:#555}
+.lgdoc .lt{width:100%;border-collapse:collapse;font:400 15px var(--ss)}.lgdoc .lt th{font:700 13px var(--sr);text-align:left;border-bottom:1.4px solid #111;padding:3px 6px}
+.lgdoc .lt td{border-bottom:1.2px dotted #777;padding:4px 6px;height:26px;vertical-align:bottom;text-transform:none;letter-spacing:.06em}
+.lgdoc .lft{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid #111;padding-top:14px;margin-top:8px}.lgdoc .lft b{font:700 26px/1 var(--sr)}.lgdoc .lft span{font:400 9.5px var(--ss);letter-spacing:.22em;color:#555;text-transform:uppercase}
+.lgdoc .th{letter-spacing:.02em!important}
 .tag.log{color:var(--on-acc,#fff);background:var(--acc)}
 [data-app=house] .lgtl{margin:4px 0 16px}[data-app=house] .lgtl .mgh small{font:400 11px var(--ui);letter-spacing:0;color:var(--mute);margin-left:6px;text-transform:none}
 [data-app=house] .lgtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:2px 2px 4px}
@@ -3779,12 +3789,12 @@ const LGI={
 // ชนิดช่อง: text · num(u=หน่วย) · date · area · chk(เลือกได้หลายข้อ) · one(เลือกข้อเดียว) · rows(ตาราง)
 const LOGT={
   distill:{th:'กลั่น',en:'DISTILLATION',doc:'บันทึกการกลั่น',raw:'raw',secs:[
-    {f:[{k:'raw',l:'Raw Material',th:'วัตถุดิบ',t:'area',r:3,ph:'เช่น TEA : KISMET',aside:'weight'},{k:'weight',l:'Weight',th:'น้ำหนัก',t:'num',u:'g.',nodoc:1}]},
+    {f:[{k:'raw',l:'Raw Material',th:'วัตถุดิบ',dth:'วัตถุดิบ',t:'area',r:3,ph:'เช่น TEA : KISMET',aside:'weight'},{k:'weight',l:'Weight',th:'น้ำหนัก',t:'num',u:'g.',nodoc:1}]},
     {h:'PRE DISTILLATION',hth:'ขั้นตอนก่อนกลั่น',f:[{k:'pre',l:'Pre-Treatment',th:'เตรียมวัตถุดิบ',dth:'การเตรียมวัตถุดิบ',t:'chk',o:['cutting','shredding','grinding','roasting']},
       {k:'infusion',l:'Infusion',th:'การแช่',t:'area',r:3},
-      {t:'grp',st:'pair',f:[{k:'preHrs',l:'Duration',th:'ระยะเวลา',t:'num',u:'hrs.',uo:1},{k:'preTemp',l:'Temp.',th:'อุณหภูมิ',t:'num',u:'c'}]}]},
+      {t:'grp',st:'pair',f:[{k:'preHrs',l:'Duration',th:'ระยะเวลา',t:'num',u:'hrs.',uo:1},{k:'preTemp',l:'Temp.',th:'อุณหภูมิ',t:'num',u:'°C'}]}]},
     {h:'DISTILLATION',hth:'การกลั่น',f:[{k:'place',l:'Material Placement',th:'วางวัตถุดิบที่',dth:'ตำแหน่งวางวัตถุดิบ',t:'chk',inl:1,o:['Boiler','Steam Chamber']},
-      {t:'grp',st:'temp',l:'Temperature',th:'อุณหภูมิ',f:[{k:'boilT',l:'Boiler Temp.',th:'อุณหภูมิหม้อต้ม',dth:'หม้อต้ม',t:'num',u:'c'},{k:'condT',l:'Cond. Temp.',th:'อุณหภูมิน้ำหล่อเย็น',dth:'คอนเดนเซอร์',t:'num',u:'c'}]},
+      {t:'grp',st:'temp',l:'Temperature',th:'อุณหภูมิ',f:[{k:'boilT',l:'Boiler Temp.',th:'อุณหภูมิหม้อต้ม',dth:'หม้อต้ม',t:'num',u:'°C'},{k:'condT',l:'Cond. Temp.',th:'อุณหภูมิน้ำหล่อเย็น',dth:'คอนเดนเซอร์',t:'num',u:'°C'}]},
       {k:'hrs',l:'Duration',th:'ระยะเวลากลั่น',dth:'ระยะเวลา',t:'num',u:'hrs.',uo:1,ctr:1},{k:'note',l:'Note',th:'บันทึก',t:'area',r:5},
       {t:'grp',st:'yield',l:'Yield',th:'ผลผลิต',f:[{k:'eo',l:'Essential Oil',th:'น้ำมันหอมระเหย',t:'num',u:'ML.',uo:1},{k:'hydro',l:'Hydrosol',th:'ไฮโดรซอล',t:'num',u:'ML.',uo:1}]}]}]},
   cocoa:{th:'หมักโกโก้',en:'COCOA FERMENTATION',raw:'source',secs:[
@@ -3800,10 +3810,10 @@ const LOGT={
       {k:'note',l:'Note',th:'บันทึก / กลิ่น รส',t:'area',r:4}]}]},
   coffee:{th:'คั่วกาแฟ',en:'COFFEE ROAST',raw:'bean',secs:[
     {f:[{k:'bean',l:'Green Coffee',th:'สารกาแฟ / แหล่ง',t:'area',r:2,ph:'เช่น ดอยช้าง · Catimor',aside:'green'},{k:'green',l:'Weight',th:'น้ำหนักสาร',t:'num',u:'g.',nodoc:1},{k:'proc',l:'Process',th:'วิธีโพรเซส',t:'chk1',o:['Washed','Natural','Honey','Anaerobic']}]},
-    {h:'ROAST',f:[{k:'roaster',l:'Roaster',th:'เครื่องคั่ว',t:'text'},{k:'charge',l:'Charge Temp.',th:'อุณหภูมิตอนใส่',t:'num',u:'c'},
+    {h:'ROAST',f:[{k:'roaster',l:'Roaster',th:'เครื่องคั่ว',t:'text'},{k:'charge',l:'Charge Temp.',th:'อุณหภูมิตอนใส่',t:'num',u:'°C'},
       {k:'curve',l:'Roast Log',th:'บันทึกระหว่างคั่ว',t:'rows',c:[{k:'tm',l:'Time',w:'18%',ph:'0:00'},{k:'temp',l:'Temp °C',w:'20%'},{k:'n',l:'Event / Note',ph:'เช่น Yellow, 1st crack'}]},
       {t:'grp',st:'temp',l:'Time',f:[{k:'fc',l:'1st Crack',th:'แตกครั้งแรก',t:'text',ph:'8:30'},{k:'drop',l:'Drop',th:'เทออก',t:'text',ph:'10:15'}]},
-      {k:'dropT',l:'Drop Temp.',th:'อุณหภูมิตอนเท',t:'num',u:'c'},
+      {k:'dropT',l:'Drop Temp.',th:'อุณหภูมิตอนเท',t:'num',u:'°C'},
       {k:'level',l:'Roast Level',th:'ระดับการคั่ว',t:'chk1',inl:1,o:['Light','Medium','Dark']}]},
     {h:'RESULT',f:[{k:'roasted',l:'Roasted Weight',th:'น้ำหนักหลังคั่ว',t:'num',u:'g.'},{k:'note',l:'Cupping Note',th:'กลิ่น รส',t:'area',r:4}]}]}
 };
@@ -3851,27 +3861,27 @@ const lab=(f,c)=>{const t=f.dth||f.th||'';const en=c&&c.includes('two')?esc(f.l)
 function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.v,all=T.secs.flatMap(s=>s.f.flatMap(f=>f.t==='grp'?f.f:[f]));
   const fk=k=>all.find(f=>f.k===k)||{},th=x=>/[\u0E00-\u0E7F]/.test(String(x??''))?' class="th"':'';
   const u_=(f,out)=>f.u&&(!!f.uo===out)?(out?`<b class="uo">${esc(f.u)}</b>`:`<sup>${esc(f.u)}</sup>`):'';
-  const box=(f,cls,x)=>{const val=x!==undefined?x:v[f.k];const em=val===undefined||val===null||String(val).trim()==='';return `<span class="lb ${cls||''}${em?' em':''}"><span${th(val)}>${em?'–':esc(val)}</span>${u_(f,false)}</span>${u_(f,true)}`};
-  const lines=(x,r)=>{const L=String(x||'').replace(/\s+$/,'').split('\n');while(L.length<(String(x||'').trim()?Math.min(r||2,2):1))L.push('');return `<div class="ll">${L.map(l=>`<div${th(l)}>${esc(l)||'&nbsp;'}</div>`).join('')}</div>`};
-  const opts=(f,on)=>`<div class="lc">${f.o.map(o=>`<span><b>${on(o)?'X':''}</b>${esc(o)}${OTH[o]?`<i class="oth">${esc(OTH[o])}</i>`:''}</span>`).join('')}</div>`;
+  const box=(f,cls,x)=>{const val=x!==undefined?x:v[f.k];const em=val===undefined||val===null||String(val).trim()==='';return `<span class="bx"><span class="lb ${cls||''}${em?' em':''}"><span${th(val)}>${em?'–':esc(val)}</span>${u_(f,false)}</span>${u_(f,true)}</span>`};
+  const lines=(x,r)=>{const t=String(x||'').replace(/\s+$/,'');const L=t?t.split('\n'):[''];return `<div class="ll">${L.map(l=>`<div${th(l)}>${esc(l)||'&nbsp;'}</div>`).join('')}</div>`};
+  const opts=(f,on)=>`<div class="lc">${f.o.map(o=>`<span><b>${on(o)?'X':''}</b><span>${esc(o)}${OTH[o]?`<i>${esc(OTH[o])}</i>`:''}</span></span>`).join('')}</div>`;
+  const row=(f,c)=>`<div class="gr">${lab(f)}<div class="gc">${c}</div></div>`;
+  const sub=(s,c)=>`<span class="sb">${lab(s,'sl')}${box(s,c||'n')}</span>`;
   const fld=f=>{const x=v[f.k];if(f.nodoc)return '';
     if(f.t==='grp'){
-      if(f.st==='pair')return `<div class="lr sp"><span class="lr0">${lab(f.f[0])}${box(f.f[0],'sm')}</span><span class="lr0">${lab(f.f[1],'sl')}${box(f.f[1],'md')}</span></div>`;
-      if(f.st==='temp')return `<div class="lr sp">${f.l?`${lab(f)}`:''}${f.f.map(s=>`<span class="lr0">${lab(s,'sl two')}${box(s,'sm')}</span>`).join('')}</div>`;
-      return `<div class="lr yl">${f.l?`${lab(f)}`:''}${f.f.map(s=>`<span class="lcol">${lab(s,'sl')}<span class="lr0">${box(s,'sm')}</span></span>`).join('')}</div>`}
-    if(f.t==='chk'||f.t==='chk1'){const on=o=>f.t==='chk'?Array.isArray(x)&&x.includes(o):x===o;
-      return f.inl?`<div class="lr sp">${lab(f)}${opts(f,on)}</div>`:`<div class="lr col">${lab(f)}${opts(f,on)}</div>`}
-    if(f.t==='area'){const a=f.aside&&fk(f.aside);return `<div class="lr col">${a?`<div class="lr sp">${lab(f)}<span class="lr0">${lab(a)}${box(a,'md')}</span></div>`:`${lab(f)}`}${lines(x,f.r)}</div>`}
+      if(f.st==='pair')return row(f.f[0],`${box(f.f[0],'n')}<span class="sp"></span>${sub(f.f[1])}`);
+      if(f.st==='temp')return row(f,f.f.map(s=>sub(s)).join('<span class="sp"></span>'));
+      return row(f,f.f.map(s=>sub(s)).join('<span class="sp"></span>'))}
+    if(f.t==='chk'||f.t==='chk1'){const on=o=>f.t==='chk'?Array.isArray(x)&&x.includes(o):x===o;return row(f,opts(f,on))}
+    if(f.t==='area'){const a=f.aside&&fk(f.aside);return row(f,lines(x,f.r))+(a?row(a,box(a,'n')):'')}
     if(f.t==='rows'){const R=(Array.isArray(x)?x:[]).filter(r=>f.c.some(c=>r[c.k]));const pad=Math.max(1,3-R.length);
-      return `<div class="lr col">${lab(f)}<table class="lt"><tr>${f.c.map(c=>`<th style="${c.w?'width:'+c.w:''}">${esc(c.l)}</th>`).join('')}</tr>${R.map(r=>`<tr>${f.c.map(c=>`<td>${c.chk?(r[c.k]?'X':''):esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')}${('<tr>'+f.c.map(()=>'<td>&nbsp;</td>').join('')+'</tr>').repeat(pad)}</table></div>`}
-    if(f.ctr)return `<div class="lr ctr">${lab(f)}${box(f,'sm')}</div>`;
-    return `<div class="lr sp">${lab(f)}<span class="lr0">${box(f,f.t==='num'?'md':'wd')}</span></div>`};
+      return `<div class="gr col">${lab(f)}<table class="lt"><tr>${f.c.map(c=>`<th style="${c.w?'width:'+c.w:''}">${esc(c.l)}</th>`).join('')}</tr>${R.map(r=>`<tr>${f.c.map(c=>`<td>${c.chk?(r[c.k]?'X':''):esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')}${('<tr>'+f.c.map(()=>'<td>&nbsp;</td>').join('')+'</tr>').repeat(pad)}</table></div>`}
+    return row(f,box(f,f.t==='num'?'n':'w'))};
   const calc=lgCalc(d.t,v);
-  return `<div class="lgdoc"><div class="lt0"><b>Oldlab.</b><span>${esc(T.en)} RECORD<i>${esc(T.doc||'')}</i></span></div>
-    <div class="lhd"><div class="lr">${lab({l:'NAME',dth:'ชื่อผู้ทำ'})}${box({},'hd',v.name)}</div><div class="lr">${lab({l:'Date',dth:'วันที่'})}${box({},'hd',lgDate(v.date))}</div></div>
-    <div class="ls">${T.secs[0].f.map(fld).join('')}<div class="lr ctr">${lab({l:'Batch Number',dth:'เลขล็อต'})}${box({},'md',v.batch)}</div></div>
-    ${T.secs.slice(1).map(sc=>`<div class="lbar">${esc(sc.h)}${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?`<div class="lr yl">${calc.map(([a,b])=>`<span class="lcol">${lab({l:a,dth:CTH[a]},'sl')}<span class="lr0">${box({},'md',b)}</span></span>`).join('')}</div>`:''}</div>`).join('')}
-    <div class="lft"><span>Old Laboratory · oldlab.co</span><span>${esc(T.en)} · Batch ${esc(v.batch||'-')}</span></div></div>`;
+  return `<div class="lgdoc"><div class="lt0"><div class="ltt"><span class="hic">${LGI[d.t]||LGI.doc}<em>/</em>${esc(T.en)}</span><i>${esc(T.doc||'')}</i></div><div class="lno"><small>BATCH</small><b>${esc(v.batch||'–')}</b></div></div>
+    <div class="lhd">${[[{l:'Name',dth:'ผู้ทำ'},v.name,'w'],[{l:'Date',dth:'วันที่'},lgDate(v.date),'w']].map(([f,x,c])=>`<div class="hc">${lab(f,'sl')}${box({},c,x)}</div>`).join('')}</div>
+    <div class="ls">${T.secs[0].f.map(fld).join('')}</div>
+    ${T.secs.slice(1).map(sc=>`<div class="lbar"><span>${esc(sc.h)}</span>${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?calc.map(([a,b])=>row({l:a,dth:CTH[a]},box({},'n',b))).join(''):''}</div>`).join('')}
+    <div class="lft"><b>Oldlab.</b><span>Old Laboratory · oldlab.co</span></div></div>`;
 }
 function vLogView(){lgFonts();const n=D.notes.find(y=>y.id===sheet.id);if(!n)return '';const T=logTpl(n)||{th:'',en:''},s=sheet;
   const z=Math.min(1,(Math.min(innerWidth,640)-68)/600).toFixed(3);
