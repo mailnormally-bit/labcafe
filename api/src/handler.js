@@ -49,7 +49,10 @@ function __build(raw) {
   for (const n in raw) {
     if (!raw[n]) { sheets[n] = null; continue; }
     // row arrays are shared with the cache: the sheet emulation never edits a row in place (setValues swaps in a copy)
-    sheets[n] = new __Sheet(n, [raw[n].head.slice()].concat(raw[n].rows.map(r => r.a)));
+    // new columns added to TABLES in Code.gs → append to the stored head (ensureHeaders_ is a no-op here)
+    const head = raw[n].head.slice();
+    if (typeof TABLES !== 'undefined' && TABLES[n]) TABLES[n].forEach(c => { if (head.indexOf(c) < 0) head.push(c); });
+    sheets[n] = new __Sheet(n, [head].concat(raw[n].rows.map(r => r.a)));
   }
   return sheets;
 }

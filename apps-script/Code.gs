@@ -14,14 +14,14 @@ const TABLES = {
   // ระบบออนไลน์ (admin เพจ): 1 แถว = ออเดอร์ / รอบ / เลขเอกสาร เก็บเป็น JSON
   Online: ['id', 'kind', 'data', 'updatedAt'],
   // เวลางาน staff: PIN รายคน + บันทึกเข้า–ออกงาน
-  Staff: ['id', 'name', 'pin', 'active', 'sort', 'role', 'simple', 'noTime', 'pinTmp'],
+  Staff: ['id', 'name', 'pin', 'active', 'sort', 'role', 'simple', 'noTime', 'pinTmp', 'payType', 'payRate', 'otRate'],
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note', 'seenAt'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
   Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
   Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv'],
-  Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt'],
+  Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt', 'read'],
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
   // ของต้องซื้อ: kind = raw วัตถุดิบ / prod สินค้า / tool อุปกรณ์ / other อื่นๆ · itemId ผูกกับ Stock
@@ -183,7 +183,7 @@ function run_(p) {
           sh.getRange('C:C').setNumberFormat('@');
           const old = x.id ? read_('Staff').filter(function (y) { return y.id === x.id; })[0] : null;
           if (!old && !pin) return { error: 'ตั้ง PIN ให้ staff ใหม่ด้วย' };
-          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now(), role: old ? old.role : '', simple: old ? old.simple : '', noTime: old ? old.noTime : '', pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : '') };
+          const row = { id: old ? old.id : 'st' + Date.now(), name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : Date.now(), role: old ? old.role : '', simple: old ? old.simple : '', noTime: old ? old.noTime : '', pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : ''), payType: old ? old.payType : '', payRate: old ? old.payRate : '', otRate: old ? old.otRate : '' };
           upsert_('Staff', row);
           if (!row.active) {   // ปิดใช้งาน = เด้งออกทุกเครื่อง
             const ids = read_('Attendance').filter(function (r) { return r.staffId === row.id && r.tok; }).map(function (r) { return r.id; });
@@ -909,7 +909,8 @@ function house_(p, A, me, ac, OWNER, rank) {
         role: OWNER ? 'admin' : (LEAD ? 'lead' : 'staff'), lead: LEAD, day: day, cfg: ac, ver: CODE_VER_,
         me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist, off: me.flag === 'off', pinTmp: !!(meRow && yes_(meRow.pinTmp)) } : null,
         staff: staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', noTime: yes_(x.noTime) }; }),
-        crew: OWNER ? read_('Staff').filter(function (x) { return x.name; }).sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', active: yes_(x.active), simple: yes_(x.simple), noTime: yes_(x.noTime), hasPin: !!String(x.pin || '') }; }) : null,
+        crew: OWNER ? read_('Staff').filter(function (x) { return x.name; }).sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', active: yes_(x.active), simple: yes_(x.simple), noTime: yes_(x.noTime), hasPin: !!String(x.pin || ''), payType: x.payType || '', payRate: x.payRate || '', otRate: x.otRate || '' }; }) : null,
+        myPay: meRow ? { payType: meRow.payType || '', payRate: meRow.payRate || '', otRate: meRow.otRate || '' } : null,
         simple: !!(meRow && yes_(meRow.simple)),
         team: att.filter(function (r) { return r.day === day; }).map(function (r) { return { id: r.id, staffId: r.staffId, name: r.name, inAt: r.inAt, outAt: r.outAt, inDist: r.inDist, off: r.flag === 'off' }; }),
         myAtt: att.filter(function (r) { return (OWNER || (me && r.staffId === me.staffId)) && r.day >= from; }),
@@ -920,7 +921,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         buyCats: parse_(settings_().buyCats || '[]'),
         buyFav: read_('BuyFav'),
         inbox: read_('Inbox').filter(function (r) { return r.status !== 'stored' || (Number(r.doneAt) || 0) > now - 3 * 864e5; }),
-        logs: logs, tasks: tasks, notes: read_('Notes').map(function (n) { n.items = parse_(n.items); return n; }),
+        logs: logs, tasks: tasks, notes: read_('Notes').filter(function (n) { return n.kind !== 'msg' || OWNER || n.by === by; }).map(function (n) { n.items = parse_(n.items); return n; }),   // ข้อความแจ้งแอดมิน: เห็นแค่แอดมินหลัก + คนส่ง
         menu: read_('Menu').map(function (m) { return { id: m.id, name: m.name, cat: m.cat, opts: parse_(m.opts), brand: m.brand, price: m.price, active: m.active === '' ? true : yes_(m.active) }; })
       };
     }
@@ -1033,7 +1034,8 @@ function house_(p, A, me, ac, OWNER, rank) {
         if (pin && (pin === String(ss.pin || '') || pin === String(ss.adminPin || ''))) return { error: 'PIN ซ้ำกับ PIN ร้าน/ผู้ดูแล ใช้เลขอื่น' };
         const row = { id: old ? old.id : 'st' + now, name: name, pin: pin || String(old.pin), active: x.active !== false, sort: old ? old.sort : now,
           role: x.role === 'lead' || x.role === 'owner' ? x.role : '', simple: x.simple ? 1 : '', noTime: x.noTime ? 1 : '',
-          pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : '') };   // แอดมินตั้ง PIN ให้ → ให้คนนั้นตั้ง PIN ของตัวเองตอนเข้าครั้งแรก
+          pinTmp: pin && (!old || pin !== String(old.pin)) ? 1 : (old ? old.pinTmp : ''),
+          payType: ['day', 'month'].indexOf(x.payType) >= 0 ? x.payType : '', payRate: Number(x.payRate) > 0 ? Number(x.payRate) : '', otRate: Number(x.otRate) > 0 ? Number(x.otRate) : '' };   // ค่าแรง (เห็นเฉพาะแอดมิน + เจ้าตัว) · แอดมินตั้ง PIN ให้ → ให้คนนั้นตั้ง PIN ของตัวเองตอนเข้าครั้งแรก
         if (old && old.role === 'owner' && row.role !== 'owner' && !read_('Staff').some(function (y) { return y.id !== old.id && y.role === 'owner' && yes_(y.active); })) return { error: 'ต้องมีแอดมินหลักอย่างน้อย 1 คน' };
         upsert_('Staff', row);
         if (!row.active || (old && pin && pin !== String(old.pin))) {   // ปิดใช้ / เปลี่ยน PIN = เด้งออกทุกเครื่อง
@@ -1275,18 +1277,20 @@ function house_(p, A, me, ac, OWNER, rank) {
         remove_('Tasks', t.id); return { ok: true };
       });
     case 'hsNote': {
-      const x = p.note || {}, title = str(x.title, 120), kind = ['recipe', 'trial', 'info'].indexOf(x.kind) >= 0 ? x.kind : 'info';
+      const x = p.note || {}, title = str(x.title, 120), kind = ['recipe', 'trial', 'info', 'msg'].indexOf(x.kind) >= 0 ? x.kind : 'info';
       if (!title) return { error: 'ใส่หัวข้อ' };
       const items = (Array.isArray(x.items) ? x.items : []).slice(0, 40).map(function (i) {
         return { rawId: str(i.rawId, 40), name: str(i.name, 80), qty: num(i.qty), unit: str(i.unit, 20) };
       }).filter(function (i) { return i.name || i.rawId; });
       return locked_(function () {
         const old = x.id ? read_('Notes').filter(function (y) { return y.id === x.id; })[0] : null;
+        if (old && old.kind === 'msg' && !OWNER && old.by !== by) return NO;   // ข้อความแจ้งแอดมิน: แก้ได้แค่คนส่ง / แอดมินหลัก
         const menuId = kind === 'recipe' ? str(x.menuId, 40) : '';
         upsert_('Notes', {
           id: old ? old.id : 'nt' + now + Math.floor(Math.random() * 100), kind: kind, title: title, body: str(x.body, 20000), tags: str(x.tags, 200),
           items: items, menuId: menuId, yield: str(x.yield, 60), by: old ? old.by : by, createdAt: old ? old.createdAt : now, updatedAt: now,
-          pin: x.pin ? 1 : '', syncAt: old && old.menuId === menuId ? old.syncAt : (menuId ? now : '')
+          pin: x.pin ? 1 : '', syncAt: old && old.menuId === menuId ? old.syncAt : (menuId ? now : ''),
+          read: kind === 'msg' && OWNER && x.read ? (old && old.read ? old.read : now) : (old ? old.read : '')   // แอดมินกด "รับทราบ"
         });
         return { ok: true };
       });
