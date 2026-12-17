@@ -1238,6 +1238,10 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .lgdoc .lt td{border-bottom:1.2px dotted #777;padding:4px 6px;height:26px;vertical-align:bottom;text-transform:none;letter-spacing:.06em}
 .lgdoc .lft{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px solid #111;padding-top:14px;margin-top:8px}.lgdoc .lft b{font:700 26px/1 var(--sr)}.lgdoc .lft span{font:400 9.5px var(--ss);letter-spacing:.22em;color:#555;text-transform:uppercase}
 .lgdoc .th{letter-spacing:.02em!important}
+[data-app=house] .lgcli input{font-size:20px!important;font-weight:500;min-height:54px}[data-app=house] .lgcli>span{font-weight:500;color:var(--ink)}
+[data-app=house] .lgmk input{font-size:14px;min-height:40px}[data-app=house] .lgmk>span{font-size:12px}
+[data-app=house] .lggs{display:grid;gap:14px}[data-app=house] .lgg{padding:14px 14px 8px}[data-app=house] .lggh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}[data-app=house] .lggh h4{margin:0;font-size:19px;font-weight:500}[data-app=house] .lggh button{flex:none;min-height:38px;padding:4px 12px}
+[data-app=house] .lgb{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid var(--line,rgba(0,0,0,.08));border-radius:0;background:transparent;box-shadow:none;padding:10px 2px;min-height:0;font-weight:400}[data-app=house] .lgb b{font:500 14px var(--disp);letter-spacing:.06em;color:var(--acc)}[data-app=house] .lgb span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[data-app=house] .lgb small{font-size:12px;color:var(--mute)}
 .tag.log{color:var(--on-acc,#fff);background:var(--acc)}
 [data-app=house] .lgtl{margin:4px 0 16px}[data-app=house] .lgtl .mgh small{font:400 11px var(--ui);letter-spacing:0;color:var(--mute);margin-left:6px;text-transform:none}
 [data-app=house] .lgtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:2px 2px 4px}
@@ -2513,7 +2517,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-17.h66';
+const APP_VERSION='2026-12-17.h67';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
@@ -2629,7 +2633,7 @@ const DM=(()=>{
     {id:'t5',title:'นับสต๊อกสิ้นเดือน',detail:'นับทั้ง STOCK และ RAW แล้วกด "นับจริง"',who:'',due:addD(today,18),status:'todo',prio:'',repeat:'',by:'เจ้าของ',createdAt:h(10)},
     {id:'t6',title:'ตากใบเตยรอบเช้า',detail:'',who:'st3',due:today,status:'done',prio:'',repeat:'',by:'มิว',createdAt:h(9),doneAt:h(4),doneBy:'มิว'}];
   const notes=[
-    {id:'nlg1',kind:'trial',title:'กลั่น · TEA : KISMET · #001',body:'LOG1:'+JSON.stringify({t:'distill',v:{name:'Araksa',date:'',raw:'TEA : KISMET',weight:'150',batch:'001',pre:['grinding'],infusion:'',preHrs:'0.30',preTemp:'50',place:['Boiler','Steam Chamber'],boilT:'100',condT:'15',hrs:'0.30',note:'',eo:'',hydro:'500'}}),tags:'LOG, กลั่น',items:[],menuId:'',yield:'',by:'ปอ',createdAt:h(20),updatedAt:h(20),pin:0},
+    {id:'nlg1',kind:'trial',title:'Araksa · กลั่น · TEA : KISMET · #001',body:'LOG1:'+JSON.stringify({t:'distill',v:{client:'Araksa',name:'ปอ',date:'',raw:'TEA : KISMET',weight:'150',batch:'001',pre:['grinding'],infusion:'',preHrs:'0.30',preTemp:'50',place:['Boiler','Steam Chamber'],boilT:'100',condT:'15',hrs:'0.30',note:'',eo:'',hydro:'500'}}),tags:'LOG, กลั่น',items:[],menuId:'',yield:'',by:'ปอ',createdAt:h(20),updatedAt:h(20),pin:0},
     {id:'n1',kind:'recipe',title:'ลาเต้ร้อน / เย็น',body:'1. ชงช็อตคู่ 36 ml (18 g / 25–28 วิ)\n2. สตีมนม 60–65°C\n3. เย็น: นมเย็น + น้ำแข็งเต็มแก้ว 16 oz\n\nน้ำตาลมะพร้าวใส่ตามลูกค้าขอ',tags:'บาร์, กาแฟ',items:[{rawId:'sk7',name:'เมล็ดกาแฟคั่วกลาง',qty:18,unit:'g'},{rawId:'sk8',name:'นมสด',qty:180,unit:'ml'}],menuId:'m1',yield:'1 แก้ว',by:'เจ้าของ',createdAt:h(200),updatedAt:h(48),pin:1},
     {id:'n2',kind:'trial',title:'น้ำส้มสายชูมะม่วง · ถังที่ 3',body:'วันที่ 1 — มะม่วงสุก 3 กก. + น้ำตาลมะพร้าว 600 g + น้ำ 6 l\nวันที่ 4 — มีฟองขึ้น กลิ่นหวานอมเปรี้ยว\nวันที่ 9 — pH 3.8 เริ่มเป็นวุ้นบางๆ ด้านบน\n\nครั้งหน้า: ลองลดน้ำตาลเหลือ 450 g',tags:'หมัก, มะม่วง',items:[],menuId:'',yield:'',by:'ฝน',createdAt:h(220),updatedAt:h(20),pin:''},
     {id:'n3',kind:'recipe',title:'สบู่ใบเตย (cold process)',body:'ผสมด่างกับน้ำใบเตยเย็น · ทิ้งให้อุ่นราว 40°C\nเทลงน้ำมันมะพร้าว กวนจนข้น (trace)\nเทพิมพ์ บ่ม 4–6 สัปดาห์',tags:'ทำของ, workshop',items:[{rawId:'sk12',name:'น้ำมันมะพร้าว',qty:0.5,unit:'l'},{rawId:'sk14',name:'ด่างโซดาไฟ (NaOH)',qty:72,unit:'g'},{rawId:'sk13',name:'ใบเตยตากแห้ง',qty:30,unit:'g'}],menuId:'s2',yield:'8 ก้อน',by:'มิว',createdAt:h(400),updatedAt:h(300),pin:''},
@@ -3771,7 +3775,7 @@ function vNote(){
     <div class="lgtl"><div class="mgh">บันทึกผลิต · LAB LOG <small>แชร์เป็นรูป / PDF ให้ลูกค้าได้</small></div><div class="lgtiles">${Object.entries(LOGT).filter(([k])=>LOGON.includes(k)).map(([k,T])=>`<button class="mrow lt" data-a="lgnew" data-v="${k}">${LGI[k]}<span><b>${esc(T.th)}</b><small>${esc(T.en)}</small></span></button>`).join('')}</div></div>
     <div class="seg">${[['all','ทั้งหมด'],['log','LOG'],['recipe','สูตร'],['trial','ทดลอง'],['info','ข้อมูล']].map(([k,l])=>`<button class="${f.k===k?'on':''}" data-a="nk" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="search" style="margin:12px 0 14px">${IC.search}<input id="q-note" type="search" placeholder="ค้นหาหัวข้อ เนื้อหา แท็ก" value="${esc(f.q)}" data-f="note"></div>
-    <div class="list">${L.length?L.map(n=>{if(isLog(n)){const d=logData(n),T=LOGT[d.t]||{th:'',en:''};return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag log">LOG · ${esc(T.th)}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}<h4>${esc(n.title)}</h4><p>${esc([lgDate(d.v.date),d.v.name].filter(Boolean).join(' · '))}</p><div class="mt">${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}const m=n.menuId&&menuOf(n.menuId);return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag ${n.kind}">${KINDS[n.kind]}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}${m?` <span class="lnk">⇄ ${esc(m.name)}</span>`:''}<h4>${esc(n.title)}</h4><p>${esc(String(n.body||'').split('\n').filter(Boolean).slice(0,2).join(' · '))}</p><div class="mt">${n.tags?esc(n.tags)+' · ':''}${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}).join(''):`<div class="empty">${D.notes.length?'ไม่พบบันทึก':'ยังไม่มีบันทึก กด “+ เขียน” เพื่อเริ่ม'}</div>`}</div>`;
+    ${f.k==='log'?lgGroups(L):''}<div class="list" ${f.k==='log'?'hidden':''}>${L.length?L.map(n=>{if(isLog(n)){const d=logData(n),T=LOGT[d.t]||{th:'',en:''},raw=String(d.v[T.raw]||'').split('\n')[0];return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag log">LOG · ${esc(T.th)}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}<h4>${esc(d.v.client||'ไม่ระบุลูกค้า')}</h4><p>${esc([raw,d.v.batch?'Batch '+d.v.batch:'',lgDate(d.v.date)].filter(Boolean).join(' · '))}</p><div class="mt">${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}const m=n.menuId&&menuOf(n.menuId);return `<button class="nt" data-a="note" data-id="${n.id}"><span class="tag ${n.kind}">${KINDS[n.kind]}</span>${n.pin?' <span class="tiny mute">📌 ปักหมุด</span>':''}${m?` <span class="lnk">⇄ ${esc(m.name)}</span>`:''}<h4>${esc(n.title)}</h4><p>${esc(String(n.body||'').split('\n').filter(Boolean).slice(0,2).join(' · '))}</p><div class="mt">${n.tags?esc(n.tags)+' · ':''}${esc(n.by)} · ${ago(n.updatedAt)}</div></button>`}).join(''):`<div class="empty">${D.notes.length?'ไม่พบบันทึก':'ยังไม่มีบันทึก กด “+ เขียน” เพื่อเริ่ม'}</div>`}</div>`;
 }
 
 // ---------- LAB LOG (บันทึกการผลิตแบบฟอร์ม · แชร์เป็นรูป/PDF ให้ลูกค้า) ----------
@@ -3820,11 +3824,13 @@ const LOGT={
 const LOGON=['distill'];   // เปิดใช้ทีละเรื่อง (โกโก้ / กาแฟ ทำไว้แล้ว ยังไม่เปิด)
 const logTpl=n=>LOGT[logData(n).t];
 const logsOf=t=>D.notes.filter(n=>isLog(n)&&logData(n).t===t);
-const lgNextBatch=t=>{let m=0;logsOf(t).forEach(n=>{const b=parseInt(logData(n).v.batch,10);if(b>m)m=b});return String(m+1).padStart(3,'0')};
+const lgCk=x=>String(x||'').trim().toLowerCase();
+const lgClients=()=>{const m={};D.notes.filter(isLog).forEach(n=>{const c=String(logData(n).v.client||'').trim();if(c)m[lgCk(c)]=c});return Object.values(m).sort((a,b)=>a.localeCompare(b,'th'))};
+const lgNextBatch=(t,cl)=>{let m=0;logsOf(t).filter(n=>lgCk(logData(n).v.client)===lgCk(cl)).forEach(n=>{const b=parseInt(logData(n).v.batch,10);if(b>m)m=b});return String(m+1).padStart(3,'0')};
 const lgToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const lgDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:(s||'')};
 const lgSec=s=>{const m=/^(\d+):(\d{1,2})$/.exec(String(s||'').trim());return m?(+m[1])*60+(+m[2]):null};
-const lgTitle=(t,v)=>{const T=LOGT[t];const raw=String(v[T.raw]||'').split('\n')[0].trim();return `${T.th}${raw?' · '+raw:''}${v.batch?' · #'+v.batch:''}`.slice(0,120)};
+const lgTitle=(t,v)=>{const T=LOGT[t];const raw=String(v[T.raw]||'').split('\n')[0].trim();return `${v.client?String(v.client).trim()+' · ':''}${T.th}${raw?' · '+raw:''}${v.batch?' · #'+v.batch:''}`.slice(0,120)};
 // ค่าที่คำนวณให้ (คั่วกาแฟ)
 function lgCalc(t,v){const o=[];if(t==='coffee'){const g=+v.green,r=+v.roasted;if(g>0&&r>0)o.push(['Weight Loss',((g-r)/g*100).toFixed(1)+' %']);
   const fc=lgSec(v.fc),dr=lgSec(v.drop);if(fc!=null&&dr!=null&&dr>fc){const dv=dr-fc;o.push(['Development',`${Math.floor(dv/60)}:${String(dv%60).padStart(2,'0')}`+(dr?` · ${(dv/dr*100).toFixed(0)} %`:'')])}}return o}
@@ -3842,13 +3848,16 @@ function vLogForm(){const s=sheet,T=LOGT[s.d.t],v=s.d.v;
         <button data-a="lgradd" data-k="${f.k}" class="small" style="border-style:dashed">+ เพิ่มแถว</button></div></div>`}
     if(f.t==='area')return `<label class="f lgf">${lab(f)}<textarea data-lk="${f.k}" rows="${f.r||3}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea></label>`;
     return `<label class="f lgf ${f.w?'half':''}">${lab(f)}<div class="lgin"><input data-lk="${f.k}" value="${esc(val)}" ${f.t==='num'?'inputmode="decimal"':''} type="${f.t==='date'?'date':'text'}" placeholder="${esc(f.ph||'')}">${f.u?`<em>${esc(f.u)}</em>`:''}</div></label>`};
-  const head=[{k:'name',l:'Name',th:'ผู้ทำ',t:'text',w:1},{k:'date',l:'Date',th:'วันที่',t:'date',w:1},{k:'batch',l:'Batch Number',th:'เลขล็อต',t:'text'}];
+  const head=[{k:'date',l:'Date',th:'วันที่',t:'date',w:1},{k:'batch',l:'Batch No.',th:'เลขล็อต',t:'text',w:1,ph:'อัตโนมัติ '+lgNextBatch(s.d.t,v.client)}];
+  const cls=lgClients();
+  const cli=`<label class="f lgcli"><span>ลูกค้า / ผู้สั่งผลิต <small class="lgen">CLIENT</small></span><input data-lk="client" list="lg-cl" value="${esc(v.client||'')}" placeholder="ชื่อลูกค้า เช่น Araksa" autocomplete="off"><datalist id="lg-cl">${cls.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`;
+  const maker=`<label class="f lgmk"><span>ผู้บันทึก <small class="lgen">RECORDED BY</small></span><input data-lk="name" value="${esc(v.name||'')}"></label>`;
   const calc=lgCalc(s.d.t,v);
-  return `<div class="sh"><div><span class="small mute">LAB LOG · ${esc(T.en)}</span><h3>${s.d.id?'แก้บันทึก':'บันทึกใหม่'} · ${esc(T.th)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-    <div class="frm lgfrm"><div class="lgsec">${head.map(fld).join('')}</div>
+  return `<div class="sh"><div><span class="small mute">LAB LOG · ${esc(T.en)}</span><h3>${s.d.id?'แก้บันทึก':s.d.dup?'batch ถัดไป':'บันทึกใหม่'} · ${esc(T.th)}</h3>${s.d.dup?'<span class="tiny mute">คัดลอกค่าจาก batch ก่อน · ล้างผลผลิตกับโน้ตให้แล้ว</span>':''}</div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    <div class="frm lgfrm">${cli}<div class="lgsec">${head.map(fld).join('')}</div>
     ${T.secs.map(sc=>`${sc.h?`<div class="lgbar">${esc(sc.h)}</div>`:''}<div class="lgsec">${sc.f.map(fld).join('')}</div>`).join('')}
     ${calc.length?`<div class="card" style="padding:10px 16px">${calc.map(([a,b])=>`<p class="small" style="margin:4px 0"><span class="mute">${esc(a)}</span> <b style="font-weight:500">${esc(b)}</b></p>`).join('')}<p class="tiny mute" style="margin:2px 0 0">คำนวณให้อัตโนมัติ</p></div>`:''}
-    <p class="tiny mute" style="margin:0">ช่องที่เว้นว่าง จะเป็นช่องว่างในเอกสารที่แชร์</p></div>
+    ${maker}<p class="tiny mute" style="margin:0">ช่องที่เว้นว่าง จะเป็นช่องว่างในเอกสารที่แชร์</p></div>
     <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="lgsave" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`;
 }
 
@@ -3878,17 +3887,17 @@ function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.
     return row(f,box(f,f.t==='num'?'n':'w'))};
   const calc=lgCalc(d.t,v);
   return `<div class="lgdoc"><div class="lt0"><div class="ltt"><span class="hic">${LGI[d.t]||LGI.doc}<em>/</em>${esc(T.en)}</span><i>${esc(T.doc||'')}</i></div><div class="lno"><small>BATCH</small><b>${esc(v.batch||'–')}</b></div></div>
-    <div class="lhd">${[[{l:'Name',dth:'ผู้ทำ'},v.name,'w'],[{l:'Date',dth:'วันที่'},lgDate(v.date),'w']].map(([f,x,c])=>`<div class="hc">${lab(f,'sl')}${box({},c,x)}</div>`).join('')}</div>
+    <div class="lhd">${[[{l:'Client',dth:'ลูกค้า'},v.client,'w'],[{l:'Date',dth:'วันที่'},lgDate(v.date),'w']].map(([f,x,c])=>`<div class="hc">${lab(f,'sl')}${box({},c,x)}</div>`).join('')}</div>
     <div class="ls">${T.secs[0].f.map(fld).join('')}</div>
     ${T.secs.slice(1).map(sc=>`<div class="lbar"><span>${esc(sc.h)}</span>${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?calc.map(([a,b])=>row({l:a,dth:CTH[a]},box({},'n',b))).join(''):''}</div>`).join('')}
-    <div class="lft"><b>Oldlab.</b><span>Old Laboratory · oldlab.co</span></div></div>`;
+    <div class="lft"><b>Oldlab.</b><span>${v.name?`Recorded by ${esc(v.name)} · `:''}Old Laboratory · oldlab.co</span></div></div>`;
 }
 function vLogView(){lgFonts();const n=D.notes.find(y=>y.id===sheet.id);if(!n)return '';const T=logTpl(n)||{th:'',en:''},s=sheet;
   const z=Math.min(1,(Math.min(innerWidth,640)-68)/600).toFixed(3);
-  return `<div class="sh"><div><span class="small mute">LAB LOG · ${esc(T.en)}</span><h3>${esc(n.title)}</h3><span class="tiny mute">${esc(n.by)} · แก้ล่าสุด ${ago(n.updatedAt)}</span></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+  return `<div class="sh"><div><span class="small mute">LAB LOG · ${esc(T.en)}</span><h3>${esc(logData(n).v.client||'ไม่ระบุลูกค้า')}</h3><span class="small">${esc(T.th)}${logData(n).v.batch?' · Batch '+esc(logData(n).v.batch):''}</span><br><span class="tiny mute">${esc(n.by)} · แก้ล่าสุด ${ago(n.updatedAt)}</span></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
     <div class="lgpv" style="--z:${z}">${logDocHtml(n)}</div>
     <div class="lgshare"><button class="pri" data-a="lgshare" data-v="jpg" ${s.mk?'disabled':''}>${s.mk==='jpg'?'<span class="spin"></span>':LGI.share+' แชร์รูป'}</button><button class="pri" data-a="lgshare" data-v="pdf" ${s.mk?'disabled':''}>${s.mk==='pdf'?'<span class="spin"></span>':LGI.doc+' แชร์ PDF'}</button></div>
-    <div class="acts" style="margin-top:12px">${isA()||n.by===(D.me&&D.me.name)?`<button class="danger" data-a="delnote" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button data-a="lgedit">แก้ไข</button></div>`;
+    <div class="acts" style="margin-top:12px">${isA()||n.by===(D.me&&D.me.name)?`<button class="danger" data-a="delnote" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}<button data-a="lgedit">แก้ไข</button><button data-a="lgdup">+ batch ถัดไป</button></div>`;
 }
 
 async function lgShare(fmt){const n=D.notes.find(y=>y.id===sheet.id);if(!n)return;sheet.mk=fmt;render();
@@ -3912,21 +3921,23 @@ function lgPdf(c,pw){const jpg=atob(c.toDataURL('image/jpeg',.92).split(',')[1])
   obj(3,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`));
   obj(4,()=>add(`<< /Length ${cnt.length} >>\nstream\n${cnt}\nendstream`));obj(5,()=>{add(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);add(img);add('\nendstream')});
   const xr=len;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join(''));add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
-function lgNew(t){sheet={t:'logf',d:{t,v:{name:(D.me&&D.me.name)||'',date:lgToday(),batch:lgNextBatch(t)}}};render()}
+function lgNew(t,client){sheet={t:'logf',d:{t,v:{client:client||'',name:(D.me&&D.me.name)||'',date:lgToday(),batch:client?lgNextBatch(t,client):''}}};render();if(!client)setTimeout(()=>document.querySelector('[data-lk=client]')?.focus(),60)}
+function lgDup(n){const d=logData(n),v=JSON.parse(JSON.stringify(d.v));['note','eo','hydro'].forEach(k=>delete v[k]);Object.assign(v,{name:(D.me&&D.me.name)||'',date:lgToday(),batch:lgNextBatch(d.t,v.client)});sheet={t:'logf',d:{t:d.t,v,dup:1}};render()}
 // ช่องกรอกในฟอร์ม → เก็บค่าทันที
 document.addEventListener('input',e=>{const t=e.target;if(!sheet||sheet.t!=='logf'||!t.dataset)return;const v=sheet.d.v;
   if(t.dataset.lk)v[t.dataset.lk]=t.value;
   if(t.dataset.lr){const R=v[t.dataset.lr];if(R&&R[+t.dataset.i])R[+t.dataset.i][t.dataset.c]=t.value}});
 async function lgAct(a,b){const v=sheet&&sheet.d&&sheet.d.v;
   switch(a){
-    case 'lgnew':lgNew(b.dataset.v);return true;
+    case 'lgnew':lgNew(b.dataset.v,b.dataset.c||'');return true;
+    case 'lgdup':{const n=D.notes.find(y=>y.id===(b.dataset.id||sheet.id));if(n)lgDup(n);return true}
     case 'lgpick':{const k=b.dataset.k,o=b.dataset.v;if(b.dataset.m==='chk'){const L=Array.isArray(v[k])?v[k]:[];v[k]=L.includes(o)?L.filter(x=>x!==o):L.concat(o)}else v[k]=v[k]===o?'':o;render();return true}
     case 'lgradd':{const k=b.dataset.k;(v[k]=Array.isArray(v[k])?v[k]:[]).push({});render();return true}
     case 'lgrdel':{const k=b.dataset.k;v[k].splice(+b.dataset.v,1);render();return true}
     case 'lgrtk':{const r=v[b.dataset.k][+b.dataset.v];r[b.dataset.c]=r[b.dataset.c]?'':'1';render();return true}
     case 'lgedit':{const n=D.notes.find(y=>y.id===sheet.id);const d=logData(n);sheet={t:'logf',d:{id:n.id,t:d.t,v:JSON.parse(JSON.stringify(d.v)),pin:n.pin}};render();return true}
     case 'lgshare':lgShare(b.dataset.v);return true;
-    case 'lgsave':{const x=sheet.d,T=LOGT[x.t];Object.keys(x.v).forEach(k=>{if(Array.isArray(x.v[k])&&x.v[k].length&&typeof x.v[k][0]==='object')x.v[k]=x.v[k].filter(r=>Object.values(r).some(Boolean))});
+    case 'lgsave':{const x=sheet.d,T=LOGT[x.t];if(!String(x.v.client||'').trim()){toast('ใส่ชื่อลูกค้า / ผู้สั่งผลิต');document.querySelector('[data-lk=client]')?.focus();return true}x.v.client=String(x.v.client).trim();if(!String(x.v.batch||'').trim())x.v.batch=lgNextBatch(x.t,x.v.client);Object.keys(x.v).forEach(k=>{if(Array.isArray(x.v[k])&&x.v[k].length&&typeof x.v[k][0]==='object')x.v[k]=x.v[k].filter(r=>Object.values(r).some(Boolean))});
       const title=lgTitle(x.t,x.v),me=D.me&&D.me.name;
       if(await write('hsNote',{note:{id:x.id||'',kind:'trial',title,body:LOGP+JSON.stringify({t:x.t,v:x.v}),tags:'LOG, '+T.th,items:[],menuId:'',yield:'',pin:x.pin||0}},'บันทึกแล้ว')){
         const n=x.id?D.notes.find(y=>y.id===x.id):D.notes.filter(y=>isLog(y)&&y.title===title&&(!me||y.by===me)).sort((p,q)=>+q.createdAt-+p.createdAt)[0];
@@ -3935,6 +3946,11 @@ async function lgAct(a,b){const v=sheet&&sheet.d&&sheet.d.v;
   return false;
 }
 
+function lgGroups(L){const G={};L.filter(isLog).forEach(n=>{const d=logData(n),k=lgCk(d.v.client)+'|'+d.t;(G[k]=G[k]||{c:String(d.v.client||'').trim(),t:d.t,a:[]}).a.push({n,d})});
+  const gs=Object.values(G).map(g=>(g.a.sort((p,q)=>(parseInt(q.d.v.batch,10)||0)-(parseInt(p.d.v.batch,10)||0)||+q.n.updatedAt-+p.n.updatedAt),g)).sort((p,q)=>+q.a[0].n.updatedAt-+p.a[0].n.updatedAt);
+  if(!gs.length)return `<div class="empty">ยังไม่มีบันทึกผลิต · กดปุ่มด้านบนเพื่อเริ่ม</div>`;
+  return `<div class="lggs">${gs.map(g=>{const T=LOGT[g.t]||{th:''};return `<div class="card lgg"><div class="lggh"><div><h4>${esc(g.c||'ไม่ระบุลูกค้า')}</h4><span class="tiny mute">${esc(T.th)} · ${g.a.length} batch</span></div><button class="small" data-a="lgdup" data-id="${g.a[0].n.id}">+ batch ถัดไป</button></div>
+    ${g.a.map(({n,d})=>`<button class="lgb" data-a="note" data-id="${n.id}"><b>#${esc(d.v.batch||'–')}</b><span>${esc(String(d.v[T.raw]||'').split('\n')[0]||'—')}</span><small>${esc(lgDate(d.v.date))}</small></button>`).join('')}</div>`}).join('')}</div>`}
 // ---------- sheets ----------
 function vSheet(){
   const s=sheet,x=s.d||{};
