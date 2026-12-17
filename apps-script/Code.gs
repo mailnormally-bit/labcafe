@@ -20,7 +20,7 @@ const TABLES = {
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
   Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
-  Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv'],
+  Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv', 'imp'],
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt', 'read'],
   // ที่เก็บของ: area = อาคาร/ห้อง · spot = ตู้/ชั้น/มุม · box = กล่อง
   Places: ['id', 'code', 'name', 'kind', 'parent', 'note', 'sort'],
@@ -902,7 +902,9 @@ function house_(p, A, me, ac, OWNER, rank) {
       const day = bizDay_(now, ac), from = addDays_(day, -40);
       const att = read_('Attendance').map(pub_);
       const tasks = read_('Tasks').map(function (t) { t.due = t.due ? dayStr_(t.due) : ''; t.files = parse_(t.files); return t; }).filter(function (t) {
-        return !yes_(t.priv) || t.by === by || (me && String(t.who) === String(me.staffId));   // งานส่วนตัว: เห็นแค่คนสร้าง + คนที่ได้รับงาน
+        const mine = t.by === by || (me && String(t.who) === String(me.staffId));
+        if (yes_(t.priv)) return OWNER || mine;   // งานส่วนตัว: คนสร้าง + คนรับงาน + แอดมินหลัก
+        return LEAD || mine || !t.who;            // ทีมงาน: เห็นงานของตัวเอง + งานกลาง (ยังไม่มีคนรับ) · ไม่เห็นงานของเพื่อน
       }).filter(function (t) { return t.status !== 'done' || (Number(t.doneAt) || 0) > now - 14 * 864e5; });
       const logs = read_('StockLog').sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 300);
       return {
@@ -970,15 +972,28 @@ function house_(p, A, me, ac, OWNER, rank) {
       return locked_(function () {
         sheet_('Tasks').getRange('E:E').setNumberFormat('@');
         const old = x.id ? read_('Tasks').filter(function (y) { return y.id === x.id; })[0] : null;
-        if (old && yes_(old.priv) && old.by !== by && !(me && String(old.who) === String(me.staffId))) return { error: 'ไม่พบงานนี้' };
+        if (old && yes_(old.priv) && old.by !== by && !(me && String(old.who) === String(me.staffId)) && !OWNER) return { error: 'ไม่พบงานนี้' };
+        if (!LEAD && old && old.by !== by) return { error: 'แก้ได้เฉพาะงานที่ตัวเองสร้าง' };
+        if (!LEAD && x.who && !(me && String(x.who) === String(me.staffId))) return { error: 'มอบงานให้คนอื่นได้เฉพาะ PROF. / แอดมิน' };
         upsert_('Tasks', {
           id: old ? old.id : 'tk' + now + Math.floor(Math.random() * 100), title: title, detail: str(x.detail, 1000), who: str(x.who, 40),
           due: str(x.due, 10), status: old ? old.status : 'todo', prio: x.prio ? 1 : '', repeat: ['day', 'week'].indexOf(x.repeat) >= 0 ? x.repeat : '',
           by: old ? old.by : by, createdAt: old ? old.createdAt : now, doneAt: old ? old.doneAt : '', doneBy: old ? old.doneBy : '', sort: old ? old.sort : now,
           check: x.check ? 1 : '', reviewBy: old ? old.reviewBy : '', reviewAt: old ? old.reviewAt : '', reviewNote: old ? old.reviewNote : '',
           mode: x.check && x.mode === 'online' ? 'online' : (x.check ? 'onsite' : ''), files: old ? parse_(old.files) : [], sendNote: old ? old.sendNote : '',
-          priv: old && old.by !== by ? old.priv : (x.priv ? 1 : '')
+          priv: old && old.by !== by ? old.priv : (x.priv ? 1 : ''), imp: x.imp ? 1 : ''
         });
+        return { ok: true };
+      });
+    }
+    case 'hsClaim': {   // งานกลาง → "ฉันรับ" (PROF. ปล่อยคืนได้ด้วย release)
+      return locked_(function () {
+        const t = read_('Tasks').filter(function (y) { return y.id === p.id; })[0];
+        if (!t) return { error: 'ไม่พบงานนี้' };
+        if (p.release) { if (!LEAD && !(me && String(t.who) === String(me.staffId))) return NO; patch_('Tasks', [t.id], { who: '' }); return { ok: true }; }
+        if (!me) return { error: 'เข้างานก่อน' };
+        if (t.who && String(t.who) !== String(me.staffId)) return { error: 'มีคนรับงานนี้แล้ว' };
+        patch_('Tasks', [t.id], { who: me.staffId });
         return { ok: true };
       });
     }
@@ -987,6 +1002,7 @@ function house_(p, A, me, ac, OWNER, rank) {
       return locked_(function () {
         const t = read_('Tasks').filter(function (y) { return y.id === p.id; })[0];
         if (!t) return { error: 'ไม่พบงานนี้' };
+        if (!LEAD && t.who && !(me && String(t.who) === String(me.staffId)) && t.by !== by) return { error: 'งานนี้เป็นของคนอื่น' };
         if (st === 'done' && yes_(t.check) && !LEAD) st = 'review';
         if (t.status === 'done' && yes_(t.check) && !LEAD) return { error: 'งานนี้ PROF. ตรวจผ่านแล้ว' };
         const fin = st === 'done' || st === 'review';
@@ -994,6 +1010,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         if (st === 'review' && t.mode === 'online' && !files.length) return { error: 'งานนี้ต้องแนบรูปหรือไฟล์ก่อนส่ง' };
         const f = { status: st, doneAt: fin ? now : '', doneBy: fin ? by : '', reviewBy: st === 'done' && yes_(t.check) ? by : '', reviewAt: st === 'done' && yes_(t.check) ? now : '' };
         if (fin) { f.files = files; f.sendNote = str(p.note, 500); }
+        if (fin && !t.who && me) f.who = me.staffId;   // งานกลาง: คนที่ทำเสร็จเป็นเจ้าของงานรอบนี้ (รอบถัดไปยังเป็นงานกลาง)
         patch_('Tasks', [t.id], f);
         if (st === 'done' && t.status !== 'done') hsRepeat_(t, ac);
         return { ok: true, status: st };
@@ -1331,7 +1348,7 @@ function hsRepeat_(t, ac) {
   let next = addDays_((t.due ? dayStr_(t.due) : '') || today, step);
   while (next <= today) next = addDays_(next, step);
   upsert_('Tasks', { id: 'tk' + now + 'r', title: t.title, detail: t.detail, who: t.who, due: next, status: 'todo', prio: t.prio, repeat: t.repeat, by: t.by,
-    createdAt: now, doneAt: '', doneBy: '', sort: now, check: t.check, reviewBy: '', reviewAt: '', reviewNote: '', mode: t.mode, files: [], sendNote: '', priv: t.priv });
+    createdAt: now, doneAt: '', doneBy: '', sort: now, check: t.check, reviewBy: '', reviewAt: '', reviewNote: '', mode: t.mode, files: [], sendNote: '', priv: t.priv, imp: t.imp });
 }
 function hsLog_(it, delta, type, ref, by, note, after) {
   const sh = sheet_('StockLog');
