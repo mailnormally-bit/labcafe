@@ -365,7 +365,7 @@ function staffGate_(p, s) {
       const f = { inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist, flag: '', note: '' };
       patch_('Attendance', [open.id], f); Object.assign(open, f);
     }
-    if (open && p.link && open.flag === 'off') return { error: 'ยังไม่ได้เริ่มงาน (อยู่นอกพื้นที่ทำงาน) · เปิด LAB/HOUSE ที่ทำงานก่อน' };
+    if (open && p.link && open.flag === 'off') return { error: viewOf_(open.note) ? 'วันนี้เลิกงานแล้ว · ใช้แอปร้านไม่ได้ · ถ้ากลับมาทำงาน กด OVERTIME ใน LAB/HOUSE ก่อน' : 'ยังไม่ได้เริ่มงาน (อยู่นอกพื้นที่ทำงาน) · เปิด LAB/HOUSE ที่ทำงานก่อน' };
     if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius, off: open.flag === 'off', vw: viewOf_(open.note) } };
     // แอปร้าน: เชื่อมได้อย่างเดียว ต้องเข้างานที่ LAB/HOUSE ก่อน
     if (p.link) return { error: 'ยังไม่ได้เข้างาน · เข้างานที่แอป LAB/HOUSE ก่อน แล้วกลับมาแตะชื่ออีกครั้ง' };
