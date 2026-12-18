@@ -338,6 +338,8 @@ function closeStale_(c) {
     else if (idleMs && seen && now - seen > idleMs) patch_('Attendance', [r.id], { flag: 'forgot', tok: '', outAt: seen, note: 'ออกอัตโนมัติ · ไม่ได้ใช้งาน ' + c.idle + ' ชม.' });
   });
 }
+const VIEW_ONLY_ = 'แค่เข้าดู · ไม่นับเวลา', VIEW_TASK_ = 'รับงานเพิ่ม · ไม่นับเวลา';
+function viewOf_(note) { const n = String(note || ''); return n.indexOf(VIEW_ONLY_) === 0 || n.indexOf(VIEW_TASK_) === 0; }
 function staffGate_(p, s) {
   const crew = staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); });
   if (p.action === 'staffList') {
@@ -359,16 +361,32 @@ function staffGate_(p, s) {
     const day = bizDay_(Date.now(), c);
     const open = read_('Attendance').filter(function (r) { return r.staffId === x.id && !r.outAt && (dayStr_(r.day) === day || yes_(x.noTime)) && r.tok; })[0];
     const g = geo_(p, c), now = Date.now(), far = isFar_(g, c) && !yes_(x.noTime);
-    if (open && open.flag === 'off' && !p.link && !far && g.dist !== '') {   // เคยเข้าแอปนอกร้าน · ตอนนี้มาถึงร้านแล้ว → เริ่มนับเวลา
+    if (open && open.flag === 'off' && !p.link && !far && g.dist !== '' && !viewOf_(open.note)) {   // เคยเข้าแอปนอกร้าน · ตอนนี้มาถึงร้านแล้ว → เริ่มนับเวลา
       const f = { inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist, flag: '', note: '' };
       patch_('Attendance', [open.id], f); Object.assign(open, f);
     }
     if (open && p.link && open.flag === 'off') return { error: 'ยังไม่ได้เริ่มงาน (อยู่นอกพื้นที่ทำงาน) · เปิด LAB/HOUSE ที่ทำงานก่อน' };
-    if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius, off: open.flag === 'off' } };
+    if (open) return { tok: open.tok, me: { name: open.name, inAt: open.inAt, inDist: open.inDist, radius: c.radius, off: open.flag === 'off', vw: viewOf_(open.note) } };
     // แอปร้าน: เชื่อมได้อย่างเดียว ต้องเข้างานที่ LAB/HOUSE ก่อน
     if (p.link) return { error: 'ยังไม่ได้เข้างาน · เข้างานที่แอป LAB/HOUSE ก่อน แล้วกลับมาแตะชื่ออีกครั้ง' };
+    // วันนี้เคยกด GOOD NIGHT แล้ว → ถามก่อนว่าจะกลับมาทำงาน / รับงานเพิ่ม / แค่เข้าดู (ยังไม่สร้างแถวเวลา)
+    const why = String(p.why || '');
+    if (!yes_(x.noTime)) {
+      const done = read_('Attendance').filter(function (r) { return r.staffId === x.id && dayStr_(r.day) === day && r.outAt && r.flag !== 'off'; });
+      if (done.length && why !== 'ot' && why !== 'view' && why !== 'task') {
+        const outAt = Math.max.apply(null, done.map(function (r) { return Number(r.outAt) || 0; }));
+        const ms = done.reduce(function (a, r) { return a + Math.max(0, (Number(r.outAt) || 0) - (Number(r.inAt) || 0)); }, 0);
+        return { ask: { st: 'done', outAt: outAt, ms: ms } };
+      }
+    }
+    if (why === 'view' || why === 'task') {   // เข้าแอปได้ ไม่นับเวลา · ไม่เริ่มนับเองแม้อยู่ร้าน
+      const vr = { id: 'a' + now + Math.floor(Math.random() * 1000), staffId: x.id, name: x.name, day: day, inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist,
+        outAt: '', outLat: '', outLng: '', outDist: '', flag: 'off', tok: Utilities.getUuid(), note: why === 'task' ? VIEW_TASK_ : VIEW_ONLY_ };
+      upsert_('Attendance', vr);
+      return { tok: vr.tok, me: { name: vr.name, inAt: now, inDist: g.dist, radius: c.radius, off: true, vw: true } };
+    }
     const row = { id: 'a' + now + Math.floor(Math.random() * 1000), staffId: x.id, name: x.name, day: day, inAt: now, inLat: g.lat, inLng: g.lng, inDist: g.dist,
-      outAt: '', outLat: '', outLng: '', outDist: '', flag: far ? 'off' : '', tok: Utilities.getUuid(), note: far ? 'เข้าแอปนอกพื้นที่ทำงาน · ไม่นับเวลางาน' : '' };
+      outAt: '', outLat: '', outLng: '', outDist: '', flag: far ? 'off' : '', tok: Utilities.getUuid(), note: far ? 'เข้าแอปนอกพื้นที่ทำงาน · ไม่นับเวลางาน' : (why === 'ot' ? 'กลับมาทำงานหลังเลิกงาน (OT)' : '') };
     upsert_('Attendance', row);
     return { tok: row.tok, me: { name: row.name, inAt: now, inDist: g.dist, radius: c.radius, off: far } };
   });
@@ -909,12 +927,12 @@ function house_(p, A, me, ac, OWNER, rank) {
       const logs = read_('StockLog').sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); }).slice(0, 300);
       return {
         role: OWNER ? 'admin' : (LEAD ? 'lead' : 'staff'), lead: LEAD, day: day, cfg: ac, ver: CODE_VER_,
-        me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist, off: me.flag === 'off', pinTmp: !!(meRow && yes_(meRow.pinTmp)) } : null,
+        me: me ? { id: me.staffId, name: me.name, inAt: me.inAt, inDist: me.inDist, off: me.flag === 'off', vw: viewOf_(me.note), pinTmp: !!(meRow && yes_(meRow.pinTmp)) } : null,
         staff: staffOn_().sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', noTime: yes_(x.noTime) }; }),
         crew: OWNER ? read_('Staff').filter(function (x) { return x.name; }).sort(function (a, b) { return (Number(a.sort) || 0) - (Number(b.sort) || 0); }).map(function (x) { return { id: x.id, name: x.name, role: x.role === 'lead' || x.role === 'owner' ? x.role : '', active: yes_(x.active), simple: yes_(x.simple), noTime: yes_(x.noTime), hasPin: !!String(x.pin || ''), payType: x.payType || '', payRate: x.payRate || '', otRate: x.otRate || '' }; }) : null,
         myPay: meRow ? { payType: meRow.payType || '', payRate: meRow.payRate || '', otRate: meRow.otRate || '' } : null,
         simple: !!(meRow && yes_(meRow.simple)),
-        team: att.filter(function (r) { return r.day === day; }).map(function (r) { return { id: r.id, staffId: r.staffId, name: r.name, inAt: r.inAt, outAt: r.outAt, inDist: r.inDist, off: r.flag === 'off' }; }),
+        team: att.filter(function (r) { return r.day === day; }).map(function (r) { return { id: r.id, staffId: r.staffId, name: r.name, inAt: r.inAt, outAt: r.outAt, inDist: r.inDist, off: r.flag === 'off', vw: viewOf_(r.note) }; }),
         myAtt: att.filter(function (r) { return (OWNER || (me && r.staffId === me.staffId)) && r.day >= from; }),
         stock: read_('Stock').filter(function (x) { return yes_(x.active === '' ? true : x.active); }).map(function (x) { x.locs = parse_(x.locs); return x; }),
         places: read_('Places'),
@@ -1238,9 +1256,9 @@ function house_(p, A, me, ac, OWNER, rank) {
       if (!me) return { error: 'clock' };
       if (me.flag !== 'off') return { ok: true };
       const g = geo_(p, ac);
-      if (g.dist === '') return { error: 'ไม่ทราบตำแหน่ง · เปิดให้แอปใช้ตำแหน่งแล้วลองใหม่' };
-      if (isFar_(g, ac)) return { error: 'ยังอยู่นอกพื้นที่ทำงาน (ห่าง ' + (g.dist >= 1000 ? (g.dist / 1000).toFixed(1) + ' กม.' : g.dist + ' ม.') + ')' };
-      const f = { inAt: Date.now(), inLat: g.lat, inLng: g.lng, inDist: g.dist, flag: '', note: '' };
+      if (g.dist === '' && !viewOf_(me.note)) return { error: 'ไม่ทราบตำแหน่ง · เปิดให้แอปใช้ตำแหน่งแล้วลองใหม่' };
+      if (g.dist !== '' && isFar_(g, ac)) return { error: 'ยังอยู่นอกพื้นที่ทำงาน (ห่าง ' + (g.dist >= 1000 ? (g.dist / 1000).toFixed(1) + ' กม.' : g.dist + ' ม.') + ')' };
+      const f = { inAt: Date.now(), inLat: g.lat, inLng: g.lng, inDist: g.dist, flag: '', note: viewOf_(me.note) ? 'กลับมาทำงานหลังเลิกงาน (OT)' : '' };
       locked_(function () { patch_('Attendance', [me.id], f); });
       return { ok: true };
     }
