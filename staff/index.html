@@ -389,6 +389,14 @@ header .tools{gap:4px}header .ib{min-width:36px;min-height:36px;padding:0}header
 .dv.has{color:var(--ink);font-weight:500}.dv i{display:grid;place-items:center}.dv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .drow .dch{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.drow.op .dch{transform:rotate(180deg)}
 .drow.miss .dl{color:var(--bad)}.drow.miss .dv{color:var(--bad)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.dcard .dlist .pgrid button{min-height:48px;padding:0 10px;gap:8px;font-size:14px;border-radius:12px!important;background:var(--card)!important;box-shadow:var(--sh-up,0 1px 2px rgba(0,0,0,.08))!important;border:0!important}
+.dcard .dlist .pgrid button+button{border-top:0!important}
+.dcard .dlist .pgrid button.on{background:var(--acc)!important;color:var(--on-acc,#fff)!important;font-weight:600}
+.dcard .dlist .pgrid button span{line-height:1.25}
+.pgft{display:flex;gap:8px;padding:0 10px 10px}.dcard .dlist .pgft button{flex:1;justify-content:center;min-height:42px;font-size:13px;border:1px dashed var(--line)!important;border-radius:12px!important;color:var(--mute,#777)}
+.dcard .dlist .pgft button+button{border-top:1px dashed var(--line)!important}
+.dcard .dlist:has(.pgrid){max-height:none}
 .dcard .dlist{border:0;border-radius:0;border-top:1px solid var(--line);max-height:250px;background:color-mix(in srgb,var(--card),var(--bg) 50%)}
 .dinp,[data-app] .dinp{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;text-align:right;padding:0!important;min-height:44px;font-size:15px;outline:none}
 .qmini{margin-left:auto;display:grid;grid-template-columns:40px 72px 40px;align-items:center;gap:4px}
@@ -3913,7 +3921,7 @@ function vItemRW(s,x){const kind=x.kind,more=!!s.more,op=s.op||'',roots=D.places
       ${sec('เป็นของแบบไหน','',`<div class="kwrap"><div class="ksw k2" style="--i:${kind==='tool'?1:0};--f:${kind==='tool'?1:0};margin:0"><i class="knob"></i>${[['raw','วัตถุดิบ','flask'],['tool','อุปกรณ์','tool']].map(([k,l,ic])=>`<button class="${kind===k?'on':''}" data-a="ikind" data-v="${k}">${IC[ic]}<span>${l}</span></button>`).join('')}</div></div><p class="ihint">${kind==='tool'?'ใช้ซ้ำได้ ไม่หมดไป เช่น หม้อ มีด ถาด ไม้พาย':'ใช้แล้วหมดไป เช่น แป้ง น้ำผึ้ง ขวดบรรจุ ถุงมือ'}</p>`)}
       <div class="dcard">
         ${drow('cat','หมวดหมู่',1,x.cat,x.cat?(x.cat==='อื่นๆ'?BIC.tag:bCi(x.cat)):'',cats.map(c=>`<button class="${x.cat===c?'on':''}" data-a="icat" data-v="${esc(c)}">${c==='อื่นๆ'?BIC.tag:bCi(c)}<span>${esc(c)}</span>${x.cat===c?'<b>✓</b>':''}</button>`).join(''))}
-        ${roots.length?(()=>{const cr=roots.find(r=>r.id===curRoot);return drow('place','สถานที่เก็บ',!x.id,cr&&cr.name,cr?pIco(cr):'',roots.map(p=>`<button class="${curRoot===p.id?'on':''}" data-a="iarea" data-id="${p.id}">${pIco(p)}<span>${esc(p.name)}</span>${curRoot===p.id?'<b>✓</b>':''}</button>`).join(''))})():''}
+        ${(()=>{const cr=roots.find(r=>r.id===curRoot),all=[...roots,...place0Miss().map(n=>({id:'new:'+n,name:n,kind:'area'}))];return drow('place','สถานที่เก็บ',!x.id,cr&&cr.name,cr?pIco(cr):'',`<div class="pgrid">${all.map(p=>`<button class="${curRoot===p.id?'on':''}" data-a="iarea" data-id="${esc(p.id)}">${pIco(p)}<span>${esc(p.name)}</span></button>`).join('')}</div><div class="pgft"><button data-a="iplnew">＋ เพิ่มที่ใหม่</button><button data-a="iplman">${IC.edit||'✎'} แก้ไขรายการ</button></div>`)})()}
         <label class="drow"><span class="dl">ตรงไหน<small>ไม่บังคับ</small></span><input id="f-locNote" class="dinp" value="${esc(x.locNote||'')}" placeholder="เช่น ตู้ใต้ซิงค์"></label>
         ${x.id?'':`<div class="drow"><span class="dl">มีอยู่ตอนนี้<small>คร่าวๆ ก็ได้</small></span><div class="qmini"><button data-a="iqs" data-v="-1" aria-label="ลด">−</button><input class="zz" id="f-qty" inputmode="decimal" value="${esc(x.qty??'')}" placeholder="0"><button data-a="iqs" data-v="1" aria-label="เพิ่ม">＋</button></div></div>`}
         ${drow('unit','หน่วย',0,x.unit?uName(x.unit):'','',units.map(u=>`<button class="${x.unit===u?'on':''}" data-a="unit" data-v="${esc(u)}"><span>${esc(uName(u))}</span>${x.unit===u?'<b>✓</b>':''}</button>`).join('')+`<button data-a="iopen" data-v="unit"><span>หน่วยอื่น…</span></button>`)}
@@ -4385,6 +4393,13 @@ function vSheet(){
       <div class="list">${its.length?its.map(sRow).join(''):'<div class="empty">ยังไม่มีของ</div>'}</div>
       <div class="acts">${x.kind!=='box'?`<button data-a="newplace" data-v="${x.id}">+ เพิ่ม${nk==='spot'?'ตู้/ชั้น':'กล่อง'}ข้างใน</button>`:''}<button data-a="editplace" data-id="${x.id}">แก้ไข</button></div>`;
   }
+  if(s.t==='plman'){const R=kidsOf('');
+    return `<div class="sh"><button class="ib" data-a="close" aria-label="กลับ">‹</button><h3 style="flex:1;margin-left:12px">สถานที่เก็บ</h3></div>
+      <p class="small mute" style="margin:0 4px 10px">แตะเพื่อแก้ชื่อ · รหัส · หมายเหตุ${isL()?' · ลบได้เมื่อไม่มีของเก็บอยู่':''}</p>
+      <div class="list">${R.map(p=>`<button class="pn" data-a="editplace" data-id="${p.id}">${pIco(p)}<span class="nm">${esc(p.name)} ${pcode(p)}</span><span class="cnt">${itemsIn(p.id).length?itemsIn(p.id).length+' รายการ':''} ✎</span></button>`).join('')||'<div class="empty">ยังไม่มีสถานที่เก็บ</div>'}</div>
+      ${place0Miss().length?`<button data-a="seedplaces" style="width:100%;margin-top:12px;border-style:dashed" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':`+ เพิ่มที่ตั้งต้นที่ยังขาด ${place0Miss().length} ที่`}</button>`:''}
+      <div class="acts"><button class="pri" data-a="newplace" data-v="">＋ เพิ่มสถานที่เก็บ</button></div>`;
+  }
   if(s.t==='placef'){
     const opts=D.places.filter(y=>y.kind!=='box'&&y.id!==x.id&&!descOf(x.id||'_').includes(y.id));
     return `<div class="sh"><h3>${x.id?'แก้ไขที่เก็บ':'เพิ่มที่เก็บ'}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
@@ -4653,8 +4668,8 @@ document.addEventListener('click',async e=>{
     case 'seedplaces':{if(busy)break;const miss=place0Miss();if(!miss.length)break;busy=true;render();const used=new Set(D.places.map(x=>String(x.code||'')));let n=0;
       try{for(const nm of miss){let code='';for(const ch of 'ABCDEFGHJKLMNPQRSTUVWXYZ')if(!used.has(ch)){code=ch;break}used.add(code);await api('hsPlace',{place:{kind:'area',parent:'',name:nm,code,note:''}});n++}busy=false;toast(`เพิ่มสถานที่เก็บ ${n} ที่แล้ว`)}catch(e){busy=false;toast((n?`เพิ่มได้ ${n} ที่ · `:'')+e.message)}await load(true);break}
     case 'saveplace':{const x=sheet.d;if(!String(x.name).trim()){toast('ใส่ชื่อที่เก็บ');return}const code=(x.code||sugCode(x.kind,x.parent)).trim().toUpperCase();const back=sheet.back;
-      if(await write('hsPlace',{place:{id:x.id,kind:x.kind,parent:x.kind==='area'?'':x.parent,name:x.name,code,note:x.note}},`บันทึก ${code||x.name} แล้ว`)){sheet=back||null;render()}break}
-    case 'delplace':{if(!sheet.pend){sheet.pend=1;render();return}const id2=sheet.d.id;if(await write('hsPlaceDel',{id:id2},'ลบแล้ว')){sheet={t:'places',q:''};render()}break}
+      if(await write('hsPlace',{place:{id:x.id,kind:x.kind,parent:x.kind==='area'?'':x.parent,name:x.name,code,note:x.note}},`บันทึก ${code||x.name} แล้ว`)){const pn=sheet.pickNew;sheet=back||null;if(pn&&sheet&&sheet.t==='itemf'){const np=D.places.find(p=>!p.parent&&p.name===String(x.name).trim());if(np){const R=D.places.filter(p=>!p.parent).map(p=>p.id);sheet.d.locs=[np.id,...(sheet.d.locs||[]).filter(l=>!R.includes(l))];sheet.dd=''}}render()}break}
+    case 'delplace':{if(!sheet.pend){sheet.pend=1;render();return}const id2=sheet.d.id;if(await write('hsPlaceDel',{id:id2},'ลบแล้ว')){sheet=sheet.back&&sheet.back.t==='plman'?sheet.back:{t:'places',q:''};render()}break}
     case 'out':sheet={t:'out'};render();break;
     case 'outok':{if(busy)break;const nt0=noTimeIds().has(D.me.id);busy=true;render();const g=await gps();try{await api('staffOut',g);busy=false;const nm=D.me.name;stok='';LS.del('labcafe.stok');sheet=null;D=null;view='gate';G.sid='';G.pick=0;G.pin='';G.list=null;toast(`${nt0?'':'เลิกงานแล้ว · '}ขอบคุณสำหรับวันนี้ ${nm} · ${hm(Date.now())} 🌙`);loadStaff()}catch(x){busy=false;toast(x.message);render()}break}
     // stock
@@ -4671,11 +4686,13 @@ document.addEventListener('click',async e=>{
     case 'swedit':{G.swOpen=null;G.swDel=null;const x=stockOf(id);if(!x)return;sheet={t:'itemf',d:{...x,locs:[...x.locs],min:x.min||''}};render();break}
     case 'swdel':if(G.swDel!==id){G.swDel=id;render();return}G.swDel=null;if(await write('hsItemDel',{id},'ลบแล้ว'))G.swOpen=null;render();break;
     case 'edititem':{const x=stockOf(id);sheet={t:'itemf',d:{...x,locs:[...x.locs],min:x.min||''}};render();break}
-    case 'iarea':{grab();const R=D.places.filter(p=>!p.parent).map(p=>p.id),L=(sheet.d.locs||[]).filter(l=>!R.includes(l));if(!(sheet.d.locs||[]).includes(id))L.unshift(id);sheet.d.locs=L;sheet.op='';sheet.dd='';render();break}
+    case 'iarea':{grab();let pid=id;if(String(id).startsWith('new:')){if(busy)break;const nm=id.slice(4);busy=true;render();try{const used=new Set(D.places.map(x=>String(x.code||'')));let code='';for(const ch of 'ABCDEFGHJKLMNPQRSTUVWXYZ')if(!used.has(ch)){code=ch;break}await api('hsPlace',{place:{kind:'area',parent:'',name:nm,code,note:''}});await load(true);const np=D.places.find(p=>!p.parent&&p.name===nm);busy=false;if(!np){render();break}pid=np.id}catch(e){busy=false;toast(e.message);render();break}}const R=D.places.filter(p=>!p.parent).map(p=>p.id),L=(sheet.d.locs||[]).filter(l=>!R.includes(l));if(!(sheet.d.locs||[]).includes(pid))L.unshift(pid);sheet.d.locs=L;sheet.op='';sheet.dd='';render();break}
     case 'ikind':grab();sheet.d.kind=v;if(!UNITS[v].includes(sheet.d.unit))sheet.d.unit=UNITS[v][0];render();break;
     case 'iopen':grab();sheet.op=v||'';render();document.querySelector('.sheet')?.scrollTo(0,0);break;
     case 'iunitok':{const u=val('f-unit');if(u&&u.trim())sheet.d.unit=u.trim();sheet.op='';render();break}
     case 'imore':grab();sheet.more=!sheet.more;render();break;
+    case 'iplnew':grab();sheet={t:'placef',d:{kind:'area',parent:'',name:'',code:'',note:''},back:sheet,pickNew:1};render();setTimeout(()=>$('#pf-name')?.focus(),60);break;
+    case 'iplman':grab();sheet={t:'plman',back:sheet};render();break;
     case 'idd':grab();sheet.dd=sheet.dd===v?'':v;render();break;
     case 'icat':grab();sheet.d.cat=v;sheet.dd='';if(sheet.t==='itemf'&&RW(sheet.d.kind))sheet.op='';render();break;
     case 'unit':sheet.d.unit=v;if(sheet)sheet.dd='';if(sheet.t==='itemf'&&RW(sheet.d.kind))sheet.op='';const fu=$('#f-unit');if(fu)fu.value='';render();break;
