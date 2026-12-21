@@ -609,6 +609,22 @@ function regBadge(o){if(!hasWs(o)||o.status!=='paid')return '';const g=o.rg||{};
 function payBadge(o){if(!waitPay(o)||!o.payBy)return '';const d=pbDate(o.payBy),now=new Date(),hm=p2(d.getHours())+':'+p2(d.getMinutes());
   if(now>d)return ` <span class="badge" style="background:#a33a2a;color:#fff">หมดเวลาชำระ</span>`;
   const today=d.toDateString()===now.toDateString();return ` <span class="badge b-wait">ชำระภายใน ${today?'':d.getDate()+' '+MTH[d.getMonth()]+' '}${hm}</span>`}
+const HLP=[{id:'hl-van-kit',exps:['vanilla'],kit:1,name:'HOME/LAB. VANILLA BEAN · ชุดพร้อมฝัก',en:'HOME/LAB. VANILLA BEAN · with pods & kit',price:2500,sub:'ฝักวานิลลา + อุปกรณ์ + เข้าแอป 1 ปี'}];   // แพคใหม่: ใส่หลายเรื่องใน exps ได้ เช่น exps:['vanilla','soy']
+const HLURL='https://oldlab.co/api/hl',hlItems=o=>(o.items||[]).filter(i=>i.type==='store'&&i.hl);
+async function hlCall(a,p={}){const r=await fetch(HLURL,{method:'POST',body:JSON.stringify({a,page:PAGE,...p})});let d;try{d=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบไม่ถูกต้อง')}if(d.error)throw new Error(d.msg||d.error);return d}
+function hlBox(o){const g=o.hlg||{},its=hlItems(o);
+  const head=g.at?(g.link?'<span class="warn">ส่งลิงก์แล้ว · รอลูกค้าลงทะเบียน</span>':'<b style="color:var(--ok)">✓ เพิ่มเรื่องในแอปแล้ว</b> <span class="sub">(ลูกค้าเคยลงทะเบียนแล้ว)</span>'):'<span class="warn">ยังไม่ส่งลิงก์ลงทะเบียน</span>';
+  return `<div class="card" style="padding:12px 14px"><div class="sub" style="font-size:12.5px">HOME/LAB. · ลงทะเบียนเข้าแอป</div><div>${head}</div>
+  ${its.map(i=>`<div class="sub" style="font-size:13.5px;padding:3px 0">${esc(i.name.replace('HOME/LAB. ',''))} × ${i.qty}</div>`).join('')}
+  ${o.status==='paid'?`<button class="${g.at?'':'btn-dark '}btn-big" style="margin-top:10px;padding:11px" data-a="hlLink" data-v="${o.id}">${g.at?'ดูข้อความ / ส่งอีกครั้ง':'ส่งลิงก์ลงทะเบียน HOME/LAB.'}</button>`:'<p class="sub" style="margin-top:6px">กด "รับโอนแล้ว" ก่อน ถึงจะส่งลิงก์ได้</p>'}</div>`}
+function sHLink(){const o=S.orders.find(x=>x.id===UI.sheet.id),g=(o&&o.hlg)||{};if(!o)return '';
+  if(!g.at)return `<h3>ส่งลิงก์ลงทะเบียน HOME/LAB.</h3><p class="sub" style="margin:-4px 0 10px">${esc(dispName(o))} · ใช้เบอร์นี้เข้าแอป</p>
+   <label class="sub">เบอร์โทรลูกค้า<input id="hlPh" inputmode="tel" value="${esc(o.phone||'')}" placeholder="08x-xxx-xxxx"></label>
+   <button class="btn-dark btn-big" style="margin-top:12px" data-a="hlGo">ทำลิงก์</button><p class="sub" style="margin-top:10px">ลูกค้ากดลิงก์ → กรอกชื่อ ชื่อเล่น อีเมล ที่อยู่ส่งชุด → ตั้ง PIN 6 หลัก · ถ้าเคยลงทะเบียนแล้ว ระบบเพิ่มเรื่องใหม่ในแอปให้เลย</p>`;
+  return `<h3>ส่งลิงก์ลงทะเบียน HOME/LAB.</h3><p class="sub" style="margin:-4px 0 10px">${esc(dispName(o))} · ${esc(g.phone||'')}</p>
+  <div class="card" style="white-space:pre-wrap;font-size:14.5px;line-height:1.6">${esc(g.msg||'')}</div>
+  <button class="btn-dark btn-big" style="margin-top:12px" data-a="hlShare">แชร์ข้อความ</button>
+  <div class="row" style="margin-top:10px;justify-content:center;gap:16px"><button class="lk" data-a="hlCopy">คัดลอก</button>${g.link?`<button class="lk" data-a="hlNew">ทำลิงก์ใหม่</button>`:''}</div>`}
 const regOK=o=>!!(o.reg||(o.rg&&o.rg.done)),REGURL='https://oldlab.co/reg/?t=';
 function regLinkText(o){const i=o.items.find(x=>x.type==='ws'),w=WSM[i.ws],r=RM[i.round],en=o.lang==='en',lk=pd(r.start);lk.setDate(lk.getDate()-3);const u=REGURL+o.regTok;
   return en?[`Participant registration · ${w.name} · ${frange(r,'en',true)}`,'',`Please fill in one form per person (about 2 minutes each). We use it for your activity insurance and meals. Anyone in your group can fill in their own form with this link.`,'',u,'',`You can edit your details until ${lk.getDate()} ${MEN[lk.getMonth()]}, 23:59. Once everyone is registered you will get your registration confirmation.`].join('\n')
@@ -700,7 +716,9 @@ function render(){
   renderSheet();
 }
 function vShop(){
-  const seg=`<div class="chips"><button class="caps ${UI.cat==='ws'?'on':''}" data-a="cat" data-v="ws">Workshop</button><button class="caps ${UI.cat==='store'?'on':''}" data-a="cat" data-v="store">Store</button></div>`;
+  const seg=`<div class="chips"><button class="caps ${UI.cat==='ws'?'on':''}" data-a="cat" data-v="ws">Workshop</button><button class="caps ${UI.cat==='store'?'on':''}" data-a="cat" data-v="store">Store</button><button class="caps ${UI.cat==='hl'?'on':''}" data-a="cat" data-v="hl">HOME/LAB.</button></div>`;
+  if(UI.cat==='hl')return seg+HLP.map(p=>{const inC=S.cart.items.find(i=>i.type==='store'&&i.pid===p.id);
+    return `<div class="card row"><div><div>${esc(p.name.replace('HOME/LAB. ',''))}</div><div class="sub">${esc(p.sub)}</div><div class="sub num">${p.price?f0(p.price)+' THB':'ยังไม่ตั้งราคา'}</div></div><div class="row">${inC?`<span class="sub">ในตะกร้า ${inC.qty}</span>`:''}<button data-a="addHl" data-v="${p.id}" ${p.price?'':'disabled'}>+ เพิ่ม</button></div></div>`}).join('')+`<p class="sub" style="margin-top:8px">ลูกค้าจ่ายแล้ว กด "รับโอนแล้ว" ในออเดอร์ → ส่งลิงก์ลงทะเบียน HOME/LAB. ให้ลูกค้า</p>`;
   if(UI.cat==='store')return seg+`<button class="btn-dark" style="width:100%;margin:0 0 12px;padding:12px" data-a="jobNew">+ งานรับผลิต (ราคาเฉพาะงาน)</button>${STORE.length?'':'<div class="empty">ยังไม่มีสินค้า<br><span class="sub">ดึงจากหมวด Store ในแอปหน้าร้าน (ต้องอัปเดตหลังบ้านก่อน)</span></div>'}`+STORE.map(p=>{const inC=S.cart.items.find(i=>i.type==='store'&&i.pid===p.id);
     return `<div class="card row"><div class="row" style="gap:12px;justify-content:flex-start">${p.img?`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(p.img)}&sz=w200" alt="" loading="lazy" style="width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none">`:''}<div><div>${esc(p.name)}</div><div class="sub num">${f0(p.price)} THB</div></div></div><div class="row">${inC?`<span class="sub">ในตะกร้า ${inC.qty}</span>`:''}<button data-a="addStore" data-v="${p.id}">+ ใส่ตะกร้า</button></div></div>`}).join('');
   if(UI.ws)return vWsDetail(WSM[UI.ws]);
@@ -792,7 +810,7 @@ function sheetBack(){if(UI.stk&&UI.stk.length){UI.sheet={...UI.stk.pop()};UI._lk
 function renderSheet(){
   const s=UI.sheet;UI.stk=UI.stk||[];if(!s){UI.stk=[];UI._lk=null;UI._last=null;$('#layer').innerHTML='';pvClose();return}
   {const k=skey(s);if(s.t==='ready')UI.stk=[];else if(UI._lk&&UI._lk!==k){const ix=UI.stk.findIndex(x=>skey(x)===k);if(ix>=0)UI.stk=UI.stk.slice(0,ix);else UI.stk.push(UI._last)}UI._lk=k;UI._last={...s}}
-  let h='';if(s.t==='cart')h=sCart();else if(s.t==='order'){const o=S.orders.find(o=>o.id===s.id);h=o&&o.pre?sPre(o):sOrder(o)}else if(s.t==='pre')h=sPre(null);else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='ins')h=sIns(s);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();else if(s.t==='shr')h=sShr();else if(s.t==='rlink')h=sRLink();else if(s.t==='prep')h=sPrep();else if(s.t==='extra')h=sExtra();
+  let h='';if(s.t==='cart')h=sCart();else if(s.t==='order'){const o=S.orders.find(o=>o.id===s.id);h=o&&o.pre?sPre(o):sOrder(o)}else if(s.t==='pre')h=sPre(null);else if(s.t==='ws')h=sWs(WSM[s.id]);else if(s.t==='book')h=sBook();else if(s.t==='quote')h=sQuote();else if(s.t==='ready')h=sReady();else if(s.t==='round')h=sRound(RM[s.id]);else if(s.t==='ins')h=sIns(s);else if(s.t==='all')h=sAll();else if(s.t==='move')h=sMove();else if(s.t==='olodge')h=sOLodge();else if(s.t==='redit')h=sREdit();else if(s.t==='set')h=sSet();else if(s.t==='unit')h=sUnit();else if(s.t==='cust')h=sCust();else if(s.t==='wsc')h=sWsc();else if(s.t==='jobf')h=sJobF();else if(s.t==='pay')h=sPay();else if(s.t==='shr')h=sShr();else if(s.t==='rlink')h=sRLink();else if(UI.sheet.t==='hlink')h=sHLink();else if(s.t==='prep')h=sPrep();else if(s.t==='extra')h=sExtra();
   const prev=document.querySelector('.sheet'),top=prev&&prev.dataset.k===s.t+(s.id||'')?prev.scrollTop:0;
   const bar=`<div class="xbar"><span class="grab"></span>${UI.stk.length?'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'<button class="xp" aria-label="กลับ" title="กลับ" data-a="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'}</div>`;
   $('#layer').innerHTML=`<div class="sheet-bg" data-a="closeBg"><div class="sheet" data-k="${s.t}${esc(s.id||'')}">${bar}${h}</div></div>`;
@@ -874,6 +892,7 @@ function sOrder(o){
   ${D(o.status!=='unsent',o.wht?3:1,'สรุปออเดอร์',o.status==='unsent'?'ยังไม่ได้ส่ง':'ส่งแล้ว',B('sum'))}
   ${paid&&!isJob(o)?(hasWs(o)?D(true,'','ยืนยันการชำระค่าสมัคร',o.no,B('tk'))+(o.rg&&o.rg.done?D(true,'','ยืนยันการลงทะเบียน','ลงทะเบียนครบ '+o.rg.n+'/'+o.rg.tot,B('rg')):''):'')+(o.rc?D(true,'','ใบเสร็จรับเงิน',o.rc,B('rc')):D(false,'','ใบเสร็จรับเงิน','ยังไม่ออก (ข้อมูลเก่า)',`<button data-a="mkRc" data-v="${o.id}">ออกเลขที่</button>`)):isJob(o)?((o.pays||[]).length?o.pays.map((p,ix)=>D(true,'','ใบเสร็จรับเงิน'+(o.pays.length>1||p.k==='dep'?' · '+(p.k==='dep'?'มัดจำ':p.k==='bal'?'ยอดที่เหลือ':'เต็มจำนวน'):''),p.rc+' · '+f2(p.amt),`<button data-a="doc" data-v="${o.id}" data-k="rc" data-f="png" data-p="${ix}">รูป</button><button data-a="doc" data-v="${o.id}" data-k="rc" data-f="pdf" data-p="${ix}">PDF</button>`)).join(''):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จออกได้หลังกดรับโอน</div>`):`<div class="sub" style="margin:4px 0 8px">ใบเสร็จและใบยืนยันออกได้หลังกดรับโอน</div>`}
   ${hasWs(o)&&live(o)?regBox(o):''}
+  ${hlItems(o).length&&live(o)?hlBox(o):''}
   ${(c.wht||(o.pays||[]).some(p=>p.wht))&&(paid||o.status==='dep')?`<label class="row card" style="justify-content:flex-start"><input type="checkbox" data-a="w50" data-v="${o.id}" ${o.w50?'checked':''} style="width:20px;height:20px"> ได้หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ) แล้ว</label>`:''}
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${!['cancel','refund','refunded'].includes(o.status)?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
 }
@@ -1626,6 +1645,14 @@ const A={
   gate:async()=>{const v=($('#gpin').value||'').trim();if(!v)return;PAGE=v;const keep=$('#gkeep').checked;$('#gmsg').textContent='กำลังเข้า…';try{await pull();if(keep)localStorage.setItem(PK,v);else sessionStorage.setItem(PK,v)}catch(err){PAGE='';$('#gmsg').textContent=err.pin?'PIN ไม่ถูกต้อง':('เชื่อมต่อไม่ได้: '+err.message)}},
   tab:e=>{UI.tab=e.dataset.v;render();scrollTo(0,0)},cat:e=>{UI.cat=e.dataset.v;render()},filter:e=>{UI.filter=e.dataset.v;render()},
   addWs:e=>{const w=WSM[e.dataset.v],o=e.dataset.o;addToCart({type:'ws',ws:w.id,opt:o,price:o==='stay'?w.price:w.price-w.own,round:(sellRounds(w.id)[0]||{}).id||''})},
+  addHl:e=>{const p=HLP.find(x=>x.id===e.dataset.v);addToCart({type:'store',pid:p.id,name:p.name,price:p.price,hl:{exps:p.exps,kit:p.kit}})},
+  hlLink:e=>{UI.sheet={t:'hlink',id:e.dataset.v};renderSheet()},
+  hlGo:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),ph=($('#hlPh').value||'').replace(/\D/g,'');if(!/^0\d{8,9}$/.test(ph))return toast('ใส่เบอร์โทรให้ถูกต้อง');
+    const its=hlItems(o);try{let last=null;for(const i of its)for(let n=0;n<(i.qty||1);n++)for(const ex of (i.hl.exps||[i.hl.exp]))last=await hlCall('tGrant',{phone:ph,name:o.name,exp:ex,kit:i.hl.kit?1:0,order:o.no+'#'+i.pid+'#'+n+'#'+ex});
+      o.phone=o.phone||ph;o.hlg={at:new Date().toISOString(),phone:ph,link:last.link||'',msg:last.msg||''};save();renderSheet();render()}catch(err){toast(err.message)}},
+  hlNew:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),g=o.hlg;if(!confirm('ทำลิงก์ใหม่? ลิงก์เดิมจะใช้ไม่ได้'))return;try{const r=await hlCall('tLink',{phone:g.phone});g.link=r.link||'';g.msg=r.msg||g.msg;save();renderSheet()}catch(err){toast(err.message)}},
+  hlShare:async()=>{const t=S.orders.find(x=>x.id===UI.sheet.id).hlg.msg;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}toast(await copyText(t)?'คัดลอกข้อความแล้ว วางในแชทได้เลย':'คัดลอกไม่ได้')},
+  hlCopy:async()=>{toast(await copyText(S.orders.find(x=>x.id===UI.sheet.id).hlg.msg)?'คัดลอกแล้ว':'คัดลอกไม่ได้')},
   addStore:e=>{const p=STORE.find(x=>x.id===e.dataset.v);addToCart({type:'store',pid:p.id,name:p.name,price:p.price})},
   openCart:()=>{UI.sheet={t:'cart'};renderSheet()},close:()=>sheetBack(),
   closeBg:(e,ev)=>{if(ev.target===e&&DOWN===e)sheetBack()},

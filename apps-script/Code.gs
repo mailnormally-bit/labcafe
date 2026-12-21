@@ -529,6 +529,7 @@ function online_(p, s) {
   const okAdmin = !!s.adminPin && key === s.adminPin;
   if (!okPage && !okAdmin) return { error: 'pin' };
   switch (p.action) {
+    case 'olWho': return { ok: true, role: 'page', name: okAdmin ? 'แอดมิน' : 'แอดมินเพจ' };   // HOME/LAB. เช็ค PIN admin เพจ ก่อนส่งลิงก์ลงทะเบียน
     case 'olUpload': {   // สลิปโอน → Google Drive โฟลเดอร์ "สลิปโอน" (ในออเดอร์เก็บแค่รหัสไฟล์)
       const b64 = String(p.data || '');
       if (!b64) return { error: 'ไม่มีไฟล์' };
