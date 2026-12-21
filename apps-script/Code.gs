@@ -31,6 +31,8 @@ const TABLES = {
   BuyFav: ['id', 'name', 'qty', 'unit', 'cat', 'note', 'photo', 'itemId', 'by', 'at'],
   // ของรอเก็บ: ของเข้า (ซื้อ / จากสวน / อื่นๆ) ที่ยังไม่ได้เก็บเข้าที่ · status wait → stored
   Inbox: ['id', 'name', 'qty', 'unit', 'src', 'itemId', 'kind', 'photo', 'note', 'buyId', 'by', 'at', 'status', 'doneBy', 'doneAt', 'place'],
+  // ลูกค้าเก่าก่อนมีระบบ (นำเข้าจาก Google Sheet เดิม) · ไม่มีเลขบัตร/วันเกิด · visits = JSON [[เรื่อง, วันที่, ปี], ...]
+  Guests: ['id', 'name', 'nick', 'phone', 'email', 'food', 'visits', 'src', 'at'],
   Reg: ['id', 'tok', 'orderNo', 'workshop', 'start', 'k', 'name', 'nick', 'phone', 'email', 'food', 'ins', 'dob', 'idno', 'consent', 'savedAt', 'firstAt', 'orderId', 'arrivedAt'],
   // ใครเปิดดูรายชื่อทำประกัน (เลขบัตร/วันเกิด) เมื่อไหร่
   RegLog: ['id', 'at', 'who', 'round', 'n']
@@ -136,7 +138,7 @@ function run_(p) {
     if (attOn && p.stok) me = meOf_(String(p.stok), ac);
     if (me && Date.now() - (Number(me.seenAt) || 0) > 10 * 60e3) locked_(function () { patch_('Attendance', [me.id], { seenAt: Date.now() }); });   // บันทึกเวลาใช้งานล่าสุด
     if (role !== 'admin' && attOn && !me) return { error: 'clock' };
-    if (me && me.flag === 'off' && !/^hs/.test(String(p.action)) && p.action !== 'staffOut') return { error: 'clock' };   // เข้าแอปนอกร้าน: ใช้ LAB/HOUSE ได้ แต่ยังใช้แอปร้านไม่ได้
+    if (me && me.flag === 'off' && !/^(hs|pp)/.test(String(p.action)) && p.action !== 'whoAmI' && p.action !== 'staffOut') return { error: 'clock' };   // LAB/PEOPLE. กับ HOME/LAB. ทีมใช้นอกร้านได้   // เข้าแอปนอกร้าน: ใช้ LAB/HOUSE ได้ แต่ยังใช้แอปร้านไม่ได้
     // สิทธิ์: owner = แอดมินหลัก (ตั้งค่าทุกอย่าง) · lead = PROF./head ใช้แอปร้านได้ทุกส่วน ยกเว้นตั้งค่า PIN ทีม เวลางาน
     const rank = me ? String((crew.filter(function (x) { return x.id === me.staffId; })[0] || {}).role || '') : '';
     const OWNER = role === 'admin' || rank === 'owner';
@@ -146,6 +148,8 @@ function run_(p) {
     if (/^hs/.test(String(p.action))) return house_(p, A, me, ac, OWNER, rank);
     // HOME/LAB. (oldlab.co/api/hl) ใช้เช็คว่าเป็นทีมจริง ก่อนให้ดู/ตอบ LOG ลูกค้า
     if (p.action === 'whoAmI') return { ok: true, role: A ? 'admin' : 'staff', owner: OWNER, name: me ? me.name : '', sid: me ? me.staffId : '' };
+    // LAB/PEOPLE. (oldlab.co/people) หลังบ้านลูกค้า: รอบ workshop ผู้ร่วม ประกัน ลูกค้าเก่า · สิทธิ์ตามตำแหน่งใน LAB/HOUSE
+    if (/^pp/.test(String(p.action))) return people_(p, A, OWNER, me);
     switch (p.action) {
       case 'staffOut':
         if (!me) return { error: 'clock' };
@@ -1544,6 +1548,78 @@ function bridge_(p) {
 
 // ลบเลขบัตร + วันเกิด หลังวันเริ่ม workshop เกิน REG_KEEP_DAYS_ วัน (ชื่อ ชื่อเล่น เบอร์ อาหาร ยังเก็บไว้)
 const REG_KEEP_DAYS_ = 90;
+
+/* =====================================================================
+ * LAB/PEOPLE. หลังบ้านลูกค้า
+ *   ทีมงาน  : รอบ ผู้ร่วม ห้อง อาหาร (เบอร์ปิดกลาง ไม่มีอีเมล แท็ก โน้ต)
+ *   PROF.   : + เบอร์เต็ม อีเมล แท็ก โน้ต
+ *   แอดมินหลัก: + รายชื่อทำประกัน (ppIns) + นำเข้าลูกค้าเก่า (ppImport)
+ * ===================================================================== */
+function ppKey_(name, phone) { const d = String(phone || '').replace(/\D/g, ''); return d.length >= 9 ? 'p' + d.slice(-9) : 'n' + String(name || '').trim().toLowerCase(); }
+function ppMask_(ph) { const d = String(ph || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(0, 3) + '-xxx-' + d.slice(-4) : (ph ? 'xxx' : ''); }
+function people_(p, A, OWNER, me) {
+  const role = OWNER ? 'own' : A ? 'prof' : 'staff', who = me ? me.name : 'admin';
+  const ph = function (v) { return A ? String(v || '') : ppMask_(v); };
+  const DEAD = { cancel: 1, refund: 1, refunded: 1 };
+  switch (p.action) {
+    case 'ppLoad': {
+      regPurge_();
+      const all = readOnline_(), rounds = [], orders = [], toks = {};
+      let cm = null;
+      all.forEach(function (r) {
+        if (!r.data) return;
+        if (r.kind === 'round') rounds.push({ id: r.data.id || r.id, ws: r.data.ws, start: r.data.start, end: r.data.end, full: !!r.data.full, closed: !!r.data.closed, priv: !!r.data.priv });
+        else if (r.kind === 'cmeta') cm = r.data;
+        else if (r.kind === 'order') {
+          const o = r.data;
+          if (DEAD[o.status]) return;
+          (o.items || []).forEach(function (i) {
+            if (i.type !== 'ws') return;
+            orders.push({ id: o.id, no: o.no || '', name: o.co && o.co.name ? o.co.name : o.name, ph: ph(o.phone), key: ppKey_(o.name, o.phone), ch: o.channel || '', st: o.status, pre: !!o.pre,
+              round: i.round, ws: i.ws, qty: Number(i.qty) || 0, follow: Number(i.follow) || 0, lodge: Array.isArray(i.lodge) ? i.lodge : [], nicks: o.nicks || [], note: A ? (o.preNote || '') : '', tok: o.regTok ? 1 : 0, done: !!(o.rg && o.rg.done) });
+            if (o.regTok) toks[o.regTok] = o.id;
+          });
+        }
+      });
+      const reg = read_('Reg').filter(function (x) { return toks[String(x.tok)]; }).map(function (x) {
+        return { order: toks[String(x.tok)], k: Number(x.k), name: x.name, nick: x.nick, ph: ph(x.phone), key: ppKey_(x.name, x.phone), em: A ? String(x.email || '') : '', food: x.food, ins: x.ins !== 'no', hasIns: !!(x.dob || x.idno), in: !!x.arrivedAt };
+      });
+      const guests = read_('Guests').map(function (g) {
+        let v = []; try { v = JSON.parse(g.visits || '[]'); } catch (e) {}
+        return { id: String(g.id), name: g.name, nick: g.nick, ph: ph(g.phone), key: ppKey_(g.name, g.phone), em: A ? String(g.email || '') : '', food: g.food, v: v, src: g.src };
+      });
+      return { ok: true, me: { name: who, role: role }, rounds: rounds, orders: orders, reg: reg, guests: guests, cm: A ? cm : null, keepDays: REG_KEEP_DAYS_, now: Date.now() };
+    }
+    case 'ppIns': {
+      if (!OWNER) return { error: 'เฉพาะแอดมินหลัก' };
+      const rid = String(p.round || ''), all = readOnline_(), toks = {};
+      all.forEach(function (r) { if (r.kind === 'order' && r.data && r.data.regTok && !DEAD[r.data.status] && (r.data.items || []).some(function (i) { return i.type === 'ws' && i.round === rid; })) toks[r.data.regTok] = r.data; });
+      const ppl = read_('Reg').filter(function (x) { return toks[String(x.tok)] && x.ins !== 'no'; }).map(function (x) {
+        const o = toks[String(x.tok)];
+        return { order: o.no || '', k: Number(x.k), name: x.name, nick: x.nick, dob: x.dob, idno: String(x.idno || '') };
+      }).sort(function (a, b) { return a.order < b.order ? -1 : a.order > b.order ? 1 : a.k - b.k; });
+      locked_(function () { upsert_('RegLog', { id: 'rl' + Date.now(), at: Date.now(), who: who + ' (LAB/PEOPLE)', round: rid, n: ppl.length }); });
+      return { ok: true, people: ppl, keepDays: REG_KEEP_DAYS_ };
+    }
+    case 'ppImport': {   // ลูกค้าเก่า ทีละชุด · id = คีย์เดียวกับรายชื่อลูกค้า (เบอร์ 9 ตัวท้าย หรือ อีเมล)
+      if (!OWNER) return { error: 'เฉพาะแอดมินหลัก' };
+      const rows = Array.isArray(p.rows) ? p.rows.slice(0, 600) : [], t = now_();
+      return locked_(function () {
+        let n = 0;
+        rows.forEach(function (g) {
+          const d = String(g.phone || '').replace(/\D/g, ''), em = String(g.email || '').trim().toLowerCase();
+          const id = d.length >= 9 ? 'p' + d.slice(-9) : em ? 'e' + em : '';
+          if (!id || !g.name) return;
+          upsert_('Guests', { id: id, name: String(g.name).slice(0, 80), nick: String(g.nick || '').slice(0, 30), phone: d, email: em.slice(0, 120), food: String(g.food || '').slice(0, 120),
+            visits: JSON.stringify((Array.isArray(g.visits) ? g.visits : []).slice(0, 40)), src: String(g.src || 'sheet').slice(0, 40), at: t });
+          n++;
+        });
+        return { ok: true, n: n };
+      });
+    }
+  }
+  return { error: 'unknown' };
+}
 function regPurge_() {
   const today = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd');
   const old = read_('Reg').filter(function (x) {
