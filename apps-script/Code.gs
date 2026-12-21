@@ -144,6 +144,8 @@ function run_(p) {
     const A = role === 'admin';
     if (!OWNER && ['setPins', 'staffSave', 'attSet', 'attEdit', 'attDel', 'setShop'].indexOf(p.action) >= 0) return { error: 'เฉพาะแอดมินหลัก' };
     if (/^hs/.test(String(p.action))) return house_(p, A, me, ac, OWNER, rank);
+    // HOME/LAB. (oldlab.co/api/hl) ใช้เช็คว่าเป็นทีมจริง ก่อนให้ดู/ตอบ LOG ลูกค้า
+    if (p.action === 'whoAmI') return { ok: true, role: A ? 'admin' : 'staff', owner: OWNER, name: me ? me.name : '', sid: me ? me.staffId : '' };
     switch (p.action) {
       case 'staffOut':
         if (!me) return { error: 'clock' };
