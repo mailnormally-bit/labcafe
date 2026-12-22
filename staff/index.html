@@ -892,7 +892,8 @@ document.addEventListener('click',function(e){if(e.isTrusted===false)return;
 },true);
 apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
 })();
-</script><!--/KIT--><style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
+</script><!--/KIT--><style id="apshare">.apic{flex:none;display:block;width:var(--z);height:var(--z);border-radius:50%;background:center/150% no-repeat;box-shadow:3px 3px 8px var(--nlo),-3px -3px 8px var(--nhi)}
+.aprow .it{display:flex;align-items:center;gap:14px;min-height:72px;text-align:left}.apn{flex:1;min-width:0}.apn b{display:block;font:500 15px/1.3 var(--disp);letter-spacing:.08em}.apn small{display:block;font:400 12.5px/1.4 var(--ui);color:var(--mute)}</style><style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
 [data-app=house] .mpanel{--mth:min(calc(100vh - 140px),780px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
 [data-app=house] .mpanel.open{transform:none}
 @supports (height:100dvh){[data-app=house] .mpanel{--mth:min(calc(100dvh - 140px),780px)}}
@@ -3125,7 +3126,43 @@ const foldH=(k,def,inner,cls,force)=>`<button class="grp fold ${cls||''} ${isOpe
 const MOON='<svg viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M16 3.5v3M14.5 5h3"/></svg>';
 const GN=(sub,a)=>`<button class="gn" data-a="${a||'out'}">${MOON}<span><b>GOOD NIGHT, LAB.</b><small>${sub}</small></span></button>`;
 const APP_URL='https://mailnormally-bit.github.io/labcafe/staff/';
-const qrHtml=()=>{try{return window.qrSvg?qrSvg(APP_URL):''}catch(e){return ''}};
+const qrHtml=u=>{try{return window.qrSvg?qrSvg(u||APP_URL):''}catch(e){return ''}};
+// ----- แชร์แอป: ลิงก์ + QR ทุกแอป (ADMIN) -----
+const GHP='https://mailnormally-bit.github.io/labcafe/';
+const APPS=[
+  {k:'house',n:'LAB/HOUSE.',d:'งาน · สต๊อก · เข้า–ออกงาน',u:APP_URL,ic:'icon-192.png?v=2',g:'team',how:'กดชื่อตัวเอง + PIN ส่วนตัว แล้วเริ่มงานได้เลย'},
+  {k:'store',n:'LAB/STORE.',d:'แอปหน้าร้าน · ออเดอร์ · บิล',u:GHP,ic:'../icon-192.png?v=6',g:'team',how:'เข้างานใน LAB/HOUSE. ก่อน แล้วกดชื่อตัวเอง + PIN ส่วนตัว'},
+  {k:'online',n:'LAB/STORE. ONLINE',d:'workshop · ออเดอร์ออนไลน์',u:GHP+'online/',ic:'../icon-192.png?v=6',g:'team',how:'ใส่ PIN แอดมินเพจ (ถามแอดมินหลัก)'},
+  {k:'people',n:'LAB/PEOPLE.',d:'ข้อมูลลูกค้า · ตอบลูกค้า',u:'https://oldlab.co/people/',ic:'app-people.png',g:'team',how:'กดชื่อตัวเอง + PIN ส่วนตัว'},
+  {k:'homelab',n:'HOME/LAB.',d:'ห้องทดลองที่บ้านจาก Oldlab',u:'https://oldlab.co/homelab/',ic:'app-homelab.png',g:'cust',how:'เข้าด้วยเบอร์โทร + PIN 6 หลัก · ลูกค้าใหม่ต้องลงทะเบียนจากลิงก์ที่ส่งให้หลังสั่งซื้อก่อน'}];
+const appOf=k=>APPS.find(a=>a.k===k)||APPS[0],shortU=u=>u.replace(/^https:\/\//,'').replace(/\/$/,'');
+const appIc=(a,z)=>`<i class="apic" style="--z:${z}px;background-image:url('${a.ic}')"></i>`;
+async function copyApp(a){try{await navigator.clipboard.writeText(a.u);toast('คัดลอกลิงก์ '+a.n+' แล้ว')}catch(x){toast(a.u)}}
+const QRF={};   // รูป QR ที่สร้างไว้แล้ว (สร้างตั้งแต่เปิดหน้า เพื่อให้กดแชร์ได้ทันที)
+function qrFile(a){return QRF[a.k]||(QRF[a.k]=(async()=>{
+  const im=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('โหลดรูปไม่ได้ ลองใหม่'));i.src=u});
+  const [ic,lg]=await Promise.all([im(a.ic),im(OLDLAB)]);
+  try{await Promise.all(['500 64px Jost','400 30px Jost','400 34px "IBM Plex Sans Thai"'].map(f=>document.fonts.load(f,'Aก')))}catch(e){}
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#e6e5e1';x.fillRect(0,0,W,H);
+  x.drawImage(ic,W/2-115,30,230,230);
+  x.fillStyle='#1c1c1a';x.textBaseline='alphabetic';
+  const mid=(t,y,ls)=>{x.textAlign='left';if('letterSpacing' in x)x.letterSpacing=ls+'px';const dot=t.endsWith('.'),b=dot?t.slice(0,-1):t,w=x.measureText(b).width-('letterSpacing' in x?ls:0);x.fillText(t,(W-w)/2,y);if('letterSpacing' in x)x.letterSpacing='0px'};
+  x.font='500 62px Jost, sans-serif';mid(a.n,318,8);
+  x.fillStyle='#6f6d67';x.font='400 34px "IBM Plex Sans Thai", sans-serif';mid(a.d,376,0);
+  const m=[...qrSvg(a.u).matchAll(/M(\d+),(\d+)h1/g)].map(q=>[+q[1],+q[2]]),n=Math.max(...m.map(q=>q[0]))+1,z=Math.floor(690/n),x0=Math.round((W-z*n)/2),y0=440;
+  x.fillStyle='#1c1c1a';m.forEach(q=>x.fillRect(x0+q[0]*z,y0+q[1]*z,z,z));
+  const b=y0+z*n;
+  x.font='400 34px Jost, sans-serif';mid(shortU(a.u),b+76,1);
+  x.fillStyle='#6f6d67';x.font='400 28px "IBM Plex Sans Thai", sans-serif';mid('สแกนเพื่อเปิดแอป · Scan to open',b+122,0);
+  const lh=30,lw=lh*lg.width/lg.height;x.drawImage(lg,(W-lw)/2+4,H-62,lw,lh);
+  const f=await new Promise((ok,no)=>c.toBlob(q=>q?ok(q):no(new Error('สร้างรูปไม่ได้')),'image/png'));
+  return new File([f],a.n.replace(/\//g,'-').replace(/\./g,'')+' QR.png',{type:'image/png'});
+})().catch(e=>{delete QRF[a.k];throw e}))}
+async function shareQr(a){try{const file=await qrFile(a);
+  let done=false;try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});done=true}}catch(e){if(e&&e.name==='AbortError')done=true}
+  if(!done){const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('บันทึกรูป QR แล้ว')}
+}catch(e){toast(e.message||'แชร์ไม่ได้')}}
 const LOGO=`<div class="foot" style="margin-top:28px"><img src="${OLDLAB}" alt="Oldlab."></div>`;
 const dots=(v,n)=>Array.from({length:n},(_,i)=>`<i class="${i<v.length?'f':''}"></i>`).join('');
 const pad=k=>{const v=k==='sp'?G.pin:G.apin;return `<div class="pad">${[1,2,3,4,5,6,7,8,9,k==='sp'?'':'⌫',0,k==='sp'?'⌫':'ok'].map(x=>x===''?'<span></span>':x==='ok'?`<button class="pri" data-a="key" data-k="${k}" data-v="ok" aria-label="เข้า" ${v.length<4?'disabled':''} style="font-size:17px;font-family:var(--ui);font-weight:500">เข้า</button>`:`<button data-a="key" data-k="${k}" data-v="${x}" aria-label="${x==='⌫'?'ลบ':x}">${x}</button>`).join('')}</div>`};
@@ -3180,7 +3217,7 @@ function mItems(){
     ['งาน',[['today','งานวันนี้','TODAY',IC.sun,tN],['review','ตรวจงาน','REVIEW',IC.eye,rvN]].concat(isL()?[['team','ทีม','TEAM',IC.team,0]]:[]).concat([['priv','งานส่วนตัว','PRIVATE',IC.lock,0]])],
     ['โน้ต',[['note','โน้ตทั้งหมด','NOTE',IC.note,0],['recipe','สูตร','RECIPES',MI.book,0],['lablog','บันทึกผลิต','LAB LOG',LGI.doc,0]]],
     ['อื่นๆ',(isL()?[['online','ออนไลน์','ONLINE',MI.bag,0]]:[]).concat([['mypin','เปลี่ยน PIN','MY PIN',MI.key,0],['out','เลิกงาน','GOOD NIGHT',MI.moon,0]])]];
-  const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['qr','QR ชวนน้อง','ลิงก์ติดตั้งแอป',MI.qr],['places','ที่เก็บ & รหัส','สถานที่ · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
+  const AD=[['settings','ตั้งค่า','ร้าน · ทีม · PIN · เวลางาน',MI.gear],['apps','แชร์แอป','ลิงก์ + QR ทุกแอป',MI.qr],['places','ที่เก็บ & รหัส','สถานที่ · ตู้ · กล่อง',IC.shelf],['import','ดึงสินค้าจากร้าน','เชื่อมสินค้า LAB/STORE',MI.link]];
   return {G1,AD};
 }
 function vTray(){
@@ -3221,7 +3258,7 @@ function mGo(k){
       case 'mypin':sheet={t:'mypin'};setTimeout(()=>$('#mp-old')?.focus(),60);break;
       case 'out':sheet={t:'out'};break;
       case 'settings':sheet={t:'settings'};break;
-      case 'qr':sheet={t:'qr',back:null};break;
+      case 'apps':sheet={t:'apps'};break;
       case 'import':sheet={t:'import',sel:[]};break;
     }
     lastHtml='';render();
@@ -4489,15 +4526,20 @@ function vSheet(){
       ${D.me?`<div class="sec"><h3>🔑 ของฉัน</h3></div><div class="list"><button class="it" data-a="mypin"><span style="flex:1">เปลี่ยน PIN ของฉัน</span><span class="mute">→</span></button></div>`:''}
       ${/script\.google/.test((cfg&&cfg.url)||'')?`<div class="sec"><h3>☁️ ย้ายไประบบใหม่</h3></div><div class="card"><p class="small mute" style="margin:0 0 10px">ย้ายข้อมูลทั้งหมดไป oldlab.co (เร็วขึ้น) · ใช้ PIN ผู้ดูแล · ระหว่างย้ายอย่าเพิ่งบันทึกอะไร</p><input id="mvPin" class="zz" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล" autocomplete="off" style="width:100%;margin-bottom:10px"><button class="pri" data-a="migrate" style="width:100%">${G.mv?'<span class="spin"></span> '+G.mv:'ย้ายข้อมูลตอนนี้'}</button></div>`:''}
       ${(cfg&&cfg.url)===NEW_API?`<div class="sec"><h3>↩ ถอยกลับระบบเดิม (ฉุกเฉิน)</h3></div><div class="card"><p class="small mute" style="margin:0 0 10px">ใช้เมื่อระบบใหม่มีปัญหาหนักเท่านั้น · เขียนข้อมูลทั้งหมดกลับลง Google Sheets แล้วทุกเครื่องกลับไปใช้ระบบเดิม · ย้ายกลับมาใหม่ได้ด้วยปุ่มย้ายข้อมูล</p><input id="rbPin" class="zz" type="password" inputmode="numeric" placeholder="PIN ผู้ดูแล" autocomplete="off" style="width:100%;margin-bottom:10px"><button data-a="rollback" style="width:100%">${G.rb?'<span class="spin"></span> '+G.rb:G.rbAsk?'แตะอีกครั้งเพื่อยืนยัน':'ถอยกลับไป Google'}</button></div>`:''}`;}
-  if(s.t==='qr')return `<div class="sh"><div><span class="small mute">สแกนเพื่อโหลดแอป</span><h3 class="lt" style="letter-spacing:.2em;--ls:.2em">${NM('LAB/HOUSE.')}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-      <div class="qrb big">${qrHtml()}</div>
-      <p class="small mute" style="text-align:center;margin:10px 0 18px;word-break:break-all">${esc(APP_URL)}</p>
+  if(s.t==='apps'){const G2=[['team','ทีมใช้'],['cust','ลูกค้าใช้']];
+    return `<div class="sh"><div><span class="small mute">แตะแอปเพื่อเปิด QR</span><h3>แชร์แอป</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      ${G2.map(([g,t])=>`<div class="sec"><h3>${t}</h3></div><div class="list">${APPS.filter(a=>a.g===g).map(a=>`<div class="itw aprow"><button class="it" data-a="appqr" data-v="${a.k}">${appIc(a,46)}<span class="apn"><b>${esc(a.n)}</b><small>${esc(a.d)}</small></span></button><button class="ob" data-a="appcopy" data-v="${a.k}" aria-label="คัดลอกลิงก์ ${esc(a.n)}">${MI.link}<span>ลิงก์</span></button></div>`).join('')}</div>`).join('')}`}
+  if(s.t==='qr'){const a=appOf(s.app);
+    return `<div class="sh"><div><span class="small mute">${a.g==='cust'?'ลูกค้าใช้':'ทีมใช้'}</span><h3 class="lt" style="letter-spacing:.12em;--ls:.12em">${NM(a.n)}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+      <div class="qrb big">${qrHtml(a.u)}</div>
+      <p class="small mute" style="text-align:center;margin:12px 0 0;word-break:break-all">${esc(shortU(a.u))}</p>
+      <div class="acts"><button data-a="appcopy" data-v="${a.k}">คัดลอกลิงก์</button><button class="pri" data-a="appshare" data-v="${a.k}">แชร์รูป QR</button></div>
+      <div class="sec"><h3>วิธีติดตั้ง</h3></div>
       <ol class="small" style="margin:0;padding-left:22px;line-height:1.9">
         <li>เปิดกล้องมือถือ สแกน QR แล้วแตะลิงก์ที่ขึ้นมา</li>
         <li><b>iPhone:</b> เปิดใน Safari → ปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม”<br><b>Android:</b> Chrome → ⋮ → “ติดตั้งแอป”</li>
-        <li>เปิดแอปจากหน้าจอโฮม ใส่ <b>PIN ร้าน</b> (ถามแอดมิน) ครั้งเดียว</li>
-        <li>กดชื่อตัวเอง + PIN ส่วนตัว แล้วเริ่มงานได้เลย</li>
-      </ol>`;
+        <li>${esc(a.how)}</li>
+      </ol>`}
   if(s.t==='mypin')return `<div class="sh"><div>${s.first?'<span class="small mute">ยินดีต้อนรับ</span>':''}<h3>${s.first?'ตั้ง PIN ของคุณเอง':'เปลี่ยน PIN ของฉัน'}</h3></div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
       <div class="frm">${s.first?`<p class="small" style="margin:0">PIN ที่ได้รับเป็นรหัสชั่วคราว ตั้งเลข 4 หลักที่จำง่ายของคุณเอง ใช้เข้าระบบทุกวัน</p><input id="mp-old" type="hidden" value="${esc(G.last||'')}">`:`<label class="f"><span>PIN เดิม</span><input id="mp-old" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>`}
       <label class="f"><span>PIN ใหม่ 4 หลัก</span><input id="mp-new" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
@@ -4790,7 +4832,10 @@ document.addEventListener('click',async e=>{
     case 'tclaim':{if(await write('hsClaim',{id},'รับงานแล้ว ✋')){const t=D.tasks.find(y=>y.id===id);if(sheet&&sheet.t==='taskv'&&t)sheet.d={...t};render()}break}
     case 'tcheck':sheet.d.check=sheet.d.check?0:1;if(sheet.d.check&&!sheet.d.mode)sheet.d.mode='onsite';render();break;
     case 'tmode':sheet.d.mode=v;render();break;
-    case 'qrbig':sheet={t:'qr',back:sheet&&sheet.t==='settings'?sheet:null};render();break;
+    case 'qrbig':sheet={t:'qr',app:'house',back:sheet&&sheet.t==='settings'?sheet:null};render();qrFile(appOf('house')).catch(()=>{});break;
+    case 'appqr':sheet={t:'qr',app:v,back:{t:'apps'}};render();qrFile(appOf(v)).catch(()=>{});break;
+    case 'appcopy':await copyApp(appOf(v));break;
+    case 'appshare':await shareQr(appOf(v));break;
     case 'copylink':try{await navigator.clipboard.writeText(APP_URL);toast('คัดลอกลิงก์แล้ว · ส่งให้น้องทางไลน์ได้เลย')}catch(x){toast(APP_URL)}break;
     case 'idle':D.cfg.idle=+v;render();await write('hsIdle',{hours:+v},+v?`ออกอัตโนมัติเมื่อไม่ได้ใช้ ${v} ชม.`:'ปิดการออกอัตโนมัติ');break;
     case 'settings':sheet={t:'settings'};render();break;
