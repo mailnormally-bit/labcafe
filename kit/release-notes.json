@@ -1,26 +1,31 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.3",
+  "ver": "1.4",
   "d": "22 ธ.ค. 2026",
-  "app_version": "2026-12-22.h75",
+  "app_version": "2026-12-22.h76",
   "new": [
    {
     "i": "up",
     "th": [
-     "บอกเมื่อมีเวอร์ชันใหม่",
-     "กดอัปเดตในแอปได้เลย และดูได้ว่ามีอะไรเปลี่ยน"
-    ]
-   },
-   {
-    "i": "pin",
-    "th": [
-     "เลือกที่เก็บง่ายขึ้น",
-     "ฟอร์มของเข้าสต๊อก เห็นที่เก็บทุกที่พร้อมกัน เพิ่มและแก้ชื่อได้จากตรงนั้น"
+     "โทนสีเทาแบบใหม่",
+     "โหมดสว่างเป็นเทาอ่อน อ่านสบายตา สิ่งที่เลือกอยู่เป็นสีถ่าน เห็นชัดขึ้น"
+    ],
+    "en": [
+     "A new grey look",
+     "Light mode is now a soft grey, with your selection in charcoal."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.3",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "บอกเมื่อมีเวอร์ชันใหม่",
+     "เลือกที่เก็บง่ายขึ้น"
+    ]
+   },
    {
     "ver": "1.2",
     "d": "17–18 ธ.ค. 2026",
@@ -49,57 +54,41 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.4.2",
+  "ver": "1.5",
   "d": "22 ธ.ค. 2026",
   "de": "22 Dec 2026",
-  "app_version": "2026-12-22.4",
+  "app_version": "2026-12-22.5",
   "new": [
    {
-    "i": "chat",
+    "i": "up",
     "th": [
-     "เปลี่ยนภาษาเอกสารในหน้าแชร์",
-     "กดไทย / EN ได้เลย เอกสารไทยใส่ \"คุณ\" หน้าชื่อให้"
+     "โทนสีเทาแบบใหม่",
+     "โหมดสว่างเป็นเทาอ่อน อ่านสบายตา สิ่งที่เลือกอยู่เป็นสีถ่าน เห็นชัดขึ้น"
     ],
     "en": [
-     "Switch document language while sharing",
-     "Tap ไทย / EN on the share page."
-    ]
-   },
-   {
-    "i": "pin",
-    "th": [
-     "จองรอบ Private ได้จากฟอร์มจอง",
-     "เลือกวันเอง ระบบเตือนถ้าวันทับรอบอื่น ค่าบริการแก้เองได้"
-    ],
-    "en": [
-     "Private rounds in the booking form",
-     "Pick a date, get a warning on clashes, set your own fee."
-    ]
-   },
-   {
-    "i": "flask",
-    "th": [
-     "พักก่อนวันงาน",
-     "ใส่ราคาเอง เลือกเหมาทุกห้อง ต่อห้อง หรือต่อคน"
-    ],
-    "en": [
-     "Extra nights before a workshop",
-     "Set your own price: whole property, per unit or per person."
-    ]
-   },
-   {
-    "i": "link",
-    "th": [
-     "ส่วนเสริมใส่ราคาเองได้",
-     "ทุกรายการ และเพิ่มรายการอื่นได้ ออเดอร์ที่ยังไม่จ่ายกลับไปแก้ราคาได้"
-    ],
-    "en": [
-     "Set your own price for extras",
-     "Every item, plus custom ones. Unpaid orders can be repriced."
+     "A new grey look",
+     "Light mode is now a soft grey, with your selection in charcoal."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.4.2",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "เปลี่ยนภาษาเอกสารในหน้าแชร์",
+     "จองรอบ Private ได้จากฟอร์มจอง",
+     "พักก่อนวันงาน",
+     "ส่วนเสริมใส่ราคาเองได้"
+    ],
+    "de": "22 Dec 2026",
+    "en": [
+     "Switch document language while sharing",
+     "Private rounds in the booking form",
+     "Extra nights before a workshop",
+     "Set your own price for extras"
+    ]
+   },
    {
     "ver": "1.3",
     "d": "22 ธ.ค. 2026",

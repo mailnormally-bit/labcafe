@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LAB/HOUSE.">
-<meta name="theme-color" content="#e6e5e1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#dddcd8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1b19" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
@@ -507,378 +507,7 @@ body:has(.atag) main .ph:first-child,body:has(.atag) .ph{padding-top:16px}
 @keyframes blink{50%{opacity:.25}}
 nav.tabs a.on::before{left:-1px!important;right:0!important;height:2px!important;background:var(--clay)}
 </style>
-<!--KIT--><style id="kit">/* OLDLAB KIT v1 · ระบบสกินสี + ปุ่มมีมิติ ใช้ร่วมกัน LAB/STORE · LAB/HOUSE · ONLINE
-   แก้ที่ kit/kit.css แล้วรัน python3 kit/inject.py เพื่อฝังลงทุกแอป */
-:root:root:root{
---bg:light-dark(#e6e5e1,#262522);--card:light-dark(#f5f4f1,#2c2b28);--ink:light-dark(#1c1c1a,#efeeea);--mute:light-dark(#86847e,#9a9892);--line:light-dark(#cfcdc7,#3d3c38);--fill:light-dark(#d9d8d3,#33322e);
---on:var(--bg);--on-ink:var(--bg);--olive:var(--ink);--on-olive:var(--bg);--field:light-dark(#fbfaf8,#2a2926);
---peach:light-dark(#f3d9cc,#3d2a21);--sage:light-dark(#d8dbd0,#2b2e27);
---acc:var(--clay,var(--exit,#e2532a));--on-acc:#fff;
---cap:light-dark(#f1f0ec,#2e2d2a);--knob:light-dark(#f4f3ef,#3b3a36);--tknob:light-dark(#f4f3ef,#5a5853);--trk:light-dark(#d4d2cc,#1f1e1b);
---hi:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.075));--hi2:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.07));--lo:light-dark(rgb(110 98 80/.28),rgb(0 0 0/.62));--lo2:var(--lo);
---k-up:-4px -4px 10px var(--hi),5px 6px 12px var(--lo),inset 1px 1px 0 var(--hi2);
---k-up2:-3px -3px 7px var(--hi),3px 4px 8px var(--lo),inset 1px 1px 0 var(--hi2);
---k-dn:inset 3px 3px 6px var(--lo),inset -2px -2px 5px var(--hi);
---k-in:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi);
---k-tex:radial-gradient(rgb(0 0 0/.13) 1px,transparent 1.4px);
---nmk:var(--knob);--nmt:var(--trk);--nmo:var(--k-up);--nmo2:var(--k-up2);--nmi:var(--k-in)}
-
-/* สกิน (สร้างจาก kit/skins.py) */
-:root:root:root[data-skin]{--card:color-mix(in srgb,var(--bg),#fff 5%);--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--fill:color-mix(in srgb,var(--ink) 7%,var(--bg));--field:color-mix(in srgb,var(--bg),#fff 8%);--cap:color-mix(in srgb,var(--bg),#fff 6%);--knob:color-mix(in srgb,var(--bg),#fff 11%);--trk:color-mix(in srgb,var(--bg),#000 8%);--on:var(--bg);--on-ink:var(--bg);--peach:color-mix(in srgb,var(--acc) 16%,var(--card));--peach2:color-mix(in srgb,var(--acc) 26%,var(--card));--sage:var(--fill);--sagei:var(--mute);--badbg:color-mix(in srgb,var(--bad) 18%,var(--card));--clay:var(--acc);--exit:var(--acc)}
-:root:root:root[data-skin] body{background:var(--bg)}
-:root:root:root[data-skin=red]{color-scheme:dark;--bg:#b3271f;--ink:#fff4ef;--mute:#f1b7ad;--acc:#f6efe6;--on-acc:#9e2019;--acc2:#1c1c1a;--on-acc2:#fff4ef;--acc3:#f6efe6;--on-acc3:#9e2019;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
-:root:root:root[data-skin=red][data-theme=dark]{color-scheme:dark;--bg:#2c0f0d;--ink:#f6e6e1;--mute:#c58f86;--acc:#e8382c;--on-acc:#ffffff;--acc2:#f6efe6;--on-acc2:#2c0f0d;--acc3:#e8382c;--on-acc3:#ffffff;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=red]:not([data-theme=light]){color-scheme:dark;--bg:#2c0f0d;--ink:#f6e6e1;--mute:#c58f86;--acc:#e8382c;--on-acc:#ffffff;--acc2:#f6efe6;--on-acc2:#2c0f0d;--acc3:#e8382c;--on-acc3:#ffffff;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=cassette]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#e14a22;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
-:root:root:root[data-skin=cassette][data-theme=dark]{color-scheme:dark;--bg:#23211d;--ink:#f0ebe0;--mute:#9d958a;--acc:#f0592e;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=cassette]:not([data-theme=light]){color-scheme:dark;--bg:#23211d;--ink:#f0ebe0;--mute:#9d958a;--acc:#f0592e;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=bauhaus]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#d6352a;--on-acc:#ffffff;--acc2:#2b5bbd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
-:root:root:root[data-skin=bauhaus][data-theme=dark]{color-scheme:dark;--bg:#1d1e21;--ink:#eeeeee;--mute:#96979c;--acc:#ef4a3c;--on-acc:#ffffff;--acc2:#3f74dd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=bauhaus]:not([data-theme=light]){color-scheme:dark;--bg:#1d1e21;--ink:#eeeeee;--mute:#96979c;--acc:#ef4a3c;--on-acc:#ffffff;--acc2:#3f74dd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=silver]{color-scheme:light;--bg:#d8d9db;--ink:#161616;--mute:#7a7d82;--acc:#ff5a1f;--on-acc:#ffffff;--acc2:#232323;--on-acc2:#f2f2f2;--acc3:#232323;--on-acc3:#f2f2f2;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(70 76 86/.30);--tknob:#f4f2ee}
-:root:root:root[data-skin=silver][data-theme=dark]{color-scheme:dark;--bg:#202226;--ink:#e9ebee;--mute:#8e939a;--acc:#ff6a33;--on-acc:#ffffff;--acc2:#e9ebee;--on-acc2:#1c1e21;--acc3:#e9ebee;--on-acc3:#1c1e21;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=silver]:not([data-theme=light]){color-scheme:dark;--bg:#202226;--ink:#e9ebee;--mute:#8e939a;--acc:#ff6a33;--on-acc:#ffffff;--acc2:#e9ebee;--on-acc2:#1c1e21;--acc3:#e9ebee;--on-acc3:#1c1e21;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=sage]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#c4532e;--on-acc:#ffffff;--acc2:#7f9270;--on-acc2:#ffffff;--acc3:#dfe4d5;--on-acc3:#3f4a35;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
-:root:root:root[data-skin=sage][data-theme=dark]{color-scheme:dark;--bg:#1e221d;--ink:#e8ece4;--mute:#929b8d;--acc:#d9653d;--on-acc:#ffffff;--acc2:#8fa37f;--on-acc2:#10140e;--acc3:#8fa37f;--on-acc3:#10140e;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=sage]:not([data-theme=light]){color-scheme:dark;--bg:#1e221d;--ink:#e8ece4;--mute:#929b8d;--acc:#d9653d;--on-acc:#ffffff;--acc2:#8fa37f;--on-acc2:#10140e;--acc3:#8fa37f;--on-acc3:#10140e;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=espresso]{color-scheme:dark;--bg:#3b2a21;--ink:#f3e9dc;--mute:#bba795;--acc:#e8743b;--on-acc:#ffffff;--acc2:#f3e9dc;--on-acc2:#3b2a21;--acc3:#d9a45b;--on-acc3:#2b1d14;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
-:root:root:root[data-skin=espresso][data-theme=dark]{color-scheme:dark;--bg:#1f1611;--ink:#efe4d6;--mute:#9c8a7a;--acc:#f0834a;--on-acc:#ffffff;--acc2:#d9a45b;--on-acc2:#1f1611;--acc3:#d9a45b;--on-acc3:#1f1611;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=espresso]:not([data-theme=light]){color-scheme:dark;--bg:#1f1611;--ink:#efe4d6;--mute:#9c8a7a;--acc:#f0834a;--on-acc:#ffffff;--acc2:#d9a45b;--on-acc2:#1f1611;--acc3:#d9a45b;--on-acc3:#1f1611;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=ink]{color-scheme:dark;--bg:#1d2a52;--ink:#eef1f8;--mute:#a3add0;--acc:#f2c12e;--on-acc:#2a2000;--acc2:#eef1f8;--on-acc2:#1d2a52;--acc3:#f2c12e;--on-acc3:#2a2000;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
-:root:root:root[data-skin=ink][data-theme=dark]{color-scheme:dark;--bg:#0f1630;--ink:#e6e9f3;--mute:#8790b3;--acc:#f5cb45;--on-acc:#2a2000;--acc2:#3a4f94;--on-acc2:#ffffff;--acc3:#f5cb45;--on-acc3:#2a2000;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=ink]:not([data-theme=light]){color-scheme:dark;--bg:#0f1630;--ink:#e6e9f3;--mute:#8790b3;--acc:#f5cb45;--on-acc:#2a2000;--acc2:#3a4f94;--on-acc2:#ffffff;--acc3:#f5cb45;--on-acc3:#2a2000;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-:root:root:root[data-skin=moss]{color-scheme:dark;--bg:#2c3a2a;--ink:#edf1e6;--mute:#a8b5a0;--acc:#c8e06a;--on-acc:#1d2610;--acc2:#edf1e6;--on-acc2:#2c3a2a;--acc3:#c8e06a;--on-acc3:#1d2610;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
-:root:root:root[data-skin=moss][data-theme=dark]{color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
-@media(prefers-color-scheme:dark){:root:root:root[data-skin=moss]:not([data-theme=light]){color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
-.kpal{display:none!important}
-
-:root:root:root{--acc2:var(--knob);--on-acc2:var(--ink);--acc3:var(--peach);--on-acc3:var(--acc)}
-
-/* ===== ชุดปุ่ม (ใช้ class เหล่านี้กับปุ่มใหม่ทุกแอป) =====
-   .k-btn  ปุ่มนูนสีพื้น     .k-acc ปุ่มนูนสีเน้น (ปุ่มหลัก)    .k-ink ปุ่มนูนสีดำ/สีตัวหนังสือ
-   .k-l / .k-m / .k-s  ขนาด 56 / 44 / 36      .k-round  ปุ่มกลม 40
-   .k-trk  รางเว้า (สวิตช์ ปุ่มสลับ)          .k-knob  หัวนูน  + .k-tex ลายจุด */
-.k-btn,.k-acc,.k-ink{border:0!important;box-shadow:var(--k-up);transition:transform .08s,box-shadow .08s}
-.k-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;color:var(--ink)}
-.k-acc{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
-.k-ink{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
-.k-btn:active,.k-acc:active,.k-ink:active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
-.k-l{min-height:56px;border-radius:14px}.k-m{min-height:44px;border-radius:11px}.k-s{min-height:36px;border-radius:9px;font-size:13px}
-.k-round{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
-.k-trk{background:var(--trk)!important;box-shadow:var(--k-in)!important;border:0!important}
-.k-knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;box-shadow:var(--k-up2)!important}
-.k-tex{background-image:var(--k-tex),linear-gradient(180deg,rgb(255 255 255/.2),transparent)!important;background-size:5px 5px,100% 100%!important}
-
-/* ===== ใช้กับปุ่มเดิมของแต่ละแอป ===== */
-/* ปุ่มหลักสีเน้น */
-[data-app=house] .startb,[data-app=house] .pri.gnp,[data-app=house] .stile.hot,[data-app=house] .gn{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important;border:0!important;box-shadow:var(--k-up)!important}
-[data-app=house] .startb svg,[data-app=house] .stile.hot svg{stroke:var(--on-acc)!important}
-[data-app=house] .stile.hot b,[data-app=house] .stile.hot span{color:var(--on-acc)!important}
-/* ปุ่มหลักสีดำ */
-[data-app=house] .pri:not(.gnp):not(:disabled),[data-app=house] .addbar button,
-[data-app=store] .pri:not(:disabled),[data-app=store] .addbtn,
-[data-app=online] .btn-dark,[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important;border:0!important;box-shadow:var(--k-up)}
-[data-app=online] .btn-ok{border:0!important;background:linear-gradient(180deg,color-mix(in srgb,var(--ok),#fff 12%),var(--ok))!important;box-shadow:var(--k-up)}
-/* ปุ่มรอง/ปุ่มกลมบนแถบบน */
-[data-app=store] .tools>button:not(.lsw2),[data-app=online] .tools .ib,[data-app=store] .btns button:not(.pri),
-[data-app=house] .stile:not(.hot),[data-app=house] header .ib,[data-app=house] header .clk,[data-app=house] .plb,[data-app=house] .ga .tl .ib{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;border:0!important;box-shadow:var(--k-up2)!important}
-[data-app=store] .ib.adm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
-/* ตอนกด: ยุบลง */
-[data-app=house] :is(.startb,.pri,.addbar button,.stile,header .ib,header .clk,.plb,.gpad button):active,
-[data-app=store] :is(.pri,.addbtn,.tools>button,.btns button,.seg button):active,
-[data-app=online] :is(.btn-dark,.btn-ok,.cartbar button,.tools .ib,.seg button):active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
-/* ปุ่มสลับ: รางเว้า + หัวนูน */
-[data-app=store] .seg,[data-app=online] .seg{display:inline-flex;gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
-[data-app=online] .seg{display:flex}
-[data-app=store] .seg button,[data-app=online] .seg button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
-[data-app=store] .seg button.on,[data-app=online] .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
-[data-app=store] .lsw{border:0;padding:3px;gap:2px;background:var(--trk);box-shadow:var(--k-in);border-radius:10px}
-[data-app=store] .lsw button{border-radius:8px}
-[data-app=store] .lsw button.on{background:var(--knob)!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
-[data-app=house] .seg button.on,[data-app=house] .ksw .knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important}
-/* สวิตช์เปิดปิด: รางเว้า + หัวลายจุด */
-[data-app=house] .tg,[data-app=store] .tsw,[data-app=store] .sw.ios input[type=checkbox],[data-app=store] .lsw2,[data-app=online] .lsw2{background:var(--trk);box-shadow:var(--k-in)}
-[data-app=house] .tg.on,[data-app=store] .tsw.on,[data-app=store] .sw.ios input[type=checkbox]:checked{background:var(--acc);box-shadow:inset 0 2px 5px rgb(0 0 0/.28)}
-[data-app=house] .tg::after,[data-app=store] .tsw .k,[data-app=store] .sw.ios input[type=checkbox]::before{background:var(--k-tex),linear-gradient(180deg,#fff,var(--tknob));background-size:5px 5px,100% 100%;box-shadow:var(--k-up2)}
-[data-app=online] .lsw2 .k,[data-app=store] .lsw2 .k{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2)}
-[data-app=online] .lsw2 .t,[data-app=store] .lsw2 .t{color:var(--mute)}
-/* แป้น PIN: ปุ่มกลมลายจุด */
-[data-app=house] .gpad button:not([data-v="⌫"]){background:var(--bg)!important;box-shadow:var(--k-up)!important;border:0!important}
-[data-app=house] .gpad button:not([data-v="⌫"]):active{color:var(--acc)!important;box-shadow:var(--k-dn)!important}
-/* สีตัวหนังสือบนสีเน้น ให้อ่านออกทุกสกิน */
-[data-app=house] .gpad button:active svg{stroke:currentColor}
-[data-app=house] .gn,[data-app=house] .gn svg,[data-app=house] .gn :is(b,small),[data-app=house] .gn small,[data-app=house] .demo,[data-app=house] .chief,[data-app=house] .iseg.stk .sn,[data-app=house] .stile.on b,[data-app=house] .stile.on span,[data-app=store] .pbar .xp,[data-app=store] .xbar .xp,[data-app=house] .atag.hot .tg2,[data-app=house] .vsup .chips .chip.warn.on,[data-app=house] .cartb b.u{color:var(--on-acc)!important}
-[data-app=online] .cartbar{background:linear-gradient(transparent,var(--bg) 35%)}
-
-/* หน้าต่างเลือกสี (kit.js) */
-.kit-ov{position:fixed;inset:0;z-index:9999;background:rgb(0 0 0/.35);display:flex;align-items:flex-end;justify-content:center;animation:kitf .2s}
-.kit-sh{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));font-family:"IBM Plex Sans Thai",-apple-system,sans-serif;animation:kitu .25s cubic-bezier(.3,.7,.3,1)}
-.kit-h{display:flex;justify-content:space-between;align-items:center;font:500 13px Jost,sans-serif;letter-spacing:.18em}
-.kit-lb{font:500 11px Jost,sans-serif;letter-spacing:.16em;color:var(--mute);margin:18px 0 8px}
-.kit-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:12px}
-.kit-seg button{border:0;background:transparent;min-height:40px;border-radius:9px;color:var(--mute);font:500 11.5px Jost,sans-serif;letter-spacing:.14em;cursor:pointer}
-.kit-seg button.on{color:var(--ink)}
-.kit-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:16px}
-.kit-sk button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:500 10px Jost,sans-serif;letter-spacing:.1em;cursor:pointer;min-height:0}
-.kit-sk i{width:100%;aspect-ratio:1.5;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
-.kit-sk i b{display:grid;place-items:center}.kit-sk i s{width:11px;height:11px;border-radius:50%}
-.kit-sk button.on i{outline-color:var(--ink)}.kit-sk small{font:400 10.5px "IBM Plex Sans Thai",sans-serif;letter-spacing:0;color:var(--mute);margin-top:-4px}.kit-n{margin:16px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
-.kit-x{min-height:36px!important;padding:0 14px!important;font:500 11px Jost,sans-serif!important;letter-spacing:.14em}
-@keyframes kitf{from{opacity:0}}@keyframes kitu{from{transform:translateY(40px)}}
-
-/* บล็อกสี (บทบาท acc2 / acc3) */
-[data-app=house] .stiles .stile:nth-child(2):not(.hot){background:var(--k-tex),linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;background-size:6px 6px,100% 100%!important}
-:root:not([data-skin]) [data-app=house] .stiles .stile:nth-child(2):not(.hot),:root:not([data-skin]) .stiles .stile:nth-child(2):not(.hot){background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important}
-[data-app=house] .stiles .stile:nth-child(2):not(.hot) :is(b,span){color:var(--on-acc2)!important}[data-app=house] .stiles .stile:nth-child(2):not(.hot) svg{stroke:var(--on-acc2)!important}
-[data-app=house] .seg button.on,[data-app=house] .ksw .knob,[data-app=store] .seg button.on,[data-app=store] .ctx button.on,[data-app=online] .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;color:var(--on-acc2)!important}
-[data-app=house] .seg button.on svg,[data-app=house] .ksw button.on svg{stroke:var(--on-acc2)!important}
-[data-app=house] .ksw button.on{color:var(--on-acc2)!important}
-[data-app=house] header .clk,[data-app=store] .ib.adm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;color:var(--on-acc2)!important}
-[data-app=house] .srt.buy,[data-app=store] .tag.cafe{background:var(--acc3)!important;color:var(--on-acc3)!important}
-/* แอปร้าน: หน้าที่/รอบ เป็นรางเว้า + หัวสี · แท็บที่เลือกเป็นปุ่มนูนสีดำ · ปุ่มหลักสีเน้น */
-[data-app=store] .ctx{gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
-[data-app=store] .ctx button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
-[data-app=store] .ctx button.on{box-shadow:var(--k-up2)}
-[data-app=store] .pri:not(:disabled),[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
-[data-app=store] .pri:not(:disabled) svg{stroke:var(--on-acc)}
-:root[data-skin] [data-app=store] .ph,[data-app=store][data-skin] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
-[data-app=house] .gn svg{stroke:var(--on-acc)!important}[data-app=house] .gn:active{transform:translateY(2px);box-shadow:var(--k-dn)!important}
-
-/* ===== เมนูหลักแบบปุ่มนูนนุ่ม (รางเว้า · ชื่อมุมซ้ายบน ไอคอนมุมขวาล่าง · ตัวที่เลือก = สีเน้น ยุบลง) ===== */
-[data-app=house] nav.tabs{background:var(--bg)!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))!important}
-[data-app=house] nav.tabs .in{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in)}
-[data-app=house] nav.tabs a{display:block!important;height:54px;padding:0!important;border:0!important;border-radius:11px!important;color:var(--mute);background:var(--bg);box-shadow:var(--k-up2);transition:transform .08s,box-shadow .08s}
-[data-app=house] nav.tabs a::before{display:none!important}
-[data-app=house] nav.tabs a span{position:absolute;left:8px;top:8px;font:500 9px var(--disp,Jost);letter-spacing:.16em!important;color:var(--ink)}
-[data-app=house] nav.tabs a svg{position:absolute;right:8px;bottom:8px;width:19px!important;height:19px!important;stroke-width:1.5!important;stroke:var(--mute)!important}
-[data-app=house] nav.tabs a b{top:7px!important;left:auto!important;right:8px}
-[data-app=house] nav.tabs a:active{box-shadow:var(--k-dn)}
-[data-app=house] nav.tabs a.on{background:var(--acc);box-shadow:var(--k-dn),0 0 0 transparent}
-[data-app=house] nav.tabs a.on span{color:var(--on-acc)}[data-app=house] nav.tabs a.on svg{stroke:var(--on-acc)!important}
-[data-app=house] nav.tabs a.on b{background:var(--on-acc)}
-[data-app=house] main{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
-[data-app=house] .addbar{bottom:calc(86px + env(safe-area-inset-bottom))!important}
-[data-app=store] header nav{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);overflow:visible}
-[data-app=store] header nav a{flex:1 0 auto;min-width:max-content;text-align:center;padding:10px 4px!important;border-radius:11px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;transition:box-shadow .08s}
-[data-app=store] header nav a:active{box-shadow:var(--k-dn)!important}
-[data-app=store] header nav a.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)!important}
-/* การ์ดนูนนุ่ม (ไม่มีเส้นขอบ) */
-[data-app=house] .card,[data-app=store] .card,[data-app=online] .card{border-color:transparent!important;box-shadow:var(--k-up2)!important}
-/* ปุ่มสลับกลางวัน/กลางคืน (สวิตช์) + ปุ่มเลือกสกิน */
-.kpal svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-[data-app=house] body:has(nav.tabs) .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
-/* แถบบนแน่นขึ้นเมื่อมีปุ่มสกิน + สวิตช์กลางวัน/กลางคืน */
-[data-app=store] .tools{gap:6px}
-[data-app=store] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important}
-[data-app=store] header h1{white-space:nowrap;font-size:clamp(18px,5.4vw,28.6px)!important}
-[data-app=house] header .tools{gap:7px!important}
-[data-app=house] header .clk i{width:8px!important;height:8px!important;border-radius:50%!important;flex:none}
-[data-app=online] .tools .kpal{display:inline-flex;align-items:center;justify-content:center}
-[data-app=house] header .tools{gap:5px!important;flex:none}
-[data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
-[data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
-
-/* เลื่อนนุ่ม (ดู kit.js) */
-.kglide{position:absolute;z-index:0;pointer-events:none;transition:left .2s cubic-bezier(.3,.7,.3,1),width .2s cubic-bezier(.3,.7,.3,1)}
-.kmov>button,.kmov>a{position:relative;z-index:1}
-:root .kmov>.on:not(.kto),:root .kmov>.on.on:not(.kto){background:transparent!important;box-shadow:none!important;color:var(--mute)!important}
-:root .kmov>.kto{color:var(--on-acc2,var(--ink))!important;transition:color .2s}
-.tg::after,.tsw .k{transition:left .2s cubic-bezier(.3,.7,.3,1),transform .2s cubic-bezier(.3,.7,.3,1)!important}
-/* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
-[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap}
-[data-app=store] :is(.ctx button,.row2 button,.btns button){overflow:hidden;text-overflow:ellipsis}
-[data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}
-
-/* ชื่อยาวบนแถบบน: ไม่ชนกัน */
-[data-app=house] header .hrow{gap:8px}
-[data-app=house] header h1{flex:0 1 auto;font-size:clamp(12px,3.6vw,17px)!important;white-space:nowrap}
-@media(max-width:400px){[data-app=house] header h1{letter-spacing:.1em!important}}
-[data-app=store] header .top{min-width:0}
-[data-app=store] header h1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-[data-app=house] header h1{margin-right:6px}
-/* หน้าใส่ PIN: ชื่อแอปกับแป้นอยู่ใกล้กัน จัดกลางจอ */
-[data-app=house] .ga{justify-content:center;gap:12px}
-[data-app=house] .ga .gwho{margin-top:18px}
-[data-app=house] .ga .gpad{margin-top:26px}
-
-/* ===== ช่องกรอกข้อมูล: ขอบนูนรอบนอก + ช่องเว้าลงไปข้างใน (แบบ soft UI) ===== */
-:root:root:root{--fld:color-mix(in srgb,var(--bg),#000 3%)}
-[data-app] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){border:3px solid var(--cap)!important;background:var(--fld)!important;color:var(--ink);border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important;transition:box-shadow .15s,outline-color .15s;outline:2px solid transparent;outline-offset:1px}
-[data-app] textarea{border-radius:16px!important}
-[data-app] :is(input,select,textarea):focus{outline-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
-[data-app] :is(input,textarea)::placeholder{color:var(--mute);opacity:.8}
-[data-app] :is(input,select,textarea):disabled{box-shadow:inset 1px 1px 3px var(--lo)!important;opacity:.6}
-/* ตัวเพิ่ม/ลดจำนวน: รางเว้า + ปุ่ม −/+ นูน */
-[data-app=store] .step{border:3px solid var(--cap)!important;background:var(--fld)!important;border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important}
-[data-app=store] .step button,[data-app=house] .stp button,[data-app=online] .qty button{background:var(--bg)!important;border:0!important;border-radius:10px!important;box-shadow:var(--k-up2)}
-[data-app=store] .step button:active,[data-app=house] .stp button:active,[data-app=online] .qty button:active{box-shadow:var(--k-dn)}
-[data-app=online] .qty button{border-radius:50%!important}
-[data-app] input[type=checkbox],[data-app] input[type=radio]{accent-color:var(--acc)}
-/* แอปร้าน: การ์ดสินค้าที่ไม่มีรูป ในโหมดกลางคืนไม่ให้สว่างจ้า */
-:root[data-theme=dark][data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}
-:root[data-theme=dark][data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}:root:not([data-theme=light])[data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}}
-/* ปุ่มชื่อบนแถบบน: ชื่อยาวตัด … · ตำแหน่ง (PROF.) เป็นตัวหนังสือเล็ก ไม่มีกล่องสี */
-[data-app=house] header .clk{display:inline-flex!important;align-items:center;gap:6px;max-width:36vw;white-space:nowrap;overflow:hidden}
-[data-app=house] header .clk .cnm{min-width:0;overflow:hidden;text-overflow:ellipsis}
-[data-app=house] header .clk .chief{flex:none;background:none!important;color:var(--mute)!important;padding:0!important;font-size:9px!important;letter-spacing:.16em}
-[data-app=house] header .clk i{flex:none}
-/* แอปร้าน หน้าสินค้า: ปุ่มย้อนกลับอยู่ในแถบของตัวเอง ไม่ลอยทับเนื้อหา */
-[data-app=store] .pbar{height:auto!important;background:var(--bg)!important;padding:6px 0 8px!important;pointer-events:auto}
-[data-app=store] .pbar .xp{margin-top:0!important;box-shadow:var(--k-up2)!important}
-[data-app=store] .pbar+*{margin-top:0!important}
-/* ===== หน้าออนไลน์ ===== */
-[data-app=online] header .top{min-width:0;gap:8px}
-[data-app=online] header h1{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(16px,5vw,28.6px)!important}
-@media(max-width:420px){[data-app=online] header h1{letter-spacing:.14em!important}}
-[data-app=online] .tools{gap:6px}
-[data-app=online] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
-[data-app=store] ._mode,[data-app=online] ._mode{background:var(--bg)!important;box-shadow:var(--k-in);padding:4px}
-[data-app=store] ._mode::before,[data-app=online] ._mode::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--knob)!important;box-shadow:var(--k-up2)}
-[data-app=store] ._mode a.on,[data-app=online] ._mode .on{color:var(--ink)!important}
-[data-app=online] .hr2{border:0!important;border-radius:12px;background:var(--bg);box-shadow:var(--k-up2)}
-[data-app=online] .otabs{gap:7px!important;padding:6px!important;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);-webkit-mask-image:none!important;mask-image:none!important}
-[data-app=online] .otabs button{border-radius:11px!important;padding:8px 14px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2);transition:box-shadow .08s}
-[data-app=online] .otabs button:active{box-shadow:var(--k-dn)}
-[data-app=online] .otabs button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)}
-[data-app=online] .chips button{border:0!important;background:var(--bg);box-shadow:var(--k-up2)}
-[data-app=online] .chips button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:var(--k-dn)}
-/* iPad / จอกว้าง: ปุ่มหลักใหญ่ขึ้น กดง่าย อ่านชัด */
-@media(min-width:700px){
-[data-app=store] header nav a{font-size:17px!important;padding:13px 22px!important}
-[data-app=store] .ctx button{min-height:52px!important;font-size:17px!important}
-[data-app=store] ._mode a,[data-app=online] ._mode a,[data-app=online] ._mode span{padding:13px 0!important;font-size:17px!important}
-[data-app=store] .lsw2,[data-app=online] .lsw2{transform:scale(1.2);margin:0 6px}
-[data-app=online] .otabs button{font-size:17px!important;padding:12px 22px!important}
-[data-app=online] .hr2{min-height:52px;font-size:16px}
-[data-app=store] .seg button,[data-app=online] .seg button{min-height:48px;font-size:16px}
-[data-app=house] nav.tabs a{height:64px}
-[data-app=store] .ctx{flex:0 0 auto!important}
-[data-app=store] .ctx button{flex:none!important}
-[data-app=store] .ctx button{padding:0 16px!important}
-[data-app=store] .ib.adm{min-width:52px;min-height:52px}
-[data-app=house] nav.tabs a span{font-size:10.5px!important;left:10px;top:10px}
-[data-app=house] nav.tabs a svg{width:23px!important;height:23px!important;right:10px;bottom:10px}
-}
-[data-app=store] .ib.adm:not(.on){border:0!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
-/* ===== ปุ่มบนแถบบน: ขนาดเดียวกันทุกแอป ===== */
-:root{--hb:38px}
-@media(min-width:700px){:root{--hb:46px}}
-[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal){width:var(--hb)!important;min-width:var(--hb)!important;height:var(--hb)!important;min-height:var(--hb)!important;padding:0!important;border:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
-[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal) svg{width:18px;height:18px}
-[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal):active{box-shadow:var(--k-dn)!important}
-/* สวิตช์กลางวัน/กลางคืน: หน้าตาเดียวกับสวิตช์ภาษา TH/EN (รางเว้า + หัวแคปซูล + ไอคอนอีกฝั่งจางๆ) */
-[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{position:relative;flex:none;align-self:center;width:62px!important;min-width:62px!important;height:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:15px!important;background:var(--trk)!important;box-shadow:var(--k-in)!important;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-[data-app] .kdn i{position:absolute;top:3px;left:3px;width:36px;height:24px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2);color:var(--ink);transition:left .25s cubic-bezier(.3,1.3,.5,1)}
-[data-app] .kdn b{position:absolute;top:0;bottom:0;right:7px;display:flex;align-items:center;color:var(--mute);opacity:.8}
-[data-app] .kdn.nt i{left:23px}[data-app] .kdn.nt b{right:auto;left:7px}
-[data-app] .kdn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-[data-app] .kdn b svg{width:11px;height:11px}
-[data-app] .kdn:active i{width:40px}[data-app] .kdn.nt:active i{left:19px}
-@media(min-width:700px){[data-app] .kdn{transform:scale(1.2);margin:0 6px}}
-[data-app=house] .lsw2{transform:none}
-[data-app=house] header .clk{min-height:var(--hb)!important;max-width:28vw}
-[data-app] .ga .tl .ib{width:var(--hb)!important;height:var(--hb)!important}
-/* สวิตช์กลางวัน/กลางคืน: รางด้านในสีส้ม ให้แยกจากสวิตช์ภาษา */
-[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{background:var(--acc)!important;box-shadow:inset 3px 3px 7px rgb(80 25 5/.6),inset -3px -3px 6px rgb(255 255 255/.3),0 1px 0 var(--hi)!important}
-[data-app] .kdn b{color:var(--on-acc);opacity:.85}
-/* ===== 14 ธ.ค.: เมนูล่าง LAB/HOUSE แบบ I (ปุ่มกลมนูน · อันที่เลือกเว้าลง ไอคอนส้ม · ชื่อใต้วง · ตัวเลขวงกลมส้มที่ขอบปุ่ม) ===== */
-[data-app=house]{--nlo:light-dark(rgb(120 108 90/.38),rgb(0 0 0/.55));--nhi:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.06))}
-[data-app=house] nav.tabs{padding:14px max(6px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))!important;background:var(--bg)!important;border-top:0!important;box-shadow:0 -1px 0 var(--hi),0 -10px 20px light-dark(rgb(120 108 90/.1),rgb(0 0 0/.3))!important}
-[data-app=house] nav.tabs .in{max-width:560px!important;gap:0!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-[data-app=house] nav.tabs a{display:flex!important;flex-direction:column;align-items:center;gap:9px;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
-[data-app=house] nav.tabs a .nc{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:linear-gradient(145deg,light-dark(#f2f1ed,#363531),light-dark(#d8d6d1,#211f1c));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s}
-[data-app=house] nav.tabs a svg{position:static!important;width:24px!important;height:24px!important;stroke:color-mix(in srgb,var(--ink) 75%,var(--bg))!important;stroke-width:1.7!important}
-[data-app=house] nav.tabs a span{position:static!important;font:500 11.5px var(--disp,Jost)!important;letter-spacing:.12em!important;color:color-mix(in srgb,var(--ink) 58%,var(--bg))!important}
-[data-app=house] nav.tabs a span{display:inline-flex!important;align-items:center;gap:6px;position:relative!important;left:auto!important;top:auto!important;right:auto!important;margin-right:-.12em}
-[data-app=house] nav.tabs a b{position:static!important;display:inline-block;width:auto!important;min-width:17px;height:17px!important;padding:0 4px;box-sizing:border-box;border-radius:9px!important;background:var(--acc)!important;color:var(--on-acc);font:500 10.5px/17px var(--disp,Jost)!important;letter-spacing:0!important;text-align:center;box-shadow:none}
-[data-app=house] nav.tabs a.on .nc,[data-app=house] nav.tabs a:active .nc{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi)}
-[data-app=house] nav.tabs a.on svg{stroke:var(--acc)!important}
-[data-app=house] nav.tabs a.on span{color:var(--ink)!important}
-[data-app=house] nav.tabs{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)!important}
-[data-app=house] nav.tabs a{position:relative!important}
-[data-app=house] nav.tabs a.on::after{content:'';position:absolute;top:-15px;left:50%;width:46px;height:4px;margin-left:-23px;border-radius:0 0 4px 4px;background:var(--acc);box-shadow:0 1px 6px color-mix(in srgb,var(--acc) 55%,transparent)}
-[data-app=house] main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
-[data-app=house] .addbar{bottom:calc(108px + env(safe-area-inset-bottom))!important}
-[data-app=house] body:has(nav.tabs) .demo{bottom:calc(120px + env(safe-area-inset-bottom))!important}
-/* ===== 14 ธ.ค.: ปุ่มสลับเดือน/ปี (หน้าออนไลน์) · อันที่เลือก = ส้ม นูน · อันอื่นจมในราง ตัวเทา ===== */
-[data-app=online] .chips{gap:4px!important;padding:5px;border-radius:20px;background:var(--trk);box-shadow:var(--k-in);width:max-content;max-width:100%}
-[data-app=online] .chips button{background:transparent!important;box-shadow:none!important;color:var(--mute)!important;font-weight:500}
-[data-app=online] .chips button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-up2),inset 0 1px 0 rgb(255 255 255/.22)!important}
-[data-app=online] .seg button.on{background:var(--acc)!important;color:var(--on-acc)!important}
-/* เมนูล่างมือถือ: ตัวเลขเตือนอยู่ใต้ชื่อ (ลอย ไม่ทำให้แถบสูงขึ้น · ใช้ที่ว่างเหนือขอบล่าง iPhone) · iPad/คอม: อยู่ข้างชื่อ */
-@media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
-/* iPad/คอม: ตัวเลขลอยข้างชื่อ ไม่ดันชื่อให้เบี้ยว (ชื่ออยู่กลางปุ่มเสมอ) */
-@media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
-/* แท็กสั่งของ: ไฟกะพริบเรื่องด่วนอยู่หน้าสุด (ซ้าย) ใหญ่ขึ้น มีวงเรือง */
-[data-app=house] .tg2 i{width:8px!important;height:8px!important;margin-right:2px;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
-
-/* ปุ่มรีเฟรช (ทั้ง 2 แอป): กดแล้วยุบค้าง + ไอคอนหมุนสีส้มระหว่างโหลด → ขึ้น ✓ แป๊บนึง (หมุนแม้เปิดลดการเคลื่อนไหว เพราะเป็นตัวบอกสถานะ) */
-[data-app] .rl.rl.rl.rl.rl.rl.go{box-shadow:var(--k-dn)!important;transform:translateY(1px)!important}
-[data-app] .rl.rl.rl.rl.rl .rok{display:none}
-[data-app] .rl.rl.rl.rl.rl.rl.go svg.ri{display:block;color:var(--acc);animation:rlsp .75s linear infinite!important}
-[data-app] .rl.rl.rl.rl.rl.rl.ok svg.ri{display:none}
-[data-app] .rl.rl.rl.rl.rl.rl.ok .rok{display:block;color:var(--acc);animation:rlpop .3s ease-out!important}
-@keyframes rlsp{to{transform:rotate(360deg)}}@keyframes rlpop{from{transform:scale(.4);opacity:0}}
-</style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
-(function(){
-var D=document.documentElement,SK=[];
-function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function p(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
-function docs(){var a=[D];try{if(window.parent!==window)a.push(window.parent.document.documentElement)}catch(e){}return a}
-function skin(){var s=g('labcafe.skin');return SK.some(function(x){return x[0]===s})?s:''}
-function theme(){var t=g('labcafe.theme');return t==='light'||t==='dark'?t:'auto'}
-function dark(){var t=theme();if(t!=='auto')return t==='dark';var a=D.getAttribute('data-theme');if(a==='dark'||a==='light')return a==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
-function apply(){var s=skin(),t=theme();try{if(window.parent!==window&&window.parent.KIT)setTimeout(function(){window.parent.KIT.sync()},0)}catch(e){}docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s)d.dataset.skin=s;else d.removeAttribute('data-skin')})}
-/* ปุ่มสลับกลางวัน/กลางคืน: กดครั้งเดียวสลับ */
-function toggle(){p('labcafe.theme',dark()?'light':'dark');apply();sync();return theme()}
-var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
-    PAL='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
-function dnIn(n){return '<b>'+(n?SUN:MOON)+'</b><i>'+(n?MOON:SUN)+'</i>'}
-function dnBtn(attr){return '<button class="kdn'+(dark()?' nt':'')+'" '+attr+' aria-label="กลางวัน/กลางคืน">'+dnIn(dark())+'</button>'}
-function palBtn(cls,attr){if(!SK.length)return '';return '<button class="'+cls+' kpal" '+attr+' aria-label="เลือกสกิน">'+PAL+'</button>'}
-function sync(){var n=dark();document.querySelectorAll('.kdn').forEach(function(b){b.classList.toggle('nt',n);var i=b.querySelector('i'),o=b.querySelector('b');if(i)i.innerHTML=n?MOON:SUN;if(o)o.innerHTML=n?SUN:MOON})}
-function pick(cb){
-  var o=document.createElement('div');o.className='kit-ov';
-  var OP=[['','ORIGINAL','เทา + ส้ม','#e6e5e1','#e2532a','#232321','#f0683d']].concat(SK);
-  function draw(){var s=skin(),t=theme();
-    o.innerHTML='<div class="kit-sh" role="dialog" aria-label="เลือกสกิน"><div class="kit-h"><span>SKIN · เลือกสกิน</span><button class="k-btn kit-x" data-k="x">DONE</button></div>'+
-    '<div class="kit-sk">'+OP.map(function(x){return '<button data-k="s" data-v="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i><b style="background:'+x[3]+'"><s style="background:'+x[4]+'"></s></b><b style="background:'+x[5]+'"><s style="background:'+x[6]+'"></s></b></i>'+x[1]+'<small>'+x[2]+'</small></button>'}).join('')+'</div>'+
-    '<div class="kit-lb">กลางวัน / กลางคืน</div><div class="kit-seg k-trk">'+[['auto','AUTO'],['light','DAY'],['dark','NIGHT']].map(function(x){return '<button data-k="t" data-v="'+x[0]+'" class="'+(t===x[0]?'on k-knob':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
-    '<p class="kit-n">แต่ละสกินมีโหมดกลางคืนของตัวเอง · ใช้ร่วมกันทุกแอปในเครื่องนี้</p></div>'}
-  o.onclick=function(e){var b=e.target.closest('[data-k]');if(e.target===o||(b&&b.dataset.k==='x')){o.remove();return}if(!b)return;
-    if(b.dataset.k==='s')p('labcafe.skin',b.dataset.v);else p('labcafe.theme',b.dataset.v==='auto'?'':b.dataset.v);
-    apply();sync();draw();if(cb)cb(theme(),skin())};
-  draw();document.body.appendChild(o)}
-/* กันหน้าเว็บอื่น (เช่นหน้าตัวอย่าง) เขียนทับโหมดที่เลือกไว้ */
-try{new MutationObserver(function(){var t=theme(),s=skin()||null;
-  if(t!=='auto'&&D.getAttribute('data-theme')!==t)D.setAttribute('data-theme',t);
-  if(D.getAttribute('data-skin')!==s){if(s)D.setAttribute('data-skin',s);else D.removeAttribute('data-skin')}
-  sync()
-}).observe(D,{attributes:true,attributeFilter:['data-theme','data-skin']})}catch(e){}
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync)}catch(e){}
-/* อีกหน้า/อีกกรอบ (เช่นหน้าออนไลน์ในแอปร้าน) เปลี่ยนโหมด → ปุ่มที่นี่เปลี่ยนตาม */
-window.addEventListener('storage',function(e){if(e.key==='labcafe.theme'||e.key==='labcafe.skin'){apply();sync()}});
-/* เลื่อนให้นุ่ม: แอปวาดหน้าใหม่ทันทีที่กด ทำให้สวิตช์/ปุ่มสลับกระโดด
-   → ขยับให้เห็นก่อน 200ms แล้วค่อยส่งการกดต่อให้แอป */
-var SW='.tg,.tsw,.kdn',SG='[data-app] .seg,[data-app=store] .ctx,[data-app=store] .lsw,[data-app=online] .seg';
-document.addEventListener('click',function(e){if(e.isTrusted===false)return;
-  var b=e.target.closest(SW),g,on,to;
-  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();b.classList.toggle(b.classList.contains('kdn')?'nt':'on');setTimeout(function(){b.click()},200);return}
-  to=e.target.closest('button,a');g=to&&to.parentElement&&to.parentElement.matches&&to.parentElement.matches(SG)?to.parentElement:null;
-  if(!g||to.classList.contains('on'))return;on=g.querySelector(':scope>.on');if(!on)return;
-  e.stopPropagation();e.preventDefault();
-  var cs=getComputedStyle(on),gr=g.getBoundingClientRect(),a=on.getBoundingClientRect(),z=to.getBoundingClientRect(),k=document.createElement('i');
-  if(getComputedStyle(g).position==='static')g.style.position='relative';
-  k.className='kglide';k.style.cssText='left:'+(a.left-gr.left)+'px;top:'+(a.top-gr.top)+'px;width:'+a.width+'px;height:'+a.height+'px;border-radius:'+cs.borderRadius+';background:'+cs.background+';box-shadow:'+cs.boxShadow;
-  g.insertBefore(k,g.firstChild);g.classList.add('kmov');to.classList.add('kto');
-  requestAnimationFrame(function(){k.style.left=(z.left-gr.left)+'px';k.style.width=z.width+'px'});
-  setTimeout(function(){to.click();setTimeout(function(){if(k.parentNode)k.remove();g.classList.remove('kmov');to.classList.remove('kto')},60)},210)
-},true);
-apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
-})();
-</script><!--/KIT--><style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
+<style id="mtray">/* 14 ธ.ค. 2026: เมนูถาดปัดขึ้น (แบบ S9) · ปุ่มกลางเป็นแอ่งบุ๋ม กดค้างแล้วลากขึ้น–ลง · แตะเพื่อเปิด/ปิด */
 [data-app=house] .mpanel{--mth:min(calc(100vh - 140px),780px);position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(var(--mth));transition:transform .5s cubic-bezier(.2,1.12,.32,1);will-change:transform}
 [data-app=house] .mpanel.open{transform:none}
 @supports (height:100dvh){[data-app=house] .mpanel{--mth:min(calc(100dvh - 140px),780px)}}
@@ -1354,7 +983,390 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .tbtns button:active{box-shadow:var(--k-dn)!important}
 .tbtns button.on{background:var(--clay)!important;color:#fff!important;box-shadow:var(--k-dn)!important}
 .tbtns i{font-style:normal;display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--clay);color:#fff;font-size:11px;vertical-align:1px}.tbtns button.on i{background:#fff;color:var(--clay)}
-</style><!--UPD--><style id="upcss">#upb{max-width:520px!important;margin:12px auto 0!important;padding:0 16px!important;box-sizing:border-box!important;width:100%!important}[data-app=house] #upb{margin-top:42px!important}#upb .up-r,#upbx{--ink:#f1f0ec!important;--mute:#a9a7a1!important;--line:#3b3a37!important;color:#f1f0ec!important;background:linear-gradient(165deg,#32312f,#222220)!important;font-family:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif!important}#upb .up-r{display:flex!important;align-items:center!important;gap:10px!important;min-height:56px!important;padding:6px 6px 6px 18px!important;border-radius:20px!important;box-shadow:0 6px 16px rgb(0 0 0/.22),inset 0 1px 0 rgb(255 255 255/.08)!important}#upb button,#upbx button{border:0!important;outline-offset:2px!important;transform:none!important;text-shadow:none!important;letter-spacing:0!important;font-family:inherit!important;margin:0!important;width:auto!important}#upb .up-t{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;min-height:44px!important;justify-content:center!important;text-align:left!important;background:none!important;box-shadow:none!important;padding:0!important;color:var(--mute)!important;font-size:13px!important;font-weight:400!important;border-radius:0!important}#upb b{font-weight:600!important;font-size:14.5px!important;color:var(--ink)!important}#upb .up-t span{text-decoration:underline!important;text-underline-offset:3px!important;color:var(--mute)!important}#upb .up-go,#upbx .up-go{flex:none!important;min-height:44px!important;padding:0 20px!important;border-radius:999px!important;background:#C24A24!important;color:#fff!important;font-weight:600!important;font-size:14px!important;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)!important}#upb .up-x{flex:none!important;width:40px!important;min-width:40px!important;height:44px!important;display:grid!important;place-items:center!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;padding:0!important}#upbx{width:min(332px,calc(100vw - 48px))!important;max-width:none!important;height:auto!important;max-height:min(500px,72dvh)!important;margin:auto!important;padding:0!important;border:0!important;border-radius:26px!important;overflow:hidden!important;outline:none!important;box-shadow:0 18px 50px rgb(0 0 0/.42),inset 0 1px 0 rgb(255 255 255/.1)!important}#upbx[open]{display:flex!important;flex-direction:column!important}#upbx::backdrop{background:rgb(0 0 0/.5)!important}#upbx .ud-h{flex:none!important;display:flex!important;align-items:center!important;gap:13px!important;padding:20px 20px 14px!important;border-bottom:1px solid var(--line)!important}#upbx .ud-h img{width:50px!important;height:50px!important;border-radius:12px!important;margin:0!important;filter:none!important}#upbx h2{margin:0!important;padding:0!important;border:0!important;font:500 18px/1.25 "Jost","IBM Plex Sans Thai",sans-serif!important;letter-spacing:.02em!important;color:var(--ink)!important;text-transform:none!important}#upbx .ud-h p{margin:2px 0 0!important;font-size:12.5px!important;color:var(--mute)!important}#upbx .ud-s{flex:1!important;min-height:0!important;overflow:auto!important;outline:none!important;overscroll-behavior:contain!important;padding:14px 20px 22px!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 26px),transparent)!important}#upbx .ud-l{margin:0!important;font-size:13.5px!important;line-height:1.55!important;color:var(--ink)!important}#upbx h3{margin:18px 0 10px!important;padding:0!important;font-weight:600!important;font-size:14px!important;line-height:1.4!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}#upbx ul{list-style:none!important;margin:0!important;padding:0!important}#upbx .ud-n li{display:flex!important;gap:13px!important;align-items:flex-start!important;padding:0!important;border:0!important}#upbx .ud-n li+li{margin-top:15px!important}#upbx .ud-n svg{flex:none!important;width:22px!important;height:22px!important;color:#e8764e!important;margin-top:1px!important}#upbx .ud-n b{font-weight:600!important;font-size:14px!important;color:var(--ink)!important}#upbx .ud-n p{margin:2px 0 0!important;font-size:13px!important;line-height:1.5!important;color:var(--mute)!important}#upbx .ud-f{list-style:disc!important;padding-left:18px!important;font-size:13px!important;line-height:1.65!important}#upbx .ud-o{display:grid!important;grid-template-columns:auto 1fr!important;gap:2px 10px!important;padding:10px 0!important;border-top:1px solid var(--line)!important;font-size:13px!important}#upbx .ud-o b{font-weight:600!important;color:var(--ink)!important}#upbx .ud-o span{color:var(--mute)!important;font-size:13px!important}#upbx .ud-o p{grid-column:1/-1!important;margin:2px 0 0!important;line-height:1.55!important;font-size:13px!important;color:var(--ink)!important}#upbx .ud-b{flex:none!important;display:flex!important;gap:10px!important;padding:8px 20px 20px!important}#upbx .ud-b button{flex:1!important;min-height:46px!important;border-radius:999px!important;font-size:14.5px!important;padding:0 10px!important;background:#383734!important;color:#f1f0ec!important;box-shadow:0 3px 8px rgb(0 0 0/.3),inset 0 1px 0 rgb(255 255 255/.09)!important}#upbx .ud-b button.up-go{flex:1.5!important;font-weight:600!important;background:#C24A24!important;color:#fff!important;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)!important}.up-v.up-v{display:block!important;width:auto!important;min-height:44px!important;margin:0 auto!important;padding:0 12px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font-size:12.5px!important;font-weight:400!important;letter-spacing:.02em!important}.up-v.up-v u{text-underline-offset:3px!important;color:var(--ink)!important}@media print{#upb,#upbx{display:none!important}}</style><script type="application/json" id="upn">{"name": "LAB/HOUSE.", "ver": "1.3", "d": "22 ธ.ค. 2026", "new": [{"i": "up", "th": ["บอกเมื่อมีเวอร์ชันใหม่", "กดอัปเดตในแอปได้เลย และดูได้ว่ามีอะไรเปลี่ยน"]}, {"i": "pin", "th": ["เลือกที่เก็บง่ายขึ้น", "ฟอร์มของเข้าสต๊อก เห็นที่เก็บทุกที่พร้อมกัน เพิ่มและแก้ชื่อได้จากตรงนั้น"]}], "old": [{"ver": "1.2", "d": "17–18 ธ.ค. 2026", "th": ["หน้า ME: งาน เวลา เงิน และแจ้งแอดมิน", "TASK สลับดูงานของฉันกับทีม", "LAB LOG บันทึกการกลั่น"]}, {"ver": "1.1", "d": "14–16 ธ.ค. 2026", "th": ["หน้าสั่งของแบบใหม่", "ฟอร์มเพิ่มของแบบเร็ว"]}, {"ver": "1.0", "d": "13 ธ.ค. 2026", "th": ["เริ่มใช้ LAB/HOUSE."]}], "app": "house", "key": "house", "v": "1.3-2026-12-22.h75"}</script><script>/* บอกเมื่อมีเวอร์ชันใหม่ + "มีอะไรใหม่" (แบบเดียวกับ HOME/LAB. · LAB/PEOPLE.) · ใส่ด้วย kit/release.py · ข้อความอยู่ kit/release-notes.json */
+</style><!--KIT--><style id="kit">/* OLDLAB KIT v1 · ระบบสกินสี + ปุ่มมีมิติ ใช้ร่วมกัน LAB/STORE · LAB/HOUSE · ONLINE
+   แก้ที่ kit/kit.css แล้วรัน python3 kit/inject.py เพื่อฝังลงทุกแอป */
+:root:root:root{
+--bg:light-dark(#dddcd8,#262522);--card:light-dark(#eae9e5,#2c2b28);--ink:light-dark(#222120,#efeeea);--mute:light-dark(#605f5c,#9a9892);--line:light-dark(#c4c3be,#3d3c38);--fill:light-dark(#cfcec9,#33322e);
+--on:var(--bg);--on-ink:var(--bg);--olive:var(--ink);--on-olive:var(--bg);--field:light-dark(#f1f0ec,#2a2926);
+--peach:light-dark(#f3d9cc,#3d2a21);--sage:light-dark(#d8dbd0,#2b2e27);
+--acc:var(--clay,var(--exit,#e2532a));--on-acc:#fff;
+--cap:light-dark(#eae9e5,#2e2d2a);--knob:light-dark(#efeeea,#3b3a36);--tknob:light-dark(#f4f3ef,#5a5853);--trk:light-dark(#cdccc7,#1f1e1b);
+--hi:light-dark(rgb(255 255 255/.75),rgb(255 255 255/.075));--hi2:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.07));--lo:light-dark(rgb(78 74 68/.3),rgb(0 0 0/.62));--lo2:var(--lo);
+--k-up:-4px -4px 10px var(--hi),5px 6px 12px var(--lo),inset 1px 1px 0 var(--hi2);
+--k-up2:-3px -3px 7px var(--hi),3px 4px 8px var(--lo),inset 1px 1px 0 var(--hi2);
+--k-dn:inset 3px 3px 6px var(--lo),inset -2px -2px 5px var(--hi);
+--k-in:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi);
+--k-tex:radial-gradient(rgb(0 0 0/.13) 1px,transparent 1.4px);
+--nmk:var(--knob);--nmt:var(--trk);--nmo:var(--k-up);--nmo2:var(--k-up2);--nmi:var(--k-in)}
+
+/* สกิน (สร้างจาก kit/skins.py) */
+:root:root:root[data-skin]{--card:color-mix(in srgb,var(--bg),#fff 5%);--line:color-mix(in srgb,var(--ink) 13%,var(--bg));--fill:color-mix(in srgb,var(--ink) 7%,var(--bg));--field:color-mix(in srgb,var(--bg),#fff 8%);--cap:color-mix(in srgb,var(--bg),#fff 6%);--knob:color-mix(in srgb,var(--bg),#fff 11%);--trk:color-mix(in srgb,var(--bg),#000 8%);--on:var(--bg);--on-ink:var(--bg);--peach:color-mix(in srgb,var(--acc) 16%,var(--card));--peach2:color-mix(in srgb,var(--acc) 26%,var(--card));--sage:var(--fill);--sagei:var(--mute);--badbg:color-mix(in srgb,var(--bad) 18%,var(--card));--clay:var(--acc);--exit:var(--acc)}
+:root:root:root[data-skin] body{background:var(--bg)}
+:root:root:root[data-skin=red]{color-scheme:dark;--bg:#b3271f;--ink:#fff4ef;--mute:#f1b7ad;--acc:#f6efe6;--on-acc:#9e2019;--acc2:#1c1c1a;--on-acc2:#fff4ef;--acc3:#f6efe6;--on-acc3:#9e2019;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
+:root:root:root[data-skin=red][data-theme=dark]{color-scheme:dark;--bg:#2c0f0d;--ink:#f6e6e1;--mute:#c58f86;--acc:#e8382c;--on-acc:#ffffff;--acc2:#f6efe6;--on-acc2:#2c0f0d;--acc3:#e8382c;--on-acc3:#ffffff;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=red]:not([data-theme=light]){color-scheme:dark;--bg:#2c0f0d;--ink:#f6e6e1;--mute:#c58f86;--acc:#e8382c;--on-acc:#ffffff;--acc2:#f6efe6;--on-acc2:#2c0f0d;--acc3:#e8382c;--on-acc3:#ffffff;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=cassette]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#e14a22;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
+:root:root:root[data-skin=cassette][data-theme=dark]{color-scheme:dark;--bg:#23211d;--ink:#f0ebe0;--mute:#9d958a;--acc:#f0592e;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=cassette]:not([data-theme=light]){color-scheme:dark;--bg:#23211d;--ink:#f0ebe0;--mute:#9d958a;--acc:#f0592e;--on-acc:#ffffff;--acc2:#e8b034;--on-acc2:#2a1f08;--acc3:#e8b034;--on-acc3:#2a1f08;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=bauhaus]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#d6352a;--on-acc:#ffffff;--acc2:#2b5bbd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
+:root:root:root[data-skin=bauhaus][data-theme=dark]{color-scheme:dark;--bg:#1d1e21;--ink:#eeeeee;--mute:#96979c;--acc:#ef4a3c;--on-acc:#ffffff;--acc2:#3f74dd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=bauhaus]:not([data-theme=light]){color-scheme:dark;--bg:#1d1e21;--ink:#eeeeee;--mute:#96979c;--acc:#ef4a3c;--on-acc:#ffffff;--acc2:#3f74dd;--on-acc2:#ffffff;--acc3:#f2c12e;--on-acc3:#3a2c00;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=silver]{color-scheme:light;--bg:#d8d9db;--ink:#161616;--mute:#7a7d82;--acc:#ff5a1f;--on-acc:#ffffff;--acc2:#232323;--on-acc2:#f2f2f2;--acc3:#232323;--on-acc3:#f2f2f2;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(70 76 86/.30);--tknob:#f4f2ee}
+:root:root:root[data-skin=silver][data-theme=dark]{color-scheme:dark;--bg:#202226;--ink:#e9ebee;--mute:#8e939a;--acc:#ff6a33;--on-acc:#ffffff;--acc2:#e9ebee;--on-acc2:#1c1e21;--acc3:#e9ebee;--on-acc3:#1c1e21;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=silver]:not([data-theme=light]){color-scheme:dark;--bg:#202226;--ink:#e9ebee;--mute:#8e939a;--acc:#ff6a33;--on-acc:#ffffff;--acc2:#e9ebee;--on-acc2:#1c1e21;--acc3:#e9ebee;--on-acc3:#1c1e21;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=sage]{color-scheme:light;--bg:#e6e5e1;--ink:#1c1c1a;--mute:#86847e;--acc:#c4532e;--on-acc:#ffffff;--acc2:#7f9270;--on-acc2:#ffffff;--acc3:#dfe4d5;--on-acc3:#3f4a35;--hi:rgb(255 255 255/.9);--hi2:rgb(255 255 255/.5);--lo:rgb(110 98 80/.28);--tknob:#f4f2ee}
+:root:root:root[data-skin=sage][data-theme=dark]{color-scheme:dark;--bg:#1e221d;--ink:#e8ece4;--mute:#929b8d;--acc:#d9653d;--on-acc:#ffffff;--acc2:#8fa37f;--on-acc2:#10140e;--acc3:#8fa37f;--on-acc3:#10140e;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=sage]:not([data-theme=light]){color-scheme:dark;--bg:#1e221d;--ink:#e8ece4;--mute:#929b8d;--acc:#d9653d;--on-acc:#ffffff;--acc2:#8fa37f;--on-acc2:#10140e;--acc3:#8fa37f;--on-acc3:#10140e;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=espresso]{color-scheme:dark;--bg:#3b2a21;--ink:#f3e9dc;--mute:#bba795;--acc:#e8743b;--on-acc:#ffffff;--acc2:#f3e9dc;--on-acc2:#3b2a21;--acc3:#d9a45b;--on-acc3:#2b1d14;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
+:root:root:root[data-skin=espresso][data-theme=dark]{color-scheme:dark;--bg:#1f1611;--ink:#efe4d6;--mute:#9c8a7a;--acc:#f0834a;--on-acc:#ffffff;--acc2:#d9a45b;--on-acc2:#1f1611;--acc3:#d9a45b;--on-acc3:#1f1611;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=espresso]:not([data-theme=light]){color-scheme:dark;--bg:#1f1611;--ink:#efe4d6;--mute:#9c8a7a;--acc:#f0834a;--on-acc:#ffffff;--acc2:#d9a45b;--on-acc2:#1f1611;--acc3:#d9a45b;--on-acc3:#1f1611;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=ink]{color-scheme:dark;--bg:#1d2a52;--ink:#eef1f8;--mute:#a3add0;--acc:#f2c12e;--on-acc:#2a2000;--acc2:#eef1f8;--on-acc2:#1d2a52;--acc3:#f2c12e;--on-acc3:#2a2000;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
+:root:root:root[data-skin=ink][data-theme=dark]{color-scheme:dark;--bg:#0f1630;--ink:#e6e9f3;--mute:#8790b3;--acc:#f5cb45;--on-acc:#2a2000;--acc2:#3a4f94;--on-acc2:#ffffff;--acc3:#f5cb45;--on-acc3:#2a2000;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=ink]:not([data-theme=light]){color-scheme:dark;--bg:#0f1630;--ink:#e6e9f3;--mute:#8790b3;--acc:#f5cb45;--on-acc:#2a2000;--acc2:#3a4f94;--on-acc2:#ffffff;--acc3:#f5cb45;--on-acc3:#2a2000;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+:root:root:root[data-skin=moss]{color-scheme:dark;--bg:#2c3a2a;--ink:#edf1e6;--mute:#a8b5a0;--acc:#c8e06a;--on-acc:#1d2610;--acc2:#edf1e6;--on-acc2:#2c3a2a;--acc3:#c8e06a;--on-acc3:#1d2610;--hi:rgb(255 255 255/.12);--hi2:rgb(255 255 255/.10);--lo:rgb(0 0 0/.42);--tknob:#f4f2ee}
+:root:root:root[data-skin=moss][data-theme=dark]{color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}
+@media(prefers-color-scheme:dark){:root:root:root[data-skin=moss]:not([data-theme=light]){color-scheme:dark;--bg:#161d15;--ink:#e6ebe0;--mute:#8d9886;--acc:#b5d058;--on-acc:#1d2610;--acc2:#3e5039;--on-acc2:#edf1e6;--acc3:#b5d058;--on-acc3:#1d2610;--hi:rgb(255 255 255/.05);--hi2:rgb(255 255 255/.04);--lo:rgb(0 0 0/.55);--tknob:#3a3a37}}
+.kpal{display:none!important}
+
+:root:root:root{--acc2:light-dark(#34332f,#3b3a36);--on-acc2:light-dark(#f1f0ec,#efeeea);--acc3:var(--peach);--on-acc3:var(--acc)}
+
+/* ===== ชุดปุ่ม (ใช้ class เหล่านี้กับปุ่มใหม่ทุกแอป) =====
+   .k-btn  ปุ่มนูนสีพื้น     .k-acc ปุ่มนูนสีเน้น (ปุ่มหลัก)    .k-ink ปุ่มนูนสีดำ/สีตัวหนังสือ
+   .k-l / .k-m / .k-s  ขนาด 56 / 44 / 36      .k-round  ปุ่มกลม 40
+   .k-trk  รางเว้า (สวิตช์ ปุ่มสลับ)          .k-knob  หัวนูน  + .k-tex ลายจุด */
+.k-btn,.k-acc,.k-ink{border:0!important;box-shadow:var(--k-up);transition:transform .08s,box-shadow .08s}
+.k-btn{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;color:var(--ink)}
+.k-acc{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
+.k-ink{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
+.k-btn:active,.k-acc:active,.k-ink:active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
+.k-l{min-height:56px;border-radius:14px}.k-m{min-height:44px;border-radius:11px}.k-s{min-height:36px;border-radius:9px;font-size:13px}
+.k-round{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+.k-trk{background:var(--trk)!important;box-shadow:var(--k-in)!important;border:0!important}
+.k-knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;box-shadow:var(--k-up2)!important}
+.k-tex{background-image:var(--k-tex),linear-gradient(180deg,rgb(255 255 255/.2),transparent)!important;background-size:5px 5px,100% 100%!important}
+
+/* ===== ใช้กับปุ่มเดิมของแต่ละแอป ===== */
+/* ปุ่มหลักสีเน้น */
+[data-app=house] .startb,[data-app=house] .pri.gnp,[data-app=house] .stile.hot,[data-app=house] .gn{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important;border:0!important;box-shadow:var(--k-up)!important}
+[data-app=house] .startb svg,[data-app=house] .stile.hot svg{stroke:var(--on-acc)!important}
+[data-app=house] .stile.hot b,[data-app=house] .stile.hot span{color:var(--on-acc)!important}
+/* ปุ่มหลักสีดำ */
+[data-app=house] .pri:not(.gnp):not(:disabled),[data-app=house] .addbar button,
+[data-app=store] .pri:not(:disabled),[data-app=store] .addbtn,
+[data-app=online] .btn-dark,[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important;border:0!important;box-shadow:var(--k-up)}
+[data-app=online] .btn-ok{border:0!important;background:linear-gradient(180deg,color-mix(in srgb,var(--ok),#fff 12%),var(--ok))!important;box-shadow:var(--k-up)}
+/* ปุ่มรอง/ปุ่มกลมบนแถบบน */
+[data-app=store] .tools>button:not(.lsw2),[data-app=online] .tools .ib,[data-app=store] .btns button:not(.pri),
+[data-app=house] .stile:not(.hot),[data-app=house] header .ib,[data-app=house] header .clk,[data-app=house] .plb,[data-app=house] .ga .tl .ib{background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important;border:0!important;box-shadow:var(--k-up2)!important}
+[data-app=store] .ib.adm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink))!important;color:var(--bg)!important}
+/* ตอนกด: ยุบลง */
+[data-app=house] :is(.startb,.pri,.addbar button,.stile,header .ib,header .clk,.plb,.gpad button):active,
+[data-app=store] :is(.pri,.addbtn,.tools>button,.btns button,.seg button):active,
+[data-app=online] :is(.btn-dark,.btn-ok,.cartbar button,.tools .ib,.seg button):active{transform:translateY(2px)!important;box-shadow:var(--k-dn)!important}
+/* ปุ่มสลับ: รางเว้า + หัวนูน */
+[data-app=store] .seg,[data-app=online] .seg{display:inline-flex;gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
+[data-app=online] .seg{display:flex}
+[data-app=store] .seg button,[data-app=online] .seg button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
+[data-app=store] .seg button.on,[data-app=online] .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
+[data-app=store] .lsw{border:0;padding:3px;gap:2px;background:var(--trk);box-shadow:var(--k-in);border-radius:10px}
+[data-app=store] .lsw button{border-radius:8px}
+[data-app=store] .lsw button.on{background:var(--knob)!important;color:var(--ink)!important;box-shadow:var(--k-up2)}
+[data-app=house] .seg button.on,[data-app=house] .ksw .knob{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important}
+/* สวิตช์เปิดปิด: รางเว้า + หัวลายจุด */
+[data-app=house] .tg,[data-app=store] .tsw,[data-app=store] .sw.ios input[type=checkbox],[data-app=store] .lsw2,[data-app=online] .lsw2{background:var(--trk);box-shadow:var(--k-in)}
+[data-app=house] .tg.on,[data-app=store] .tsw.on,[data-app=store] .sw.ios input[type=checkbox]:checked{background:var(--acc);box-shadow:inset 0 2px 5px rgb(0 0 0/.28)}
+[data-app=house] .tg::after,[data-app=store] .tsw .k,[data-app=store] .sw.ios input[type=checkbox]::before{background:var(--k-tex),linear-gradient(180deg,#fff,var(--tknob));background-size:5px 5px,100% 100%;box-shadow:var(--k-up2)}
+[data-app=online] .lsw2 .k,[data-app=store] .lsw2 .k{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2)}
+[data-app=online] .lsw2 .t,[data-app=store] .lsw2 .t{color:var(--mute)}
+/* แป้น PIN: ปุ่มกลมลายจุด */
+[data-app=house] .gpad button:not([data-v="⌫"]){background:var(--bg)!important;box-shadow:var(--k-up)!important;border:0!important}
+[data-app=house] .gpad button:not([data-v="⌫"]):active{color:var(--acc)!important;box-shadow:var(--k-dn)!important}
+/* สีตัวหนังสือบนสีเน้น ให้อ่านออกทุกสกิน */
+[data-app=house] .gpad button:active svg{stroke:currentColor}
+[data-app=house] .gn,[data-app=house] .gn svg,[data-app=house] .gn :is(b,small),[data-app=house] .gn small,[data-app=house] .demo,[data-app=house] .chief,[data-app=house] .iseg.stk .sn,[data-app=house] .stile.on b,[data-app=house] .stile.on span,[data-app=store] .pbar .xp,[data-app=store] .xbar .xp,[data-app=house] .atag.hot .tg2,[data-app=house] .vsup .chips .chip.warn.on,[data-app=house] .cartb b.u{color:var(--on-acc)!important}
+[data-app=online] .cartbar{background:linear-gradient(transparent,var(--bg) 35%)}
+
+/* หน้าต่างเลือกสี (kit.js) */
+.kit-ov{position:fixed;inset:0;z-index:9999;background:rgb(0 0 0/.35);display:flex;align-items:flex-end;justify-content:center;animation:kitf .2s}
+.kit-sh{width:min(520px,100%);background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));font-family:"IBM Plex Sans Thai",-apple-system,sans-serif;animation:kitu .25s cubic-bezier(.3,.7,.3,1)}
+.kit-h{display:flex;justify-content:space-between;align-items:center;font:500 13px Jost,sans-serif;letter-spacing:.18em}
+.kit-lb{font:500 11px Jost,sans-serif;letter-spacing:.16em;color:var(--mute);margin:18px 0 8px}
+.kit-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border-radius:12px}
+.kit-seg button{border:0;background:transparent;min-height:40px;border-radius:9px;color:var(--mute);font:500 11.5px Jost,sans-serif;letter-spacing:.14em;cursor:pointer}
+.kit-seg button.on{color:var(--ink)}
+.kit-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;margin-top:16px}
+.kit-sk button{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:500 10px Jost,sans-serif;letter-spacing:.1em;cursor:pointer;min-height:0}
+.kit-sk i{width:100%;aspect-ratio:1.5;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:var(--k-up2);outline:2px solid transparent;outline-offset:3px}
+.kit-sk i b{display:grid;place-items:center}.kit-sk i s{width:11px;height:11px;border-radius:50%}
+.kit-sk button.on i{outline-color:var(--ink)}.kit-sk small{font:400 10.5px "IBM Plex Sans Thai",sans-serif;letter-spacing:0;color:var(--mute);margin-top:-4px}.kit-n{margin:16px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
+.kit-x{min-height:36px!important;padding:0 14px!important;font:500 11px Jost,sans-serif!important;letter-spacing:.14em}
+@keyframes kitf{from{opacity:0}}@keyframes kitu{from{transform:translateY(40px)}}
+
+/* บล็อกสี (บทบาท acc2 / acc3) */
+[data-app=house] .stiles .stile:nth-child(2):not(.hot){background:var(--k-tex),linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;background-size:6px 6px,100% 100%!important}
+:root:not([data-skin]) [data-app=house] .stiles .stile:nth-child(2):not(.hot),:root:not([data-skin]) .stiles .stile:nth-child(2):not(.hot){background:linear-gradient(180deg,color-mix(in srgb,var(--cap),#fff 10%),var(--cap))!important}
+[data-app=house] .stiles .stile:nth-child(2):not(.hot) :is(b,span){color:var(--on-acc2)!important}[data-app=house] .stiles .stile:nth-child(2):not(.hot) svg{stroke:var(--on-acc2)!important}
+[data-app=house] .seg button.on,[data-app=house] .ksw .knob,[data-app=store] .seg button.on,[data-app=store] .ctx button.on,[data-app=online] .seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;color:var(--on-acc2)!important}
+[data-app=house] .seg button.on svg,[data-app=house] .ksw button.on svg{stroke:var(--on-acc2)!important}
+[data-app=house] .ksw button.on{color:var(--on-acc2)!important}
+[data-app=house] header .clk,[data-app=store] .ib.adm.on{background:linear-gradient(180deg,color-mix(in srgb,var(--acc2),#fff 10%),var(--acc2))!important;color:var(--on-acc2)!important}
+[data-app=house] .srt.buy,[data-app=store] .tag.cafe{background:var(--acc3)!important;color:var(--on-acc3)!important}
+/* แอปร้าน: หน้าที่/รอบ เป็นรางเว้า + หัวสี · แท็บที่เลือกเป็นปุ่มนูนสีดำ · ปุ่มหลักสีเน้น */
+[data-app=store] .ctx{gap:3px;padding:4px;border-radius:12px;background:var(--trk);box-shadow:var(--k-in)}
+[data-app=store] .ctx button{border:0!important;background:transparent;border-radius:9px;color:var(--mute)}
+[data-app=store] .ctx button.on{box-shadow:var(--k-up2)}
+[data-app=store] .pri:not(:disabled),[data-app=online] .cartbar button{background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc))!important;color:var(--on-acc)!important}
+[data-app=store] .pri:not(:disabled) svg{stroke:var(--on-acc)}
+:root[data-skin] [data-app=store] .ph,[data-app=store][data-skin] .ph{background:linear-gradient(170deg,color-mix(in srgb,var(--card),#fff 10%),var(--fill));color:var(--ink)}
+[data-app=house] .gn svg{stroke:var(--on-acc)!important}[data-app=house] .gn:active{transform:translateY(2px);box-shadow:var(--k-dn)!important}
+
+/* ===== เมนูหลักแบบปุ่มนูนนุ่ม (รางเว้า · ชื่อมุมซ้ายบน ไอคอนมุมขวาล่าง · ตัวที่เลือก = สีเน้น ยุบลง) ===== */
+[data-app=house] nav.tabs{background:var(--bg)!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px max(12px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))!important}
+[data-app=house] nav.tabs .in{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in)}
+[data-app=house] nav.tabs a{display:block!important;height:54px;padding:0!important;border:0!important;border-radius:11px!important;color:var(--mute);background:var(--bg);box-shadow:var(--k-up2);transition:transform .08s,box-shadow .08s}
+[data-app=house] nav.tabs a::before{display:none!important}
+[data-app=house] nav.tabs a span{position:absolute;left:8px;top:8px;font:500 9px var(--disp,Jost);letter-spacing:.16em!important;color:var(--ink)}
+[data-app=house] nav.tabs a svg{position:absolute;right:8px;bottom:8px;width:19px!important;height:19px!important;stroke-width:1.5!important;stroke:var(--mute)!important}
+[data-app=house] nav.tabs a b{top:7px!important;left:auto!important;right:8px}
+[data-app=house] nav.tabs a:active{box-shadow:var(--k-dn)}
+[data-app=house] nav.tabs a.on{background:var(--acc);box-shadow:var(--k-dn),0 0 0 transparent}
+[data-app=house] nav.tabs a.on span{color:var(--on-acc)}[data-app=house] nav.tabs a.on svg{stroke:var(--on-acc)!important}
+[data-app=house] nav.tabs a.on b{background:var(--on-acc)}
+[data-app=house] main{padding-bottom:calc(126px + env(safe-area-inset-bottom))!important}
+[data-app=house] .addbar{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+[data-app=store] header nav{gap:7px;padding:6px;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);overflow:visible}
+[data-app=store] header nav a{flex:1 0 auto;min-width:max-content;text-align:center;padding:10px 4px!important;border-radius:11px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important;transition:box-shadow .08s}
+[data-app=store] header nav a:active{box-shadow:var(--k-dn)!important}
+[data-app=store] header nav a.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)!important}
+/* การ์ดนูนนุ่ม (ไม่มีเส้นขอบ) */
+[data-app=house] .card,[data-app=store] .card,[data-app=online] .card{border-color:transparent!important;box-shadow:var(--k-up2)!important}
+/* ปุ่มสลับกลางวัน/กลางคืน (สวิตช์) + ปุ่มเลือกสกิน */
+.kpal svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] body:has(nav.tabs) .demo{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+/* แถบบนแน่นขึ้นเมื่อมีปุ่มสกิน + สวิตช์กลางวัน/กลางคืน */
+[data-app=store] .tools{gap:6px}
+[data-app=store] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important}
+[data-app=store] header h1{white-space:nowrap;font-size:clamp(18px,5.4vw,28.6px)!important}
+[data-app=house] header .tools{gap:7px!important}
+[data-app=house] header .clk i{width:8px!important;height:8px!important;border-radius:50%!important;flex:none}
+[data-app=online] .tools .kpal{display:inline-flex;align-items:center;justify-content:center}
+[data-app=house] header .tools{gap:5px!important;flex:none}
+[data-app=house] header h1{min-width:0;font-size:clamp(13px,3.9vw,17px)!important}
+[data-app=house] header .clk{min-height:34px!important;padding:4px 10px!important;flex:none}
+
+/* เลื่อนนุ่ม (ดู kit.js) */
+.kglide{position:absolute;z-index:0;pointer-events:none;transition:left .2s cubic-bezier(.3,.7,.3,1),width .2s cubic-bezier(.3,.7,.3,1)}
+.kmov>button,.kmov>a{position:relative;z-index:1}
+:root .kmov>.on:not(.kto),:root .kmov>.on.on:not(.kto){background:transparent!important;box-shadow:none!important;color:var(--mute)!important}
+:root .kmov>.kto{color:var(--on-acc2,var(--ink))!important;transition:color .2s}
+.tg::after,.tsw .k{transition:left .2s cubic-bezier(.3,.7,.3,1),transform .2s cubic-bezier(.3,.7,.3,1)!important}
+/* ปุ่มในแถวเดียวกันต้องสูงเท่ากันทั้งไทย/อังกฤษ */
+[data-app=store] :is(header nav a,.ctx button,.seg button,.row2 button,.btns button,.lsw button){white-space:nowrap}
+[data-app=store] :is(.ctx button,.row2 button,.btns button){overflow:hidden;text-overflow:ellipsis}
+[data-app=store] header nav a{font-size:clamp(13px,3.7vw,15px)}
+
+/* ชื่อยาวบนแถบบน: ไม่ชนกัน */
+[data-app=house] header .hrow{gap:8px}
+[data-app=house] header h1{flex:0 1 auto;font-size:clamp(12px,3.6vw,17px)!important;white-space:nowrap}
+@media(max-width:400px){[data-app=house] header h1{letter-spacing:.1em!important}}
+[data-app=store] header .top{min-width:0}
+[data-app=store] header h1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+[data-app=house] header h1{margin-right:6px}
+/* หน้าใส่ PIN: ชื่อแอปกับแป้นอยู่ใกล้กัน จัดกลางจอ */
+[data-app=house] .ga{justify-content:center;gap:12px}
+[data-app=house] .ga .gwho{margin-top:18px}
+[data-app=house] .ga .gpad{margin-top:26px}
+
+/* ===== ช่องกรอกข้อมูล: ขอบนูนรอบนอก + ช่องเว้าลงไปข้างใน (แบบ soft UI) ===== */
+:root:root:root{--fld:color-mix(in srgb,var(--bg),#000 3%)}
+[data-app] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea){border:3px solid var(--cap)!important;background:var(--fld)!important;color:var(--ink);border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important;transition:box-shadow .15s,outline-color .15s;outline:2px solid transparent;outline-offset:1px}
+[data-app] textarea{border-radius:16px!important}
+[data-app] :is(input,select,textarea):focus{outline-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+[data-app] :is(input,textarea)::placeholder{color:var(--mute);opacity:.8}
+[data-app] :is(input,select,textarea):disabled{box-shadow:inset 1px 1px 3px var(--lo)!important;opacity:.6}
+/* ตัวเพิ่ม/ลดจำนวน: รางเว้า + ปุ่ม −/+ นูน */
+[data-app=store] .step{border:3px solid var(--cap)!important;background:var(--fld)!important;border-radius:14px!important;box-shadow:-3px -3px 7px var(--hi),3px 4px 9px var(--lo),inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)!important}
+[data-app=store] .step button,[data-app=house] .stp button,[data-app=online] .qty button{background:var(--bg)!important;border:0!important;border-radius:10px!important;box-shadow:var(--k-up2)}
+[data-app=store] .step button:active,[data-app=house] .stp button:active,[data-app=online] .qty button:active{box-shadow:var(--k-dn)}
+[data-app=online] .qty button{border-radius:50%!important}
+[data-app] input[type=checkbox],[data-app] input[type=radio]{accent-color:var(--acc)}
+/* แอปร้าน: การ์ดสินค้าที่ไม่มีรูป ในโหมดกลางคืนไม่ให้สว่างจ้า */
+:root[data-theme=dark][data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}
+:root[data-theme=dark][data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light])[data-app=store] .ph{background:linear-gradient(170deg,#3a302a,#2c2723);color:var(--ink)}:root:not([data-theme=light])[data-app=store] .ph.store{background:linear-gradient(170deg,#30342b,#272a23)}}
+/* ปุ่มชื่อบนแถบบน: ชื่อยาวตัด … · ตำแหน่ง (PROF.) เป็นตัวหนังสือเล็ก ไม่มีกล่องสี */
+[data-app=house] header .clk{display:inline-flex!important;align-items:center;gap:6px;max-width:36vw;white-space:nowrap;overflow:hidden}
+[data-app=house] header .clk .cnm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+[data-app=house] header .clk .chief{flex:none;background:none!important;color:var(--mute)!important;padding:0!important;font-size:9px!important;letter-spacing:.16em}
+[data-app=house] header .clk i{flex:none}
+/* แอปร้าน หน้าสินค้า: ปุ่มย้อนกลับอยู่ในแถบของตัวเอง ไม่ลอยทับเนื้อหา */
+[data-app=store] .pbar{height:auto!important;background:var(--bg)!important;padding:6px 0 8px!important;pointer-events:auto}
+[data-app=store] .pbar .xp{margin-top:0!important;box-shadow:var(--k-up2)!important}
+[data-app=store] .pbar+*{margin-top:0!important}
+/* ===== หน้าออนไลน์ ===== */
+[data-app=online] header .top{min-width:0;gap:8px}
+[data-app=online] header h1{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(16px,5vw,28.6px)!important}
+@media(max-width:420px){[data-app=online] header h1{letter-spacing:.14em!important}}
+[data-app=online] .tools{gap:6px}
+[data-app=online] .tools>button:not(.lsw2):not(.kdn){min-width:38px!important;width:38px;height:38px;min-height:38px!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
+[data-app=store] ._mode,[data-app=online] ._mode{background:var(--bg)!important;box-shadow:var(--k-in);padding:4px}
+[data-app=store] ._mode::before,[data-app=online] ._mode::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--knob)!important;box-shadow:var(--k-up2)}
+[data-app=store] ._mode a.on,[data-app=online] ._mode .on{color:var(--ink)!important}
+[data-app=online] .hr2{border:0!important;border-radius:12px;background:var(--bg);box-shadow:var(--k-up2)}
+[data-app=online] .otabs{gap:7px!important;padding:6px!important;border-radius:16px;background:var(--bg);box-shadow:var(--k-in);-webkit-mask-image:none!important;mask-image:none!important}
+[data-app=online] .otabs button{border-radius:11px!important;padding:8px 14px!important;color:var(--ink)!important;background:var(--bg)!important;box-shadow:var(--k-up2);transition:box-shadow .08s}
+[data-app=online] .otabs button:active{box-shadow:var(--k-dn)}
+[data-app=online] .otabs button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-dn)}
+[data-app=online] .chips button{border:0!important;background:var(--bg);box-shadow:var(--k-up2)}
+[data-app=online] .chips button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:var(--k-dn)}
+/* iPad / จอกว้าง: ปุ่มหลักใหญ่ขึ้น กดง่าย อ่านชัด */
+@media(min-width:700px){
+[data-app=store] header nav a{font-size:17px!important;padding:13px 22px!important}
+[data-app=store] .ctx button{min-height:52px!important;font-size:17px!important}
+[data-app=store] ._mode a,[data-app=online] ._mode a,[data-app=online] ._mode span{padding:13px 0!important;font-size:17px!important}
+[data-app=store] .lsw2,[data-app=online] .lsw2{transform:scale(1.2);margin:0 6px}
+[data-app=online] .otabs button{font-size:17px!important;padding:12px 22px!important}
+[data-app=online] .hr2{min-height:52px;font-size:16px}
+[data-app=store] .seg button,[data-app=online] .seg button{min-height:48px;font-size:16px}
+[data-app=house] nav.tabs a{height:64px}
+[data-app=store] .ctx{flex:0 0 auto!important}
+[data-app=store] .ctx button{flex:none!important}
+[data-app=store] .ctx button{padding:0 16px!important}
+[data-app=store] .ib.adm{min-width:52px;min-height:52px}
+[data-app=house] nav.tabs a span{font-size:10.5px!important;left:10px;top:10px}
+[data-app=house] nav.tabs a svg{width:23px!important;height:23px!important;right:10px;bottom:10px}
+}
+[data-app=store] .ib.adm:not(.on){border:0!important;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
+/* ===== ปุ่มบนแถบบน: ขนาดเดียวกันทุกแอป ===== */
+:root{--hb:38px}
+@media(min-width:700px){:root{--hb:46px}}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal){width:var(--hb)!important;min-width:var(--hb)!important;height:var(--hb)!important;min-height:var(--hb)!important;padding:0!important;border:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;background:var(--bg)!important;box-shadow:var(--k-up2)!important}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal) svg{width:18px;height:18px}
+[data-app] header :is(.ib,.tools>button):not(.lsw2):not(.kdn):not(.clk):not(.kpal):active{box-shadow:var(--k-dn)!important}
+/* สวิตช์กลางวัน/กลางคืน: หน้าตาเดียวกับสวิตช์ภาษา TH/EN (รางเว้า + หัวแคปซูล + ไอคอนอีกฝั่งจางๆ) */
+[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{position:relative;flex:none;align-self:center;width:62px!important;min-width:62px!important;height:30px!important;min-height:30px!important;padding:0!important;border:0!important;border-radius:15px!important;background:var(--trk)!important;box-shadow:var(--k-in)!important;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+[data-app] .kdn i{position:absolute;top:3px;left:3px;width:36px;height:24px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob));box-shadow:var(--k-up2);color:var(--ink);transition:left .25s cubic-bezier(.3,1.3,.5,1)}
+[data-app] .kdn b{position:absolute;top:0;bottom:0;right:7px;display:flex;align-items:center;color:var(--mute);opacity:.8}
+[data-app] .kdn.nt i{left:23px}[data-app] .kdn.nt b{right:auto;left:7px}
+[data-app] .kdn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-app] .kdn b svg{width:11px;height:11px}
+[data-app] .kdn:active i{width:40px}[data-app] .kdn.nt:active i{left:19px}
+@media(min-width:700px){[data-app] .kdn{transform:scale(1.2);margin:0 6px}}
+[data-app=house] .lsw2{transform:none}
+[data-app=house] header .clk{min-height:var(--hb)!important;max-width:28vw}
+[data-app] .ga .tl .ib{width:var(--hb)!important;height:var(--hb)!important}
+/* สวิตช์กลางวัน/กลางคืน: รางด้านในสีส้ม ให้แยกจากสวิตช์ภาษา */
+[data-app] .kdn.kdn,[data-app] .tools>button.kdn.kdn{background:var(--acc)!important;box-shadow:inset 3px 3px 7px rgb(80 25 5/.6),inset -3px -3px 6px rgb(255 255 255/.3),0 1px 0 var(--hi)!important}
+[data-app] .kdn b{color:var(--on-acc);opacity:.85}
+/* ===== 14 ธ.ค.: เมนูล่าง LAB/HOUSE แบบ I (ปุ่มกลมนูน · อันที่เลือกเว้าลง ไอคอนส้ม · ชื่อใต้วง · ตัวเลขวงกลมส้มที่ขอบปุ่ม) ===== */
+[data-app=house]{--nlo:light-dark(rgb(120 108 90/.38),rgb(0 0 0/.55));--nhi:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.06))}
+[data-app=house] nav.tabs{padding:14px max(6px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))!important;background:var(--bg)!important;border-top:0!important;box-shadow:0 -1px 0 var(--hi),0 -10px 20px light-dark(rgb(120 108 90/.1),rgb(0 0 0/.3))!important}
+[data-app=house] nav.tabs .in{max-width:560px!important;gap:0!important;padding:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+[data-app=house] nav.tabs a{display:flex!important;flex-direction:column;align-items:center;gap:9px;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+[data-app=house] nav.tabs a .nc{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:linear-gradient(145deg,light-dark(#f2f1ed,#363531),light-dark(#d8d6d1,#211f1c));box-shadow:6px 6px 13px var(--nlo),-6px -6px 13px var(--nhi);transition:box-shadow .12s}
+[data-app=house] nav.tabs a svg{position:static!important;width:24px!important;height:24px!important;stroke:color-mix(in srgb,var(--ink) 75%,var(--bg))!important;stroke-width:1.7!important}
+[data-app=house] nav.tabs a span{position:static!important;font:500 11.5px var(--disp,Jost)!important;letter-spacing:.12em!important;color:color-mix(in srgb,var(--ink) 58%,var(--bg))!important}
+[data-app=house] nav.tabs a span{display:inline-flex!important;align-items:center;gap:6px;position:relative!important;left:auto!important;top:auto!important;right:auto!important;margin-right:-.12em}
+[data-app=house] nav.tabs a b{position:static!important;display:inline-block;width:auto!important;min-width:17px;height:17px!important;padding:0 4px;box-sizing:border-box;border-radius:9px!important;background:var(--acc)!important;color:var(--on-acc);font:500 10.5px/17px var(--disp,Jost)!important;letter-spacing:0!important;text-align:center;box-shadow:none}
+[data-app=house] nav.tabs a.on .nc,[data-app=house] nav.tabs a:active .nc{background:var(--bg);box-shadow:inset 5px 5px 10px var(--nlo),inset -5px -5px 10px var(--nhi)}
+[data-app=house] nav.tabs a.on svg{stroke:var(--acc)!important}
+[data-app=house] nav.tabs a.on span{color:var(--ink)!important}
+[data-app=house] nav.tabs{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)!important}
+[data-app=house] nav.tabs a{position:relative!important}
+[data-app=house] nav.tabs a.on::after{content:'';position:absolute;top:-15px;left:50%;width:46px;height:4px;margin-left:-23px;border-radius:0 0 4px 4px;background:var(--acc);box-shadow:0 1px 6px color-mix(in srgb,var(--acc) 55%,transparent)}
+[data-app=house] main{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+[data-app=house] .addbar{bottom:calc(108px + env(safe-area-inset-bottom))!important}
+[data-app=house] body:has(nav.tabs) .demo{bottom:calc(120px + env(safe-area-inset-bottom))!important}
+/* ===== 14 ธ.ค.: ปุ่มสลับเดือน/ปี (หน้าออนไลน์) · อันที่เลือก = ส้ม นูน · อันอื่นจมในราง ตัวเทา ===== */
+[data-app=online] .chips{gap:4px!important;padding:5px;border-radius:20px;background:var(--trk);box-shadow:var(--k-in);width:max-content;max-width:100%}
+[data-app=online] .chips button{background:transparent!important;box-shadow:none!important;color:var(--mute)!important;font-weight:500}
+[data-app=online] .chips button.on{background:var(--acc)!important;color:var(--on-acc)!important;box-shadow:var(--k-up2),inset 0 1px 0 rgb(255 255 255/.22)!important}
+[data-app=online] .seg button.on{background:var(--acc)!important;color:var(--on-acc)!important}
+/* เมนูล่างมือถือ: ตัวเลขเตือนอยู่ใต้ชื่อ (ลอย ไม่ทำให้แถบสูงขึ้น · ใช้ที่ว่างเหนือขอบล่าง iPhone) · iPad/คอม: อยู่ข้างชื่อ */
+@media(max-width:699px){[data-app=house] nav.tabs{padding-bottom:max(calc(12px + env(safe-area-inset-bottom)),34px)!important}[data-app=house] nav.tabs{padding-top:10px!important}[data-app=house] nav.tabs a{gap:7px!important}[data-app=house] nav.tabs a.on::after{top:-11px!important}[data-app=house] nav.tabs a b{position:absolute!important;top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%);min-width:16px;height:16px!important;font-size:10px!important;line-height:16px!important}}
+/* iPad/คอม: ตัวเลขลอยข้างชื่อ ไม่ดันชื่อให้เบี้ยว (ชื่ออยู่กลางปุ่มเสมอ) */
+@media(min-width:700px){[data-app=house] nav.tabs a b{position:absolute!important;left:calc(100% + 6px)!important;top:50%!important;transform:translateY(-50%)}}
+/* แท็กสั่งของ: ไฟกะพริบเรื่องด่วนอยู่หน้าสุด (ซ้าย) ใหญ่ขึ้น มีวงเรือง */
+[data-app=house] .tg2 i{width:8px!important;height:8px!important;margin-right:2px;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)}
+
+/* ปุ่มรีเฟรช (ทั้ง 2 แอป): กดแล้วยุบค้าง + ไอคอนหมุนสีส้มระหว่างโหลด → ขึ้น ✓ แป๊บนึง (หมุนแม้เปิดลดการเคลื่อนไหว เพราะเป็นตัวบอกสถานะ) */
+[data-app] .rl.rl.rl.rl.rl.rl.go{box-shadow:var(--k-dn)!important;transform:translateY(1px)!important}
+[data-app] .rl.rl.rl.rl.rl .rok{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.go svg.ri{display:block;color:var(--acc);animation:rlsp .75s linear infinite!important}
+[data-app] .rl.rl.rl.rl.rl.rl.ok svg.ri{display:none}
+[data-app] .rl.rl.rl.rl.rl.rl.ok .rok{display:block;color:var(--acc);animation:rlpop .3s ease-out!important}
+@keyframes rlsp{to{transform:rotate(360deg)}}@keyframes rlpop{from{transform:scale(.4);opacity:0}}
+
+/* ===== โทน D3 (22 ธ.ค. 2026) · โหมดสว่าง: พื้นเทาอ่อน #dddcd8 · การ์ดสว่าง #eae9e5 · ตัวที่เลือก = ถ่าน #34332f · ส้ม #C24A24 เฉพาะปุ่มหลัก ตัวเลขเตือน และเรื่องด่วน
+   สวิตช์ใหญ่บนสุดของหน้า (หน้าร้าน/ออนไลน์ · Walk-in/Workshop · ฉัน/ทีม) = หัวสว่าง ให้ต่างจากแท็บ · โหมดมืดเหมือนเดิมทุกอย่าง ===== */
+:root:root:root:root{--sel:light-dark(#34332f,var(--acc));--on-sel:light-dark(#f1f0ec,#fff)}
+:root:root:root[data-app=house]{--clay:light-dark(#C24A24,#f0683d)}
+[data-app=house] .seg.mdseg button.on,[data-app=house] .tbtns button.on.on,[data-app=store] header nav a.on.on,[data-app=online] .otabs button.on.on,[data-app=online] .seg button.on.on{background:var(--sel)!important;color:var(--on-sel)!important}
+[data-app=house] .ksw .knob.knob,[data-app=store] .ctx button.on.on{background:linear-gradient(180deg,color-mix(in srgb,var(--knob),#fff 10%),var(--knob))!important;color:var(--ink)!important}
+[data-app=house] .ksw button.on.on{color:var(--ink)!important}[data-app=house] .ksw button.on.on svg{stroke:var(--acc)!important}
+[data-app=house] nav.tabs a.on.on .nc{background:light-dark(#34332f,var(--bg))}[data-app=house] nav.tabs a.on.on svg{stroke:light-dark(#f0764a,var(--acc))!important}
+[data-app=store] .lsw2.lsw2 .k,[data-app=online] .lsw2.lsw2 .k{background:light-dark(#34332f,#3b3a36);color:light-dark(#f1f0ec,#efeeea)}
+:root[data-theme=light][data-app=house] .seg button.on.on.on,:root[data-theme=light][data-app=house] .tbtns button.on.on.on,:root[data-theme=light][data-app=house] nav.tabs a.on.on.on .nc,:root[data-theme=light][data-app=store] header nav a.on.on.on,:root[data-theme=light][data-app=store] .seg button.on.on.on,:root[data-theme=light][data-app=online] .otabs button.on.on.on,:root[data-theme=light][data-app=online] .seg button.on.on.on{box-shadow:0 2px 5px rgb(78 74 68/.4),inset 0 1px 0 rgb(255 255 255/.14)!important}:root[data-theme=light][data-app=online] .chips button.on.on.on{background:linear-gradient(180deg,#f3f2ee,var(--knob))!important;color:var(--ink)!important;box-shadow:var(--k-up2)!important}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark])[data-app=house] .seg button.on.on.on,:root:not([data-theme=dark])[data-app=house] .tbtns button.on.on.on,:root:not([data-theme=dark])[data-app=house] nav.tabs a.on.on.on .nc,:root:not([data-theme=dark])[data-app=store] header nav a.on.on.on,:root:not([data-theme=dark])[data-app=store] .seg button.on.on.on,:root:not([data-theme=dark])[data-app=online] .otabs button.on.on.on,:root:not([data-theme=dark])[data-app=online] .seg button.on.on.on{box-shadow:0 2px 5px rgb(78 74 68/.4),inset 0 1px 0 rgb(255 255 255/.14)!important}:root:not([data-theme=dark])[data-app=online] .chips button.on.on.on{background:linear-gradient(180deg,#f3f2ee,var(--knob))!important;color:var(--ink)!important;box-shadow:var(--k-up2)!important}}
+</style><script>/* OLDLAB KIT v3 · สกินสี (labcafe.skin) + กลางวัน/กลางคืน (labcafe.theme) แยกกัน ใช้ร่วมทุกแอป */
+(function(){
+var D=document.documentElement,SK=[];
+function g(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function p(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+function docs(){var a=[D];try{if(window.parent!==window)a.push(window.parent.document.documentElement)}catch(e){}return a}
+function skin(){var s=g('labcafe.skin');return SK.some(function(x){return x[0]===s})?s:''}
+function theme(){var t=g('labcafe.theme');return t==='light'||t==='dark'?t:'auto'}
+function dark(){var t=theme();if(t!=='auto')return t==='dark';var a=D.getAttribute('data-theme');if(a==='dark'||a==='light')return a==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function apply(){var s=skin(),t=theme();try{if(window.parent!==window&&window.parent.KIT)setTimeout(function(){window.parent.KIT.sync()},0)}catch(e){}docs().forEach(function(d){if(t==='auto')d.removeAttribute('data-theme');else d.dataset.theme=t;if(s)d.dataset.skin=s;else d.removeAttribute('data-skin')})}
+/* ปุ่มสลับกลางวัน/กลางคืน: กดครั้งเดียวสลับ */
+function toggle(){p('labcafe.theme',dark()?'light':'dark');apply();sync();return theme()}
+var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    PAL='<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
+function dnIn(n){return '<b>'+(n?SUN:MOON)+'</b><i>'+(n?MOON:SUN)+'</i>'}
+function dnBtn(attr){return '<button class="kdn'+(dark()?' nt':'')+'" '+attr+' aria-label="กลางวัน/กลางคืน">'+dnIn(dark())+'</button>'}
+function palBtn(cls,attr){if(!SK.length)return '';return '<button class="'+cls+' kpal" '+attr+' aria-label="เลือกสกิน">'+PAL+'</button>'}
+function sync(){var n=dark();document.querySelectorAll('.kdn').forEach(function(b){b.classList.toggle('nt',n);var i=b.querySelector('i'),o=b.querySelector('b');if(i)i.innerHTML=n?MOON:SUN;if(o)o.innerHTML=n?SUN:MOON})}
+function pick(cb){
+  var o=document.createElement('div');o.className='kit-ov';
+  var OP=[['','ORIGINAL','เทา + ส้ม','#e6e5e1','#e2532a','#232321','#f0683d']].concat(SK);
+  function draw(){var s=skin(),t=theme();
+    o.innerHTML='<div class="kit-sh" role="dialog" aria-label="เลือกสกิน"><div class="kit-h"><span>SKIN · เลือกสกิน</span><button class="k-btn kit-x" data-k="x">DONE</button></div>'+
+    '<div class="kit-sk">'+OP.map(function(x){return '<button data-k="s" data-v="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i><b style="background:'+x[3]+'"><s style="background:'+x[4]+'"></s></b><b style="background:'+x[5]+'"><s style="background:'+x[6]+'"></s></b></i>'+x[1]+'<small>'+x[2]+'</small></button>'}).join('')+'</div>'+
+    '<div class="kit-lb">กลางวัน / กลางคืน</div><div class="kit-seg k-trk">'+[['auto','AUTO'],['light','DAY'],['dark','NIGHT']].map(function(x){return '<button data-k="t" data-v="'+x[0]+'" class="'+(t===x[0]?'on k-knob':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
+    '<p class="kit-n">แต่ละสกินมีโหมดกลางคืนของตัวเอง · ใช้ร่วมกันทุกแอปในเครื่องนี้</p></div>'}
+  o.onclick=function(e){var b=e.target.closest('[data-k]');if(e.target===o||(b&&b.dataset.k==='x')){o.remove();return}if(!b)return;
+    if(b.dataset.k==='s')p('labcafe.skin',b.dataset.v);else p('labcafe.theme',b.dataset.v==='auto'?'':b.dataset.v);
+    apply();sync();draw();if(cb)cb(theme(),skin())};
+  draw();document.body.appendChild(o)}
+/* กันหน้าเว็บอื่น (เช่นหน้าตัวอย่าง) เขียนทับโหมดที่เลือกไว้ */
+try{new MutationObserver(function(){var t=theme(),s=skin()||null;
+  if(t!=='auto'&&D.getAttribute('data-theme')!==t)D.setAttribute('data-theme',t);
+  if(D.getAttribute('data-skin')!==s){if(s)D.setAttribute('data-skin',s);else D.removeAttribute('data-skin')}
+  sync()
+}).observe(D,{attributes:true,attributeFilter:['data-theme','data-skin']})}catch(e){}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync)}catch(e){}
+/* อีกหน้า/อีกกรอบ (เช่นหน้าออนไลน์ในแอปร้าน) เปลี่ยนโหมด → ปุ่มที่นี่เปลี่ยนตาม */
+window.addEventListener('storage',function(e){if(e.key==='labcafe.theme'||e.key==='labcafe.skin'){apply();sync()}});
+/* เลื่อนให้นุ่ม: แอปวาดหน้าใหม่ทันทีที่กด ทำให้สวิตช์/ปุ่มสลับกระโดด
+   → ขยับให้เห็นก่อน 200ms แล้วค่อยส่งการกดต่อให้แอป */
+var SW='.tg,.tsw,.kdn',SG='[data-app] .seg,[data-app=store] .ctx,[data-app=store] .lsw,[data-app=online] .seg';
+document.addEventListener('click',function(e){if(e.isTrusted===false)return;
+  var b=e.target.closest(SW),g,on,to;
+  if(b&&!b.disabled){e.stopPropagation();e.preventDefault();b.classList.toggle(b.classList.contains('kdn')?'nt':'on');setTimeout(function(){b.click()},200);return}
+  to=e.target.closest('button,a');g=to&&to.parentElement&&to.parentElement.matches&&to.parentElement.matches(SG)?to.parentElement:null;
+  if(!g||to.classList.contains('on'))return;on=g.querySelector(':scope>.on');if(!on)return;
+  e.stopPropagation();e.preventDefault();
+  var cs=getComputedStyle(on),gr=g.getBoundingClientRect(),a=on.getBoundingClientRect(),z=to.getBoundingClientRect(),k=document.createElement('i');
+  if(getComputedStyle(g).position==='static')g.style.position='relative';
+  k.className='kglide';k.style.cssText='left:'+(a.left-gr.left)+'px;top:'+(a.top-gr.top)+'px;width:'+a.width+'px;height:'+a.height+'px;border-radius:'+cs.borderRadius+';background:'+cs.background+';box-shadow:'+cs.boxShadow;
+  g.insertBefore(k,g.firstChild);g.classList.add('kmov');to.classList.add('kto');
+  requestAnimationFrame(function(){k.style.left=(z.left-gr.left)+'px';k.style.width=z.width+'px'});
+  setTimeout(function(){to.click();setTimeout(function(){if(k.parentNode)k.remove();g.classList.remove('kmov');to.classList.remove('kto')},60)},210)
+},true);
+apply();window.KIT={apply:apply,pick:pick,toggle:toggle,dark:dark,skin:skin,theme:theme,dnBtn:dnBtn,palBtn:palBtn,sync:sync};
+})();
+</script><!--/KIT--><!--UPD--><style id="upcss">#upb{max-width:520px!important;margin:12px auto 0!important;padding:0 16px!important;box-sizing:border-box!important;width:100%!important}[data-app=house] #upb{margin-top:42px!important}#upb .up-r,#upbx{--ink:#f1f0ec!important;--mute:#a9a7a1!important;--line:#3b3a37!important;color:#f1f0ec!important;background:linear-gradient(165deg,#32312f,#222220)!important;font-family:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif!important}#upb .up-r{display:flex!important;align-items:center!important;gap:10px!important;min-height:56px!important;padding:6px 6px 6px 18px!important;border-radius:20px!important;box-shadow:0 6px 16px rgb(0 0 0/.22),inset 0 1px 0 rgb(255 255 255/.08)!important}#upb button,#upbx button{border:0!important;outline-offset:2px!important;transform:none!important;text-shadow:none!important;letter-spacing:0!important;font-family:inherit!important;margin:0!important;width:auto!important}#upb .up-t{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;min-height:44px!important;justify-content:center!important;text-align:left!important;background:none!important;box-shadow:none!important;padding:0!important;color:var(--mute)!important;font-size:13px!important;font-weight:400!important;border-radius:0!important}#upb b{font-weight:600!important;font-size:14.5px!important;color:var(--ink)!important}#upb .up-t span{text-decoration:underline!important;text-underline-offset:3px!important;color:var(--mute)!important}#upb .up-go,#upbx .up-go{flex:none!important;min-height:44px!important;padding:0 20px!important;border-radius:999px!important;background:#C24A24!important;color:#fff!important;font-weight:600!important;font-size:14px!important;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)!important}#upb .up-x{flex:none!important;width:40px!important;min-width:40px!important;height:44px!important;display:grid!important;place-items:center!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;padding:0!important}#upbx{width:min(332px,calc(100vw - 48px))!important;max-width:none!important;height:auto!important;max-height:min(500px,72dvh)!important;margin:auto!important;padding:0!important;border:0!important;border-radius:26px!important;overflow:hidden!important;outline:none!important;box-shadow:0 18px 50px rgb(0 0 0/.42),inset 0 1px 0 rgb(255 255 255/.1)!important}#upbx[open]{display:flex!important;flex-direction:column!important}#upbx::backdrop{background:rgb(0 0 0/.5)!important}#upbx .ud-h{flex:none!important;display:flex!important;align-items:center!important;gap:13px!important;padding:20px 20px 14px!important;border-bottom:1px solid var(--line)!important}#upbx .ud-h img{width:50px!important;height:50px!important;border-radius:12px!important;margin:0!important;filter:none!important}#upbx h2{margin:0!important;padding:0!important;border:0!important;font:500 18px/1.25 "Jost","IBM Plex Sans Thai",sans-serif!important;letter-spacing:.02em!important;color:var(--ink)!important;text-transform:none!important}#upbx .ud-h p{margin:2px 0 0!important;font-size:12.5px!important;color:var(--mute)!important}#upbx .ud-s{flex:1!important;min-height:0!important;overflow:auto!important;outline:none!important;overscroll-behavior:contain!important;padding:14px 20px 22px!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 26px),transparent)!important}#upbx .ud-l{margin:0!important;font-size:13.5px!important;line-height:1.55!important;color:var(--ink)!important}#upbx h3{margin:18px 0 10px!important;padding:0!important;font-weight:600!important;font-size:14px!important;line-height:1.4!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}#upbx ul{list-style:none!important;margin:0!important;padding:0!important}#upbx .ud-n li{display:flex!important;gap:13px!important;align-items:flex-start!important;padding:0!important;border:0!important}#upbx .ud-n li+li{margin-top:15px!important}#upbx .ud-n svg{flex:none!important;width:22px!important;height:22px!important;color:#e8764e!important;margin-top:1px!important}#upbx .ud-n b{font-weight:600!important;font-size:14px!important;color:var(--ink)!important}#upbx .ud-n p{margin:2px 0 0!important;font-size:13px!important;line-height:1.5!important;color:var(--mute)!important}#upbx .ud-f{list-style:disc!important;padding-left:18px!important;font-size:13px!important;line-height:1.65!important}#upbx .ud-o{display:grid!important;grid-template-columns:auto 1fr!important;gap:2px 10px!important;padding:10px 0!important;border-top:1px solid var(--line)!important;font-size:13px!important}#upbx .ud-o b{font-weight:600!important;color:var(--ink)!important}#upbx .ud-o span{color:var(--mute)!important;font-size:13px!important}#upbx .ud-o p{grid-column:1/-1!important;margin:2px 0 0!important;line-height:1.55!important;font-size:13px!important;color:var(--ink)!important}#upbx .ud-b{flex:none!important;display:flex!important;gap:10px!important;padding:8px 20px 20px!important}#upbx .ud-b button{flex:1!important;min-height:46px!important;border-radius:999px!important;font-size:14.5px!important;padding:0 10px!important;background:#383734!important;color:#f1f0ec!important;box-shadow:0 3px 8px rgb(0 0 0/.3),inset 0 1px 0 rgb(255 255 255/.09)!important}#upbx .ud-b button.up-go{flex:1.5!important;font-weight:600!important;background:#C24A24!important;color:#fff!important;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)!important}.up-v.up-v{display:block!important;width:auto!important;min-height:44px!important;margin:0 auto!important;padding:0 12px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font-size:12.5px!important;font-weight:400!important;letter-spacing:.02em!important}.up-v.up-v u{text-underline-offset:3px!important;color:var(--ink)!important}@media print{#upb,#upbx{display:none!important}}</style><script type="application/json" id="upn">{"name": "LAB/HOUSE.", "ver": "1.4", "d": "22 ธ.ค. 2026", "new": [{"i": "up", "th": ["โทนสีเทาแบบใหม่", "โหมดสว่างเป็นเทาอ่อน อ่านสบายตา สิ่งที่เลือกอยู่เป็นสีถ่าน เห็นชัดขึ้น"], "en": ["A new grey look", "Light mode is now a soft grey, with your selection in charcoal."]}], "old": [{"ver": "1.3", "d": "22 ธ.ค. 2026", "th": ["บอกเมื่อมีเวอร์ชันใหม่", "เลือกที่เก็บง่ายขึ้น"]}, {"ver": "1.2", "d": "17–18 ธ.ค. 2026", "th": ["หน้า ME: งาน เวลา เงิน และแจ้งแอดมิน", "TASK สลับดูงานของฉันกับทีม", "LAB LOG บันทึกการกลั่น"]}, {"ver": "1.1", "d": "14–16 ธ.ค. 2026", "th": ["หน้าสั่งของแบบใหม่", "ฟอร์มเพิ่มของแบบเร็ว"]}, {"ver": "1.0", "d": "13 ธ.ค. 2026", "th": ["เริ่มใช้ LAB/HOUSE."]}], "app": "house", "key": "house", "v": "1.4-2026-12-22.h76"}</script><script>/* บอกเมื่อมีเวอร์ชันใหม่ + "มีอะไรใหม่" (แบบเดียวกับ HOME/LAB. · LAB/PEOPLE.) · ใส่ด้วย kit/release.py · ข้อความอยู่ kit/release-notes.json */
 (()=>{const N0=JSON.parse(document.getElementById('upn').textContent),APP=N0.app,EMB=/[?&]embed=1/.test(location.search)&&parent!==window,KEY='labup.'+N0.key;
 const $1=(s,r=document)=>r.querySelector(s),en=()=>document.documentElement.lang==='en',T=(th,e)=>en()?e:th,E=t=>{const d=document.createElement('i');d.textContent=t==null?'':t;return d.innerHTML};
 const G=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},seen=()=>{try{localStorage.setItem(KEY,N0.v)}catch(e){}};
@@ -2651,7 +2663,7 @@ var Q=R("index"),L=R("QRErrorCorrectLevel");window.qrSvg=function(text,color){va
 
 </script>
 <script>
-const APP_VERSION='2026-12-22.h75';
+const APP_VERSION='2026-12-22.h76';
 const DEFAULT_API='https://script.google.com/macros/s/AKfycbwXCGySCHgzMHu1N_2Myc9ySwnHzvhADn9Zlbrzhu2cUPogLsIzfE0Bv1pcJLLLNoc-6A/exec';
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=s=>document.querySelector(s);
