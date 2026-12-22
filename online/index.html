@@ -49,6 +49,7 @@ header h1{font-family:var(--disp);font-weight:400;letter-spacing:.24em;text-tran
 .tabs button{border:0;border-radius:0;padding:0 0 10px;color:var(--mute);white-space:nowrap}
 .tabs button.on{background:none;color:var(--ink);border-bottom:2px solid var(--ink);font-weight:500}
 .cnt{font-family:var(--disp);font-size:11px;background:var(--bad);color:#fff;border-radius:999px;padding:1px 7px;margin-left:3px}
+.hlls{list-style:none;margin:10px 0;padding:0;counter-reset:h}.hlls li{counter-increment:h;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.hlls li:last-child{border-bottom:1px solid var(--line)}.hlls li::before{content:counter(h);display:inline-block;width:24px;color:var(--mute)}.hlph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.hlph figure{margin:0}.hlph img,.hlph i{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--fill,var(--line))}.hlph figcaption{font-size:11px;margin-top:6px;line-height:1.35}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
 .chips button{border-radius:999px;padding:6px 14px;font-size:13px}
 .caps{font-family:var(--disp);letter-spacing:.14em;text-transform:uppercase}
@@ -609,13 +610,24 @@ function regBadge(o){if(!hasWs(o)||o.status!=='paid')return '';const g=o.rg||{};
 function payBadge(o){if(!waitPay(o)||!o.payBy)return '';const d=pbDate(o.payBy),now=new Date(),hm=p2(d.getHours())+':'+p2(d.getMinutes());
   if(now>d)return ` <span class="badge" style="background:#a33a2a;color:#fff">หมดเวลาชำระ</span>`;
   const today=d.toDateString()===now.toDateString();return ` <span class="badge b-wait">ชำระภายใน ${today?'':d.getDate()+' '+MTH[d.getMonth()]+' '}${hm}</span>`}
-const HLP=[{id:'hl-van-kit',exps:['vanilla'],kit:1,name:'HOME/LAB. VANILLA BEAN · ชุดพร้อมฝัก',en:'HOME/LAB. VANILLA BEAN · with pods & kit',price:2500,sub:'ฝักวานิลลา + อุปกรณ์ + เข้าแอป 1 ปี'}];   // แพคใหม่: ใส่หลายเรื่องใน exps ได้ เช่น exps:['vanilla','soy']
+const HLP=[{id:'hl-van-kit',exps:['vanilla'],kit:1,name:'HOME/LAB. VANILLA BEAN · ชุดพร้อมฝัก',en:'HOME/LAB. VANILLA BEAN · with pods & kit',price:2500,sub:'ฝักวานิลลา + อุปกรณ์ + เข้าแอป 1 ปี'}];
+// แพค season: {id:'hl-…',pack:'ชื่อแพค',season:'ช่วงเดือน',exps:['vanilla','cacao'],kit:1,name:'HOME/LAB. ชื่อแพค',en:'…',price:0,sub:'…'} · price 0 = ยังขายไม่ได้
+const HLN={vanilla:'VANILLA BEAN',cacao:'CACAO BEAN',malt:'WHEAT MALT',soy:'SOY SAUCE',mead:'WILD MEAD',tofu:'TOFU',vinegar:'WILD VINEGAR',soda:'WILD SODA',kimchi:'LACTO KIMCHI',garum:'MUSHROOM GARUM',sato:'SATO RICE WINE',black:'ASSAM BLACK TEA',green:'ASSAM GREEN TEA',incense:'WILD INCENSE',fish:'FISH SAUCE',cola:'BOILER COLA',ginger:'BOILER TONIC'},hlN=e=>HLN[e]||String(e).toUpperCase();
+const HLI={vanilla:'vanilla',cacao:'cacao',soy:'soy',mead:'mead',tofu:'tofu',vinegar:'vinegar',soda:'soda',sato:'sato',black:'tea',incense:'incense',cola:'cola'};
+let HLV='A';   // หน้าตาการ์ดแพค A รายการ · B รูป · C ย่อ (รอเลือก)
+function hlCard(p){const inC=S.cart.items.find(i=>i.type==='store'&&i.pid===p.id),pr=p.price?f0(p.price)+' THB':'ยังไม่ตั้งราคา',
+  add=`<div class="row" style="white-space:nowrap;flex:none">${inC?`<span class="sub">ในตะกร้า ${inC.qty}</span>`:''}<button data-a="addHl" data-v="${p.id}" ${p.price?'':'disabled'}>+ เพิ่ม</button></div>`;
+  if(!p.pack)return `<div class="card row"><div><div>${esc(p.name.replace('HOME/LAB. ',''))}</div><div class="sub">${esc(p.sub)}</div><div class="sub num">${pr}</div></div>${add}</div>`;
+  const top=`<div class="sub">${esc(p.season)} · ${p.exps.length} เรื่อง</div><div style="font-size:18px;font-weight:500;margin-top:2px">${esc(p.pack)}</div>`,foot=`<div class="row" style="margin-top:12px"><span class="num" style="font-size:17px">${pr}</span>${add}</div>`;
+  if(HLV==='B')return `<div class="card">${top}<div class="hlph">${p.exps.map(e=>`<figure>${HLI[e]?`<img src="https://oldlab.co/homelab/img/${HLI[e]}.jpg" alt="" loading="lazy">`:'<i></i>'}<figcaption>${hlN(e)}</figcaption></figure>`).join('')}</div><div class="sub">${esc(p.sub)}</div>${foot}</div>`;
+  if(HLV==='C')return `<div class="card row"><div style="min-width:0"><div style="font-weight:500">${esc(p.pack)}</div><div class="sub">${p.exps.map(hlN).join(' · ')}</div><div class="sub num">${pr}</div></div>${add}</div>`;
+  return `<div class="card">${top}<ol class="hlls">${p.exps.map(e=>`<li>${hlN(e)}</li>`).join('')}</ol><div class="sub">${esc(p.sub)}</div>${foot}</div>`}
 const HLURL='https://oldlab.co/api/hl',hlItems=o=>(o.items||[]).filter(i=>i.type==='store'&&i.hl);
 async function hlCall(a,p={}){const r=await fetch(HLURL,{method:'POST',body:JSON.stringify({a,page:PAGE,...p})});let d;try{d=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบไม่ถูกต้อง')}if(d.error)throw new Error(d.msg||d.error);return d}
 function hlBox(o){const g=o.hlg||{},its=hlItems(o);
   const head=g.at?(g.link?'<span class="warn">ส่งลิงก์แล้ว · รอลูกค้าลงทะเบียน</span>':'<b style="color:var(--ok)">✓ เพิ่มเรื่องในแอปแล้ว</b> <span class="sub">(ลูกค้าเคยลงทะเบียนแล้ว)</span>'):'<span class="warn">ยังไม่ส่งลิงก์ลงทะเบียน</span>';
   return `<div class="card" style="padding:12px 14px"><div class="sub" style="font-size:12.5px">HOME/LAB. · ลงทะเบียนเข้าแอป</div><div>${head}</div>
-  ${its.map(i=>`<div class="sub" style="font-size:13.5px;padding:3px 0">${esc(i.name.replace('HOME/LAB. ',''))} × ${i.qty}</div>`).join('')}
+  ${its.map(i=>`<div class="sub" style="font-size:13.5px;padding:3px 0">${esc(i.name.replace('HOME/LAB. ',''))} × ${i.qty}${i.hl.pack?`<br><span style="font-size:12.5px">${(i.hl.exps||[]).map(hlN).join(' · ')}</span>`:''}</div>`).join('')}
   ${o.status==='paid'?`<button class="${g.at?'':'btn-dark '}btn-big" style="margin-top:10px;padding:11px" data-a="hlLink" data-v="${o.id}">${g.at?'ดูข้อความ / ส่งอีกครั้ง':'ส่งลิงก์ลงทะเบียน HOME/LAB.'}</button>`:'<p class="sub" style="margin-top:6px">กด "รับโอนแล้ว" ก่อน ถึงจะส่งลิงก์ได้</p>'}</div>`}
 function sHLink(){const o=S.orders.find(x=>x.id===UI.sheet.id),g=(o&&o.hlg)||{};if(!o)return '';
   if(!g.at)return `<h3>ส่งลิงก์ลงทะเบียน HOME/LAB.</h3><p class="sub" style="margin:-4px 0 10px">${esc(dispName(o))} · ใช้เบอร์นี้เข้าแอป</p>
@@ -717,8 +729,7 @@ function render(){
 }
 function vShop(){
   const seg=`<div class="chips"><button class="caps ${UI.cat==='ws'?'on':''}" data-a="cat" data-v="ws">Workshop</button><button class="caps ${UI.cat==='store'?'on':''}" data-a="cat" data-v="store">Store</button><button class="caps ${UI.cat==='hl'?'on':''}" data-a="cat" data-v="hl">HOME/LAB.</button></div>`;
-  if(UI.cat==='hl')return seg+HLP.map(p=>{const inC=S.cart.items.find(i=>i.type==='store'&&i.pid===p.id);
-    return `<div class="card row"><div><div>${esc(p.name.replace('HOME/LAB. ',''))}</div><div class="sub">${esc(p.sub)}</div><div class="sub num">${p.price?f0(p.price)+' THB':'ยังไม่ตั้งราคา'}</div></div><div class="row">${inC?`<span class="sub">ในตะกร้า ${inC.qty}</span>`:''}<button data-a="addHl" data-v="${p.id}" ${p.price?'':'disabled'}>+ เพิ่ม</button></div></div>`}).join('')+`<p class="sub" style="margin-top:8px">ลูกค้าจ่ายแล้ว กด "รับโอนแล้ว" ในออเดอร์ → ส่งลิงก์ลงทะเบียน HOME/LAB. ให้ลูกค้า</p>`;
+  if(UI.cat==='hl')return seg+HLP.map(hlCard).join('')+`<p class="sub" style="margin-top:8px">ลูกค้าจ่ายแล้ว กด "รับโอนแล้ว" ในออเดอร์ → ส่งลิงก์ลงทะเบียน HOME/LAB. ให้ลูกค้า</p>`;
   if(UI.cat==='store')return seg+`<button class="btn-dark" style="width:100%;margin:0 0 12px;padding:12px" data-a="jobNew">+ งานรับผลิต (ราคาเฉพาะงาน)</button>${STORE.length?'':'<div class="empty">ยังไม่มีสินค้า<br><span class="sub">ดึงจากหมวด Store ในแอปหน้าร้าน (ต้องอัปเดตหลังบ้านก่อน)</span></div>'}`+STORE.map(p=>{const inC=S.cart.items.find(i=>i.type==='store'&&i.pid===p.id);
     return `<div class="card row"><div class="row" style="gap:12px;justify-content:flex-start">${p.img?`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(p.img)}&sz=w200" alt="" loading="lazy" style="width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none">`:''}<div><div>${esc(p.name)}</div><div class="sub num">${f0(p.price)} THB</div></div></div><div class="row">${inC?`<span class="sub">ในตะกร้า ${inC.qty}</span>`:''}<button data-a="addStore" data-v="${p.id}">+ ใส่ตะกร้า</button></div></div>`}).join('');
   if(UI.ws)return vWsDetail(WSM[UI.ws]);
@@ -1645,10 +1656,10 @@ const A={
   gate:async()=>{const v=($('#gpin').value||'').trim();if(!v)return;PAGE=v;const keep=$('#gkeep').checked;$('#gmsg').textContent='กำลังเข้า…';try{await pull();if(keep)localStorage.setItem(PK,v);else sessionStorage.setItem(PK,v)}catch(err){PAGE='';$('#gmsg').textContent=err.pin?'PIN ไม่ถูกต้อง':('เชื่อมต่อไม่ได้: '+err.message)}},
   tab:e=>{UI.tab=e.dataset.v;render();scrollTo(0,0)},cat:e=>{UI.cat=e.dataset.v;render()},filter:e=>{UI.filter=e.dataset.v;render()},
   addWs:e=>{const w=WSM[e.dataset.v],o=e.dataset.o;addToCart({type:'ws',ws:w.id,opt:o,price:o==='stay'?w.price:w.price-w.own,round:(sellRounds(w.id)[0]||{}).id||''})},
-  addHl:e=>{const p=HLP.find(x=>x.id===e.dataset.v);addToCart({type:'store',pid:p.id,name:p.name,price:p.price,hl:{exps:p.exps,kit:p.kit}})},
+  addHl:e=>{const p=HLP.find(x=>x.id===e.dataset.v);addToCart({type:'store',pid:p.id,name:p.name,price:p.price,hl:{exps:p.exps,kit:p.kit,...(p.pack?{pack:p.pack}:{})}})},
   hlLink:e=>{UI.sheet={t:'hlink',id:e.dataset.v};renderSheet()},
   hlGo:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),ph=($('#hlPh').value||'').replace(/\D/g,'');if(!/^0\d{8,9}$/.test(ph))return toast('ใส่เบอร์โทรให้ถูกต้อง');
-    const its=hlItems(o);try{let last=null;for(const i of its)for(let n=0;n<(i.qty||1);n++)for(const ex of (i.hl.exps||[i.hl.exp]))last=await hlCall('tGrant',{phone:ph,name:o.name,exp:ex,kit:i.hl.kit?1:0,order:o.no+'#'+i.pid+'#'+n+'#'+ex});
+    const its=hlItems(o);try{let last=null;for(const i of its)for(let n=0;n<(i.qty||1);n++)for(const ex of (i.hl.exps||[i.hl.exp]))last=await hlCall('tGrant',{phone:ph,name:o.name,exp:ex,kit:i.hl.kit?1:0,pack:i.hl.pack||'',order:o.no+'#'+i.pid+'#'+n+'#'+ex});
       o.phone=o.phone||ph;o.hlg={at:new Date().toISOString(),phone:ph,link:last.link||'',msg:last.msg||''};save();renderSheet();render()}catch(err){toast(err.message)}},
   hlNew:async()=>{const o=S.orders.find(x=>x.id===UI.sheet.id),g=o.hlg;if(!confirm('ทำลิงก์ใหม่? ลิงก์เดิมจะใช้ไม่ได้'))return;try{const r=await hlCall('tLink',{phone:g.phone});g.link=r.link||'';g.msg=r.msg||g.msg;save();renderSheet()}catch(err){toast(err.message)}},
   hlShare:async()=>{const t=S.orders.find(x=>x.id===UI.sheet.id).hlg.msg;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}toast(await copyText(t)?'คัดลอกข้อความแล้ว วางในแชทได้เลย':'คัดลอกไม่ได้')},
