@@ -1,0 +1,21 @@
+#upb{max-width:520px;margin:12px auto 0;padding:0 16px;box-sizing:border-box;width:100%}
+[data-app=house] #upb{margin-top:42px}
+#upb .up-r,#upbx{--ink:#f1f0ec;--mute:#a9a7a1;--line:#3b3a37;color:#f1f0ec;background:linear-gradient(165deg,#32312f,#222220);font-family:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif}
+#upb .up-r{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 6px 6px 18px;border-radius:20px;box-shadow:0 6px 16px rgb(0 0 0/.22),inset 0 1px 0 rgb(255 255 255/.08)}
+#upb button,#upbx button{border:0;outline-offset:2px;transform:none;text-shadow:none;letter-spacing:0;font-family:inherit;margin:0;width:auto}
+#upb .up-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;justify-content:center;text-align:left;background:none;box-shadow:none;padding:0;color:var(--mute);font-size:13px;font-weight:400;border-radius:0}
+#upb b{font-weight:600;font-size:14.5px;color:var(--ink)}#upb .up-t span{text-decoration:underline;text-underline-offset:3px;color:var(--mute)}
+#upb .up-go,#upbx .up-go{flex:none;min-height:44px;padding:0 20px;border-radius:999px;background:#C24A24;color:#fff;font-weight:600;font-size:14px;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)}
+#upb .up-x{flex:none;width:40px;min-width:40px;height:44px;display:grid;place-items:center;background:none;box-shadow:none;color:var(--mute);padding:0}
+#upbx{width:min(332px,calc(100vw - 48px));max-width:none;height:auto;max-height:min(500px,72dvh);margin:auto;padding:0;border:0;border-radius:26px;overflow:hidden;outline:none;box-shadow:0 18px 50px rgb(0 0 0/.42),inset 0 1px 0 rgb(255 255 255/.1)}
+#upbx[open]{display:flex;flex-direction:column}#upbx::backdrop{background:rgb(0 0 0/.5)}
+#upbx .ud-h{flex:none;display:flex;align-items:center;gap:13px;padding:20px 20px 14px;border-bottom:1px solid var(--line)}#upbx .ud-h img{width:50px;height:50px;border-radius:12px;margin:0;filter:none}
+#upbx h2{margin:0;padding:0;border:0;font:500 18px/1.25 "Jost","IBM Plex Sans Thai",sans-serif;letter-spacing:.02em;color:var(--ink);text-transform:none}#upbx .ud-h p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+#upbx .ud-s{flex:1;min-height:0;overflow:auto;outline:none;overscroll-behavior:contain;padding:14px 20px 22px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#upbx .ud-l{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}#upbx h3{margin:18px 0 10px;padding:0;font-weight:600;font-size:14px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--ink)}#upbx ul{list-style:none;margin:0;padding:0}
+#upbx .ud-n li{display:flex;gap:13px;align-items:flex-start;padding:0;border:0}#upbx .ud-n li+li{margin-top:15px}#upbx .ud-n svg{flex:none;width:22px;height:22px;color:#e8764e;margin-top:1px}#upbx .ud-n b{font-weight:600;font-size:14px;color:var(--ink)}#upbx .ud-n p{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}
+#upbx .ud-f{list-style:disc;padding-left:18px;font-size:13px;line-height:1.65}
+#upbx .ud-o{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}#upbx .ud-o b{font-weight:600;color:var(--ink)}#upbx .ud-o span{color:var(--mute);font-size:13px}#upbx .ud-o p{grid-column:1/-1;margin:2px 0 0;line-height:1.55;font-size:13px;color:var(--ink)}
+#upbx .ud-b{flex:none;display:flex;gap:10px;padding:8px 20px 20px}#upbx .ud-b button{flex:1;min-height:46px;border-radius:999px;font-size:14.5px;padding:0 10px;background:#383734;color:#f1f0ec;box-shadow:0 3px 8px rgb(0 0 0/.3),inset 0 1px 0 rgb(255 255 255/.09)}#upbx .ud-b button.up-go{flex:1.5;font-weight:600;background:#C24A24;color:#fff;box-shadow:0 3px 8px rgb(0 0 0/.35),inset 0 1px 0 rgb(255 255 255/.22)}
+.up-v.up-v{display:block;width:auto;min-height:44px;margin:0 auto;padding:0 12px;border:0;background:none;box-shadow:none;color:var(--mute);font-size:12.5px;font-weight:400;letter-spacing:.02em}.up-v.up-v u{text-underline-offset:3px;color:var(--ink)}
+@media print{#upb,#upbx{display:none}}
