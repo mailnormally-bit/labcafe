@@ -12,8 +12,10 @@ for f, app in APPS.items():
     if not p.exists():
         continue
     s = p.read_text()
-    s = re.sub(r'<!--KIT-->.*?<!--/KIT-->', '', s, flags=re.S)
-    s = s.replace('</head>', block + '</head>', 1)
+    if '<!--KIT-->' in s:   # วางที่เดิม (ลำดับ CSS สำคัญ: เมนูถาดต้องอยู่หลัง KIT)
+        s = re.sub(r'<!--KIT-->.*?<!--/KIT-->', lambda m: block, s, count=1, flags=re.S)
+    else:
+        s = s.replace('</head>', block + '</head>', 1)
     s = re.sub(r'<html([^>]*?)(?: data-app="[^"]*")?>', lambda m: '<html' + m.group(1) + ' data-app="' + app + '">', s, count=1)
     p.write_text(s)
     print('kit ->', f)
