@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.4",
+  "ver": "1.5",
   "d": "22 ธ.ค. 2026",
-  "app_version": "2026-12-22.h76",
+  "app_version": "2026-12-22.h77",
   "new": [
    {
     "i": "up",
     "th": [
-     "โทนสีเทาแบบใหม่",
-     "โหมดสว่างเป็นเทาอ่อน อ่านสบายตา สิ่งที่เลือกอยู่เป็นสีถ่าน เห็นชัดขึ้น"
+     "แชร์แอปด้วยลิงก์และ QR",
+     "ADMIN › แชร์แอป รวมลิงก์และรูป QR ของทุกแอป (เฉพาะแอดมินหลัก)"
     ],
     "en": [
-     "A new grey look",
-     "Light mode is now a soft grey, with your selection in charcoal."
+     "Share apps by link or QR",
+     "ADMIN › Share: links and QR images for every app (main admin only)."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.4",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "โทนสีเทาแบบใหม่"
+    ]
+   },
    {
     "ver": "1.3",
     "d": "22 ธ.ค. 2026",
