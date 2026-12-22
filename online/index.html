@@ -637,6 +637,10 @@ function gate(){SYNC.ready=false;PAGE='';try{localStorage.removeItem(PK)}catch(_
   <button class="btn-dark btn-big" data-a="gate">เข้า</button><p class="sub" id="gmsg" style="margin-top:10px"></p><p class="sub" style="margin-top:30px"><a href="../" onclick="return toStore()" style="color:inherit">← กลับหน้าร้าน</a></p></main>`;setTimeout(()=>{const e=$('#gpin');if(e)e.focus()},50)}
 let UI={tab:'shop',cat:'ws',filter:'wait',sheet:null,ws:null,dtab:'rounds',f:null};
 const dispName=o=>o.co&&o.co.name?o.co.name:o.name;
+/* ชื่อคนจองในเอกสารลูกค้า: ไทยใส่ "คุณ" ให้ · ไม่ซ้ำถ้าพิมพ์คำนำหน้ามาแล้ว · ไม่ใส่ให้บริษัท/กลุ่ม · EN ไม่ใส่ */
+const HON=/^(?:(?:คุณ|นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|ดร\.?|ผศ\.|รศ\.|ศ\.|อาจารย์|อ\.|ครู|นพ\.|พญ\.|ม\.ล\.|ม\.ร\.ว\.|พี่|น้อง|กลุ่ม|คณะ|บริษัท|บจก\.?|บมจ\.?|บ\.|หจก\.?|ห้างหุ้นส่วน|ร้าน|โรงเรียน|โรงแรม|มหาวิทยาลัย|มูลนิธิ|สมาคม)(?![\u0E30-\u0E3A\u0E45-\u0E4E])|(?:mr|mrs|ms|miss|dr|khun)\b)/i;
+function docCust(n,en){n=String(n||'').trim();if(!n)return n;if(en)return n.replace(/^คุณ(?![\u0E30-\u0E3A\u0E45-\u0E4E])\s*/,'')||n;return HON.test(n)?n:'คุณ'+(/^[\u0E00-\u0E7F]/.test(n)?'':' ')+n}
+const docDisp=(o,en)=>o.co&&o.co.name?o.co.name:docCust(o.name,en);
 /* หมดเวลาชำระ: 6 ชม. หลังส่งใบสรุปครั้งแรก · ไม่นับช่วง 00:00–10:00 (เวลาหยุดเดิน) */
 const p2=n=>String(n).padStart(2,'0'),lstr=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 function calcPayBy(t){let d=new Date(t),left=360;d.setSeconds(0,0);
@@ -1323,7 +1327,7 @@ function docPayConf(o,i){const en=o.lang==='en',w=WSM[i.ws],r=RM[i.round],a=pd(r
   const K=(k,t)=>`<div style="font-size:12px;color:${M}">${en?k:t}</div>`;
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;padding:40px 44px;display:flex;flex-direction:column;gap:22px;box-sizing:border-box">
   <div style="margin:-40px -44px 0;background:#141412;color:#f3ede3;padding:24px 44px 26px;display:flex;flex-direction:column;gap:18px">${TOPB(en?'Payment confirmed':'ยืนยันการชำระค่าสมัคร',2,en,1)}${STEPS(2,en,1)}</div>
-  <div style="display:flex;align-items:center;gap:16px;padding-top:4px"><div style="width:54px;height:54px;border-radius:50%;background:#141412;color:#e2b84a;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none">✓</div><div><div style="font-size:28px;font-weight:500;line-height:1.2">${en?'Payment received':'ได้รับค่าสมัครแล้ว'}</div><div style="font-size:14px;color:${M}">${en?'Thank you':'ขอบคุณ'} ${esc(dispName(o))} · <span style="font-family:var(--disp);letter-spacing:.08em">${o.no}</span></div></div></div>
+  <div style="display:flex;align-items:center;gap:16px;padding-top:4px"><div style="width:54px;height:54px;border-radius:50%;background:#141412;color:#e2b84a;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none">✓</div><div><div style="font-size:28px;font-weight:500;line-height:1.2">${en?'Payment received':'ได้รับค่าสมัครแล้ว'}</div><div style="font-size:14px;color:${M}">${en?'Thank you':'ขอบคุณ'} ${esc(docDisp(o,en))} · <span style="font-family:var(--disp);letter-spacing:.08em">${o.no}</span></div></div></div>
   <div style="border:1px solid ${C};border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
    <div style="font-family:var(--disp);font-weight:500;font-size:26px;letter-spacing:.06em;text-transform:uppercase">${esc(w.name)}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 20px">
@@ -1355,7 +1359,7 @@ function docRegConf(o,i,ppl){const en=o.lang==='en',w=WSM[i.ws],r=RM[i.round],a=
 function docSummary(o){const en=o.lang==='en',c=calc(o),rows=lineRows(o,en);
   return `<div style="width:600px;background:#f8f4ed;color:#141412;font-family:${en?'Jost,':''}'IBM Plex Sans Thai',sans-serif;padding:48px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
   ${hasWs(o)?`<div style="margin:-48px -48px 0;background:#141412;color:#f3ede3;padding:24px 48px 26px;display:flex;flex-direction:column;gap:18px">${TOPB(en?'Application summary':'สรุปการสมัคร',1,en,1)}${STEPS(1,en,1)}</div>`:`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--disp);font-weight:500;letter-spacing:.3em;font-size:20px">${brandOf(o)}</div><img src="${LOGO}" style="height:20px;opacity:.85"></div>`}
-  <div>${hasWs(o)?'':`<div style="font-family:var(--disp);font-size:13px;letter-spacing:.22em;color:#6f6a5e">ORDER SUMMARY${en?'':'<span style="letter-spacing:0"> · สรุปออเดอร์</span>'}</div>`}<div style="font-size:30px;font-weight:500;line-height:1.3">${esc(dispName(o))}</div><div style="font-size:14px;color:#6f6a5e"><span style="font-family:var(--disp);letter-spacing:.1em">${o.no}</span> · ${fdate(o.date,o.lang)}</div></div>
+  <div>${hasWs(o)?'':`<div style="font-family:var(--disp);font-size:13px;letter-spacing:.22em;color:#6f6a5e">ORDER SUMMARY${en?'':'<span style="letter-spacing:0"> · สรุปออเดอร์</span>'}</div>`}<div style="font-size:30px;font-weight:500;line-height:1.3">${esc(docDisp(o,en))}</div><div style="font-size:14px;color:#6f6a5e"><span style="font-family:var(--disp);letter-spacing:.1em">${o.no}</span> · ${fdate(o.date,o.lang)}</div></div>
   <div style="border-top:1px solid #ddd4c5;padding-top:16px;display:flex;flex-direction:column;gap:12px">
   ${rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:16px"><div><div style="font-family:var(--disp);font-weight:500;letter-spacing:${/[\u0E00-\u0E7F]/.test(r.t)?0:'.06em'};font-size:17px">${esc(r.t)}</div>${r.d?`<div style="font-size:14px;color:#6f6a5e">${esc(r.d)}</div>`:''}</div><div style="text-align:right;white-space:nowrap"><div style="font-family:var(--disp);font-size:17px">${f0(r.u*r.q)}</div><div style="font-size:13px;color:#6f6a5e">${f0(r.u)} × ${r.q}</div></div></div>`).join('')}
   ${c.ship?`<div style="display:flex;justify-content:space-between"><span>${en?'Shipping':'ค่าส่ง'}</span><span style="font-family:var(--disp)">${f2(c.ship)}</span></div>`:''}
@@ -1376,7 +1380,7 @@ function docTicket(o,i){const en=o.lang==='en',w=WSM[i.ws],r=RM[i.round],a=pd(r.
   <div style="background:#141412;color:#f3ede3;padding:28px 32px;display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center"><div style="font-family:var(--disp);font-weight:500;letter-spacing:.3em;font-size:18px"><img src="img/wpxol-w.png" style="height:22px;display:block"></div><div style="font-size:13px;border:1px solid #f3ede3;border-radius:999px;padding:4px 12px">${en?'Confirmed ✓':'ยืนยันแล้ว ✓'}</div></div>
   <div><div style="font-family:var(--disp);font-size:12px;letter-spacing:.22em;opacity:.7">BOOKING CONFIRMED${en?'':'<span style="letter-spacing:0"> · ยืนยันการสมัคร</span>'}</div><div style="font-family:var(--disp);font-weight:500;font-size:38px;letter-spacing:.06em;line-height:1.2;margin-top:6px;text-transform:uppercase">${esc(w.name)}</div></div></div>
   <div style="padding:24px 32px;display:grid;grid-template-columns:1fr 1fr;gap:18px 24px">
-   <div>${K('GUEST','ผู้สมัคร')}<div style="font-size:20px;font-weight:500">${esc(o.name)}</div></div><div>${K('BOOKING NO.')}<div style="font-family:var(--disp);font-size:20px;letter-spacing:.08em">${o.no}</div></div>
+   <div>${K('GUEST','ผู้สมัคร')}<div style="font-size:20px;font-weight:500">${esc(docCust(o.name,en))}</div></div><div>${K('BOOKING NO.')}<div style="font-family:var(--disp);font-size:20px;letter-spacing:.08em">${o.no}</div></div>
    <div>${K('CHECK-IN','มาถึง')}<div style="font-family:var(--disp);font-size:26px;font-weight:500">${a.getDate()} ${MEN[a.getMonth()].toUpperCase()}</div><div style="font-size:13px;color:#6f6a5e">${en?DEN[a.getDay()]:DTH[a.getDay()]} · ${en?'starts':'เริ่ม'} ${tm[0]}</div></div>
    <div>${K('CHECK-OUT','กลับ')}<div style="font-family:var(--disp);font-size:26px;font-weight:500">${b.getDate()} ${MEN[b.getMonth()].toUpperCase()}</div><div style="font-size:13px;color:#6f6a5e">${en?DEN[b.getDay()]:DTH[b.getDay()]} · ${en?'ends':'จบ'} ${tm[1]}</div></div>
    <div>${K('GUESTS','จำนวน')}<div style="font-size:18px">${i.qty} ${en?(i.qty>1?'people':'person'):'คน'}${i.follow?(en?' + '+i.follow+' companion':' + ผู้ติดตาม '+i.follow):''}</div></div><div>${K('STAY','ที่พัก')}<div style="font-size:18px">${optLabel(i,o.lang)}</div></div></div>
@@ -1393,8 +1397,8 @@ function docA4(o,kind){const en=o.lang==='en',c=calc(o),C=en?CO.en:CO.th,rows=li
   const meta={qt:[[en?'Date':'วันที่',fdate(o.date,o.lang)],[en?'Valid until':'ยืนราคาถึง',fdate(iso(new Date(pd(o.date).getTime()+7*864e5)),o.lang)],[en?'Payment':'การชำระ',payTerm(o,en)],...(isJob(o)&&o.lead?[[en?'Lead time':'ระยะเวลาผลิต',o.lead]]:[]),...(isJob(o)&&o.due?[[en?'Delivery':'กำหนดส่ง',fdate(o.due,o.lang)]]:[])],
     inv:[[en?'Date':'วันที่',fdate(o.date,o.lang)],[en?'Ref.':'อ้างอิง',o.qt||o.no],[en?'Payment':'การชำระ',isJob(o)?payTerm(o,en):(en?'Full payment before the workshop':'ชำระเต็มจำนวนก่อนวันงาน')]],
     rc:[[en?'Date paid':'วันที่รับเงิน',fdate(d,o.lang)],[en?'Ref.':'อ้างอิง',o.inv||o.no],[en?'Paid by':'ชำระโดย',en?'Bank transfer · SCB':'โอนเงิน · SCB']]}[kind];
-  const cust=o.co&&o.co.name?`<div style="font-weight:500;font-size:14px">${esc(o.co.name)}${o.co.branch?' ('+esc(en&&/สำนักงานใหญ่/.test(o.co.branch)?'Head Office':o.co.branch)+')':''}</div>${o.co.addr?`<div style="white-space:pre-line">${esc(o.co.addr)}</div>`:''}${o.co.tax?`<div>${en?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${esc(o.co.tax)}</div>`:''}<div>${en?'Contact':'ผู้ติดต่อ'}: ${esc(o.name)}${o.phone?' · '+esc(o.phone):''}</div>`
-    :`<div style="font-weight:500;font-size:14px">${esc(o.name)}</div><div>${en?'Tel':'โทร'} ${esc(o.phone||'-')} · ${esc(o.channel)}${o.handle?' '+esc(o.handle):''}</div>`;
+  const cust=o.co&&o.co.name?`<div style="font-weight:500;font-size:14px">${esc(o.co.name)}${o.co.branch?' ('+esc(en&&/สำนักงานใหญ่/.test(o.co.branch)?'Head Office':o.co.branch)+')':''}</div>${o.co.addr?`<div style="white-space:pre-line">${esc(o.co.addr)}</div>`:''}${o.co.tax?`<div>${en?'Tax ID':'เลขประจำตัวผู้เสียภาษี'} ${esc(o.co.tax)}</div>`:''}<div>${en?'Contact':'ผู้ติดต่อ'}: ${esc(o.name===o.co.name?o.name:docCust(o.name,en))}${o.phone?' · '+esc(o.phone):''}</div>`
+    :`<div style="font-weight:500;font-size:14px">${esc(docCust(o.name,en))}</div><div>${en?'Tel':'โทร'} ${esc(o.phone||'-')} · ${esc(o.channel)}${o.handle?' '+esc(o.handle):''}</div>`;
   let all=rows.map(r=>({t:r.t,d:r.d,q:r.q,ql:r.ql,u:r.u,a:r.u*r.q}));
   if(c.ship)all.push({t:en?'Shipping':'ค่าจัดส่ง',d:'',q:1,u:c.ship,a:c.ship});
   if(c.disc)all.push({t:en?'Discount':'ส่วนลด',d:'',q:1,u:-c.disc,a:-c.disc});
@@ -1635,7 +1639,8 @@ function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   const k=st.k,a4=A4K.includes(k);
   return{fmts:a4?['pdf','png']:['png','pdf'],html:()=>{PAYIX=st.p!=null?+st.p:null;if(k==='sum'&&waitPay(o)&&!o.payBy){o.payBy=calcPayBy(Date.now());save()}return k==='tk'?tks():[{h:k==='sum'?docSummary(o):docA4(o,k),name:docName(o,k),a4}]},after:k==='sum'?()=>{if(o.status==='unsent'){o.status='sent';save()}}:null}}
 const shrF=(st,c)=>st.f&&c.fmts.includes(st.f)?st.f:c.fmts[0];
-const shrKey=(st,f)=>[st.t,st.kind||'',st.id||'',st.k||'',st.lt||'',st.p??'',st.ex||'',st.lang||'th',f].join('|');
+const shrOrd=st=>st&&st.t==='shr'&&(st.kind==='doc'||st.kind==='final')?S.orders.find(x=>x.id===st.id):null;
+const shrKey=(st,f)=>[st.t,st.kind||'',st.id||'',st.k||'',st.lt||'',st.p??'',st.ex||'',st.lang||'th',(shrOrd(st)||{}).lang||'',f].join('|');
 function shrUI(st,c){const f=shrF(st,c);
   const seg=c.fmts.length>1?`<div class="lab" style="margin-top:0">ส่งเป็นแบบไหน</div><div class="seg" style="margin-bottom:12px">${c.fmts.map(k=>`<button class="${f===k?'on':''}" data-a="shrFmt" data-v="${k}">${FMT[k][0]}</button>`).join('')}</div>`:'';
   if(f==='text')return seg+`<div class="lab" style="margin-top:0">ตัวอย่างที่จะคัดลอก</div><pre class="pvtxt">${esc(c.text())}</pre><div class="shbar"><button class="btn-dark btn-big" data-a="shrGo">${c.textBtn||FMT.text[1]}</button><p class="sub" style="text-align:center;margin:8px 0 0">${FMT.text[2]}</p></div>`;
@@ -1665,7 +1670,7 @@ function pvOpen(ix){const st=UI.sheet,c=st&&shrCfg(st);if(!c||!c.html)return;con
 function shrPrep(){const st=UI.sheet,c=shrCfg(st);if(!c||st.err)return;const f=shrF(st,c);if(f==='text')return;const key=shrKey(st,f);if(st.fk===key)return;st.fk=key;st.files=null;
   st.err=0;const lim=new Promise((_,no)=>setTimeout(()=>no(new Error('ใช้เวลานานเกินไป')),40000));
   Promise.race([gen(async()=>{const fs=[];for(const d of c.html())fs.push(await makeFile(d.h,d.name,d.fmt||f,d.a4));return fs}),lim]).then(fs=>{if(UI.sheet===st&&st.fk===key){st.files=fs;renderSheet()}}).catch(e=>{if(UI.sheet===st&&st.fk===key){st.fk=null;st.err=1;renderSheet()}toast('สร้างไฟล์ไม่สำเร็จ: '+(e.message||e))})}
-function sShr(){const st=UI.sheet,c=shrCfg(st);if(!c)return '<p class="sub">ไม่พบข้อมูล</p>';return `<div class="row"><h3>${esc(st.title||'แชร์')}</h3></div>`+shrUI(st,c)}
+function sShr(){const st=UI.sheet,c=shrCfg(st);if(!c)return '<p class="sub">ไม่พบข้อมูล</p>';const o=shrOrd(st),en=o&&o.lang==='en';return `<div class="row"><h3>${esc(st.title||'แชร์')}</h3>${o?`<div class="seg" style="width:120px;flex:none"><button class="${en?'':'on'}" data-a="shrLang" data-v="th">ไทย</button><button class="${en?'on':''}" data-a="shrLang" data-v="en">EN</button></div>`:''}</div>`+shrUI(st,c)}
 async function prepare(title,files,after){const png=files.find(f=>/^image\//.test(f.type));UI.sheet={t:'ready',title,files,after,prev:png?URL.createObjectURL(png):''};renderSheet()}
 async function busy(msg,fn){const b=document.createElement('div');b.className='busy';b.textContent=msg;document.body.appendChild(b);try{return await fn()}catch(e){console.error(e);toast('เกิดข้อผิดพลาด: '+(e.message||e))}finally{b.remove()}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -1813,6 +1818,7 @@ const A={
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
   shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
   payExt:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);const n=calcPayBy(Date.now());if(!confirm('ขยายเวลาชำระเป็น '+payByText({payBy:n},0)+'?\n(นับ 6 ชม. จากตอนนี้ ไม่นับ 00:00–10:00 แล้วแชร์สรุปใหม่ให้ลูกค้า)'))return;o.payBy=n;save();render();toast('ขยายเวลาแล้ว')},
+  shrLang:e=>{const st=UI.sheet,o=shrOrd(st);if(!o||o.lang===e.dataset.v)return;o.lang=e.dataset.v;delete st.lang;st.err=0;save();renderSheet()},
   shrRetry:()=>{UI.sheet.err=0;renderSheet()},
   pvOpen:e=>pvOpen(+e.dataset.v||0),pvClose:()=>pvClose(),
   shrGo:async()=>{const st=UI.sheet,c=shrCfg(st);if(!c)return;const f=shrF(st,c);
