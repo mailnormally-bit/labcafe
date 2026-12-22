@@ -49,10 +49,10 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.4",
+  "ver": "1.4.1",
   "d": "22 ธ.ค. 2026",
   "de": "22 Dec 2026",
-  "app_version": "2026-12-22.2",
+  "app_version": "2026-12-22.3",
   "new": [
    {
     "i": "pin",
@@ -69,11 +69,11 @@
     "i": "flask",
     "th": [
      "พักก่อนวันงาน",
-     "เลือกคืนและห้อง ใส่ราคาเอง ต่อห้องหรือต่อคน"
+     "ใส่ราคาเอง เลือกเหมาทุกห้อง ต่อห้อง หรือต่อคน"
     ],
     "en": [
      "Extra nights before a workshop",
-     "Choose nights and room, and set the price per unit or per person."
+     "Set your own price: whole property, per unit or per person."
     ]
    },
    {
