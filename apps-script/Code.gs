@@ -761,6 +761,8 @@ function regPeople_(t) {
 }
 function regLockDay_(r) { return addDays_(r.start, -3); }   // ทำประกันก่อนวันกิจกรรม 2 วัน → แก้ได้ถึง 23:59 ของวันก่อนนั้น
 function regLocked_(r) { return Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd') > regLockDay_(r); }
+// เลยกำหนดประกันแล้ว: คนที่ยังไม่เคยลงทะเบียนยังลงได้ถึงวันเริ่มกิจกรรม (คนที่ลงแล้วแก้เองไม่ได้)
+function regLate_(r) { return regLocked_(r) && Utilities.formatDate(new Date(), TZ_, 'yyyy-MM-dd') <= r.start; }
 function regMask_(v) { v = String(v || ''); return v ? v.replace(/.(?=.{4})/g, '•') : ''; }
 function regPub_(x) {
   return { k: Number(x.k), name: x.name, nick: x.nick, phone: x.phone, email: x.email, food: x.food,
@@ -776,11 +778,12 @@ function reg_(p) {
   const info = function (ppl) {
     return { ok: true, no: o.no, name: o.co && o.co.name ? o.co.name : o.name, lang: o.lang || 'th', ws: it.ws,
       start: r.start, end: r.end, qty: Number(it.qty) || 0, follow: Number(it.follow) || 0, opt: it.opt, lodge: it.lodge || [],
-      lockDay: regLockDay_(r), locked: regLocked_(r), c: (o.rg && o.rg.done && o.rg.c) || '', people: ppl.map(regPub_).sort(function (a, b) { return a.k - b.k; }) };
+      lockDay: regLockDay_(r), locked: regLocked_(r), late: regLate_(r), c: (o.rg && o.rg.done && o.rg.c) || '', people: ppl.map(regPub_).sort(function (a, b) { return a.k - b.k; }) };
   };
   if (p.action === 'regGet') return info(regPeople_(o.regTok));
   // regSave
-  if (regLocked_(r)) return { error: 'locked' };
+  const late = regLate_(r);
+  if (regLocked_(r) && !late) return { error: 'locked' };
   const k = Math.floor(Number(p.k));
   if (!(k >= 0 && k < n)) return { error: 'bad' };
   const d = p.p || {}, cl = function (v, m) { return String(v == null ? '' : v).trim().slice(0, m || 120); };
@@ -791,6 +794,7 @@ function reg_(p) {
   return locked_(function () {
     const tok = o.regTok, id = tok + '_' + k;
     const old = regPeople_(tok).filter(function (y) { return y.id === id; })[0];
+    if (late && old) return { error: 'locked', late: true };
     if (x.ins === 'yes') {
       if (!x.idno && old && old.idno) x.idno = String(old.idno);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(x.dob) || x.idno.length < 6) return { error: 'ins' };
@@ -896,7 +900,7 @@ function regNotify_(o, it, r, ppl, k, isNew, justDone) {
   const n = (Number(it.qty) || 0) + (Number(it.follow) || 0), me = ppl.filter(function (y) { return Number(y.k) === k; })[0] || {};
   const e = function (v) { return String(v || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   const who = o.co && o.co.name ? o.co.name : o.name;
-  const head = justDone ? '✓ ลงทะเบียนครบ ' + ppl.length + '/' + n : isNew ? 'ลงทะเบียนเพิ่ม ' + ppl.length + '/' + n : 'แก้ไขข้อมูลผู้ร่วม';
+  const head = justDone ? '✓ ลงทะเบียนครบ ' + ppl.length + '/' + n : isNew ? 'ลงทะเบียนเพิ่ม ' + ppl.length + '/' + n : 'แก้ไขข้อมูลผู้ร่วม', late = isNew && regLate_(r);
   const rows = ppl.slice().sort(function (a, b) { return a.k - b.k; }).map(function (y) {
     return '<tr><td style="padding:4px 10px 4px 0"><b>' + e(y.nick) + '</b> ' + e(y.name) + (Number(y.k) === k ? ' <span style="color:#c24a24">(ล่าสุด)</span>' : '') + '</td><td style="padding:4px 10px 4px 0;color:#6f6a5e">' +
       e(y.food || '-') + '</td><td style="padding:4px 0;color:' + (y.ins === 'no' ? '#a33a2a' : '#6f6a5e') + '">' + (y.ins === 'no' ? 'ไม่รับประกัน' : 'รับประกัน') + '</td></tr>';
@@ -904,9 +908,10 @@ function regNotify_(o, it, r, ppl, k, isNew, justDone) {
   const body = '<div style="font-family:sans-serif;color:#141412;font-size:14px;line-height:1.6">' +
     '<p style="font-size:16px;margin:0 0 6px"><b>' + head + '</b> · ' + e(o.no) + ' · ' + e(who) + '</p>' +
     '<p style="margin:0 0 10px;color:#6f6a5e">' + e(it.ws) + ' · ' + e(r.start) + ' ถึง ' + e(r.end) + (me.nick ? ' · ล่าสุด: ' + e(me.nick) : '') + '</p>' +
+    (late ? '<p style="margin:0 0 10px;color:#a33a2a"><b>ลงหลังกำหนดส่งประกัน</b>' + (me.ins === 'no' ? ' · คนนี้ไม่รับประกัน' : ' · เช็กว่ายังทำประกันทันไหม') + '</p>' : '') +
     '<table style="border-collapse:collapse;font-size:14px">' + rows + '</table>' +
     '<p style="color:#6f6a5e;font-size:12.5px;margin-top:12px">ข้อมูลเต็ม (เบอร์ วันเกิด เลขบัตร) อยู่ในชีต Reg · ในแอปเปิดออเดอร์แล้วกด ↻ อัปเดต</p></div>';
-  MailApp.sendEmail({ to: REG_NOTIFY_TO_, subject: '[ลงทะเบียน] ' + head + ' · ' + o.no + ' ' + who, htmlBody: body, name: 'Oldlab ระบบลงทะเบียน' });
+  MailApp.sendEmail({ to: REG_NOTIFY_TO_, subject: '[ลงทะเบียน' + (late ? ' · หลังกำหนดประกัน' : '') + '] ' + head + ' · ' + o.no + ' ' + who, htmlBody: body, name: 'Oldlab ระบบลงทะเบียน' });
 }
 
 
