@@ -168,23 +168,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.1.1",
+  "ver": "1.2",
   "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.c4",
+  "app_version": "2026-12-23.c5",
   "new": [
    {
     "i": "up",
     "th": [
-     "ป้ายด่วนติดที่ของทุกชิ้น",
-     "เลื่อนไปตรงไหนก็รู้ว่าอันไหนต้องซื้อก่อน"
+     "ถ่ายบิล กรอกราคาให้",
+     "หน้ารอซื้อ › ถ่ายบิล แอปอ่านชื่อ จำนวน ราคา แล้วให้เช็คก่อนบันทึก"
     ],
     "en": [
-     "Urgent tag on every item",
-     "See what to buy first wherever you scroll."
+     "Snap a bill",
+     "To buy › Snap a bill: fills in items, amounts and prices for you to check."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.1.1",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "ป้ายด่วนติดที่ของทุกชิ้น"
+    ]
+   },
    {
     "ver": "1.1",
     "d": "23 ธ.ค. 2026",
