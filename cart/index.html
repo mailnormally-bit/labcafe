@@ -5063,19 +5063,18 @@ if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.
 [data-app=house] .mpanel.op{transform:none!important;height:auto!important;bottom:0!important;top:auto!important}
 [data-app=house] .mpanel.op nav.tabs{padding:0!important;min-height:0!important;height:auto!important}
 [data-app=house] .mpanel.op nav.tabs{background:#c24a24!important;border:0!important;box-shadow:0 -6px 18px rgb(0 0 0/.14)!important}
-[data-app=house] nav.tabs .o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;max-width:520px;margin:0 auto;padding:0 0 env(safe-area-inset-bottom)}
-[data-app=house] nav.tabs .o3 button{position:relative;display:grid;align-content:center;justify-items:center;gap:5px;min-width:0;min-height:80px;padding:6px 4px;border:0;border-radius:0;font:500 16px/1.25 var(--ui);color:#fff;background:none;box-shadow:none}
-[data-app=house] nav.tabs .o3 button+button::before{content:'';position:absolute;left:0;top:24px;bottom:24px;width:1px;background:rgb(255 255 255/.3)}[data-app=house] nav.tabs .o3 button.on::before,[data-app=house] nav.tabs .o3 button.on+button::before{display:none}
+[data-app=house] nav.tabs .o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;max-width:520px;margin:0 auto;padding:0}
+[data-app=house] nav.tabs .o3 button{position:relative;display:grid;align-content:center;justify-items:center;gap:5px;min-width:0;min-height:calc(80px + env(safe-area-inset-bottom));padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-radius:0;font:500 16px/1.25 var(--ui);color:#fff;background:none;box-shadow:none}
 [data-app=house] nav.tabs .o3 i{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;font-style:normal}
 [data-app=house] nav.tabs .o3 svg{width:29px;height:29px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [data-app=house] nav.tabs .o3 b{font:500 22px/30px var(--disp);color:inherit}
-/* A ช่องที่เปิดอยู่ = สีเดียวกับหน้า ต่อเนื่องกับเนื้อหา */
-[data-app=house] nav.tabs .o3 button.on{background:var(--bg);color:var(--ink);font-weight:600}
-[data-app=house] nav.tabs .o3 button.on i{color:#c24a24}
-/* B ช่องที่เปิดอยู่ = ก้อนสีถ่าน */
-[data-nav=B] nav.tabs .o3 button.on.on{background:#1f1e1c;color:#fff}[data-nav=B] nav.tabs .o3 button.on.on i{color:#fff}
-/* C ส้มล้วน เส้นขาวหนาด้านบน */
-[data-nav=C] nav.tabs .o3 button.on.on{background:none;color:#fff;box-shadow:inset 0 5px 0 #fff}[data-nav=C] nav.tabs .o3 button.on.on i{color:#fff}
+/* แถบส้ม = แป้น 3 ปุ่มชิดกัน: ปุ่มปกตินูนรับแสงจากซ้ายบน · หน้าที่เปิดอยู่ = สีถ่าน ยุบลงทั้งช่อง */
+[data-app=house] nav.tabs .o3 button{background:linear-gradient(160deg,#d35a32,#c24a24 45%,#b5421f);box-shadow:inset 0 1.5px 0 rgb(255 255 255/.28),inset 1.5px 0 0 rgb(255 255 255/.12),inset -1.5px 0 0 rgb(90 28 8/.35),inset 0 -3px 5px rgb(90 28 8/.22);transition:background .12s,box-shadow .12s}
+[data-app=house] nav.tabs .o3 button::before{display:none!important}
+[data-app=house] nav.tabs .o3 button :is(i,span){transition:transform .12s}
+[data-app=house] nav.tabs .o3 button.on,[data-app=house] nav.tabs .o3 button:active{background:linear-gradient(160deg,#171614,#262522 60%,#2d2c29);color:#fff;box-shadow:inset 0 9px 14px rgb(0 0 0/.75),inset 8px 0 12px -3px rgb(0 0 0/.55),inset -5px 0 9px -3px rgb(0 0 0/.4),inset 0 -1.5px 0 rgb(255 255 255/.14)}
+[data-app=house] nav.tabs .o3 button.on{font-weight:600}
+[data-app=house] nav.tabs .o3 button.on :is(i,span),[data-app=house] nav.tabs .o3 button:active :is(i,span){transform:translateY(2.5px)}
 .ohr{flex:none}[data-app=house] .ohb{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:0;border-radius:14px;font:500 14.5px var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
 .ohb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ohb b{font:500 15px var(--disp);color:var(--acc)}
 .ocg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
