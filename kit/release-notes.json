@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.5",
-  "d": "22 ธ.ค. 2026",
-  "app_version": "2026-12-22.h77",
+  "ver": "1.6",
+  "d": "23 ธ.ค. 2026",
+  "app_version": "2026-12-23.h78",
   "new": [
    {
-    "i": "up",
+    "i": "box",
     "th": [
-     "แชร์แอปด้วยลิงก์และ QR",
-     "ADMIN › แชร์แอป รวมลิงก์และรูป QR ของทุกแอป (เฉพาะแอดมินหลัก)"
+     "สั่งของย้ายไป LAB/CART.",
+     "ปุ่มสั่งของเปิดแอปใหม่ให้เลย รายการเดิมอยู่ครบ"
     ],
     "en": [
-     "Share apps by link or QR",
-     "ADMIN › Share: links and QR images for every app (main admin only)."
+     "Ordering moved to LAB/CART.",
+     "The order buttons open the new app. Your list is still there."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "แชร์แอปด้วยลิงก์และ QR"
+    ]
+   },
    {
     "ver": "1.4",
     "d": "22 ธ.ค. 2026",
@@ -138,5 +145,25 @@
     ]
    }
   ]
+ },
+ "cart": {
+  "name": "LAB/CART.",
+  "ver": "1.0",
+  "d": "23 ธ.ค. 2026",
+  "app_version": "2026-12-23.c1",
+  "new": [
+   {
+    "i": "box",
+    "th": [
+     "แอปสั่งของเข้าร้าน",
+     "3 หน้า สั่ง ซื้อ เก็บ · ข้อมูลเดียวกับ LAB/HOUSE."
+    ],
+    "en": [
+     "Order supplies",
+     "Order, buy, store. Same data as LAB/HOUSE."
+    ]
+   }
+  ],
+  "old": []
  }
 }

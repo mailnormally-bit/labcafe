@@ -1,0 +1,155 @@
+<style id="cartcss">/* LAB/CART. แอปสั่งของเข้าร้าน (23 ธ.ค. 2026) · ใช้ร่วมกับโค้ด LAB/HOUSE. สร้างด้วย kit/cart.py */
+.oh2{font-size:27px!important;letter-spacing:0!important;font-weight:500!important;font-family:var(--ui)!important}
+[data-app=house] nav.tabs .in.o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;justify-items:center}
+[data-app=house] nav.tabs .o3 a span{font:500 14.5px var(--ui)!important;letter-spacing:0!important;margin:0!important}
+[data-app=house] nav.tabs .o3 a.on span{color:var(--ink)!important}
+.osec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 4px 8px;font:500 16px var(--ui)}.osec small{font-size:13px;color:var(--mute);font-weight:400}
+.orow{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 10px 8px 14px}.orow+.orow{border-top:1px solid var(--line)}
+.orow.u{box-shadow:inset 4px 0 0 var(--acc)}
+.oic.oic{flex:none!important;width:30px;display:grid;place-items:center;color:var(--mute)}.oic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.on1{flex:1;min-width:0;text-align:left;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;color:var(--ink);min-height:0}
+.on1 b{display:block;font:500 16.5px/1.3 var(--ui)}.on1 small{display:block;font:400 13.5px/1.4 var(--ui);color:var(--mute)}.on1 small.w{color:var(--acc)}
+[data-app=house] .oplus{flex:none;width:46px;height:46px;min-height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
+.oplus:active{box-shadow:inset 4px 4px 8px var(--nlo),inset -4px -4px 8px var(--nhi)!important}
+.oplus svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.oq{flex:none;display:grid;grid-template-columns:42px 34px 42px;align-items:center;height:48px;padding:3px;border-radius:24px;background:var(--trk);box-shadow:var(--k-in);text-align:center}
+[data-app=house] .oq button{height:42px;min-height:42px;width:42px;padding:0;border:0;border-radius:50%;font:300 22px/1 var(--disp);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:2px 2px 6px var(--nlo)}
+.oq b{font:500 19px var(--disp);color:var(--acc)}
+.otag{flex:none;font:500 13px var(--ui);color:var(--mute);text-align:right}.otag i{display:block;font-style:normal;font-size:12px;font-weight:400}
+.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));width:min(100% - 36px,484px);z-index:6}
+[data-app=house] .obar button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 20px;border:0;border-radius:16px;font:500 17px var(--ui);color:var(--on-acc);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc));box-shadow:0 8px 20px rgb(0 0 0/.28)}
+.obar b{margin-left:auto;font:500 22px var(--disp)}.obar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] .omine{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:0 16px;border:0;border-radius:14px;background:var(--trk);box-shadow:var(--k-in);color:var(--ink);font:400 15px var(--ui);text-align:left}.omine b{font-weight:500;color:var(--acc)}.omine i{margin-left:auto;font-style:normal;font-size:20px;color:var(--mute)}
+[data-app=house] .obig{flex:none;min-width:92px;min-height:48px;padding:0 14px;border:0;border-radius:14px;font:500 15px var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
+.obig:active{box-shadow:inset 4px 4px 8px var(--nlo),inset -4px -4px 8px var(--nhi)!important}
+.ourg{display:inline-block;font:500 12px/18px var(--ui);font-style:normal;padding:0 8px;border-radius:9px;background:var(--acc);color:var(--on-acc);margin-right:6px}
+[data-app=house] .oug{min-height:40px;padding:0 14px;border:0;border-radius:20px;font:500 14px var(--ui);color:var(--mute);background:var(--trk);box-shadow:var(--k-in)}[data-app=house] .oug.on{background:var(--acc);color:var(--on-acc);box-shadow:none}
+.obk{padding:12px 14px}.obk+.obk{border-top:1px solid var(--line)}.obk>div{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}.obk>b{font:500 16.5px var(--ui)}.obk>small{color:var(--mute);margin-left:6px}
+.opg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px}
+[data-app=house] .opg button{min-height:52px;padding:6px 12px;border:0;border-radius:14px;font:500 15px/1.25 var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:3px 3px 8px var(--nlo),-3px -3px 8px var(--nhi)}
+[data-app=house] .opg button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:inset 3px 3px 7px rgb(0 0 0/.5)}
+.oql{font:500 15.5px var(--ui);margin:20px 4px 10px}.oql.miss{color:var(--acc)}.oql em{font-style:normal;font-size:13px;font-weight:400;color:var(--mute)}
+.ost{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}.ost i{height:5px;border-radius:3px;background:var(--line)}.ost i.f{background:var(--ink)}.ost i.n{background:var(--acc)}
+[data-app=house] .mpanel.op{transform:none!important;height:auto!important;bottom:0!important;top:auto!important}
+main.om{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}
+.oph{flex:none;width:48px;height:48px;object-fit:cover;border-radius:0!important}
+.owhy{margin:10px 4px 0;font:400 13.5px/1.5 var(--ui);color:var(--mute)}
+.opg small{display:block;font:400 12px var(--ui);opacity:.7}
+.obk .oph{float:right}
+</style>
+<script>
+{const S=d=>`<svg viewBox="0 0 24 24">${d}</svg>`,PL=S('<path d="M12 5v14M5 12h14"/>'),BAG=S('<path d="M4.5 9h15l-1.3 10.5H5.8z"/><path d="M8.5 9 11 4M15.5 9 13 4"/>'),CART=IC.cart,BOX=IC.inbox,DOTS=`<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>`;
+const NAME='LAB/CART.',KEY='labcart.basket';tab='cart';
+let OT=({buy:'shop',keep:'keep'})[location.hash.slice(1)]||'order',oq='',lock=false,B=new Map();
+try{B=new Map(JSON.parse(LS.get(KEY)||'[]'))}catch(e){}
+const saveB=()=>LS.set(KEY,JSON.stringify([...B]));
+const nk=n=>String(n||'').trim().toLowerCase(),me=()=>(D&&D.me&&D.me.name)||'';
+const waitOf=b=>inWait().find(r=>r.buyId===b.id);
+const act=()=>bList().filter(b=>b.status!=='bought'||waitOf(b));   // ยังไม่จบ: รอซื้อ + ซื้อแล้วแต่ยังไม่เก็บ
+const need=()=>bList().filter(b=>b.status==='need').sort((a,b)=>b.urgent-a.urgent||a.at-b.at);
+const got=()=>act().filter(b=>b.status!=='need').sort((a,b)=>(b.doneAt||b.gotAt||0)-(a.doneAt||a.gotAt||0));
+// หน้าเก็บ = รอเก็บเดียวกับ LAB/HOUSE. + ของที่ติ๊กซื้อแล้วจากหน้าสั่งของแบบเดิมแต่ยังไม่ได้ส่งเข้ารอเก็บ
+const store=()=>[...bList().filter(b=>b.status==='got').map(b=>({k:'b',r:b,at:b.gotAt,by:b.gotBy})),...inWait().map(r=>({k:'i',r,at:r.at,by:r.by}))].sort((a,b)=>a.at-b.at);
+const stockFor=r=>r.itemId&&stockOf(r.itemId)||D.stock.find(y=>nk(y.name)===nk(r.name)&&(r.kind==='prod'?y.kind==='prod':y.kind!=='prod'));
+const cIc=c=>c&&bCats().includes(c)?bCi(c):BIC.tag;
+const pic=(ph,c)=>ph&&ph!=='…'?`<img class="oph" src="${PIC(ph,160)}" alt="" loading="lazy">`:c===undefined?'':`<span class="oic">${cIc(c)}</span>`;
+const qu=b=>b.qty!==''&&b.qty!=null?`${fq(b.qty)} ${esc(b.unit||'')}`:'';
+const num=v=>Math.max(0,Math.round((+v||0)*100)/100);
+const step=(q,a,id)=>`<div class="oq"><button data-o="${a}" data-k="${esc(id)}" data-v="-1" aria-label="ลด">−</button><b>${fq(q)}</b><button data-o="${a}" data-k="${esc(id)}" data-v="1" aria-label="เพิ่ม">＋</button></div>`;
+const head=(ic,t,p)=>`<div class="ph"><div><h2 class="hico oh2">${ic}${t}</h2><p>${p}</p></div></div>`;
+function cat(){const seen=new Set(),out={low:[],fav:[],rest:[]},add=(g,x)=>{const k=nk(x.name);if(!k||seen.has(k))return;seen.add(k);out[g].push({...x,k})};
+  const st=D.stock.filter(x=>x.kind!=='prod'),od=new Set(act().map(b=>nk(b.name)));
+  st.filter(x=>isLow(x)&&!od.has(nk(x.name))).sort((a,b)=>a.qty/(a.min||1)-b.qty/(b.min||1)).forEach(x=>add('low',{name:x.name,qty:bSugQ(x),unit:x.unit,cat:x.cat,itemId:x.id,kind:x.kind,photo:x.photo,sub:+x.qty<=0?'หมดแล้ว':`เหลือ ${fq(x.qty)} ${esc(x.unit)}`}));
+  (D.buyFav||[]).forEach(f=>add('fav',{name:f.name,qty:+f.qty||1,unit:f.unit,cat:f.cat,itemId:f.itemId||'',note:f.note,photo:f.photo,sub:esc(f.note||'')||`ปกติสั่ง ${fq(f.qty||1)} ${esc(f.unit||'')}`}));
+  st.forEach(x=>add('rest',{name:x.name,qty:1,unit:x.unit,cat:x.cat,itemId:x.id,kind:x.kind,photo:x.photo,sub:`มี ${fq(x.qty)} ${esc(x.unit)}`}));
+  const z=a=>a.sort((p,q)=>od.has(p.k)-od.has(q.k)||p.name.localeCompare(q.name,'th'));z(out.fav);z(out.rest);return out}
+const all=()=>{const c=cat();return[...c.low,...c.fav,...c.rest]};
+function pick(x,low,A){const o=A.find(b=>nk(b.name)===x.k),b=B.get(x.k);
+  return `<div class="orow">${pic(x.photo,x.cat||'')}<div class="on1"><b>${esc(x.name)}</b><small class="${low?'w':''}">${x.sub}</small></div>${o?`<div class="otag">${o.status==='need'?'สั่งแล้ว':'ซื้อแล้ว'}<i>${qu(o)}</i></div>`:b?step(b.qty,'q',x.k):`<button class="oplus" data-o="add" data-k="${esc(x.k)}" aria-label="สั่ง ${esc(x.name)}">${PL}</button>`}</div>`}
+function vOrder(){const c=cat(),q=nk(oq),A=act(),L=q?[...c.low,...c.fav,...c.rest].filter(x=>x.k.includes(q)):null,my=A.filter(b=>b.by===me());
+  const own=q&&A.find(b=>nk(b.name)===q);
+  const sec=(t,s,a,l)=>a.length?`<div class="osec">${t}<small>${s}</small></div><div class="list">${a.map(x=>pick(x,l,A)).join('')}</div>`:'';
+  return head(BAG,'สั่งของ','กด ＋ ที่ของที่ต้องการ แล้วกดสั่ง')+
+  (me()?`<button class="omine" data-o="mine"><span>ของที่ฉันสั่งไว้ <b>${my.length}</b> รายการ</span><i>›</i></button>`:'')+
+  `<div class="bsr" style="height:52px">${IC.search}<input class="zz" id="oq" placeholder="ค้นหา หรือพิมพ์ชื่อของใหม่" autocomplete="off" value="${esc(oq)}"></div>
+  <div id="ores">${L?`${L.length?`<div class="list" style="margin-top:14px">${L.map(x=>pick(x,0,A)).join('')}</div>`:''}${L.some(x=>x.k===q)?'':own?`<p class="owhy">“${esc(own.name)}” มีคนสั่งแล้ว ${qu(own)}</p>`:`<button class="pri" data-o="new" style="width:100%;margin-top:14px;min-height:54px">＋ สั่ง “${esc(oq.trim())}” เป็นของใหม่</button>`}`
+   :sec('ใกล้หมด','ควรสั่งก่อน',c.low,1)+sec('ของประจำ','สั่งบ่อย',c.fav)+sec('ของอื่นในคลัง','',c.rest)||'<p class="owhy">ยังไม่มีของในคลัง · พิมพ์ชื่อของที่ช่องด้านบนได้เลย</p>'}</div>
+  ${B.size?`<div class="obar"><button data-o="basket">${BAG}ดูของที่เลือก แล้วสั่ง<b>${B.size}</b></button></div>`:''}`}
+function vShop(){const L=need(),g=got(),u=L.filter(b=>b.urgent);
+  const row=b=>`<div class="orow ${b.urgent?'u':''}">${pic(bPic(b))}<button class="on1" data-a="buy" data-id="${b.id}"><b>${esc(b.name)}</b><small>${[qu(b),esc(b.note||''),b.by?esc(b.by)+'สั่ง':''].filter(Boolean).join(' · ')}</small></button><button class="obig" data-o="got" data-k="${b.id}" ${lock?'disabled':''}>ซื้อแล้ว</button></div>`;
+  const C=[...bCats(),''].map(c=>[c,L.filter(b=>!b.urgent&&bCatOf(b)===c)]).filter(x=>x[1].length);
+  return head(CART,'ต้องซื้อ','ซื้ออันไหนได้แล้ว กด “ซื้อแล้ว”')+
+  (u.length?`<div class="osec" style="margin-top:6px"><span><em class="ourg">ด่วน</em>ซื้อก่อน</span><small>${u.length} รายการ</small></div><div class="list">${u.map(row).join('')}</div>`:'')+
+  C.map(([c,a])=>`<div class="osec">${esc(c||'ไม่ระบุหมวด')}<small>${a.length} รายการ</small></div><div class="list">${a.map(row).join('')}</div>`).join('')+
+  (L.length?'':'<div class="list"><div class="empty">ไม่มีของต้องซื้อ</div></div>')+
+  (g.length?`<div class="osec">ซื้อแล้ว<small>รออยู่ที่หน้า “เก็บ”</small></div><div class="list">${g.map(b=>`<div class="orow"><div class="on1"><b>${esc(b.name)}</b><small>${[qu(b),esc(b.doneBy||b.gotBy||'')+'ซื้อ',+b.price>0?baht0(b.price):''].filter(Boolean).join(' · ')}</small></div><button class="oug" data-o="back" data-k="${b.id}" ${lock?'disabled':''}>ยกเลิก</button><button class="oug" data-a="bbill" data-id="${b.id}">${+b.price>0?'แก้ราคา':'ใส่ราคา'}</button></div>`).join('')}</div>`:'')}
+function vKeep(){const L=store();
+  return head(BOX,'เก็บเข้าที่','ของมาถึงแล้ว เก็บเสร็จให้กด “เก็บ”')+
+  (L.length?`<div class="list">${L.map(({k,r,by,at})=>{const it=stockFor(r);return `<div class="orow">${pic(r.photo,k==='b'?bCatOf(r):(it||{}).cat||'')}<div class="on1"><b>${esc(r.name)}</b><small>${[qu(r),esc(by||'')+(k==='b'||r.src==='buy'?'ซื้อมา':r.src==='garden'?'เอามาจากสวน':'เอามา'),bRel(at)].filter(Boolean).join(' · ')}</small></div><button class="obig" data-o="keep" data-k="${k}:${r.id}">เก็บ</button></div>`}).join('')}</div>`:'<div class="list"><div class="empty">ไม่มีของรอเก็บ</div></div>')}
+vApp=function(){
+  const nav=[['order','สั่ง',BAG,0],['shop','ซื้อ',CART,need().length],['keep','เก็บ',BOX,store().length]];
+  return `<header><div class="hrow"><h1 class="lt">${NM(NAME)}</h1><div class="tools">${THB()}<button class="ib" data-o="more" aria-label="เพิ่มเติม">${DOTS}</button></div></div></header>
+  <main class="om">${({order:vOrder,shop:vShop,keep:vKeep})[OT]()}<div class="foot"><img src="${OLDLAB}" alt="Oldlab.">${window.upRow?upRow():''}</div></main>
+  <div class="mpanel op"><nav class="tabs"><div class="in o3">${nav.map(([k,l,i,n])=>`<a href="#" class="${OT===k?'on':''}" data-o="tab" data-k="${k}"><i class="nc">${i}${n?`<b>${n}</b>`:''}</i><span>${l}</span></a>`).join('')}</div></nav></div>`};
+const X=t=>`<div class="sh"><h3>${t}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>`,vS0=vSheet,BIGB='style="min-height:56px;font-size:17px"',spin='<span class="spin"></span>';
+const miss=(s,ok,t,sub)=>`<p class="oql ${s.miss&&!ok?'miss':''}">${t} ${s.miss&&!ok?'<em style="color:inherit">เลือกก่อนนะ</em>':sub?`<em>${sub}</em>`:''}</p>`;
+vSheet=function(){const s=sheet;
+  if(s.t==='o-b')return X('ของที่จะสั่ง')+`<div class="list">${[...B].map(([k,x])=>`<div class="obk"><b>${esc(x.name)}</b><small>${esc(x.unit||'')}</small><div><button class="oug ${x.urgent?'on':''}" data-o="urg" data-k="${esc(k)}">${x.urgent?'✓ ด่วน':'ด่วนไหม?'}</button>${step(x.qty,'q',k)}</div></div>`).join('')}</div><div class="acts"><button class="pri" data-o="send" ${lock?'disabled':''} ${BIGB}>${lock?spin:`สั่ง ${B.size} รายการ`}</button></div>`;
+  if(s.t==='o-n'){const x=s.d;return X('สั่งของใหม่')+`<div class="frm"><label class="f"><span>ชื่อของ</span><input id="on-name" value="${esc(x.name)}"></label></div>
+    <p class="oql">จำนวน</p><div class="bstp"><button data-o="nq" data-v="-1" aria-label="ลด">−</button><input class="zz" id="on-qty" inputmode="decimal" value="${esc(x.qty)}"><button data-o="nq" data-v="1" aria-label="เพิ่ม">＋</button></div>
+    ${miss(s,x.unit,'หน่วย')}<div class="opg" style="grid-template-columns:repeat(3,1fr)">${BNU.map(u=>`<button class="${x.unit===u?'on':''}" data-o="nu" data-k="${esc(u)}">${esc(u)}</button>`).join('')}</div>
+    ${miss(s,x.cat,'ใช้ที่ไหน')}<div class="opg">${bCats().map(c=>`<button class="${x.cat===c?'on':''}" data-o="nc" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="frm" style="margin-top:18px"><label class="f"><span>หมายเหตุ · ไม่บังคับ</span><input id="on-note" value="${esc(x.note||'')}" placeholder="เช่น ยี่ห้อ ขนาด ร้านที่ซื้อ"></label>${phField(x.photo,'cart')}</div>
+    <div class="acts"><button class="pri" data-o="nok" ${BIGB}>เลือกของนี้</button></div>`}
+  if(s.t==='o-k'){const r=s.r,it=stockFor(r),P=D.places.filter(p=>!p.parent),u=it?it.unit:r.unit,old=new Set((it&&it.locs||[]).map(l=>(pathOf(l)[0]||{}).id)),dif=it&&r.unit&&r.unit!==it.unit;
+    return X('เก็บ '+esc(r.name))+`<p class="oql ${s.miss&&!(+s.q>0)?'miss':''}">ได้มาเท่าไหร่ ${u?`<em>(${esc(u)})</em>`:''}</p><div class="bstp"><button data-o="kq" data-v="-1" aria-label="ลด">−</button><input class="zz" id="ok-qty" inputmode="decimal" value="${esc(s.q)}" placeholder="0"><button data-o="kq" data-v="1" aria-label="เพิ่ม">＋</button></div>
+    ${dif?`<p class="owhy">สั่งไว้ ${qu(r)} แต่ใน SUPPLY นับเป็น ${esc(it.unit)} · ใส่จำนวนเป็น ${esc(it.unit)}</p>`:it?`<p class="owhy">ตอนนี้มีอยู่ ${fq(it.qty)} ${esc(it.unit)} · เก็บแล้วบวกเพิ่มให้เอง</p>`:''}
+    ${miss(s,s.p,'เก็บไว้ที่ไหน')}<div class="opg">${P.map(p=>`<button class="${s.p===p.id?'on':''}" data-o="kp" data-k="${p.id}">${esc(p.name)}${old.has(p.id)?'<small>ที่เดิม</small>':''}</button>`).join('')}<button class="${s.p==='-'?'on':''}" data-o="kp" data-k="-">ยังไม่แน่ใจ</button></div>
+    <div class="acts"><button class="pri" data-o="kok" ${lock?'disabled':''} ${BIGB}>${lock?spin:'เก็บเรียบร้อย'}</button></div>`}
+  if(s.t==='o-m'){const L=bList().filter(b=>b.by===me()&&(b.status!=='bought'||waitOf(b)||b.doneAt>Date.now()-7*864e5)).sort((a,b)=>b.at-a.at);
+    return X('ของที่ฉันสั่งไว้')+`<div class="list">${L.map(b=>{const n=b.status==='need'?1:b.status==='bought'&&!waitOf(b)?3:2;return `<div class="obk"><b>${esc(b.name)}</b><small>${qu(b)}</small><div style="display:block"><small style="font-size:14px;color:${n<3?'var(--acc)':'var(--mute)'}">${['','รอซื้อ','ซื้อแล้ว รอเก็บ','เก็บเข้าที่แล้ว'][n]}</small><div class="ost">${[1,2,3].map(i=>`<i class="${i<n||n===3?'f':i===n?'n':''}"></i>`).join('')}</div></div></div>`}).join('')||'<div class="empty">ยังไม่ได้สั่งอะไร</div>'}</div>`}
+  if(s.t==='o-x'){const r=(a,ic,t,p)=>`<button class="bfr" data-a="${a}" style="min-height:62px"><span class="oic">${ic}</span><span><b>${t}</b><small>${p}</small></span><i>›</i></button>`;return X('เพิ่มเติม')+`<div class="list">${r('bacct',IC.hist,'บัญชีสั่งซื้อ','ยอดรายเดือน ราคา บิล')}${r('bfavs',CART,'ของประจำ','เพิ่ม แก้ พร้อมรูป')}${isL()?r('bcats',BIC.tag,'จัดการหมวด','เพิ่ม ลบ เปลี่ยนชื่อ'):''}</div>`}
+  return vS0()};
+const gv=()=>{if(!sheet)return;if(sheet.t==='o-n'){sheet.d.name=val('on-name')??sheet.d.name;sheet.d.qty=val('on-qty')??sheet.d.qty;sheet.d.note=val('on-note')??sheet.d.note}if(sheet.t==='o-k')sheet.q=val('ok-qty')??sheet.q};
+const grab0=grab;grab=function(){gv();return grab0()};
+// ทำงานกับข้อมูลจริง: ดึงข้อมูลล่าสุดก่อนเสมอ กันสองคนกดซ้ำกัน
+const run=async f=>{if(lock)return;lock=true;render();try{const d=await api('hsLoad');await f(d)}catch(e){if(e.clock){toast('เข้างานที่ LAB/HOUSE. ก่อน แล้วกลับมาใหม่');sheet=null}else toast(/fetch|network|load failed/i.test(e.message)?'ไม่มีอินเทอร์เน็ต · ยังไม่ได้บันทึก':e.message)}lock=false;await load(true);render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();gv();const o=b.dataset.o,k=b.dataset.k,v=+b.dataset.v;
+  if(o==='tab'){OT=k;sheet=null;scrollTo(0,0);load(true)}
+  if(o==='add'){const x=all().find(y=>y.k===k);if(x)B.set(k,{name:x.name,qty:x.qty,unit:x.unit||'',cat:x.cat||'',itemId:x.itemId||'',kind:x.kind||'',note:x.note||'',photo:x.itemId?'':x.photo||'',urgent:0})}
+  if(o==='q'){const x=B.get(k);if(x){x.qty=num(x.qty+v);if(!x.qty)B.delete(k);if(!B.size)sheet=null}}
+  if(o==='basket')sheet={t:'o-b'};if(o==='mine')sheet={t:'o-m'};if(o==='more')sheet={t:'o-x'};
+  if(o==='urg'){const x=B.get(k);if(x)x.urgent=x.urgent?0:1}
+  if(o==='new')sheet={t:'o-n',d:{name:oq.trim(),qty:1,unit:'',cat:'',note:'',photo:''}};
+  if(o==='nq')sheet.d.qty=Math.max(1,num(+sheet.d.qty+v));if(o==='nu')sheet.d.unit=k;if(o==='nc')sheet.d.cat=k;
+  if(o==='nok'){const x=sheet.d;x.name=String(x.name).trim();
+    if(x.photo==='…')toast('รอรูปอัปโหลดให้เสร็จก่อน');
+    else if(!x.name||!x.unit||!x.cat||!(+x.qty>0)){sheet.miss=1;if(!x.name||!(+x.qty>0))toast(x.name?'ใส่จำนวนก่อน':'ใส่ชื่อของ')}
+    else{B.set(nk(x.name),{...x,qty:num(x.qty),itemId:'',kind:'',urgent:0});oq='';sheet={t:'o-b'}}}
+  if(o==='send'){saveB();return run(async d=>{let n=0;const dup=[];
+    for(const[key,x]of[...B]){
+      if(d.buy.some(y=>y.kind!=='prod'&&nk(y.name)===key&&(y.status!=='bought'||d.inbox.some(r=>r.buyId===y.id&&r.status!=='stored')))){dup.push(x.name);B.delete(key);saveB();continue}
+      const it=x.itemId&&stockOf(x.itemId),kind=it?(it.kind==='prod'?'other':it.kind):x.cat&&x.cat===bDefCat('raw')?'raw':'other';
+      await api('hsBuy',{item:{name:x.name,qty:x.qty,unit:x.unit,itemId:x.itemId,kind,cat:x.cat,urgent:x.urgent,note:x.note,photo:x.photo}});B.delete(key);saveB();n++}
+    sheet=null;toast([n?`สั่งแล้ว ${n} รายการ`:'',dup.length?`${dup.join(', ')} มีคนสั่งแล้ว`:''].filter(Boolean).join(' · '))})}
+  if(o==='got')return run(async d=>{const y=d.buy.find(z=>z.id===k);if(!y)throw new Error('รายการนี้ถูกลบไปแล้ว');if(y.status!=='need')throw new Error('มีคนกดซื้อแล้ว');await api('hsBuySet',{id:k,status:'bought'});toast(`ซื้อ ${y.name} แล้ว · ไปรอที่หน้าเก็บ`)});
+  if(o==='back')return run(async d=>{const y=d.buy.find(z=>z.id===k);if(!y)throw new Error('รายการนี้ถูกลบไปแล้ว');if(y.status==='bought'&&!d.inbox.some(r=>r.buyId===k&&r.status!=='stored'))throw new Error('เก็บเข้าที่ไปแล้ว ยกเลิกไม่ได้');await api('hsBuySet',{id:k,status:'need'});toast('กลับไปรอซื้อแล้ว')});
+  if(o==='keep'){const i=k.indexOf(':'),t=k.slice(0,i),r=(t==='b'?D.buy:D.inbox).find(z=>z.id===k.slice(i+1));if(r){const it=stockFor(r);sheet={t:'o-k',k:t,r,q:it&&r.unit&&r.unit!==it.unit?'':r.qty??'',p:''}}}
+  if(o==='kq')sheet.q=num(+sheet.q+v);if(o==='kp')sheet.p=k;
+  if(o==='kok'){const s=sheet;if(!s.p||!(+s.q>0)){s.miss=1;if(!(+s.q>0))toast('ใส่จำนวนก่อน')}else return run(async d=>{let r=s.r;
+    if(s.k==='b'){const y=d.buy.find(z=>z.id===r.id);if(!y||y.status==='need')throw new Error('รายการนี้ถูกยกเลิกแล้ว');if(y.status==='got'){await api('hsBuySendMany',{ids:[r.id]});d=await api('hsLoad')}r=d.inbox.find(z=>z.buyId===y.id&&z.status!=='stored')}
+    else r=d.inbox.find(z=>z.id===r.id&&z.status!=='stored');
+    if(!r)throw new Error('มีคนเก็บไปแล้ว');
+    const it=stockFor(s.r),root=l=>(pathOf(l)[0]||{}).id,has=it&&(it.locs||[]).some(l=>root(l)===s.p);   // มีที่เก็บย่อยในที่นี้อยู่แล้ว ไม่ต้องเพิ่มซ้ำ
+    const src=D.buy.find(y=>y.id===r.buyId);
+    await api('hsInStore',{id:r.id,qty:num(s.q),place:s.p==='-'||has?'':s.p,...(it?{itemId:it.id}:{newItem:{name:r.name,unit:r.unit||'',kind:r.kind==='tool'||r.kind==='prod'?r.kind:'raw',cat:src?bCatOf(src):''}})});
+    sheet=null;toast(it?'เก็บแล้ว · บวกใน SUPPLY ให้แล้ว':'เก็บแล้ว · เพิ่มเป็นของใหม่ใน SUPPLY')})}
+  saveB();render()},true);
+let ot=null;document.addEventListener('input',e=>{if(e.target.id!=='oq')return;oq=e.target.value;clearTimeout(ot);ot=setTimeout(()=>{   // วาดเฉพาะผลค้นหา ไม่แตะช่องพิมพ์ (แป้นพิมพ์ไม่หุบ)
+  if(!D||OT!=='order')return;const t=document.createElement('div');t.innerHTML=vOrder();const a=$('#ores'),n=t.querySelector('#ores');if(a&&n){a.replaceWith(n);lastHtml=''}},60)});
+// เข้าแอป: ใช้ชื่อ + PIN เดิม เชื่อมกับการเข้างานใน LAB/HOUSE. เท่านั้น (ไม่สร้างเวลาเข้างานใหม่)
+clockIn=async function(){const sel=G.list.find(x=>x.id===G.sid);if(!sel||G.pin.length<4||G.busy)return;G.busy=true;G.err='';render();
+  try{const d=await api('staffIn',{sid:sel.id,spin:G.pin,link:1});if(!d.tok)throw new Error('เข้างานที่แอป LAB/HOUSE. ก่อน แล้วกลับมาแตะชื่ออีกครั้ง');stok=d.tok;LS.set('labcafe.stok',stok);LS.set('labhouse.who',sel.id);G.remembered=sel.id;G.busy=false;G.pin='';await load();if(view==='app')toast(`สวัสดี ${d.me.name}`)}
+  catch(e){G.busy=false;G.pin='';G.err=String(e.message).replace('ใช้แอปร้านไม่ได้','ใช้ LAB/CART. ไม่ได้');G.shake=1;render()}};
+}
+</script>

@@ -17,3 +17,5 @@ for f, app, key in [('index.html', 'store', 'store'), ('online/index.html', 'onl
         s, c = re.subn(r"const APP_VERSION='[^']+'", f"const APP_VERSION='{av}'", s); assert c == 1, (f, c)
     s = s.replace('</head>', block + '</head>', 1)
     p.write_text(s); print('release ->', f, n['ver'], av)
+
+import runpy; runpy.run_path(str(K / 'cart.py'))   # LAB/CART. สร้างจาก LAB/HOUSE. ทุกครั้ง
