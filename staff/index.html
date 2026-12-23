@@ -1377,6 +1377,7 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 .ccard em{flex:none;display:grid;place-items:center;min-width:62px;height:46px;border-radius:13px;font:500 16px var(--ui);background:#c24a24;color:#fff}[data-app=house] .ccard:active{transform:translateY(2px);box-shadow:inset 0 4px 10px rgb(0 0 0/.6)}
 
 /* มูลค่าของ */
+[data-app=house] .ctile.cted{background:var(--trk);box-shadow:var(--k-in)}
 .sheet.vals>*{flex-shrink:0}
 .vlt{display:grid;justify-items:center;gap:2px;padding:20px 16px 18px;border-radius:20px;background:var(--trk);box-shadow:var(--k-in);text-align:center}.vlt small{font:400 14px var(--ui);color:var(--mute)}.vlt b{font:500 46px/1.1 var(--disp);color:var(--ink)}.vlt p{margin:4px 0 0;font:400 13.5px var(--ui);color:var(--mute)}
 .vlk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}[data-app=house] .vlk button{display:flex;align-items:center;gap:11px;min-width:0;min-height:62px;padding:8px 13px;border:0;border-radius:14px;text-align:left;font:400 13.5px/1.3 var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}[data-app=house] .vlk button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:inset 3px 3px 7px rgb(0 0 0/.5)}
@@ -3647,7 +3648,7 @@ function vSupHome(){const f=F.raw,sk=G.skind||'',all=D.stock.filter(x=>RW(x.kind
       if(fo)body=L.length?groups.filter(g=>g.a.length&&(!sel||g.k===sel)).map(g=>`<div class="grp open" style="pointer-events:none">${g.ic}${esc(g.l)}<span class="n">${g.a.length}</span></div>${rows(g.a)}`).join('')||`<div class="list"><div class="empty">ไม่พบรายการ</div></div>`:`<div class="list"><div class="empty">ไม่พบรายการ</div></div>`;
       else if(sg)body=`<div class="csel">${sg.ic}<b>${esc(sg.l)}</b><span>${sg.a.length} รายการ</span><button class="ilk" data-a="sgrp" data-v="${esc(sg.k)}">ปิด ✕</button></div>${sg.a.length?rows(sg.a):`<div class="list"><div class="empty">ยังไม่มีของใน${by==='cat'?'หมวด':''}นี้</div></div>`}`;
       else body=all.length?`<p class="chint">${by==='cat'?'แตะหมวดเพื่อดูของ':'แตะสถานที่เพื่อดูของ'}</p>`:`<div class="list"><div class="empty">ยังไม่มีของ กด “+ ลงทะเบียนของ” เพื่อเริ่ม</div></div>`;
-      return `<div class="ctiles">${tiles}</div>${body}`})()}
+      return `<div class="ctiles">${tiles}${by==='cat'&&isL()&&!fo?`<button class="ctile cted" data-a="bcats"><i>${IC.edit}</i><b>แก้หมวด</b><span>เพิ่ม ลบ เปลี่ยนชื่อ</span></button>`:''}</div>${body}`})()}
     <div class="addbar"><button data-a="newitem" data-v="raw"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>ลงทะเบียนของ</span><em>ของที่มีอยู่แล้วในร้าน</em></button></div>
     ${recent.length?`${foldH('recent:sup',false,`${IC.hist}เคลื่อนไหวล่าสุด`)}${isOpen('recent:sup',false)?`<div class="card" style="padding:4px 16px">${recent.map(l=>logRow(l,true)).join('')}</div>`:''}`:''}</div>`;
 }
@@ -4107,9 +4108,9 @@ function vItemRW(s,x){const kind=x.kind,more=!!s.more,op=s.op||'',roots=D.places
     <div class="acts">${x.id&&isL()?`<button class="danger" data-a="delitem" style="flex:0 0 auto">${s.pend?'แตะอีกครั้งเพื่อลบ':'ลบ'}</button>`:''}${x.id?'':`<button data-a="saveitem" ${busy?'disabled':''}>บันทึก</button>`}<button class="pri" data-a="saveitem" data-v="${x.id?'':'next'}" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':x.id?'บันทึก':'บันทึก + ชิ้นต่อไป'}</button></div>`;
 }
 function vBcats(s){const C=s.cats.map(c=>c.n),L=bList().filter(b=>b.status!=='bought'),F=D.buyFav||[];
-  return `<div class="sh"><h3>หมวดของสั่ง</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
-    <p class="small mute" style="margin:0 4px 10px">แตะชื่อเพื่อแก้ · แตะไอคอนเพื่อเปลี่ยน · แก้ชื่อแล้วของในหมวดย้ายตามให้เอง · ลบหมวดแล้วของจะไปอยู่ "ไม่ระบุหมวด"</p>
-    <div class="list">${C.map((c,i)=>{const o=s.cats[i].o||c,n=L.filter(b=>bCatOf(b)===o).length+F.filter(f=>f.cat===o).length;return `<div class="bcr"><button class="ib bcic" data-a="bcic" data-v="${i}" aria-label="เปลี่ยนไอคอน">${BIC[s.cats[i].ic]||BIC.tag}</button><label class="bcn"><input class="zz bcin" id="bc-n-${i}" value="${esc(c)}" aria-label="ชื่อหมวด">${n?`<small>${n} รายการ${s.cats[i].o&&s.cats[i].o!==c?` · เดิมชื่อ ${esc(s.cats[i].o)}`:''}</small>`:s.cats[i].o&&s.cats[i].o!==c?`<small>เดิมชื่อ ${esc(s.cats[i].o)}</small>`:''}</label>
+  return `<div class="sh"><h3>หมวดของ</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
+    <p class="small mute" style="margin:0 4px 10px">ใช้ร่วมกันทั้ง SUPPLY และ LAB/CART. · แก้ชื่อแล้วของย้ายตามให้เอง · ลบหมวดแล้วของไม่หาย ไปอยู่ “อื่นๆ”</p>
+    <div class="list">${C.map((c,i)=>{const o=s.cats[i].o||c,n=L.filter(b=>bCatOf(b)===o).length+F.filter(f=>f.cat===o).length+D.stock.filter(x=>RW(x.kind)&&x.cat===o).length;return `<div class="bcr"><button class="ib bcic" data-a="bcic" data-v="${i}" aria-label="เปลี่ยนไอคอน">${BIC[s.cats[i].ic]||BIC.tag}</button><label class="bcn"><input class="zz bcin" id="bc-n-${i}" value="${esc(c)}" aria-label="ชื่อหมวด">${n?`<small>${n} รายการ${s.cats[i].o&&s.cats[i].o!==c?` · เดิมชื่อ ${esc(s.cats[i].o)}`:''}</small>`:s.cats[i].o&&s.cats[i].o!==c?`<small>เดิมชื่อ ${esc(s.cats[i].o)}</small>`:''}</label>
       <button class="ib" data-a="bcmv" data-v="${i}" aria-label="เลื่อนขึ้น" ${i?'':'disabled'}>↑</button><button class="ib bcx" data-a="bcdel" data-v="${i}" aria-label="ลบ">${s.pend===i?'ลบ?':'✕'}</button></div>`}).join('')}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input id="bc-new" placeholder="ชื่อหมวดใหม่ เช่น งานบาร์" style="flex:1"><button class="pri" data-a="bcadd" style="flex:none">＋ เพิ่ม</button></div>
     <div class="acts"><button class="pri" data-a="bcsave" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`}
