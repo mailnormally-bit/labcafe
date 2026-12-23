@@ -5034,9 +5034,6 @@ if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.
 <script>document.addEventListener('pointerdown',e=>{if(typeof G!=='undefined'&&G.abOpen&&!e.target.closest('.atag')){G.abOpen=false;render()}},true);</script>
 <style id="cartcss">/* LAB/CART. แอปสั่งของเข้าร้าน (23 ธ.ค. 2026) · ใช้ร่วมกับโค้ด LAB/HOUSE. สร้างด้วย kit/cart.py */
 .oh2{font-size:27px!important;letter-spacing:0!important;font-weight:500!important;font-family:var(--ui)!important}
-[data-app=house] nav.tabs .in.o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;justify-items:center}
-[data-app=house] nav.tabs .o3 a span{font:500 14.5px var(--ui)!important;letter-spacing:0!important;margin:0!important}
-[data-app=house] nav.tabs .o3 a.on span{color:var(--ink)!important}
 .osec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 4px 8px;font:500 16px var(--ui)}.osec small{font-size:13px;color:var(--mute);font-weight:400}
 .orow{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 10px 8px 14px}.orow+.orow{border-top:1px solid var(--line)}
 .orow.u{box-shadow:inset 4px 0 0 var(--acc)}
@@ -5050,8 +5047,8 @@ if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.
 [data-app=house] .oq button{height:42px;min-height:42px;width:42px;padding:0;border:0;border-radius:50%;font:300 22px/1 var(--disp);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:2px 2px 6px var(--nlo)}
 .oq b{font:500 19px var(--disp);color:var(--acc)}
 .otag{flex:none;font:500 13px var(--ui);color:var(--mute);text-align:right}.otag i{display:block;font-style:normal;font-size:12px;font-weight:400}
-.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(142px + env(safe-area-inset-bottom));width:min(100% - 36px,484px);z-index:6}
-[data-app=house] .obar button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 20px;border:0;border-radius:16px;font:500 17px var(--ui);color:var(--on-acc);background:linear-gradient(180deg,color-mix(in srgb,var(--acc),#fff 12%),var(--acc));box-shadow:0 8px 20px rgb(0 0 0/.28)}
+.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));width:min(100% - 36px,484px);z-index:6}
+[data-app=house] .obar button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 20px;border:0;border-radius:16px;font:500 17px var(--ui);color:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink));box-shadow:0 8px 20px rgb(0 0 0/.28)}
 .obar b{margin-left:auto;font:500 22px var(--disp)}.obar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 [data-app=house] .omine{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;padding:0 16px;border:0;border-radius:14px;background:var(--trk);box-shadow:var(--k-in);color:var(--ink);font:400 15px var(--ui);text-align:left}.omine b{font-weight:500;color:var(--acc)}.omine i{margin-left:auto;font-style:normal;font-size:20px;color:var(--mute)}
 [data-app=house] .obig{flex:none;min-width:92px;min-height:48px;padding:0 14px;border:0;border-radius:14px;font:500 15px var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
@@ -5065,7 +5062,14 @@ if(!cfg){view='setup';render()}else{view='gate';render();if(stok||adminPin||cfg.
 .oql{font:500 15.5px var(--ui);margin:20px 4px 10px}.oql.miss{color:var(--acc)}.oql em{font-style:normal;font-size:13px;font-weight:400;color:var(--mute)}
 .ost{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}.ost i{height:5px;border-radius:3px;background:var(--line)}.ost i.f{background:var(--ink)}.ost i.n{background:var(--acc)}
 [data-app=house] .mpanel.op{transform:none!important;height:auto!important;bottom:0!important;top:auto!important}
-main.om{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}
+[data-app=house] .mpanel.op nav.tabs{padding:0!important;min-height:0!important;height:auto!important}
+[data-app=house] nav.tabs .o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px;max-width:520px;margin:0 auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+[data-app=house] nav.tabs .o3 button{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:62px;padding:0 6px;border:0;border-radius:14px;font:500 18px/1 var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#33322f),light-dark(#d8d6d1,#242321));box-shadow:4px 4px 10px var(--nlo),-3px -3px 8px var(--nhi)}
+[data-app=house] nav.tabs .o3 button svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] nav.tabs .o3 button b{position:absolute;top:-6px;right:-4px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;font:500 13.5px/24px var(--disp);text-align:center;background:var(--ink);color:var(--bg)}
+[data-app=house] nav.tabs .o3 button.on{background:#c24a24;color:#fff;font-weight:600;box-shadow:inset 0 2px 5px rgb(0 0 0/.28)}
+[data-app=house] nav.tabs .o3 button:active{transform:translateY(1px)}
+main.om{padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
 .oph{flex:none;width:48px;height:48px;object-fit:cover;border-radius:0!important}
 .owhy{margin:10px 4px 0;font:400 13.5px/1.5 var(--ui);color:var(--mute)}
 .opg small{display:block;font:400 12px var(--ui);opacity:.7}
@@ -5127,7 +5131,7 @@ vApp=function(){
   const nav=[['order','สั่ง',BAG,0],['shop','ซื้อ',CART,need().length],['keep','เก็บ',BOX,store().length]];
   return `<header><div class="hrow"><h1 class="lt">${NM(NAME)}</h1><div class="tools">${THB()}<button class="ib" data-o="more" aria-label="เพิ่มเติม">${DOTS}</button></div></div></header>
   <main class="om">${({order:vOrder,shop:vShop,keep:vKeep})[OT]()}<div class="foot"><img src="${OLDLAB}" alt="Oldlab.">${window.upRow?upRow():''}</div></main>
-  <div class="mpanel op"><nav class="tabs"><div class="in o3">${nav.map(([k,l,i,n])=>`<a href="#" class="${OT===k?'on':''}" data-o="tab" data-k="${k}"><i class="nc">${i}${n?`<b>${n}</b>`:''}</i><span>${l}</span></a>`).join('')}</div></nav></div>`};
+  <div class="mpanel op"><nav class="tabs"><div class="o3">${nav.map(([k,l,i,n])=>`<button class="${OT===k?'on':''}" data-o="tab" data-k="${k}" ${OT===k?'aria-current="page"':''}>${i}<span>${l}</span>${n?`<b>${n}</b>`:''}</button>`).join('')}</div></nav></div>`};
 const X=t=>`<div class="sh"><h3>${t}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>`,vS0=vSheet,BIGB='style="min-height:56px;font-size:17px"',spin='<span class="spin"></span>';
 const miss=(s,ok,t,sub)=>`<p class="oql ${s.miss&&!ok?'miss':''}">${t} ${s.miss&&!ok?'<em style="color:inherit">เลือกก่อนนะ</em>':sub?`<em>${sub}</em>`:''}</p>`;
 vSheet=function(){const s=sheet;
