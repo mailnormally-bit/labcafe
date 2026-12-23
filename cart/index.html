@@ -5085,6 +5085,9 @@ const got=()=>act().filter(b=>b.status!=='need').sort((a,b)=>(b.doneAt||b.gotAt|
 // หน้าเก็บ = รอเก็บเดียวกับ LAB/HOUSE. + ของที่ติ๊กซื้อแล้วจากหน้าสั่งของแบบเดิมแต่ยังไม่ได้ส่งเข้ารอเก็บ
 const store=()=>[...bList().filter(b=>b.status==='got').map(b=>({k:'b',r:b,at:b.gotAt,by:b.gotBy})),...inWait().map(r=>({k:'i',r,at:r.at,by:r.by}))].sort((a,b)=>a.at-b.at);
 const stockFor=r=>r.itemId&&stockOf(r.itemId)||D.stock.find(y=>nk(y.name)===nk(r.name)&&(r.kind==='prod'?y.kind==='prod':y.kind!=='prod'));
+// แปลงหน่วยที่รู้แน่นอนให้เอง (กก.↔กรัม · ลิตร↔มล.) · หน่วยอื่นที่ไม่ตรงกันให้คนใส่เอง
+const UF={g:['w',1],กรัม:['w',1],kg:['w',1000],'กก.':['w',1000],กก:['w',1000],กิโลกรัม:['w',1000],กิโล:['w',1000],ml:['v',1],'มล.':['v',1],มิลลิลิตร:['v',1],l:['v',1000],ลิตร:['v',1000]};
+const conv=(q,a,b)=>{if(q===''||q==null)return '';if(!a||!b||a===b)return +q;const x=UF[nk(a)],y=UF[nk(b)];return x&&y&&x[0]===y[0]?Math.round(+q*x[1]/y[1]*1000)/1000:null};
 const cIc=c=>c&&bCats().includes(c)?bCi(c):BIC.tag;
 const pic=(ph,c)=>ph&&ph!=='…'?`<img class="oph" src="${PIC(ph,160)}" alt="" loading="lazy">`:c===undefined?'':`<span class="oic">${cIc(c)}</span>`;
 const qu=b=>b.qty!==''&&b.qty!=null?`${fq(b.qty)} ${esc(b.unit||'')}`:'';
@@ -5135,9 +5138,9 @@ vSheet=function(){const s=sheet;
     ${miss(s,x.cat,'ใช้ที่ไหน')}<div class="opg">${bCats().map(c=>`<button class="${x.cat===c?'on':''}" data-o="nc" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <div class="frm" style="margin-top:18px"><label class="f"><span>หมายเหตุ · ไม่บังคับ</span><input id="on-note" value="${esc(x.note||'')}" placeholder="เช่น ยี่ห้อ ขนาด ร้านที่ซื้อ"></label>${phField(x.photo,'cart')}</div>
     <div class="acts"><button class="pri" data-o="nok" ${BIGB}>เลือกของนี้</button></div>`}
-  if(s.t==='o-k'){const r=s.r,it=stockFor(r),P=D.places.filter(p=>!p.parent),u=it?it.unit:r.unit,old=new Set((it&&it.locs||[]).map(l=>(pathOf(l)[0]||{}).id)),dif=it&&r.unit&&r.unit!==it.unit;
+  if(s.t==='o-k'){const r=s.r,it=stockFor(r),P=D.places.filter(p=>!p.parent),u=it?it.unit:r.unit,old=new Set((it&&it.locs||[]).map(l=>(pathOf(l)[0]||{}).id)),dif=it&&r.unit&&r.unit!==it.unit,cv=dif?conv(r.qty,r.unit,it.unit):null;
     return X('เก็บ '+esc(r.name))+`<p class="oql ${s.miss&&!(+s.q>0)?'miss':''}">ได้มาเท่าไหร่ ${u?`<em>(${esc(u)})</em>`:''}</p><div class="bstp"><button data-o="kq" data-v="-1" aria-label="ลด">−</button><input class="zz" id="ok-qty" inputmode="decimal" value="${esc(s.q)}" placeholder="0"><button data-o="kq" data-v="1" aria-label="เพิ่ม">＋</button></div>
-    ${dif?`<p class="owhy">สั่งไว้ ${qu(r)} แต่ใน SUPPLY นับเป็น ${esc(it.unit)} · ใส่จำนวนเป็น ${esc(it.unit)}</p>`:it?`<p class="owhy">ตอนนี้มีอยู่ ${fq(it.qty)} ${esc(it.unit)} · เก็บแล้วบวกเพิ่มให้เอง</p>`:''}
+    ${dif&&cv!=null&&cv!==''?`<p class="owhy">สั่งไว้ ${qu(r)} = ${fq(cv)} ${esc(it.unit)} · ตอนนี้มีอยู่ ${fq(it.qty)} ${esc(it.unit)}</p>`:dif?`<p class="owhy">สั่งไว้ ${qu(r)} แต่ใน SUPPLY นับเป็น ${esc(it.unit)} · ใส่จำนวนเป็น ${esc(it.unit)}</p>`:it?`<p class="owhy">ตอนนี้มีอยู่ ${fq(it.qty)} ${esc(it.unit)} · เก็บแล้วบวกเพิ่มให้เอง</p>`:''}
     ${miss(s,s.p,'เก็บไว้ที่ไหน')}<div class="opg">${P.map(p=>`<button class="${s.p===p.id?'on':''}" data-o="kp" data-k="${p.id}">${esc(p.name)}${old.has(p.id)?'<small>ที่เดิม</small>':''}</button>`).join('')}<button class="${s.p==='-'?'on':''}" data-o="kp" data-k="-">ยังไม่แน่ใจ</button></div>
     <div class="acts"><button class="pri" data-o="kok" ${lock?'disabled':''} ${BIGB}>${lock?spin:'เก็บเรียบร้อย'}</button></div>`}
   if(s.t==='o-m'){const L=bList().filter(b=>b.by===me()&&(b.status!=='bought'||waitOf(b)||b.doneAt>Date.now()-7*864e5)).sort((a,b)=>b.at-a.at);
@@ -5168,7 +5171,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
     sheet=null;toast([n?`สั่งแล้ว ${n} รายการ`:'',dup.length?`${dup.join(', ')} มีคนสั่งแล้ว`:''].filter(Boolean).join(' · '))})}
   if(o==='got')return run(async d=>{const y=d.buy.find(z=>z.id===k);if(!y)throw new Error('รายการนี้ถูกลบไปแล้ว');if(y.status!=='need')throw new Error('มีคนกดซื้อแล้ว');await api('hsBuySet',{id:k,status:'bought'});toast(`ซื้อ ${y.name} แล้ว · ไปรอที่หน้าเก็บ`)});
   if(o==='back')return run(async d=>{const y=d.buy.find(z=>z.id===k);if(!y)throw new Error('รายการนี้ถูกลบไปแล้ว');if(y.status==='bought'&&!d.inbox.some(r=>r.buyId===k&&r.status!=='stored'))throw new Error('เก็บเข้าที่ไปแล้ว ยกเลิกไม่ได้');await api('hsBuySet',{id:k,status:'need'});toast('กลับไปรอซื้อแล้ว')});
-  if(o==='keep'){const i=k.indexOf(':'),t=k.slice(0,i),r=(t==='b'?D.buy:D.inbox).find(z=>z.id===k.slice(i+1));if(r){const it=stockFor(r);sheet={t:'o-k',k:t,r,q:it&&r.unit&&r.unit!==it.unit?'':r.qty??'',p:''}}}
+  if(o==='keep'){const i=k.indexOf(':'),t=k.slice(0,i),r=(t==='b'?D.buy:D.inbox).find(z=>z.id===k.slice(i+1));if(r){const it=stockFor(r);sheet={t:'o-k',k:t,r,q:it?conv(r.qty,r.unit,it.unit)??'':r.qty??'',p:''}}}
   if(o==='kq')sheet.q=num(+sheet.q+v);if(o==='kp')sheet.p=k;
   if(o==='kok'){const s=sheet;if(!s.p||!(+s.q>0)){s.miss=1;if(!(+s.q>0))toast('ใส่จำนวนก่อน')}else return run(async d=>{let r=s.r;
     if(s.k==='b'){const y=d.buy.find(z=>z.id===r.id);if(!y||y.status==='need')throw new Error('รายการนี้ถูกยกเลิกแล้ว');if(y.status==='got'){await api('hsBuySendMany',{ids:[r.id]});d=await api('hsLoad')}r=d.inbox.find(z=>z.buyId===y.id&&z.status!=='stored')}
@@ -5176,7 +5179,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
     if(!r)throw new Error('มีคนเก็บไปแล้ว');
     const it=stockFor(s.r),root=l=>(pathOf(l)[0]||{}).id,has=it&&(it.locs||[]).some(l=>root(l)===s.p);   // มีที่เก็บย่อยในที่นี้อยู่แล้ว ไม่ต้องเพิ่มซ้ำ
     const src=D.buy.find(y=>y.id===r.buyId);
-    await api('hsInStore',{id:r.id,qty:num(s.q),place:s.p==='-'||has?'':s.p,...(it?{itemId:it.id}:{newItem:{name:r.name,unit:r.unit||'',kind:r.kind==='tool'||r.kind==='prod'?r.kind:'raw',cat:src?bCatOf(src):''}})});
+    await api('hsInStore',{id:r.id,qty:Math.round((+s.q||0)*1000)/1000,place:s.p==='-'||has?'':s.p,...(it?{itemId:it.id}:{newItem:{name:r.name,unit:r.unit||'',kind:r.kind==='tool'||r.kind==='prod'?r.kind:'raw',cat:src?bCatOf(src):''}})});
     sheet=null;toast(it?'เก็บแล้ว · บวกใน SUPPLY ให้แล้ว':'เก็บแล้ว · เพิ่มเป็นของใหม่ใน SUPPLY')})}
   saveB();render()},true);
 let ot=null;document.addEventListener('input',e=>{if(e.target.id!=='oq')return;oq=e.target.value;clearTimeout(ot);ot=setTimeout(()=>{   // วาดเฉพาะผลค้นหา ไม่แตะช่องพิมพ์ (แป้นพิมพ์ไม่หุบ)
