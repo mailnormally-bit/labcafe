@@ -1,28 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.6.1",
+  "ver": "1.7",
   "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.h80",
+  "app_version": "2026-12-23.h81",
   "new": [
    {
     "i": "box",
     "th": [
-     "สั่งของย้ายไปแอปใหม่ LAB/CART.",
-     "สั่งเพิ่ม · รอซื้อ · รอเก็บ อยู่ในแอปเดียว รายการเดิมอยู่ครบ · เข้าด้วยชื่อ + PIN เดิม แล้วเพิ่มไอคอนไว้หน้าจอโฮมได้เลย"
+     "มูลค่าของ แยกตามส่วน",
+     "ADMIN › มูลค่าของ เห็นว่า OLDLAB. BAR STORE HOME/LAB. มีของรวมกี่บาท (เฉพาะแอดมินหลัก)"
     ],
     "en": [
-     "Ordering moved to LAB/CART.",
-     "Order, buy and store in one app. Your list is still there. Same name + PIN."
-    ],
-    "go": {
-     "th": "เปิด LAB/CART.",
-     "en": "Open LAB/CART.",
-     "u": "../cart/"
-    }
+     "Value of supplies by unit",
+     "ADMIN › Value: totals for OLDLAB., BAR, STORE and HOME/LAB. (main admin only)."
+    ]
    }
   ],
   "old": [
+   {
+    "ver": "1.6.1",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "สั่งของย้ายไปแอปใหม่ LAB/CART."
+    ]
+   },
    {
     "ver": "1.6",
     "d": "23 ธ.ค. 2026",

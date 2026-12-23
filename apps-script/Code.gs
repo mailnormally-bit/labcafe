@@ -18,7 +18,7 @@ const TABLES = {
   Attendance: ['id', 'staffId', 'name', 'day', 'inAt', 'inLat', 'inLng', 'inDist', 'outAt', 'outLat', 'outLng', 'outDist', 'flag', 'tok', 'note', 'seenAt'],
   // ลงทะเบียนผู้ร่วม workshop (จากหน้า oldlab.co/reg) 1 แถว = 1 คน · ใช้ทำประกัน · ห้ามขึ้น GitHub
   // LAB/HOUSE. แอปหลังบ้าน staff (/staff/)
-  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff'],
+  Stock: ['id', 'kind', 'name', 'unit', 'qty', 'min', 'cat', 'menuId', 'opt', 'cost', 'note', 'active', 'sort', 'syncAt', 'updatedAt', 'locs', 'locNote', 'photo', 'costOff', 'part'],
   StockLog: ['id', 'itemId', 'name', 'kind', 'delta', 'after', 'type', 'ref', 'by', 'at', 'note'],
   Tasks: ['id', 'title', 'detail', 'who', 'due', 'status', 'prio', 'repeat', 'by', 'createdAt', 'doneAt', 'doneBy', 'sort', 'check', 'reviewBy', 'reviewAt', 'reviewNote', 'mode', 'files', 'sendNote', 'priv', 'imp', 'proj'],
   Notes: ['id', 'kind', 'title', 'body', 'tags', 'items', 'menuId', 'yield', 'by', 'createdAt', 'updatedAt', 'pin', 'syncAt', 'read'],
@@ -971,7 +971,8 @@ function house_(p, A, me, ac, OWNER, rank) {
           syncAt: old && old.menuId === menuId && old.opt === opt ? old.syncAt : (menuId ? now : ''), updatedAt: now,
           locs: (Array.isArray(x.locs) ? x.locs : []).slice(0, 12).map(function (v) { return str(v, 40); }).filter(String), locNote: str(x.locNote, 120),
           photo: x.photo === undefined ? (old ? old.photo || '' : '') : str(x.photo, 200),
-          costOff: x.costOff === undefined ? (old ? old.costOff || '' : '') : (x.costOff ? 1 : '')   // 1 = ไม่นำไปคิดต้นทุนสินค้า
+          costOff: x.costOff === undefined ? (old ? old.costOff || '' : '') : (x.costOff ? 1 : ''),   // 1 = ไม่นำไปคิดต้นทุนสินค้า
+          part: old ? old.part || '' : ''   // ของส่วนไหน (ตั้งผ่าน hsPart)
         };
         upsert_('Stock', row);
         if (!old && row.qty) hsLog_(row, row.qty, 'count', '', by, 'ยอดตั้งต้น');
@@ -992,6 +993,12 @@ function house_(p, A, me, ac, OWNER, rank) {
         hsLog_(it, delta, type, '', by, str(p.note, 200), after);
         return { ok: true, qty: after };
       });
+    }
+    case 'hsPart': {   // แยกว่าเป็นของส่วนไหน (แอดมินหลัก) · ทีละหลายรายการ
+      if (!OWNER) return { error: 'เฉพาะแอดมินหลัก' };
+      const part = String(p.part || ''), ids = (Array.isArray(p.ids) ? p.ids : []).slice(0, 500).map(String);
+      if (['', 'ws', 'bar', 'st', 'hl', 'mid'].indexOf(part) < 0 || !ids.length) return { error: 'เลือกส่วนและของก่อน' };
+      return locked_(function () { patch_('Stock', ids, { part: part, updatedAt: now }); return { ok: true }; });
     }
     case 'hsItemDel':
       if (!LEAD) return NO;
