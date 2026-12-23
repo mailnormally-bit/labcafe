@@ -8,12 +8,23 @@
    {
     "i": "box",
     "th": [
-     "มูลค่าของ แยกตามส่วน",
-     "ADMIN › มูลค่าของ เห็นว่า OLDLAB. BAR STORE HOME/LAB. มีของรวมกี่บาท (เฉพาะแอดมินหลัก)"
+     "รายจ่ายแยกตามส่วน",
+     "ADMIN › รายจ่าย & ของ เห็นว่า OLDLAB. BAR STORE HOME/LAB. ซื้อของไปกี่บาท และเหลือของกี่บาท (เฉพาะแอดมินหลัก)"
     ],
     "en": [
-     "Value of supplies by unit",
-     "ADMIN › Value: totals for OLDLAB., BAR, STORE and HOME/LAB. (main admin only)."
+     "Spending by unit",
+     "ADMIN › Spending: bought and left, by unit (main admin only)."
+    ]
+   },
+   {
+    "i": "box",
+    "th": [
+     "แก้หมวดที่ SUPPLY",
+     "หมวดของใช้ร่วมกันทั้ง SUPPLY และ LAB/CART. แก้ที่เดียว (PROF. และแอดมิน)"
+    ],
+    "en": [
+     "Edit categories in SUPPLY",
+     "One shared list for SUPPLY and LAB/CART."
     ]
    }
   ],
