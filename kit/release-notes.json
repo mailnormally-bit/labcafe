@@ -8,12 +8,28 @@
    {
     "i": "box",
     "th": [
-     "สั่งของย้ายไป LAB/CART.",
-     "ปุ่มสั่งของเปิดแอปใหม่ให้เลย รายการเดิมอยู่ครบ"
+     "สั่งของย้ายไปแอปใหม่ LAB/CART.",
+     "สั่งเพิ่ม · รอซื้อ · รอเก็บ อยู่ในแอปเดียว รายการเดิมอยู่ครบ · เข้าด้วยชื่อ + PIN เดิม แล้วเพิ่มไอคอนไว้หน้าจอโฮมได้เลย"
     ],
     "en": [
      "Ordering moved to LAB/CART.",
-     "The order buttons open the new app. Your list is still there."
+     "Order, buy and store in one app. Your list is still there. Same name + PIN."
+    ],
+    "go": {
+     "th": "เปิด LAB/CART.",
+     "en": "Open LAB/CART.",
+     "u": "../cart/"
+    }
+   },
+   {
+    "i": "up",
+    "th": [
+     "ปุ่มสั่งของใน HOUSE เปิด LAB/CART. ให้เอง",
+     "สั่งผลิตสินค้ายังอยู่ใน HOUSE ที่ถาดเมนู"
+    ],
+    "en": [
+     "Order buttons open LAB/CART.",
+     "Production orders stay in HOUSE, in the menu tray."
     ]
    }
   ],
@@ -155,22 +171,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.0",
+  "ver": "1.0.1",
   "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.c1",
+  "app_version": "2026-12-23.c2",
   "new": [
    {
-    "i": "box",
+    "i": "up",
     "th": [
-     "แอปสั่งของเข้าร้าน",
-     "3 หน้า สั่ง ซื้อ เก็บ · ข้อมูลเดียวกับ LAB/HOUSE."
+     "วิธีเพิ่มไอคอนไว้หน้าจอโฮม",
+     "บอกไว้ด้านบนของหน้าสั่งเพิ่ม"
     ],
     "en": [
-     "Order supplies",
-     "Order, buy, store. Same data as LAB/HOUSE."
+     "How to add the icon",
+     "Shown at the top of the order page."
     ]
    }
   ],
-  "old": []
+  "old": [
+   {
+    "ver": "1.0",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "แอปสั่งของเข้าร้าน"
+    ]
+   }
+  ]
  }
 }

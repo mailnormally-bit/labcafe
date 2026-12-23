@@ -54,6 +54,7 @@
 [data-app=house] .otk{flex:none;width:32px;height:32px;min-height:0;padding:0;border:2px solid var(--mute);border-radius:9px;background:none;box-shadow:none;display:grid;place-items:center;color:transparent}.otk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}[data-app=house] .otk.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .opr{flex:none;display:flex;align-items:center;gap:4px;font:500 16px var(--disp);color:var(--mute)}[data-app=house] .opr input{width:88px;min-height:44px;text-align:right;padding:4px 10px;font:500 17px var(--disp)}
 .osum{display:flex;align-items:baseline;justify-content:space-between;margin:16px 6px 0;font:500 16px var(--ui)}.osum b{font:500 26px var(--disp)}
+.otip{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 6px 10px 12px;border-radius:14px;background:var(--ink);color:var(--bg)}.otip img{width:42px;height:42px;border-radius:10px;flex:none}.otip div{flex:1;min-width:0}.otip b{display:block;font:500 15px var(--ui)}.otip small{display:block;font:400 13px/1.4 var(--ui);opacity:.8}[data-app=house] .otip button{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:16px}
 main.om{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}
 .oph{flex:none;width:48px;height:48px;object-fit:cover;border-radius:0!important}
 .owhy{margin:10px 4px 0;font:400 13.5px/1.5 var(--ui);color:var(--mute)}
@@ -62,6 +63,9 @@ main.om{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}
 </style>
 <script>
 {const S=d=>`<svg viewBox="0 0 24 24">${d}</svg>`,PL=S('<path d="M12 5v14M5 12h14"/>'),BAG=S('<circle cx="4.6" cy="5.6" r="1.6"/><circle cx="4.6" cy="12" r="1.6"/><circle cx="4.6" cy="18.4" r="1.6"/><path d="M9.8 5.6h11.2M9.8 12h11.2M9.8 18.4h2.4M18.4 15.6v5.8M15.5 18.5h5.8"/>'),CART=S('<path d="M2.4 4.5h2.7l2.7 10.8h11.5l2.3-6.4M14.1 3.3v6.6M10.8 6.6h6.6"/><circle cx="9.5" cy="19.6" r="1.6"/><circle cx="17.5" cy="19.6" r="1.6"/>'),BOX=S('<path d="M3.4 9.2 5.6 4h12.8l2.2 5.2v10.4H3.4z"/><path d="M3.4 9.2h17.2M12 4v5.2"/><circle cx="12" cy="14.4" r="1.6"/>'),DOTS=`<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>`;
+// บอกวิธีเพิ่มไอคอน: เฉพาะตอนเปิดในเบราว์เซอร์ (ยังไม่ได้ติดตั้ง) และยังไม่ได้ปิด
+const tip=()=>{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||LS.get('labcart.tip'))return '';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),and=/Android/.test(navigator.userAgent);if(!ios&&!and)return '';
+  return `<div class="otip"><img src="icon-192.png?v=1" alt=""><div><b>เพิ่มไว้หน้าจอโฮม</b><small>${ios?'เปิดใน Safari › ปุ่มแชร์ › เพิ่มไปยังหน้าจอโฮม':'เปิดใน Chrome › ⋮ › ติดตั้งแอป / เพิ่มลงหน้าจอหลัก'}</small></div><button data-o="tipx" aria-label="ปิด">✕</button></div>`};
 // ชื่อปุ่มเมนู
 const TN=()=>['สั่งเพิ่ม','รอซื้อ','รอเก็บ'];   // ผู้ใช้เลือก 23 ธ.ค. 2026
 const NAME='LAB/CART.',KEY='labcart.basket';tab='cart';
@@ -102,7 +106,7 @@ function vOrder(){const c=cat(),q=nk(oq),A=act(),L=q?[...c.low,...c.fav,...c.res
   const sec=(t,s,a,l)=>a.length?`<div class="osec">${t}<small>${s}</small></div><div class="list">${a.map(x=>pick(x,l,A)).join('')}</div>`:'';
   const every=[...c.low,...c.fav,...c.rest],cats=[...bCats(),'อื่นๆ'].map(n=>[n,every.filter(x=>cOf(x)===n).length]).filter(x=>x[1]);
   if(cf&&!cats.some(x=>x[0]===cf))cf='';
-  return head(BAG,TN()[0],'',me()?`<button class="ohb" data-o="mine">ของฉัน <b>${my.length}</b></button>`:'')+
+  return tip()+head(BAG,TN()[0],'',me()?`<button class="ohb" data-o="mine">ของฉัน <b>${my.length}</b></button>`:'')+
   `<div class="osr"><div class="bsr" style="height:48px">${IC.search}<input class="zz" id="oq" placeholder="ค้นหาของ" autocomplete="off" value="${esc(oq)}"></div><button class="ohb" data-o="new">${PL}ของใหม่</button></div>
     <div id="ores">${L?`${L.length?`<div class="list" style="margin-top:14px">${L.map(x=>pick(x,0,A)).join('')}</div>`:''}${L.some(x=>x.k===q)?'':own?`<p class="owhy">“${esc(own.name)}” มีคนสั่งแล้ว ${qu(own)}</p>`:`<button class="pri" data-o="new" data-v="1" style="width:100%;margin-top:14px;min-height:54px">＋ สั่ง “${esc(oq.trim())}” เป็นของใหม่</button>`}`
    :`${cats.length>1?`<div class="ocg">${cats.map(([n])=>`<button class="${cf===n?'on':''}" data-o="cat" data-k="${esc(n)}" aria-pressed="${cf===n}">${cIc(n)}<span>${esc(n)}</span></button>`).join('')}</div>`:''}
@@ -162,6 +166,7 @@ const grab0=grab;grab=function(){gv();return grab0()};
 const run=async f=>{if(lock)return;lock=true;render();try{const d=await api('hsLoad');await f(d)}catch(e){if(e.clock){toast('เข้างานที่ LAB/HOUSE. ก่อน แล้วกลับมาใหม่');sheet=null}else toast(/fetch|network|load failed/i.test(e.message)?'ไม่มีอินเทอร์เน็ต · ยังไม่ได้บันทึก':e.message)}lock=false;await load(true);render()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();gv();const o=b.dataset.o,k=b.dataset.k,v=+b.dataset.v;
   if(o==='tab'){OT=k;sheet=null;scrollTo(0,0);load(true)}
+  if(o==='tipx')LS.set('labcart.tip','1');
   if(o==='cat')cf=cf===k?'':k;
   if(o==='add'){const x=all().find(y=>y.k===k);if(x)B.set(k,{name:x.name,qty:x.qty,unit:x.unit||'',cat:x.cat||'',itemId:x.itemId||'',kind:x.kind||'',note:x.note||'',photo:x.itemId?'':x.photo||'',urgent:0})}
   if(o==='q'){const x=B.get(k);if(x){x.qty=num(x.qty+v);if(!x.qty)B.delete(k);if(!B.size)sheet=null}}
