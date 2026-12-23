@@ -32,7 +32,10 @@
 [data-app=house] nav.tabs .o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;max-width:520px;margin:0 auto;padding:0}
 [data-app=house] nav.tabs .o3 button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:calc(54px + env(safe-area-inset-bottom)*.7);padding:0 3px calc(env(safe-area-inset-bottom)*.7);white-space:nowrap;border:0;border-radius:0;font:500 min(16px,4.3vw)/1.25 var(--ui);color:#fff;background:none;box-shadow:none}
 [data-app=house] nav.tabs .o3 svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-[data-app=house] nav.tabs .o3 b{font:500 17px/1 var(--disp);color:inherit}
+/* ตัวเลข = ป้ายขาวแยกจากชื่อ · ช่องที่เปิดอยู่เป็นป้ายส้ม */
+[data-app=house] nav.tabs .o3 b{flex:none;min-width:26px;height:26px;margin-left:2px;padding:0 6px;box-sizing:border-box;border-radius:7px;font:600 15.5px/26px var(--disp);text-align:center;background:#fff;color:#a83c1a;box-shadow:0 1px 3px rgb(90 28 8/.45)}
+[data-app=house] nav.tabs .o3 button.on b{background:#c24a24;color:#fff;box-shadow:none}
+@media(max-width:350px){[data-app=house] nav.tabs .o3 button{gap:4px}[data-app=house] nav.tabs .o3 svg{width:19px;height:19px}[data-app=house] nav.tabs .o3 b{min-width:21px;height:22px;padding:0 4px;margin:0;font-size:13.5px;line-height:22px}}
 /* แถบส้ม = แป้น 3 ปุ่มชิดกัน: ปุ่มปกตินูนรับแสงจากซ้ายบน · หน้าที่เปิดอยู่ = สีถ่าน ยุบลงทั้งช่อง */
 [data-app=house] nav.tabs .o3 button{background:linear-gradient(160deg,#d35a32,#c24a24 45%,#b5421f);box-shadow:inset 0 1.5px 0 rgb(255 255 255/.28),inset 1.5px 0 0 rgb(255 255 255/.12),inset -1.5px 0 0 rgb(90 28 8/.35),inset 0 -3px 5px rgb(90 28 8/.22);transition:background .12s,box-shadow .12s}
 [data-app=house] nav.tabs .o3 button::before{display:none!important}
