@@ -1,34 +1,31 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.7",
+  "ver": "1.7.1",
   "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.h81",
+  "app_version": "2026-12-23.h82",
   "new": [
    {
     "i": "box",
     "th": [
-     "รายจ่ายแยกตามส่วน",
-     "ADMIN › รายจ่าย & ของ เห็นว่า OLDLAB. BAR STORE HOME/LAB. ซื้อของไปกี่บาท และเหลือของกี่บาท (เฉพาะแอดมินหลัก)"
+     "รายจ่ายแยกส่วนตรงขึ้น",
+     "ของที่สั่งไว้ก่อนหน้านี้ นับตามหมวดจริงใน SUPPLY แล้ว ของครัวไม่ไปรวมกับ STORE"
     ],
     "en": [
-     "Spending by unit",
-     "ADMIN › Spending: bought and left, by unit (main admin only)."
-    ]
-   },
-   {
-    "i": "box",
-    "th": [
-     "แก้หมวดที่ SUPPLY",
-     "หมวดของใช้ร่วมกันทั้ง SUPPLY และ LAB/CART. แก้ที่เดียว (PROF. และแอดมิน)"
-    ],
-    "en": [
-     "Edit categories in SUPPLY",
-     "One shared list for SUPPLY and LAB/CART."
+     "Spending split fixed",
+     "Earlier orders now follow their SUPPLY category."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.7",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "รายจ่ายแยกตามส่วน",
+     "แก้หมวดที่ SUPPLY"
+    ]
+   },
    {
     "ver": "1.6.1",
     "d": "23 ธ.ค. 2026",
