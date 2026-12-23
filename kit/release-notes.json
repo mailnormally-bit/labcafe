@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.5",
-  "d": "22 ธ.ค. 2026",
-  "app_version": "2026-12-22.h77",
+  "ver": "1.5.1",
+  "d": "23 ธ.ค. 2026",
+  "app_version": "2026-12-23.h78",
   "new": [
    {
-    "i": "up",
+    "i": "link",
     "th": [
-     "แชร์แอปด้วยลิงก์และ QR",
-     "ADMIN › แชร์แอป รวมลิงก์และรูป QR ของทุกแอป (เฉพาะแอดมินหลัก)"
+     "แชร์ LAB/CART. ได้แล้ว",
+     "ADMIN › แชร์แอป มีลิงก์และ QR ของแอปสั่งของ (เฉพาะแอดมินหลัก)"
     ],
     "en": [
-     "Share apps by link or QR",
-     "ADMIN › Share: links and QR images for every app (main admin only)."
+     "Share LAB/CART.",
+     "ADMIN › Share now has the ordering app (main admin only)."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "แชร์แอปด้วยลิงก์และ QR"
+    ]
+   },
    {
     "ver": "1.4",
     "d": "22 ธ.ค. 2026",
