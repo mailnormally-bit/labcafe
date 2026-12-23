@@ -1,9 +1,9 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.6",
+  "ver": "1.6.1",
   "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.h79",
+  "app_version": "2026-12-23.h80",
   "new": [
    {
     "i": "box",
@@ -20,20 +20,17 @@
      "en": "Open LAB/CART.",
      "u": "../cart/"
     }
-   },
-   {
-    "i": "up",
-    "th": [
-     "ปุ่มสั่งของใน HOUSE เปิด LAB/CART. ให้เอง",
-     "สั่งผลิตสินค้ายังอยู่ใน HOUSE ที่ถาดเมนู"
-    ],
-    "en": [
-     "Order buttons open LAB/CART.",
-     "Production orders stay in HOUSE, in the menu tray."
-    ]
    }
   ],
   "old": [
+   {
+    "ver": "1.6",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "สั่งของย้ายไปแอปใหม่ LAB/CART.",
+     "ปุ่มสั่งของใน HOUSE เปิด LAB/CART. ให้เอง"
+    ]
+   },
    {
     "ver": "1.5.1",
     "d": "23 ธ.ค. 2026",
