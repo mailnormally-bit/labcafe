@@ -468,6 +468,11 @@ function upsert_(name, row) {
   else sh.getRange(sh.getLastRow() + 1, 1, 1, cols.length).setValues(vals);
 }
 
+// ส่วนของร้านในหน้ามูลค่าของ: k คงที่ตลอด เปลี่ยนได้แค่ชื่อ
+function hsParts_() {
+  const v = parse_(settings_().parts || '[]');
+  return Array.isArray(v) && v.length ? v : [{ k: 'ws', n: 'OLDLAB.' }, { k: 'bar', n: 'BAR' }, { k: 'st', n: 'STORE' }, { k: 'hl', n: 'HOME/LAB.' }, { k: 'mid', n: 'ส่วนกลาง' }];
+}
 function patch_(name, ids, fields) {
   const sh = sheet_(name), cols = TABLES[name];
   const v = sh.getDataRange().getValues();
@@ -950,7 +955,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         places: read_('Places'),
         buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 120 * 864e5; }),   // ซื้อแล้ว 120 วัน = บัญชีสั่งซื้อย้อนหลัง
         buyHist: (function () { const m = {}; read_('Buy').forEach(function (b) { const k = String(b.name || '').trim().toLowerCase(), t = Number(b.gotAt || b.doneAt) || 0; if (k && Number(b.price) > 0 && (!m[k] || t > m[k].at)) m[k] = { name: b.name, qty: b.qty, unit: b.unit, price: Number(b.price), at: t }; }); return Object.keys(m).map(function (k) { return m[k]; }); })(),   // ราคาล่าสุดต่อชื่อ → งบที่คาดไว้
-        buyCats: parse_(settings_().buyCats || '[]'),
+        buyCats: parse_(settings_().buyCats || '[]'), parts: OWNER ? hsParts_() : [],
         buyFav: read_('BuyFav'),
         inbox: read_('Inbox').filter(function (r) { return r.status !== 'stored' || (Number(r.doneAt) || 0) > now - 3 * 864e5; }),
         logs: logs, tasks: tasks, notes: read_('Notes').filter(function (n) { return n.kind !== 'msg' || OWNER || n.by === by; }).map(function (n) { n.items = parse_(n.items); return n; }),   // ข้อความแจ้งแอดมิน: เห็นแค่แอดมินหลัก + คนส่ง
@@ -997,8 +1002,28 @@ function house_(p, A, me, ac, OWNER, rank) {
     case 'hsPart': {   // แยกว่าเป็นของส่วนไหน (แอดมินหลัก) · ทีละหลายรายการ
       if (!OWNER) return { error: 'เฉพาะแอดมินหลัก' };
       const part = String(p.part || ''), ids = (Array.isArray(p.ids) ? p.ids : []).slice(0, 500).map(String);
-      if (['', 'ws', 'bar', 'st', 'hl', 'mid'].indexOf(part) < 0 || !ids.length) return { error: 'เลือกส่วนและของก่อน' };
+      if ((part && !hsParts_().some(function (y) { return y.k === part; })) || !ids.length) return { error: 'เลือกส่วนและของก่อน' };
       return locked_(function () { patch_('Stock', ids, { part: part, updatedAt: now }); return { ok: true }; });
+    }
+    case 'hsParts': {   // เพิ่ม / เปลี่ยนชื่อ / ลบส่วน (แอดมินหลัก) · ลบแล้วของในส่วนนั้นกลับไป "ยังไม่ได้แยก"
+      if (!OWNER) return { error: 'เฉพาะแอดมินหลัก' };
+      const inp = Array.isArray(p.parts) ? p.parts : [], seen = {};
+      return locked_(function () {
+        const old = hsParts_(), out = [];
+        for (let i = 0; i < inp.length; i++) {
+          const n = str(inp[i] && inp[i].n, 24), k0 = String((inp[i] && inp[i].k) || '');
+          if (!n) return { error: 'ใส่ชื่อให้ครบ' };
+          if (seen['n' + n.toLowerCase()]) return { error: 'ชื่อซ้ำ: ' + n };
+          const k = old.some(function (y) { return y.k === k0; }) && !seen['k' + k0] ? k0 : 'p' + now.toString(36) + i;
+          seen['n' + n.toLowerCase()] = seen['k' + k] = 1; out.push({ k: k, n: n });
+        }
+        if (!out.length || out.length > 12) return { error: 'ต้องมี 1–12 ส่วน' };
+        const gone = old.filter(function (y) { return !seen['k' + y.k]; }).map(function (y) { return y.k; });
+        const ids = gone.length ? read_('Stock').filter(function (y) { return gone.indexOf(String(y.part || '')) >= 0; }).map(function (y) { return y.id; }) : [];
+        if (ids.length) patch_('Stock', ids, { part: '' });
+        setSetting_('parts', JSON.stringify(out));
+        return { ok: true, parts: out };
+      });
     }
     case 'hsItemDel':
       if (!LEAD) return NO;
@@ -1204,9 +1229,14 @@ function house_(p, A, me, ac, OWNER, rank) {
       const dflt = function (k) { const d = k === 'raw' ? 'วัตถุดิบผลิตสินค้า' : 'ของใช้ทั่วไป'; return old.indexOf(d) >= 0 ? d : ''; };
       return locked_(function () {
         setSetting_('buyCats', JSON.stringify(cats));
+        const stk = Object.keys(ren).length ? read_('Stock') : [];   // อ่านก่อนแก้ สลับชื่อ 2 หมวดได้ถูก
         if (Object.keys(ren).length) {   // แก้ชื่อหมวด → ย้ายของในหมวดเดิม (รวมที่ยังไม่มีหมวด แต่ได้หมวดเริ่มต้นตามประเภท) ไปชื่อใหม่
           read_('Buy').forEach(function (b) { const c = b.cat ? (old.indexOf(b.cat) >= 0 ? b.cat : '') : dflt(b.kind); if (ren[c]) patch_('Buy', [b.id], { cat: str(ren[c], 40) }); });
           read_('BuyFav').forEach(function (f) { if (ren[f.cat]) patch_('BuyFav', [f.id], { cat: str(ren[f.cat], 40) }); });
+          Object.keys(ren).forEach(function (c) {   // ของใน SUPPLY ใช้หมวดชุดเดียวกัน
+            const ids = stk.filter(function (y) { return c && y.cat === c; }).map(function (y) { return y.id; });
+            if (ids.length) patch_('Stock', ids, { cat: str(ren[c], 40) });
+          });
         }
         return { ok: true };
       });
