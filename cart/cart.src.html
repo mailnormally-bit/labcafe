@@ -1,6 +1,6 @@
 <style id="cartcss">/* LAB/CART. แอปสั่งของเข้าร้าน (23 ธ.ค. 2026) · ใช้ร่วมกับโค้ด LAB/HOUSE. สร้างด้วย kit/cart.py */
 .oh2{font-size:27px!important;letter-spacing:0!important;font-weight:500!important;font-family:var(--ui)!important}
-.osec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 4px 8px;font:500 16px var(--ui)}.osec small{font-size:13px;color:var(--mute);font-weight:400}
+.osec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 4px 8px;font:500 16px var(--ui)}.osec small{font-size:13px;color:var(--mute);font-weight:400}
 .orow{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 10px 8px 14px}.orow+.orow{border-top:1px solid var(--line)}
 .orow.u{box-shadow:inset 4px 0 0 var(--acc)}
 .oic.oic{flex:none!important;width:30px;display:grid;place-items:center;color:var(--mute)}.oic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -13,8 +13,8 @@
 [data-app=house] .oq button{height:42px;min-height:42px;width:42px;padding:0;border:0;border-radius:50%;font:300 22px/1 var(--disp);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:2px 2px 6px var(--nlo)}
 .oq b{font:500 19px var(--disp);color:var(--acc)}
 .otag{flex:none;font:500 13px var(--ui);color:var(--mute);text-align:right}.otag i{display:block;font-style:normal;font-size:12px;font-weight:400}
-.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(100% - 36px,484px);z-index:6}
-[data-app=house] .obar button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 20px;border:0;border-radius:16px;font:500 17px var(--ui);color:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink));box-shadow:0 8px 20px rgb(0 0 0/.28)}
+.obar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom)*.7);width:min(100% - 36px,484px);z-index:6}
+[data-app=house] .obar button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border:0;border-radius:16px;font:500 17px var(--ui);color:var(--bg);background:linear-gradient(180deg,color-mix(in srgb,var(--ink),#fff 14%),var(--ink));box-shadow:0 8px 20px rgb(0 0 0/.28)}
 .obar b{margin-left:auto;font:500 22px var(--disp)}.obar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 [data-app=house] .obig{flex:none;min-width:92px;min-height:48px;padding:0 14px;border:0;border-radius:14px;font:500 15px var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
 .obig:active{box-shadow:inset 4px 4px 8px var(--nlo),inset -4px -4px 8px var(--nhi)!important}
@@ -30,28 +30,29 @@
 [data-app=house] .mpanel.op nav.tabs{padding:0!important;min-height:0!important;height:auto!important}
 [data-app=house] .mpanel.op nav.tabs{background:#c24a24!important;border:0!important;box-shadow:0 -6px 18px rgb(0 0 0/.14)!important}
 [data-app=house] nav.tabs .o3{display:grid!important;grid-template-columns:repeat(3,1fr)!important;max-width:520px;margin:0 auto;padding:0}
-[data-app=house] nav.tabs .o3 button{position:relative;display:grid;align-content:center;justify-items:center;gap:5px;min-width:0;min-height:calc(80px + env(safe-area-inset-bottom));padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-radius:0;font:500 16px/1.25 var(--ui);color:#fff;background:none;box-shadow:none}
-[data-app=house] nav.tabs .o3 i{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;font-style:normal}
-[data-app=house] nav.tabs .o3 svg{width:29px;height:29px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-[data-app=house] nav.tabs .o3 b{font:500 22px/30px var(--disp);color:inherit}
+[data-app=house] nav.tabs .o3 button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:calc(54px + env(safe-area-inset-bottom)*.7);padding:0 3px calc(env(safe-area-inset-bottom)*.7);white-space:nowrap;border:0;border-radius:0;font:500 min(16px,4.3vw)/1.25 var(--ui);color:#fff;background:none;box-shadow:none}
+[data-app=house] nav.tabs .o3 svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-app=house] nav.tabs .o3 b{font:500 17px/1 var(--disp);color:inherit}
 /* แถบส้ม = แป้น 3 ปุ่มชิดกัน: ปุ่มปกตินูนรับแสงจากซ้ายบน · หน้าที่เปิดอยู่ = สีถ่าน ยุบลงทั้งช่อง */
 [data-app=house] nav.tabs .o3 button{background:linear-gradient(160deg,#d35a32,#c24a24 45%,#b5421f);box-shadow:inset 0 1.5px 0 rgb(255 255 255/.28),inset 1.5px 0 0 rgb(255 255 255/.12),inset -1.5px 0 0 rgb(90 28 8/.35),inset 0 -3px 5px rgb(90 28 8/.22);transition:background .12s,box-shadow .12s}
 [data-app=house] nav.tabs .o3 button::before{display:none!important}
-[data-app=house] nav.tabs .o3 button :is(i,span){transition:transform .12s}
-[data-app=house] nav.tabs .o3 button.on,[data-app=house] nav.tabs .o3 button:active{background:linear-gradient(160deg,#171614,#262522 60%,#2d2c29);color:#fff;box-shadow:inset 0 9px 14px rgb(0 0 0/.75),inset 8px 0 12px -3px rgb(0 0 0/.55),inset -5px 0 9px -3px rgb(0 0 0/.4),inset 0 -1.5px 0 rgb(255 255 255/.14)}
+[data-app=house] nav.tabs .o3 button>*{transition:transform .12s}
+[data-app=house] nav.tabs .o3 button.on,[data-app=house] nav.tabs .o3 button:active{background:linear-gradient(160deg,#171614,#262522 60%,#2d2c29);color:#fff;box-shadow:inset 0 6px 10px rgb(0 0 0/.75),inset 6px 0 9px -3px rgb(0 0 0/.55),inset -4px 0 7px -3px rgb(0 0 0/.4),inset 0 -1.5px 0 rgb(255 255 255/.14)}
 [data-app=house] nav.tabs .o3 button.on{font-weight:600}
-[data-app=house] nav.tabs .o3 button.on :is(i,span),[data-app=house] nav.tabs .o3 button:active :is(i,span){transform:translateY(2.5px)}
+[data-app=house] nav.tabs .o3 button.on>*,[data-app=house] nav.tabs .o3 button:active>*{transform:translateY(1.5px)}
 .ohr{flex:none}[data-app=house] .ohb{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:0;border-radius:14px;font:500 14.5px var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:4px 4px 9px var(--nlo),-4px -4px 9px var(--nhi)}
 .ohb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ohb b{font:500 15px var(--disp);color:var(--acc)}
-.ocg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-[data-app=house] .ocg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:66px;padding:6px 2px;border:0;border-radius:12px;font:400 12.5px/1.2 var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:3px 3px 8px var(--nlo),-3px -3px 8px var(--nhi)}
-.ocg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ocg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+[data-app=house] .ocg button{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;padding:3px 8px 3px 10px;border:0;border-radius:12px;font:400 13.5px/1.2 var(--ui);text-align:left;color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:3px 3px 8px var(--nlo),-3px -3px 8px var(--nhi)}
+.ocg svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.ocg span{min-width:0}
 [data-app=house] .ocg button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:inset 3px 3px 7px rgb(0 0 0/.5)}
-[data-app=house] .onew{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:0 16px;border:1.5px dashed var(--line);border-radius:14px;background:none;box-shadow:none;font:500 15px var(--ui);color:var(--ink);text-align:left}.onew svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round}.onew small{margin-left:auto;font:400 13px var(--ui);color:var(--mute)}
+@media(max-width:350px){.ocg{grid-template-columns:1fr 1fr}}
+.osr{display:flex;gap:10px}.osr .bsr{flex:1;min-width:0}[data-app=house] .osr .ohb{flex:none;gap:5px;min-height:48px}.osr .ohb svg{stroke:var(--acc);stroke-width:2.2}
+[data-app=house] main.om .ph{align-items:center;margin-bottom:12px}
 [data-app=house] .otk{flex:none;width:32px;height:32px;min-height:0;padding:0;border:2px solid var(--mute);border-radius:9px;background:none;box-shadow:none;display:grid;place-items:center;color:transparent}.otk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}[data-app=house] .otk.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .opr{flex:none;display:flex;align-items:center;gap:4px;font:500 16px var(--disp);color:var(--mute)}[data-app=house] .opr input{width:88px;min-height:44px;text-align:right;padding:4px 10px;font:500 17px var(--disp)}
 .osum{display:flex;align-items:baseline;justify-content:space-between;margin:16px 6px 0;font:500 16px var(--ui)}.osum b{font:500 26px var(--disp)}
-main.om{padding-bottom:calc(170px + env(safe-area-inset-bottom))!important}
+main.om{padding-bottom:calc(144px + env(safe-area-inset-bottom))!important}
 .oph{flex:none;width:48px;height:48px;object-fit:cover;border-radius:0!important}
 .owhy{margin:10px 4px 0;font:400 13.5px/1.5 var(--ui);color:var(--mute)}
 .opg small{display:block;font:400 12px var(--ui);opacity:.7}
@@ -81,7 +82,7 @@ const pic=(ph,c)=>ph&&ph!=='…'?`<img class="oph" src="${PIC(ph,160)}" alt="" l
 const qu=b=>b.qty!==''&&b.qty!=null?`${fq(b.qty)} ${esc(b.unit||'')}`:'';
 const num=v=>Math.max(0,Math.round((+v||0)*100)/100);
 const step=(q,a,id)=>`<div class="oq"><button data-o="${a}" data-k="${esc(id)}" data-v="-1" aria-label="ลด">−</button><b>${fq(q)}</b><button data-o="${a}" data-k="${esc(id)}" data-v="1" aria-label="เพิ่ม">＋</button></div>`;
-const head=(ic,t,p,right)=>`<div class="ph"><div><h2 class="hico oh2">${ic}${t}</h2><p>${p}</p></div>${right?`<div class="ohr">${right}</div>`:''}</div>`;
+const head=(ic,t,p,right)=>`<div class="ph"><div><h2 class="hico oh2">${ic}${t}</h2>${p?`<p>${p}</p>`:''}</div>${right?`<div class="ohr">${right}</div>`:''}</div>`;
 const BILL=S('<path d="M6 3.5h12v17l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z"/><path d="M9 8.5h6M9 12.5h6"/>');
 let cf='';const cOf=x=>bCats().includes(x.cat)?x.cat:'อื่นๆ';
 const noBill=()=>bList().filter(b=>b.status!=='need'&&(b.price===''||b.price==null)&&(b.doneAt||b.gotAt||0)>Date.now()-60*864e5).sort((a,b)=>(b.doneAt||b.gotAt)-(a.doneAt||a.gotAt));
@@ -99,11 +100,10 @@ function vOrder(){const c=cat(),q=nk(oq),A=act(),L=q?[...c.low,...c.fav,...c.res
   const sec=(t,s,a,l)=>a.length?`<div class="osec">${t}<small>${s}</small></div><div class="list">${a.map(x=>pick(x,l,A)).join('')}</div>`:'';
   const every=[...c.low,...c.fav,...c.rest],cats=[...bCats(),'อื่นๆ'].map(n=>[n,every.filter(x=>cOf(x)===n).length]).filter(x=>x[1]);
   if(cf&&!cats.some(x=>x[0]===cf))cf='';
-  return head(BAG,TN()[0],'ค้นหา หรือเลือกหมวด แล้วกด ＋',me()?`<button class="ohb" data-o="mine">ของฉัน <b>${my.length}</b></button>`:'')+
-  `<div class="bsr" style="height:52px">${IC.search}<input class="zz" id="oq" placeholder="พิมพ์ชื่อของที่ต้องการ" autocomplete="off" value="${esc(oq)}"></div>
-    <div id="ores">${L?`${L.length?`<div class="list" style="margin-top:14px">${L.map(x=>pick(x,0,A)).join('')}</div>`:''}${L.some(x=>x.k===q)?'':own?`<p class="owhy">“${esc(own.name)}” มีคนสั่งแล้ว ${qu(own)}</p>`:`<button class="pri" data-o="new" style="width:100%;margin-top:14px;min-height:54px">＋ สั่ง “${esc(oq.trim())}” เป็นของใหม่</button>`}`
-   :`<button class="onew" data-o="new">${PL}ของที่ไม่มีในรายการ<small>เพิ่มเอง</small></button>
-   ${cats.length>1?`<div class="ocg">${cats.map(([n])=>`<button class="${cf===n?'on':''}" data-o="cat" data-k="${esc(n)}" aria-pressed="${cf===n}">${cIc(n)}<span>${esc(n)}</span></button>`).join('')}</div>`:''}
+  return head(BAG,TN()[0],'',me()?`<button class="ohb" data-o="mine">ของฉัน <b>${my.length}</b></button>`:'')+
+  `<div class="osr"><div class="bsr" style="height:48px">${IC.search}<input class="zz" id="oq" placeholder="ค้นหาของ" autocomplete="off" value="${esc(oq)}"></div><button class="ohb" data-o="new">${PL}ของใหม่</button></div>
+    <div id="ores">${L?`${L.length?`<div class="list" style="margin-top:14px">${L.map(x=>pick(x,0,A)).join('')}</div>`:''}${L.some(x=>x.k===q)?'':own?`<p class="owhy">“${esc(own.name)}” มีคนสั่งแล้ว ${qu(own)}</p>`:`<button class="pri" data-o="new" data-v="1" style="width:100%;margin-top:14px;min-height:54px">＋ สั่ง “${esc(oq.trim())}” เป็นของใหม่</button>`}`
+   :`${cats.length>1?`<div class="ocg">${cats.map(([n])=>`<button class="${cf===n?'on':''}" data-o="cat" data-k="${esc(n)}" aria-pressed="${cf===n}">${cIc(n)}<span>${esc(n)}</span></button>`).join('')}</div>`:''}
    ${cf?sec(esc(cf),'',every.filter(x=>cOf(x)===cf)):sec('ใกล้หมด','ควรสั่งก่อน',c.low,1)+sec('ของประจำ','สั่งบ่อย',c.fav)+sec('ของอื่นในคลัง','',c.rest)}`}</div>
   ${B.size?`<div class="obar"><button data-o="basket">${BAG}ดูของที่เลือก แล้วสั่ง<b>${B.size}</b></button></div>`:''}`}
 function vShop(){const L=need(),g=got(),u=L.filter(b=>b.urgent);
@@ -121,7 +121,7 @@ vApp=function(){
   const nav=[['order',TN()[0],BAG,0],['shop',TN()[1],CART,need().length],['keep',TN()[2],BOX,store().length]];
   return `<header><div class="hrow"><h1 class="lt">${NM(NAME)}</h1><div class="tools">${THB()}<button class="ib" data-o="more" aria-label="เพิ่มเติม">${DOTS}</button></div></div></header>
   <main class="om">${({order:vOrder,shop:vShop,keep:vKeep})[OT]()}<div class="foot"><img src="${OLDLAB}" alt="Oldlab.">${window.upRow?upRow():''}</div></main>
-  <div class="mpanel op"><nav class="tabs"><div class="o3">${nav.map(([k,l,i,n])=>`<button class="${OT===k?'on':''}" data-o="tab" data-k="${k}" ${OT===k?'aria-current="page"':''}><i>${i}${n?`<b>${n}</b>`:''}</i><span>${l}</span></button>`).join('')}</div></nav></div>`};
+  <div class="mpanel op"><nav class="tabs"><div class="o3">${nav.map(([k,l,i,n])=>`<button class="${OT===k?'on':''}" data-o="tab" data-k="${k}" ${OT===k?'aria-current="page"':''}>${i}<span>${l}</span>${n?`<b>${n}</b>`:''}</button>`).join('')}</div></nav></div>`};
 const X=t=>`<div class="sh"><h3>${t}</h3><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>`,vS0=vSheet,BIGB='style="min-height:56px;font-size:17px"',spin='<span class="spin"></span>';
 const miss=(s,ok,t,sub)=>`<p class="oql ${s.miss&&!ok?'miss':''}">${t} ${s.miss&&!ok?'<em style="color:inherit">เลือกก่อนนะ</em>':sub?`<em>${sub}</em>`:''}</p>`;
 vSheet=function(){const s=sheet;
