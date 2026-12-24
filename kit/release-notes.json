@@ -178,23 +178,41 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.5.1",
+  "ver": "1.5.2",
   "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c9",
+  "app_version": "2026-12-24.c10",
   "new": [
+   {
+    "i": "box",
+    "th": [
+     "ของเก่าไม่มีบิล เอาออกได้",
+     "ใส่บิล › ติ๊กของที่ไม่มีบิล › เอาออก · ของและสต๊อกอยู่เหมือนเดิม แค่ไม่ลงราคา"
+    ],
+    "en": [
+     "Clear old items without a bill",
+     "Tick them in Add bill and remove. Stock stays the same, just no price."
+    ]
+   },
    {
     "i": "up",
     "th": [
-     "ของชั่งโล บันทึกได้เลย",
-     "เนื้อสัตว์ที่บิลเป็นกิโล แอปลงตามบิลและคิดราคาต่อโลให้ · บิลไม่บอกจำนวนก็บันทึกได้"
+     "บอกว่าซื้อมากี่วันแล้ว",
+     "ของที่ยังไม่มีราคา แยกของใหม่กับของเก่าเกิน 7 วัน"
     ],
     "en": [
-     "Items sold by weight",
-     "Saved by weight with price per kg. Missing counts no longer block saving."
+     "See how old it is",
+     "Items without a price show the purchase date, older than 7 days grouped."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5.1",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "ของชั่งโล บันทึกได้เลย"
+    ]
+   },
    {
     "ver": "1.5",
     "d": "24 ธ.ค. 2026",
