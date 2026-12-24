@@ -5245,7 +5245,9 @@ main.om{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}
 .ork.t{grid-template-columns:1fr 1fr}[data-app=house] .ork.t button small{display:block;font:400 12.5px/1.3 var(--ui);opacity:.75}[data-app=house] .ork.t.b button{min-height:58px}.orl.dup .orh{opacity:.55}
 /* ขนาดแพ็ค: แผงนี้กี่ฟอง */
 .opk{margin-top:12px;padding:12px 14px 14px;border-radius:14px;background:var(--trk);box-shadow:var(--k-in)}.opk>b{display:block;font:500 15.5px var(--ui)}.opk>small{display:block;font:400 13.5px/1.45 var(--ui);color:var(--mute);margin-top:1px}
-.opk.one{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px}[data-app=house] .opk.one .orz{margin:0;min-width:44px;text-align:right}.opk+.ork{margin-top:15px}
+[data-app=house] button.opk.one{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:4px 14px;border:0;text-align:left;color:var(--ink);background:var(--trk);box-shadow:var(--k-in);font:500 15px var(--ui)}.opk.one b{font:500 15px var(--ui)}.opk.one span{color:var(--mute);font:400 14px var(--ui)}
+.opz.t3{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}[data-app=house] .opi .orz{margin:0;min-width:44px;text-decoration:none;font-size:15.5px;color:var(--ink)}[data-app=house] .opi .opg1{margin-left:auto;min-width:86px;min-height:46px;padding:0 16px;border:0;border-radius:13px;font:500 15.5px var(--ui);background:var(--ink);color:var(--bg)}
+.opk+.ork{margin-top:15px}
 .opz{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}[data-app=house] .opz button{min-width:0;min-height:50px;padding:5px 8px;border:0;border-radius:13px;font:500 15.5px/1.25 var(--ui);color:var(--ink);background:linear-gradient(145deg,light-dark(#f2f1ed,#2f2e2b),light-dark(#d8d6d1,#222120));box-shadow:3px 3px 7px var(--nlo),-2px -2px 6px var(--nhi)}[data-app=house] .opz button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:inset 3px 3px 7px rgb(0 0 0/.5)}.opz button small{display:block;font:400 12.5px/1.3 var(--ui);color:inherit;opacity:.7}
 .opu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.opi{display:flex;align-items:center;gap:9px;margin-top:10px;font:500 15.5px var(--ui)}[data-app=house] .opi input{width:96px;min-height:46px;text-align:right;padding:4px 12px;font:500 19px var(--disp)}
 /* ไม่มีบิล: ติ๊กจากลิสต์ ใส่ราคา · นอกลิสต์ค่อยพิมพ์หรือพูด */
@@ -5412,15 +5414,18 @@ const rNote=l=>{const b=rBuy(l),q=+l.q||0,o=(t,w)=>`<span class="orn ${w?'w':''}
 // ----- ขนาดแพ็ค: ของที่ซื้อเป็นแผง/แพ็ค/ลัง นับเป็นหน่วยเล็ก (ฟอง ม้วน) · จำขนาดไว้ต่อชื่อของ {u,z:[{p,n}],skip} -----
 const PKW=['แผง','แพ็ค','แพค','แพ็ก','ลัง','โหล','มัด'],PKU=['ฟอง','ชิ้น','ม้วน','ขวด','กระป๋อง','ห่อ'];let DPK={};
 const pks=()=>DEMO()?DPK:D.packs||{},pkN=l=>nk(l.id?(rBuy(l)||l).name:l.name),pkO=l=>pks()[pkN(l)]||{z:[]};
+// เดาหน่วยจากชื่อ ให้เห็นและแตะเปลี่ยนได้
+const pkU=(l,o)=>{const b=rBuy(l),n=pkN(l);return o.u||l.pc||(b&&b.unit&&!PKW.includes(nk(b.unit))?b.unit:'')||(/ไข่/.test(n)?'ฟอง':/ทิชชู|กระดาษ|เทป/.test(n)?'ม้วน':/แก๊ส|แก็ส|กระป๋อง|เบียร์/.test(n)?'กระป๋อง':/น้ำ|โซดา|นม/.test(n)?'ขวด':/มาม่า|บะหมี่|ขนม/.test(n)?'ห่อ':'ชิ้น')};
 const pkAsk=l=>PKW.includes(nk(l.pz?l.pu:l.u))&&!l.dup&&l.d!=='me'&&l.d!=='no'&&!l.done;
-const pkSet=(l,n,u)=>{if(!l.pz){l.pq=+l.q||1;l.pu=l.u;l.un0=l.un}l.pz=n;l.q=String(Math.round(l.pq*n*1000)/1000);l.u=u;const b=rBuy(l);l.un=!!b&&nk(b.unit)!==nk(u);l.po=0};
+const pkSet=(l,n,u)=>{if(!l.pz){l.pq=+l.q||1;l.pu=l.u;l.un0=l.un}l.pz=n;l.q=String(Math.round(l.pq*n*1000)/1000);l.u=u;const b=rBuy(l);l.un=!!b&&nk(b.unit)!==nk(u);l.po=l.pv=0};
 const pkOff=l=>{if(l.pz){l.q=String(l.pq);l.u=l.pu;l.un=l.un0;l.pz=0}l.po=0};
 const pkSave=async(name,o)=>{if(DEMO()){DPK={...DPK,[name]:o};return}D.packs={...(D.packs||{}),[name]:o};try{await api('hsPack',{name,pack:o})}catch(e){toast('จำขนาดไม่สำเร็จ · '+e.message)}};
 const pkBox=(l,i)=>{if(!pkAsk(l))return '';const o=pkO(l),pu=l.pz?l.pu:l.u,b=rBuy(l),Z=o.z.filter(z=>nk(z.p)===nk(pu));if(o.skip&&!l.pz&&!l.po)return '';
-  if(l.pz)return `<div class="opk one"><b>${fq(l.pq)} ${esc(pu)} × ${fq(l.pz)} ${esc(l.u)}</b><button class="orz" data-o="pkx" data-k="${i}">เปลี่ยน</button></div>`;
-  if(Z.length&&!l.po)return `<div class="opk"><b>${esc(pu)}ไหน</b><div class="opz">${Z.map(z=>`<button data-o="pkz" data-k="${i}:${z.n}">${esc(pu)}ละ ${fq(z.n)} ${esc(o.u)}<small>${+l.p>0?`ตก ${baht(l.p/((+l.q||1)*z.n))} ต่อ ${esc(o.u)}`:''}</small></button>`).join('')}<button data-o="pko" data-k="${i}">ขนาดอื่น</button></div></div>`;
-  const u=l.pc||o.u||(b&&b.unit&&!PKW.includes(nk(b.unit))?b.unit:'');
-  return `<div class="opk"><b>1 ${esc(pu)}นี้มีกี่${esc(o.u||l.pc||'อัน')}</b><small>บอกครั้งเดียว ครั้งหน้าแตะเลือกได้เลย</small>${o.u?'':`<div class="opu">${[...new Set([u,...PKU].filter(Boolean))].map(x=>`<button class="oug ${l.pc===x?'on':''}" data-o="pku" data-k="${i}:${esc(x)}">${esc(x)}</button>`).join('')}</div>`}<div class="opi"><input id="pk-${i}" data-pk="${i}" inputmode="decimal" value="${esc(l.pn||'')}" placeholder="กี่" aria-label="จำนวนใน 1 ${esc(pu)}">${esc(o.u||l.pc||'')}</div><div class="opz"><button data-o="pkk" data-k="${i}">ใช้ขนาดนี้</button><button data-o="pks" data-k="${i}">ไม่ต้องนับ</button></div></div>`};
+  const u=pkU(l,o),one=(t,a,w)=>`<button class="opk one" data-o="${a}" data-k="${i}"><b>${t}</b><span>${w}</span></button>`;   // ปกติเหลือบรรทัดเดียว แตะแล้วค่อยกาง
+  if(l.pz)return one(`${fq(l.pq)} ${esc(pu)} × ${fq(l.pz)} ${esc(l.u)}`,'pkx','เปลี่ยน');
+  if(!l.pv)return one(`${esc(pu)}ละกี่${esc(u)}`,'pkv','เลือก ›');
+  if(Z.length&&!l.po)return `<div class="opk"><b>${esc(pu)}ละกี่${esc(u)}</b><div class="opz t3">${Z.slice(0,3).map(z=>`<button data-o="pkz" data-k="${i}:${z.n}">${fq(z.n)}</button>`).join('')}<button data-o="pko" data-k="${i}">อื่นๆ</button></div></div>`;
+  return `<div class="opk"><b>${esc(pu)}ละกี่${esc(u)}</b><div class="opi"><input id="pk-${i}" data-pk="${i}" inputmode="decimal" value="${esc(l.pn||'')}" aria-label="จำนวนใน 1 ${esc(pu)}">${o.u?esc(u):`<button class="orz" data-o="pkw" data-k="${i}" aria-label="เปลี่ยนหน่วย">${esc(u)} ▾</button>`}<button class="opg1" data-o="pkk" data-k="${i}">ตกลง</button></div>${l.pw?`<div class="opu">${PKU.filter(x=>x!==u).map(x=>`<button class="oug" data-o="pku" data-k="${i}:${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<button class="orz" data-o="pks" data-k="${i}">ไม่ต้องนับ</button></div>`};
 const RMAX=6;
 function vRead(s){const F=s.fs||[];if(s.st==='ask'&&F.length)return X('ถ่ายบิล')+`<p class="oql" style="margin-top:0">ถ่ายครบทั้งใบหรือยัง <em>${F.length} รูป</em></p><div class="orp">${F.map((f,i)=>`<div><img src="${f.u}" alt="รูปที่ ${i+1}"><b>${i+1}</b><button data-o="rdx" data-k="${i}" aria-label="ลบรูปที่ ${i+1}">✕</button></div>`).join('')}${F.length<RMAX?`<label>${CAM}<span>ถ่ายต่อ</span><input type="file" accept="image/*" multiple id="rd-file" hidden></label>`:''}</div>${s.err?`<p class="owhy" style="color:var(--acc);font-weight:500" role="alert">${esc(s.err)}</p>`:''}<p class="owhy">บิลยาว ไล่ถ่ายจากบนลงล่าง ให้ซ้อนกันนิดหน่อย จนเห็นยอดรวม · ได้ถึง ${RMAX} รูป</p><div class="acts"><button class="pri" data-o="rgo" ${BIGB}>ครบแล้ว อ่านบิล</button></div>`;
   if(s.st==='ask')return X('ถ่ายบิล')+`<label class="orb" style="cursor:pointer">${CAM}<span><b>ถ่ายหรือเลือกรูปบิล</b><small>วางให้เรียบ เห็นถึงยอดรวม</small></span><input type="file" accept="image/*" multiple id="rd-file" hidden></label>${s.err?`<p class="owhy" style="color:var(--acc);font-weight:500" role="alert">${esc(s.err)}</p>`:''}<p class="owhy">${DEMO()?'ตัวอย่างนี้ยังไม่ได้อ่านรูปจริง ถ่ายรูปอะไรก็จะได้บิลสมมติ':'บิลยาวถ่ายต่อกันได้หลายรูป · รูปจะส่งให้ AI อ่าน'}</p>${DEMO()?'<div class="acts"><button data-o="rgo">ลองบิลสมมติเลย</button></div>':''}`;
@@ -5490,10 +5495,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b
     return rSay(s)}
   if(o==='rda'){const[g,d]=k.split(':');sheet.ok=0;sheet.L.forEach(l=>{if(!l.d&&rG[g](l))l.d=d})}   // ทั้งกลุ่ม เฉพาะที่ยังไม่ได้เลือก
   if(o==='pkz'){const[i,n]=k.split(':'),l=sheet.L[i];pkSet(l,+n,pkO(l).u);sheet.ok=0}
-  if(o==='pko')sheet.L[k].po=1;if(o==='pkx')pkOff(sheet.L[k]);
-  if(o==='pku'){const j=k.indexOf(':');sheet.L[k.slice(0,j)].pc=k.slice(j+1)}
+  if(o==='pko'){sheet.L[k].po=1;render();const x=$('#pk-'+k);if(x)x.focus();return}if(o==='pkx'){pkOff(sheet.L[k]);sheet.L[k].pv=1}
+  if(o==='pku'){const j=k.indexOf(':');const l=sheet.L[k.slice(0,j)];l.pc=k.slice(j+1);l.pw=0}
+  if(o==='pkw')sheet.L[k].pw=sheet.L[k].pw?0:1;
+  if(o==='pkv'){const l=sheet.L[k];l.pv=1;render();const x=$('#pk-'+k);if(x)x.focus();return}
   if(o==='pks'){const l=sheet.L[k],c=pkO(l);l.po=0;pkSave(pkN(l),{...c,skip:1})}
-  if(o==='pkk'){const l=sheet.L[k],c=pkO(l),u=c.u||l.pc,n=+l.pn;if(!u){toast('เลือกก่อนว่านับเป็นอะไร');return}if(!(n>0)){toast(`ใส่จำนวน${u}ก่อน`);const x=$('#pk-'+k);if(x)x.focus();return}
+  if(o==='pkk'){const l=sheet.L[k],c=pkO(l),u=pkU(l,c),n=+l.pn;if(!(n>0)){toast(`ใส่จำนวน${u}ก่อน`);const x=$('#pk-'+k);if(x)x.focus();return}
     const pu=l.u;pkSave(pkN(l),{u,skip:0,z:[...c.z.filter(z=>!(nk(z.p)===nk(pu)&&z.n===n)),{p:pu,n}].sort((a,b)=>b.n-a.n)});pkSet(l,n,u)}
   if(o==='rkp')sheet.kept=sheet.kept===k?'':k;
   if(o==='rd1'){const[i,d]=k.split(':'),l=sheet.L[i];sheet.ok=0;l.d=l.d===d?'':d}
