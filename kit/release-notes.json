@@ -178,23 +178,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.6",
+  "ver": "1.7",
   "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c11",
+  "app_version": "2026-12-24.c12",
   "new": [
    {
     "i": "box",
     "th": [
-     "ไม่มีบิล ก็ลงรายจ่ายได้",
-     "ติ๊กของจากลิสต์แล้วใส่ราคา · ของนอกลิสต์พิมพ์หรือพูด แอปแยกรายการให้"
+     "แผงใหญ่ แผงเล็ก ไม่งงแล้ว",
+     "บอกครั้งเดียวว่า 1 แผงมีกี่ฟอง ครั้งหน้าแตะเลือกได้เลย · เทียบราคาเป็นต่อฟอง"
     ],
     "en": [
-     "No bill? No problem",
-     "Tick items from the list and add prices. Type or dictate anything else."
+     "Pack sizes",
+     "Tell the app once how many are in a pack. Prices compare per piece."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.6",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "ไม่มีบิล ก็ลงรายจ่ายได้"
+    ]
+   },
    {
     "ver": "1.5.2",
     "d": "24 ธ.ค. 2026",
