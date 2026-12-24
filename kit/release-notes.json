@@ -183,14 +183,14 @@
   "app_version": "2026-12-24.c11",
   "new": [
    {
-    "i": "chat",
+    "i": "box",
     "th": [
-     "ของตลาด ไม่มีบิลก็ลงได้",
-     "กด ไม่มีบิล แล้วพิมพ์หรือพูดว่าซื้ออะไร กี่บาท แอปแยกรายการให้"
+     "ไม่มีบิล ก็ลงรายจ่ายได้",
+     "ติ๊กของจากลิสต์แล้วใส่ราคา · ของนอกลิสต์พิมพ์หรือพูด แอปแยกรายการให้"
     ],
     "en": [
-     "No bill? Just say it",
-     "Type or dictate what you bought and the price. The app splits it into items."
+     "No bill? No problem",
+     "Tick items from the list and add prices. Type or dictate anything else."
     ]
    }
   ],
