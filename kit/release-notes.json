@@ -178,23 +178,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.5",
+  "ver": "1.5.1",
   "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c8",
+  "app_version": "2026-12-24.c9",
   "new": [
    {
-    "i": "box",
+    "i": "up",
     "th": [
-     "เช็คบิลย้อนหลังได้",
-     "ของเก็บเข้าที่แล้วก็ถ่ายบิลได้ · บอกว่าอะไรลงรายจ่ายแล้ว อะไรยังไม่เข้าระบบ และไม่ส่งไปรอเก็บซ้ำ"
+     "ของชั่งโล บันทึกได้เลย",
+     "เนื้อสัตว์ที่บิลเป็นกิโล แอปลงตามบิลและคิดราคาต่อโลให้ · บิลไม่บอกจำนวนก็บันทึกได้"
     ],
     "en": [
-     "Check past bills",
-     "See what's already in expenses and what's missing, without storing things twice."
+     "Items sold by weight",
+     "Saved by weight with price per kg. Missing counts no longer block saving."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "เช็คบิลย้อนหลังได้"
+    ]
+   },
    {
     "ver": "1.4",
     "d": "24 ธ.ค. 2026",
