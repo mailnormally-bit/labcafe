@@ -178,23 +178,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.4",
+  "ver": "1.5",
   "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c7",
+  "app_version": "2026-12-24.c8",
   "new": [
    {
     "i": "box",
     "th": [
-     "เช็คบิล แยกชัดทุกอย่าง",
-     "เห็นครบว่าในบิลมีอะไร จำนวน ราคา แล้วแตะเลือกทีละอย่าง เข้าร้าน ส่วนตัว หรือไม่เอา · ของส่วนตัวไม่ลงบัญชีร้าน"
+     "เช็คบิลย้อนหลังได้",
+     "ของเก็บเข้าที่แล้วก็ถ่ายบิลได้ · บอกว่าอะไรลงรายจ่ายแล้ว อะไรยังไม่เข้าระบบ และไม่ส่งไปรอเก็บซ้ำ"
     ],
     "en": [
-     "Clear bill check",
-     "See every item, then tap: shop, personal or skip. Personal items stay out of the shop's accounts."
+     "Check past bills",
+     "See what's already in expenses and what's missing, without storing things twice."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.4",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "เช็คบิล แยกชัดทุกอย่าง"
+    ]
+   },
    {
     "ver": "1.3",
     "d": "24 ธ.ค. 2026",
