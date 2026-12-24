@@ -955,6 +955,7 @@ function house_(p, A, me, ac, OWNER, rank) {
         places: read_('Places'),
         buy: read_('Buy').filter(function (b) { return b.status !== 'bought' || (Number(b.doneAt) || 0) > now - 120 * 864e5; }),   // ซื้อแล้ว 120 วัน = บัญชีสั่งซื้อย้อนหลัง
         buyHist: (function () { const m = {}; read_('Buy').forEach(function (b) { const k = String(b.name || '').trim().toLowerCase(), t = Number(b.gotAt || b.doneAt) || 0; if (k && Number(b.price) > 0 && (!m[k] || t > m[k].at)) m[k] = { name: b.name, qty: b.qty, unit: b.unit, price: Number(b.price), at: t }; }); return Object.keys(m).map(function (k) { return m[k]; }); })(),   // ราคาล่าสุดต่อชื่อ → งบที่คาดไว้
+        packs: parse_(settings_().packs || '{}') || {},   // ขนาดแพ็คต่อชื่อของ
         buyCats: parse_(settings_().buyCats || '[]'), parts: LEAD ? hsParts_() : [],
         buyFav: read_('BuyFav'),
         inbox: read_('Inbox').filter(function (r) { return r.status !== 'stored' || (Number(r.doneAt) || 0) > now - 3 * 864e5; }),
@@ -1225,6 +1226,17 @@ function house_(p, A, me, ac, OWNER, rank) {
             upsert_('Inbox', { id: 'in' + now + i + Math.floor(Math.random() * 100), name: b.name, qty: b.qty, unit: b.unit, src: 'buy', itemId: b.itemId, kind: b.kind, photo: b.photo || '',
               note: b.note, buyId: b.id, by: by, at: now, status: 'wait', doneBy: '', doneAt: '', place: '' });
         });
+        return { ok: true };
+      });
+    }
+    case 'hsPack': {   // จำขนาดแพ็ค เช่น ไข่ 1 แผง = 30 ฟอง (ทุกคน) · pack {u, z:[{p,n}], skip}
+      const nm = str(p.name, 80).toLowerCase(), k = p.pack || {}, u = str(k.u, 12);
+      if (!nm || nm.slice(0, 2) === '__') return { error: 'ไม่รู้ชื่อของ' };
+      const z = (Array.isArray(k.z) ? k.z : []).slice(0, 8).map(function (x) { return { p: str(x && x.p, 12), n: num(x && x.n) }; }).filter(function (x) { return x.p && x.n > 0 && x.n < 100000; });
+      return locked_(function () {
+        const was = parse_(settings_().packs || '{}'), all = Array.isArray(was) ? {} : was;
+        all[nm] = { u: u, z: z, skip: k.skip ? 1 : 0 };
+        setSetting_('packs', JSON.stringify(all));
         return { ok: true };
       });
     }
