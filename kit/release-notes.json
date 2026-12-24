@@ -178,34 +178,31 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.5.2",
+  "ver": "1.6",
   "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c10",
+  "app_version": "2026-12-24.c11",
   "new": [
    {
-    "i": "box",
+    "i": "chat",
     "th": [
-     "ของเก่าไม่มีบิล เอาออกได้",
-     "ใส่บิล › ติ๊กของที่ไม่มีบิล › เอาออก · ของและสต๊อกอยู่เหมือนเดิม แค่ไม่ลงราคา"
+     "ของตลาด ไม่มีบิลก็ลงได้",
+     "กด ไม่มีบิล แล้วพิมพ์หรือพูดว่าซื้ออะไร กี่บาท แอปแยกรายการให้"
     ],
     "en": [
-     "Clear old items without a bill",
-     "Tick them in Add bill and remove. Stock stays the same, just no price."
-    ]
-   },
-   {
-    "i": "up",
-    "th": [
-     "บอกว่าซื้อมากี่วันแล้ว",
-     "ของที่ยังไม่มีราคา แยกของใหม่กับของเก่าเกิน 7 วัน"
-    ],
-    "en": [
-     "See how old it is",
-     "Items without a price show the purchase date, older than 7 days grouped."
+     "No bill? Just say it",
+     "Type or dictate what you bought and the price. The app splits it into items."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5.2",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "ของเก่าไม่มีบิล เอาออกได้",
+     "บอกว่าซื้อมากี่วันแล้ว"
+    ]
+   },
    {
     "ver": "1.5.1",
     "d": "24 ธ.ค. 2026",
