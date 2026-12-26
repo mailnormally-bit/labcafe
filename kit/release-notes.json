@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.7.1",
-  "d": "23 ธ.ค. 2026",
-  "app_version": "2026-12-23.h82",
+  "ver": "1.8",
+  "d": "26 ธ.ค. 2026",
+  "app_version": "2026-12-26.h83",
   "new": [
    {
     "i": "box",
     "th": [
-     "รายจ่ายแยกส่วนตรงขึ้น",
-     "ของที่สั่งไว้ก่อนหน้านี้ นับตามหมวดจริงใน SUPPLY แล้ว ของครัวไม่ไปรวมกับ STORE"
+     "เครื่องมือคำนวณ LAB TOOLS",
+     "กดลูกศรกลางเมนูล่าง › เครื่องมือคำนวณ · ช็อกโกแลต วานิลลา โกโก้ ไซรัป ใช้ตอบลูกค้าได้เลย"
     ],
     "en": [
-     "Spending split fixed",
-     "Earlier orders now follow their SUPPLY category."
+     "LAB TOOLS",
+     "Open the menu tray, then LAB TOOLS. Calculators for chocolate, vanilla, cacao and syrup."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.7.1",
+    "d": "23 ธ.ค. 2026",
+    "th": [
+     "รายจ่ายแยกส่วนตรงขึ้น"
+    ]
+   },
    {
     "ver": "1.7",
     "d": "23 ธ.ค. 2026",
