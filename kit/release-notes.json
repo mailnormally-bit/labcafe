@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.8",
+  "ver": "1.9",
   "d": "26 ธ.ค. 2026",
-  "app_version": "2026-12-26.h83",
+  "app_version": "2026-12-26.h84",
   "new": [
    {
     "i": "box",
     "th": [
-     "เครื่องมือคำนวณ LAB TOOLS",
-     "กดลูกศรกลางเมนูล่าง › เครื่องมือคำนวณ · ช็อกโกแลต วานิลลา โกโก้ ไซรัป ใช้ตอบลูกค้าได้เลย"
+     "วิธีทำทีละขั้น HOW TO",
+     "กดลูกศรกลางเมนูล่าง › วิธีทำทีละขั้น · มีภาพทุกเรื่อง เปิดดูคู่กับลูกค้าได้"
     ],
     "en": [
-     "LAB TOOLS",
-     "Open the menu tray, then LAB TOOLS. Calculators for chocolate, vanilla, cacao and syrup."
+     "HOW TO, step by step",
+     "Open the menu tray, then HOW TO. Pictures for every topic, the same pages customers see."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.8",
+    "d": "26 ธ.ค. 2026",
+    "th": [
+     "เครื่องมือคำนวณ LAB TOOLS"
+    ]
+   },
    {
     "ver": "1.7.1",
     "d": "23 ธ.ค. 2026",
