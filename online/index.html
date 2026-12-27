@@ -1007,40 +1007,44 @@ function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
 function wsDoc(w,l,k){return k==='private'?docPrivate(w,l):k==='travel'?docTravel(w,l):k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
 /* ตอบแชท: คำตอบสั้น แยกตามคำถาม · รอบบอกแค่ 2 รอบใกล้สุด · ไม่มีรอบ = ไม่ขึ้นคำตอบที่ต้องใช้วัน (ไม่เอารอบ private / เต็ม / เริ่มแล้ว) */
 const nextRounds=ws=>sellRounds(ws).filter(r=>!r.private&&!r.full&&seats(r.id).left>0);
-function qrList(w,lang){const en=lang==='en',rs=nextRounds(w.id).slice(0,2),N=w.name.toUpperCase(),L=en?w.en:w.th,meal=w.days===3?8:5,D=en?DEN:DTH,j=(...a)=>a.join('\n');
-  const li=r=>{const t=tagOf(r,en);return `• ${frange(r,lang)} (${D[pd(r.start).getDay()]}–${D[pd(r.end).getDay()]})${t?' · '+t:''}`};
-  const rx=rs[rs.length>1&&rs[0].start<=addDays(today(),3)?1:0],tk=(L.take||[]).slice(0,3).join(', '),rd=r=>`${frange(r,lang)} (${D[pd(r.start).getDay()]}–${D[pd(r.end).getDay()]})`;
+function qrList(w,lang){const en=lang==='en',rs=nextRounds(w.id).slice(0,2),N=w.name,L=en?w.en:w.th,meal=w.days===3?8:5,D=en?DEN:DTH,j=(...a)=>a.filter(x=>x!==false).join('\n'),tm=trTime(w);
+  const day=x=>D[pd(x).getDay()],rx=rs[rs.length>1&&rs[0].start<=addDays(today(),3)?1:0],R=r=>frange(r,lang),two=rs.length>1;
+  const NT='ตอนนี้ยังไม่มีรอบเปิด ถ้ามีแล้วให้ทักบอกไหมคะ',NE='There is no open round right now. Shall I message you when there is?';
+  const dn=en?['Day one','Day two','Day three']:['วันแรก','วันที่สอง','วันที่สาม'];
   const Q=en?[
-   rs.length&&['next','รอบถัดไปเมื่อไหร่',j(`${N} next round${rs.length>1?'s':''}`,...rs.map(li),'',rs.length>1?'Which one suits you?':'Does this date suit you?'),
-     j(`Thank you for your interest in ${N}.`,L.short,'',`Next round: ${rx?rd(rx):''}`,`${f0(w.price)} THB per person, with lodging, ${meal} meals and insurance`,'','How many people are you? We will check which lodging is free.'),
-     j(`The nearest ${N} round is ${rx?rd(rx):''}.`,'We take 8–10 people per round, in Chiang Dao.','','Shall we check the lodging for you?')],
-   !rs.length&&['none','ยังไม่มีรอบ',j(`${N} has no open round yet.`,'Shall we message you when one opens?')],
-   ['price','ราคาเท่าไหร่ รวมอะไรบ้าง',j(`${f0(w.price)} THB per person (${durEn(w)})`,`Includes lodging, ${meal} meals and insurance`,`With your own lodging: ${f0(w.price-w.own)} THB`,'','How many people are you?'),
-     j(`${f0(w.price)} THB per person (${durEn(w)}).`,`That covers lodging, ${meal} meals and insurance during the workshop.`,...(tk?[`You take home: ${tk}`]:[]),'',`With your own lodging: ${f0(w.price-w.own)} THB`,'How many people are you?')],
-   ['do','ได้ทำอะไรบ้าง',j(L.short,'','Would you like the full schedule?'),
-     j(L.about,...(tk?['',`You take home: ${tk}`]:[]),'','Is there a part you would like to know more about?')],
-   ['solo','มาคนเดียวได้ไหม',j('Yes, you can come alone.','A tent or the treehouse suits 1–2 people.','','Which would you prefer?')],
-   ['go','เดินทางยังไง',j('We are in Chiang Dao, 70 km from Chiang Mai airport, about 1 hour by car.','Coming by bus or van, we pick you up at Chiang Dao bus station.','','Are you driving or taking the bus?')],
-   rs.length&&['book','สมัครยังไง',j('Send us:','• Name and phone','• Number of people','• Round and lodging type','','We will send the total for the transfer.')],
-   rs.length&&['back','ตามคนที่เงียบไป',j(`Hello, are you still interested in ${N}?`,`${frange(rs[rs.length>1&&rs[0].start<=addDays(today(),3)?1:0],'en')} is still open.`,'','Happy to answer any questions.'),j(`Hello, a quick note on ${N}: the next round is ${rx?rd(rx):''}.`,'If that date does not work, tell us which month suits you.')]]
+   rs.length&&['next','รอบถัดไปเมื่อไหร่',
+     j(`Hi, the nearest ${N} round is ${R(rs[0])} (${day(rs[0].start)} to ${day(rs[0].end)}).`+(two?` After that there is ${R(rs[1])}.`:''),'',two?'Which works for you? I can check which rooms are free.':'Would that work for you? I can check which rooms are free.'),
+     j(`The next round is ${R(rx)}. We start ${day(rx.start)} at ${tm[0]} and finish ${day(rx.end)} at ${tm[1]}.`,`It is ${f0(w.price)} THB each, with lodging and meals.`,'','How many of you are coming?')],
+   !rs.length&&['none','ยังไม่มีรอบ',j(`We don't have a ${N} round open at the moment.`,'Would you like me to message you when we do?')],
+   ['price','ราคาเท่าไหร่ รวมอะไรบ้าง',
+     j(`It is ${f0(w.price)} THB each. That covers ${w.days-1} night${w.days>2?'s':''} with us, ${meal} meals and insurance.`,`If you find your own place to stay, it is ${f0(w.price-w.own)} THB.`,'',rx?'How many of you are coming?':NE),
+     j(`${f0(w.price)} THB each for ${durEn(w)}, lodging and meals included.`,'You take home what you make, too.','',rx?'Do you have a date in mind?':NE)],
+   ['do','ได้ทำอะไรบ้าง',j(`It runs over ${w.days} days.`,...L.sched.map((d,i)=>`${dn[i]}: ${d[0]}`),'','I can send the full schedule if you like.')],
+   ['solo','มาคนเดียวได้ไหม',j('Yes, you can come on your own. The tents and the treehouse both work for one person.','',rx?'When would you like to come? I can check what is free.':NE)],
+   ['go','เดินทางยังไง',j('We are in Chiang Dao, about an hour by car from Chiang Mai airport.','If you are not driving, take a bus or van to Chiang Dao bus station and we will pick you up.','','How are you planning to come?')],
+   rs.length&&['book','สมัครยังไง',j('Just send me your name, phone number and how many of you are coming.','If you know which lodging you want, tell me that too.','','I will send the total and bank details here.')],
+   rs.length&&['back','ตามคนที่เงียบไป',
+     j(`Hi, you asked about ${N} a little while ago. There is still space on ${R(rx)}.`,'If you are still interested, just message me here.'),
+     j(`Hi, are you still thinking about ${N}? The next round is ${R(rx)}.`,'If that date does not suit you, no problem. Tell me which month does and I will check.')]]
   :[
-   rs.length&&['next','รอบถัดไปเมื่อไหร่',j(`${N} รอบถัดไปค่ะ`,...rs.map(li),'',rs.length>1?'สะดวกรอบไหนคะ':'สะดวกช่วงนี้ไหมคะ'),
-     j(`ขอบคุณที่สนใจ ${N} นะคะ`,L.short,'',`รอบถัดไป ${rx?rd(rx):''}`,`${f0(w.price)} บาท/ท่าน รวมที่พัก อาหาร ${meal} มื้อ และประกันค่ะ`,'','มากี่ท่านคะ เดี๋ยวเช็กที่พักว่างให้ค่ะ'),
-     j(`${N} รอบใกล้สุด ${rx?rd(rx):''} ค่ะ`,'รอบละ 8–10 คน จัดที่เชียงดาว','','ให้เช็กที่พักว่างรอบนี้ให้ไหมคะ')],
-   !rs.length&&['none','ยังไม่มีรอบ',j(`${N} ยังไม่เปิดรอบใหม่ค่ะ`,'ถ้าเปิดแล้วให้ทักบอกไหมคะ')],
-   ['price','ราคาเท่าไหร่ รวมอะไรบ้าง',j(`${f0(w.price)} บาท/ท่านค่ะ (${durTh(w)})`,`รวมที่พัก อาหาร ${meal} มื้อ และประกัน`,`ถ้าหาที่พักเอง ${f0(w.price-w.own)} บาท`,'','มากี่ท่านคะ'),
-     j(`${f0(w.price)} บาท/ท่านค่ะ (${durTh(w)})`,`ราคานี้รวมที่พัก อาหาร ${meal} มื้อ และประกันระหว่าง workshop แล้ว`,...(tk?[`ได้กลับบ้าน: ${tk}`]:[]),'',`ถ้าสะดวกหาที่พักเอง ${f0(w.price-w.own)} บาทค่ะ`,'มากี่ท่านคะ')],
-   ['do','ได้ทำอะไรบ้าง',j(L.short,'','ให้ส่งตารางกิจกรรมให้ดูไหมคะ'),
-     j(L.about,...(tk?['',`ได้กลับบ้าน: ${tk}`]:[]),'','อยากรู้ส่วนไหนเพิ่มไหมคะ')],
-   ['solo','มาคนเดียวได้ไหม',j('มาคนเดียวได้ค่ะ','พักเต็นท์หรือบ้านต้นไม้ได้ (1–2 ท่าน)','','สนใจพักแบบไหนคะ')],
-   ['go','เดินทางยังไง',j('อยู่เชียงดาวค่ะ จากสนามบินเชียงใหม่ 70 กม. ราว 1 ชม.','ถ้ามารถบัสหรือรถตู้ มีรถไปรับที่ขนส่งเชียงดาว','','ขับรถมาหรือมารถประจำทางคะ')],
-   rs.length&&['book','สมัครยังไง',j('แจ้งข้อมูลในแชทนี้ได้เลยค่ะ','• ชื่อ และเบอร์โทร','• จำนวนคน','• รอบ และแบบที่พัก','','แล้วจะส่งสรุปยอดโอนให้นะคะ')],
-   rs.length&&['back','ตามคนที่เงียบไป',j(`สวัสดีค่ะ ยังสนใจ ${N} อยู่ไหมคะ`,`รอบ ${frange(rs[rs.length>1&&rs[0].start<=addDays(today(),3)?1:0],'th')} ยังว่างค่ะ`,'','สงสัยตรงไหนถามได้เลยนะคะ'),
-     j(`สวัสดีค่ะ มาแจ้งรอบ ${N} นะคะ`,`รอบใกล้สุด ${rx?rd(rx):''} ค่ะ`,'','ถ้าช่วงนี้ไม่สะดวก บอกเดือนที่ว่างไว้ได้เลย ถ้ามีรอบจะทักบอกค่ะ')]];
+   rs.length&&['next','รอบถัดไปเมื่อไหร่',
+     j(`สวัสดีค่ะ ${N} รอบใกล้สุดวันที่ ${R(rs[0])} (${day(rs[0].start)}–${day(rs[0].end)}) ค่ะ`,two&&`มีอีกรอบวันที่ ${R(rs[1])}`,'',two?'สะดวกรอบไหนคะ เดี๋ยวเช็กที่พักที่ว่างให้ค่ะ':'ช่วงนั้นสะดวกไหมคะ เดี๋ยวเช็กที่พักที่ว่างให้ค่ะ'),
+     j(`รอบใกล้สุดวันที่ ${R(rx)} ค่ะ เริ่มวัน${day(rx.start)} ${tm[0]} น. เสร็จวัน${day(rx.end)} ${tm[1]} น.`,`คนละ ${f0(w.price)} บาท รวมที่พักกับอาหารแล้วค่ะ`,'','จะมากันกี่คนคะ')],
+   !rs.length&&['none','ยังไม่มีรอบ',j(`ตอนนี้ ${N} ยังไม่มีรอบเปิดค่ะ`,'ถ้ามีรอบใหม่ให้ทักบอกไหมคะ')],
+   ['price','ราคาเท่าไหร่ รวมอะไรบ้าง',
+     j(`คนละ ${f0(w.price)} บาทค่ะ รวมที่พัก ${w.days-1} คืน อาหาร ${meal} มื้อ แล้วก็ประกันระหว่าง workshop`,`ถ้าหาที่พักเอง คนละ ${f0(w.price-w.own)} บาทค่ะ`,'',rx?'จะมากันกี่คนคะ':NT),
+     j(`${durTh(w)} คนละ ${f0(w.price)} บาทค่ะ ที่พักกับอาหารรวมอยู่ในนี้แล้ว`,'ของที่ทำก็เอากลับบ้านได้ด้วยค่ะ','',rx?'ดูช่วงไหนไว้คะ':NT)],
+   ['do','ได้ทำอะไรบ้าง',j(`ทำกัน ${w.days} วันค่ะ`,...L.sched.map((d,i)=>`${dn[i]} ${d[0]}`),'','ถ้าอยากดูตารางละเอียด เดี๋ยวส่งให้ค่ะ')],
+   ['solo','มาคนเดียวได้ไหม',j('มาคนเดียวได้ค่ะ ที่พักมีเต็นท์กับบ้านต้นไม้ที่อยู่คนเดียวได้','',rx?'ดูช่วงไหนไว้คะ เดี๋ยวเช็กให้ว่าแบบไหนว่าง':NT)],
+   ['go','เดินทางยังไง',j('เราอยู่เชียงดาวค่ะ ขับรถจากสนามบินเชียงใหม่ประมาณ 1 ชั่วโมง','ถ้าไม่ได้ขับรถ นั่งรถบัสหรือรถตู้มาลงขนส่งเชียงดาว แล้วเราไปรับค่ะ','','จะขับรถมาเองไหมคะ')],
+   rs.length&&['book','สมัครยังไง',j('ขอชื่อ เบอร์โทร แล้วก็จำนวนคนค่ะ','ถ้าเลือกแบบที่พักไว้แล้ว บอกมาด้วยได้เลย','','เดี๋ยวส่งยอดกับเลขบัญชีให้ในแชทนี้ค่ะ')],
+   rs.length&&['back','ตามคนที่เงียบไป',
+     j(`สวัสดีค่ะ ที่ถามเรื่อง ${N} ไว้ รอบ ${R(rx)} ยังมีที่ว่างนะคะ`,'ถ้ายังสนใจทักมาได้เลยค่ะ'),
+     j(`สวัสดีค่ะ ยังสนใจ ${N} อยู่ไหมคะ รอบใกล้สุดวันที่ ${R(rx)}`,'ถ้าช่วงนั้นไม่สะดวกไม่เป็นไรค่ะ บอกเดือนที่ว่างไว้ได้ เดี๋ยวดูรอบให้')]];
   return Q.filter(Boolean)}
 function qrCur(st){const q=qrList(WSM[st.id],st.lang||'th'),c=q.find(x=>x[0]===st.qr)||q[0],v=c.slice(2),n=Math.min(st.qn||0,v.length-1);return{q,c,v,n}}
 function qrUI(){const{q,c,v,n}=qrCur(UI.sheet);
-  return `<div class="lab" style="margin-top:0">ลูกค้าถามว่า</div><div class="rounds" style="margin-bottom:12px">${q.map(x=>`<button class="${x===c?'on':''}" data-a="qrPick" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${v.length>1?`<div class="lab" style="margin-top:0">ตอบแบบไหน</div><div class="seg" style="margin-bottom:12px">${v.map((_,ix)=>`<button class="${ix===n?'on':''}" data-a="qrVar" data-v="${ix}">${['สั้น','เต็ม','ชวนเช็กที่พัก'][ix]}</button>`).join('')}</div>`:''}<pre class="pvtxt">${esc(v[n])}</pre><div class="shbar"><button class="btn-dark btn-big" data-a="qrCopy">คัดลอกข้อความ</button></div>`}
+  return `<div class="lab" style="margin-top:0">ลูกค้าถามว่า</div><div class="rounds" style="margin-bottom:12px">${q.map(x=>`<button class="${x===c?'on':''}" data-a="qrPick" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${v.length>1?`<div class="lab" style="margin-top:0">ตอบแบบไหน</div><div class="seg" style="margin-bottom:12px">${v.map((_,ix)=>`<button class="${ix===n?'on':''}" data-a="qrVar" data-v="${ix}">แบบ ${ix+1}</button>`).join('')}</div>`:''}<pre class="pvtxt">${esc(v[n])}</pre><div class="shbar"><button class="btn-dark btn-big" data-a="qrCopy">คัดลอกข้อความ</button></div>`}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=pubRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`,'',en?'Private group: groups of 4–10 pick their own dates · ask us in chat':'Private group: กลุ่ม 4–10 คน เลือกวันเองได้ · ทักถามในแชท'].join('\n');
   if(k==='policy')return polText(lang);
