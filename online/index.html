@@ -630,7 +630,8 @@ function safeRender(){const w=lastPtr+450-Date.now();if(w>0)return setTimeout(sa
 function outRows(){const out=[];S.orders.forEach(o=>{const h=H(o);if(SYNC.h['o:'+o.id]!==h)out.push({id:o.id,kind:'order',data:o,k:'o:'+o.id,h})});
   ROUNDS.forEach(r=>{const d={...r,title:WSM[r.ws]?WSM[r.ws].name:''};const h=H(d);if(SYNC.h['r:'+r.id]!==h)out.push({id:r.id,kind:'round',data:d,k:'r:'+r.id,h})});
   const sh=H(S.seq);if(SYNC.h.seq!==sh)out.push({id:'seq',kind:'seq',data:{...S.seq},k:'seq',h:sh});
-  if(S.cm){const ch=H(S.cm);if(SYNC.h.cm!==ch)out.push({id:'cmeta',kind:'cmeta',data:S.cm,k:'cm',h:ch})}return out}
+  if(S.cm){const ch=H(S.cm);if(SYNC.h.cm!==ch)out.push({id:'cmeta',kind:'cmeta',data:S.cm,k:'cm',h:ch})}
+  Object.entries(S.qr||{}).forEach(([id,d])=>{const h=H(d);if(SYNC.h['q:'+id]!==h)out.push({id,kind:'qr',data:d,k:'q:'+id,h})});return out}
 async function push(){if(!SYNC.ready)return;if(SYNC.busy){SYNC.again=true;return}const rows=outRows(),dels=SYNC.del.splice(0);if(!rows.length&&!dels.length)return setSync('ok');SYNC.busy=true;setSync('saving');
   try{for(const id of dels)await call('olDel',{id});if(rows.length){const d=await call('olPut',{rows:rows.map(({id,kind,data})=>({id,kind,data}))});rows.forEach(r=>SYNC.h[r.k]=r.h);
     if(d.seq){Object.keys(d.seq).forEach(k=>S.seq[k]=Math.max(S.seq[k]||0,+d.seq[k]||0));SYNC.h.seq=H(S.seq)}}setSync('ok')}
@@ -639,7 +640,7 @@ async function push(){if(!SYNC.ready)return;if(SYNC.busy){SYNC.again=true;return
 const save=()=>{S.rounds=ROUNDS;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(SYNC.t);SYNC.t=setTimeout(push,500)};
 function fixOrder(o){if(o.wht&&o.feeRate==null)o.feeRate='legacy';(o.items||[]).forEach(i=>{if(i.type==='ws'&&WSM[i.ws]){const w=WSM[i.ws];if(i.price===''||i.price==null)i.price=i.opt==='own'?w.price-w.own:w.price;if(i.follow&&!i.fprice)i.fprice=i.price/2;if(i.lodge===undefined)i.lodge=[]}});if(!o.co)o.co={name:'',addr:'',tax:'',branch:''};return o}
 async function pull(manual){if(SYNC.ready)await push();setSync('load');const d=await call('olLoad');SYNC.admin=!!d.admin;SYNC.h={};
-  const orders=[],rounds=[],hist=[];let seq={};d.rows.forEach(r=>{if(!r.data)return;if(r.kind==='order')orders.push(fixOrder(r.data));else if(r.kind==='round')rounds.push(r.data);else if(r.id==='seq')seq=r.data;else if(r.kind==='hist'&&r.data&&r.data.list)hist.push(...r.data.list);else if(r.kind==='cmeta')S.cm=r.data});S.hist=hist;SYNC.h.cm=H(S.cm||null);if(Array.isArray(d.menu))STORE=d.menu.map(m=>({id:String(m.id),name:m.name,price:+m.price||0,img:m.img||'',brand:m.brand||''}));
+  const orders=[],rounds=[],hist=[];let seq={};S.qr={};d.rows.forEach(r=>{if(!r.data)return;if(r.kind==='qr'){S.qr[r.id]=r.data;SYNC.h['q:'+r.id]=H(r.data)}else if(r.kind==='order')orders.push(fixOrder(r.data));else if(r.kind==='round')rounds.push(r.data);else if(r.id==='seq')seq=r.data;else if(r.kind==='hist'&&r.data&&r.data.list)hist.push(...r.data.list);else if(r.kind==='cmeta')S.cm=r.data});S.hist=hist;SYNC.h.cm=H(S.cm||null);if(Array.isArray(d.menu))STORE=d.menu.map(m=>({id:String(m.id),name:m.name,price:+m.price||0,img:m.img||'',brand:m.brand||''}));
   orders.forEach(o=>SYNC.h['o:'+o.id]=H(o));rounds.forEach(r=>{const x={...r};delete x.title;SYNC.h['r:'+r.id]=H({...x,title:WSM[r.ws]?WSM[r.ws].name:''});delete r.title});
   S.orders=orders.sort((a,b)=>(a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:a.id<b.id?-1:1);
   S.seq=seq;SYNC.h.seq=H(seq);
@@ -1041,10 +1042,36 @@ function qrList(w,lang){const en=lang==='en',rs=nextRounds(w.id).slice(0,2),N=w.
    rs.length&&['back','ตามคนที่เงียบไป',
      j(`สวัสดีค่ะ ที่ถามเรื่อง ${N} ไว้ รอบ ${R(rx)} ยังมีที่ว่างนะคะ`,'ถ้ายังสนใจทักมาได้เลยค่ะ'),
      j(`สวัสดีค่ะ ยังสนใจ ${N} อยู่ไหมคะ รอบใกล้สุดวันที่ ${R(rx)}`,'ถ้าช่วงนั้นไม่สะดวกไม่เป็นไรค่ะ บอกเดือนที่ว่างไว้ได้ เดี๋ยวดูรอบให้')]];
-  return Q.filter(Boolean)}
+  return Q.filter(Boolean).map(q=>[q[0],q[1],...q.slice(2).map((d,ix)=>{const c=qrCus(w.id,q[0],ix,lang);return c?qrFill(c.t,qrVals(w,lang,q[0],ix,'')):d})])}
+/* ข้อความที่ทีมแก้เอง: เก็บเป็นแถว kind 'qr' ทีละข้อ (id qr|คำถาม|แบบ|ภาษา|all หรือรหัสเรื่อง) · วัน ราคา ชื่อเรื่อง เก็บเป็นช่อง {..} แล้วเติมค่าปัจจุบันตอนแสดง */
+const qrId=(sc,k,ix,l)=>['qr',k,ix,l,sc].join('|');
+const qrCus=(ws,k,ix,l)=>{const m=S.qr||{},a=m[qrId(ws,k,ix,l)],b=m[qrId('all',k,ix,l)];return a&&a.t?a:b&&b.t?b:null};
+function qrVals(w,lang,k,ix,def){const en=lang==='en',rs=nextRounds(w.id).slice(0,2),two=rs.length>1,a=rs[0],rx=rs[two&&a.start<=addDays(today(),3)?1:0],D=en?DEN:DTH,R=r=>r?frange(r,lang):'',dy=x=>D[pd(x).getDay()],tm=trTime(w),L=en?w.en:w.th,meal=w.days===3?8:5,dn=en?['Day one','Day two','Day three']:['วันแรก','วันที่สอง','วันที่สาม'];
+  const NT=en?'There is no open round right now. Shall I message you when there is?':'ตอนนี้ยังไม่มีรอบเปิด ถ้ามีแล้วให้ทักบอกไหมคะ',first=k==='next'&&!ix;
+  const V=[['more',two?(en?' After that there is '+R(rs[1])+'.':'มีอีกรอบวันที่ '+R(rs[1])):''],
+   ['ask1',en?(two?'Which works for you? I can check which rooms are free.':'Would that work for you? I can check which rooms are free.'):(two?'สะดวกรอบไหนคะ เดี๋ยวเช็กที่พักที่ว่างให้ค่ะ':'ช่วงนั้นสะดวกไหมคะ เดี๋ยวเช็กที่พักที่ว่างให้ค่ะ')],
+   ['ask2',rx?(en?'How many of you are coming?':'มากี่ท่านคะ'):NT],['ask3',rx?(en?'Do you have a date in mind?':'ดูช่วงไหนไว้คะ'):NT],['ask4',rx?(en?'When would you like to come? I can check what is free.':'ดูช่วงไหนไว้คะ เดี๋ยวเช็กให้ว่าแบบไหนว่าง'):NT],
+   ['plan',L.sched.map((d,i)=>dn[i]+(en?': ':' ')+d[0]).join('\n')],
+   ['days2',a?dy(a.start)+(en?' to ':'–')+dy(a.end):''],['from',rx?(en?`${dy(rx.start)} at ${tm[0]}`:`วัน${dy(rx.start)} ${tm[0]} น.`):''],['to',rx?(en?`${dy(rx.end)} at ${tm[1]}`:`วัน${dy(rx.end)} ${tm[1]} น.`):''],
+   first?['r0',R(a)]:['rx',R(rx)],first?['rx',R(rx)]:['r0',R(a)],['r1',R(rs[1])],
+   ['name',w.name],['price',f0(w.price)],['own',f0(w.price-w.own)],
+   ['dur',en?durEn(w):durTh(w)],['meals',en?meal+' meals':`อาหาร ${meal} มื้อ`],['nights',en?`${w.days-1} night${w.days>2?'s':''}`:`${w.days-1} คืน`],['ndays',en?w.days+' days':w.days+' วัน']];
+  /* ตอนบันทึก (มี def): คำถามท้าย จำนวนวัน/คืน/มื้อ แปลงเป็นช่องเฉพาะที่มีในข้อความเดิม กันไปชนคำอื่น */
+  const ask={next0:'ask1',next1:'ask2',price0:'ask2',price1:'ask3',solo0:'ask4'}[k+ix];
+  return def?V.filter(([n,v])=>v&&(!/^ask/.test(n)||n===ask)&&(!/^(ask|dur|meals|nights|ndays|from|to|days2|plan)/.test(n)||def.includes(v))):V}
+const qrFill=(t,V)=>{const m=Object.fromEntries(V);return t.split('\n').map(x=>{let cut=false;const y=x.replace(/\{(\w+)\}/g,(z,n)=>{if(!(n in m))return z;if(!m[n]&&n!=='more')cut=true;return m[n]});return cut||(x.trim()&&!y.trim())?null:y}).filter(x=>x!==null).join('\n').replace(/\n{3,}/g,'\n\n').trim()};
+const qrMore=(t,l)=>/\{(more|r1)\}/.test(t)?t:l==='en'?t.replace(/(\{r0\}[^\n]*)/,'$1{more}'):t.replace(/(\{r0\}[^\n]*)/,'$1\n{more}');
+const qrTok=(t,V)=>V.slice().sort((a,b)=>b[1].length-a[1].length).reduce((x,[n,v])=>x.split(/(\{\w+\})/).map(p=>/^\{\w+\}$/.test(p)?p:p.split(v).join('{'+n+'}')).join(''),t);
 function qrCur(st){const q=qrList(WSM[st.id],st.lang||'th'),c=q.find(x=>x[0]===st.qr)||q[0],v=c.slice(2),n=Math.min(st.qn||0,v.length-1);return{q,c,v,n}}
-function qrUI(){const{q,c,v,n}=qrCur(UI.sheet);
-  return `<div class="lab" style="margin-top:0">ลูกค้าถามว่า</div><div class="rounds" style="margin-bottom:12px">${q.map(x=>`<button class="${x===c?'on':''}" data-a="qrPick" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${v.length>1?`<div class="lab" style="margin-top:0">ตอบแบบไหน</div><div class="seg" style="margin-bottom:12px">${v.map((_,ix)=>`<button class="${ix===n?'on':''}" data-a="qrVar" data-v="${ix}">แบบ ${ix+1}</button>`).join('')}</div>`:''}<pre class="pvtxt">${esc(v[n])}</pre><div class="shbar"><button class="btn-dark btn-big" data-a="qrCopy">คัดลอกข้อความ</button></div>`}
+function qrUI(){const st=UI.sheet,{q,c,v,n}=qrCur(st),w=WSM[st.id],cu=qrCus(st.id,c[0],n,st.lang||'th');
+  if(st.qe){const B=(k,t)=>`<button class="${st.qs===k?'on':''}" data-a="qrScope" data-v="${k}">${t}</button>`;
+    return `<div class="lab" style="margin-top:0">แก้ข้อความ · ${c[1]}${v.length>1?' · แบบ '+(n+1):''}</div><textarea data-qrt="1" rows="${Math.min(12,Math.max(6,st.qt.split('\n').length+3))}" style="width:100%;line-height:1.6">${esc(st.qt)}</textarea>
+    <p class="sub" style="margin:8px 0 14px">วัน ราคา และชื่อเรื่อง เปลี่ยนตามรอบให้เอง ปล่อยไว้แบบนี้ได้เลย</p>
+    <div class="lab" style="margin-top:0">ใช้กับ</div><div class="seg" style="margin-bottom:12px">${B('all','ทุกเรื่อง')}${B('one','เฉพาะเรื่องนี้')}</div>
+    <div class="shbar"><button class="btn-dark btn-big" data-a="qrSave">บันทึก</button><div class="row" style="padding-top:12px;gap:8px"><button style="flex:1;padding:11px" data-a="qrCancel">ยกเลิก</button>${cu?`<button style="flex:1;padding:11px" data-a="qrReset">ใช้ข้อความเดิม</button>`:''}</div></div>`}
+  return `<div class="lab" style="margin-top:0">ลูกค้าถามว่า</div><div class="rounds" style="margin-bottom:12px">${q.map(x=>`<button class="${x===c?'on':''}" data-a="qrPick" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${v.length>1?`<div class="lab" style="margin-top:0">ตอบแบบไหน</div><div class="seg" style="margin-bottom:12px">${v.map((_,ix)=>`<button class="${ix===n?'on':''}" data-a="qrVar" data-v="${ix}">แบบ ${ix+1}</button>`).join('')}</div>`:''}<pre class="pvtxt">${esc(v[n])}</pre>${cu?`<p class="sub" style="margin:6px 0 0">ทีมแก้ข้อความนี้แล้ว · ใช้กับ${S.qr[qrId(st.id,c[0],n,st.lang||'th')]?.t?'เรื่องนี้':'ทุกเรื่อง'}</p>`:''}<div class="shbar"><button class="btn-dark btn-big" data-a="qrCopy">คัดลอกข้อความ</button><div style="padding-top:12px"><button style="width:100%;padding:11px" data-a="qrEdit">แก้ข้อความ</button></div></div>`}
+/* ข้อความตั้งต้น (ไม่ดูที่ทีมแก้) ใช้เทียบตอนบันทึก */
+function qrDef(w,l,k,n){const m=S.qr;S.qr={};try{const q=qrList(w,l).find(x=>x[0]===k);return q?q[2+n]:''}finally{S.qr=m}}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=pubRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`,'',en?'Private group: groups of 4–10 pick their own dates · ask us in chat':'Private group: กลุ่ม 4–10 คน เลือกวันเองได้ · ทักถามในแชท'].join('\n');
   if(k==='policy')return polText(lang);
@@ -1869,8 +1896,17 @@ const A={
   lodgeBack:()=>sheetBack(),
   lodgeSave:()=>{const f=UI.f,o=S.orders.find(x=>x.id===f._oid),i=o.items[f._ix];if(f.opt==='stay'&&lodgeCap(f.lodge)&&lodgeCap(f.lodge)<f.qty+f.follow&&!confirm('ที่พักที่เลือกพักได้ '+lodgeCap(f.lodge)+' คน แต่มี '+(f.qty+f.follow)+' คน · บันทึกต่อไหม?'))return;const base=i.price;i.follow=f.follow;i.fprice=i.fprice||base/2;i.opt=f.opt;i.lodge=f.opt==='stay'?[...f.lodge]:null;save();UI.sheet=f._back||{t:'order',id:o.id};render();toast('บันทึกแล้ว')},
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status=o.rc?'paid':'unsent';delete o.refundAt;delete o.refundAmt;save();render()},
-  shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
+  shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;UI.sheet.qe=0;renderSheet()},
   lodgeT:e=>{UI.sheet.lt=e.dataset.v;renderSheet()},
+  qrEdit:()=>{const st=UI.sheet,{v,n}=qrCur(st);st.qe=1;st.qt=v[n];st.qs='';renderSheet()},qrScope:e=>{UI.sheet.qs=e.dataset.v;renderSheet()},qrCancel:()=>{UI.sheet.qe=0;renderSheet()},
+  qrSave:()=>{const st=UI.sheet,{c,n}=qrCur(st),w=WSM[st.id],l=st.lang||'th',t=(st.qt||'').trim();if(!t)return toast('ยังไม่มีข้อความ');if(!st.qs)return toast('เลือกก่อนว่าใช้กับทุกเรื่อง หรือเฉพาะเรื่องนี้');
+    let tk=qrTok(t,qrVals(w,l,c[0],n,qrDef(w,l,c[0],n)));
+    /* แก้จากเรื่องที่มีรอบเดียว แต่ใช้กับทุกเรื่อง: ใส่ช่องรอบที่สองไว้ให้เรื่องอื่น */
+    if(st.qs==='all'&&c[0]==='next'&&!n&&nextRounds(w.id).length<2)tk=qrMore(tk,l);
+    const d=tk.match(/\d{1,2}\s*[–-]\s*\d{1,2}\s*(ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/);
+    if(d&&!confirm('วันที่ "'+d[0]+'" พิมพ์เอง จะไม่เปลี่ยนตามรอบ · บันทึกต่อไหม?'))return;
+    S.qr=S.qr||{};if(st.qs==='all'){const o=S.qr[qrId(st.id,c[0],n,l)];if(o&&o.t)S.qr[qrId(st.id,c[0],n,l)]={t:''}}S.qr[qrId(st.qs==='all'?'all':st.id,c[0],n,l)]={t:tk};save();st.qe=0;renderSheet();toast('บันทึกแล้ว')},
+  qrReset:()=>{const st=UI.sheet,{c,n}=qrCur(st),l=st.lang||'th',a=qrId(st.id,c[0],n,l),b=qrId('all',c[0],n,l),own=S.qr[a]&&S.qr[a].t;if(!own&&!confirm('ข้อความนี้ใช้กับทุกเรื่อง กลับไปใช้ข้อความเดิมทุกเรื่องไหม?'))return;S.qr[own?a:b]={t:''};save();st.qe=0;renderSheet();toast('กลับไปใช้ข้อความเดิมแล้ว')},
   qrPick:e=>{UI.sheet.qr=e.dataset.v;UI.sheet.qn=0;renderSheet()},qrVar:e=>{UI.sheet.qn=+e.dataset.v;renderSheet()},
   qrCopy:async()=>{const{v,n}=qrCur(UI.sheet);toast(await copyText(v[n])?'คัดลอกแล้ว วางในแชทได้เลย':'คัดลอกไม่สำเร็จ')},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
@@ -1931,6 +1967,7 @@ const A={
 let DOWN=null;document.addEventListener('pointerdown',ev=>{DOWN=ev.target},true);
 document.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e)return;if(e.tagName==='INPUT'&&e.type==='checkbox'&&!['w50','regDone'].includes(e.dataset.a))return;const f=A[e.dataset.a];if(f)f(e,ev)});
 document.addEventListener('input',ev=>{const t=ev.target,D=t.dataset||{};
+  if(D.qrt){UI.sheet.qt=t.value;return}
   if(D.fx){const f=curF(),[ix,k]=D.fx.split('.'),x=f.xs[+ix];x[k]=t.value;const el=document.querySelector(`[data-fxs="${ix}"]`);if(el)el.textContent=fxSumTxt(x,f);fTot()}
   else if(D.pvfee){UI.f.pvFee=t.value.trim()===''?'0':t.value;fTot()}});
 document.addEventListener('change',ev=>{const t=ev.target,D=t.dataset||{};
