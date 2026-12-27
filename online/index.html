@@ -1692,7 +1692,7 @@ const freeC=c=>{try{c.width=c.height=0}catch(e){}};
 const toImg=c=>new Promise((ok,no)=>c.toBlob(b=>{freeC(c);b?ok(b):no(new Error('สร้างรูปไม่ได้ (หน่วยความจำเต็ม) ลองปิดแอปแล้วเปิดใหม่'))},'image/jpeg',.9));
 const safe=s=>s.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
 /* บนคอม: หน้าต่างแชร์ของเครื่องไม่มี บันทึก/คัดลอก → มีปุ่มในแอปเอง (มือถือใช้หน้าต่างแชร์เหมือนเดิม) */
-const PC=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+const PC=()=>matchMedia('(hover:hover) and (pointer:fine)').matches&&!(navigator.maxTouchPoints>1&&/Mac|iPad|iPhone|Android/.test(navigator.userAgent)); // iPad + trackpad = มือถือ
 const canCopyImg=fs=>!!(fs&&fs.length===1&&/^image\//.test(fs[0].type)&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
 const toPng=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);URL.revokeObjectURL(u);c.toBlob(b=>{freeC(c);b?ok(b):no(new Error('png'))},'image/png')};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};i.src=u});
 async function copyImg(f){try{await navigator.clipboard.write([new ClipboardItem({'image/png':toPng(f)})]);return true}catch(e){return false}}
