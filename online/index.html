@@ -995,15 +995,23 @@ function sOrder(o){
   <div class="row" style="margin-top:16px">${o.status==='paid'?`<button data-a="unpay" data-v="${o.id}">ยกเลิกการรับโอน</button>`:'<span></span>'}${!['cancel','refund','refunded'].includes(o.status)?`<button class="warn" data-a="cancel" data-v="${o.id}">ยกเลิกออเดอร์</button>`:`<button data-a="restore" data-v="${o.id}">กู้คืนออเดอร์</button>`}</div>`;
 }
 function sWs(w){const l=UI.sheet.lang||'th',k=UI.sheet.k;
-  const T={full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน'],prep:['การเตรียมตัว','ของที่ต้องเตรียม ตามเรื่องและฤดูของรอบ'],travel:['การเดินทาง','แผนที่ รถเช่า รถประจำทาง รถรับ-ส่งขนส่งเชียงดาว'],private:['Private group','เลือกวันเอง 4–10 คน · ค่าบริการ · เงื่อนไขวัน']};
+  const T={next:['รอบถัดไป','วันและราคา ไว้ตอบ "รอบถัดไปเมื่อไหร่"'],full:['รายละเอียดเต็ม','คำอธิบาย ราคา ที่พัก ตาราง สิ่งที่ต้องเตรียม'],rounds:['รอบที่เปิด','รอบของเรื่องนี้ ไว้ตอบ "มีรอบไหนบ้าง"'],sched:['ตารางกิจกรรม','กิจกรรมทีละวัน'],lodge:['ที่พัก','ห้องพัก เต็นท์ บ้านต้นไม้ · รูปและรายละเอียด'],howto:['วิธีสมัคร','ขั้นตอนสมัคร 4 ขั้น ส่งให้คนที่สนใจ'],policy:['เงื่อนไขการสมัคร','Flexible Booking · เลื่อน ยกเลิก เปลี่ยนคน'],prep:['การเตรียมตัว','ของที่ต้องเตรียม ตามเรื่องและฤดูของรอบ'],travel:['การเดินทาง','แผนที่ รถเช่า รถประจำทาง รถรับ-ส่งขนส่งเชียงดาว'],private:['Private group','เลือกวันเอง 4–10 คน · ค่าบริการ · เงื่อนไขวัน']};
   const head=`<div class="row"><h3>${k?``:''}แชร์ ${esc(w.name)}</h3><div class="seg" style="width:120px"><button class="${l==='th'?'on':''}" data-a="wsLang" data-v="th">ไทย</button><button class="${l==='en'?'on':''}" data-a="wsLang" data-v="en">EN</button></div></div>`;
   if(!k)return head+`<div class="lab" style="margin-top:0">จะแชร์อะไร</div>${Object.entries(T).map(([key,[a,b]])=>`<button class="card row" style="width:100%;text-align:left;border:1px solid var(--line)" data-a="wsPick" data-v="${key}"><span><span style="display:block;font-weight:500">${a}</span><span class="sub">${b}</span></span><span class="sub">›</span></button>`).join('')}
   <button class="card row" style="width:100%;text-align:left;border:1px solid var(--line);opacity:.5" disabled><span><span style="display:block;font-weight:500">ลิงก์เว็บ</span><span class="sub">ใช้ได้เมื่อหน้า workshop บน oldlab.co เปิดจริง</span></span></button>
   `;
   const prs=k==='prep'?pubRounds(w.id):[],pseg=k==='prep'?`<div class="lab" style="margin-top:0">รอบไหน</div>${prs.length?`<div class="rounds" style="margin-bottom:12px">${prs.map(r=>`<button class="${UI.sheet.rd===r.id?'on':''}" data-a="prepRd" data-v="${r.id}">${ds(r)} · ${SEA.th[seaOf(r)][0]}</button>`).join('')}</div>`:''}${UI.sheet.rd?'':'<p class="sub" style="margin:0 0 12px">ยังไม่เลือกรอบ · ข้อความจะไม่มีของตามฤดู</p>'}`:'';
+  const nr=k==='next'?nextRounds(w.id):[],nseg=nr.length>1?`<div class="lab" style="margin-top:0">รอบไหน</div><div class="rounds" style="margin-bottom:12px">${nr.map((r,ix)=>`<button class="${(nr.some(x=>x.id===UI.sheet.nrd)?UI.sheet.nrd===r.id:!ix)?'on':''}" data-a="nextRd" data-v="${r.id}">${ds(r)}</button>`).join('')}</div>`:'';
   const lt=UI.sheet.lt||'all',lseg=k==='lodge'?`<div class="lab" style="margin-top:0">ส่งแบบไหน</div><div class="seg" style="margin-bottom:12px">${[['all','ทั้งหมด'],['room','ห้องพัก'],['tent','เต็นท์'],['tree','บ้านต้นไม้']].map(([v,t])=>`<button style="font-size:13.5px;white-space:nowrap;padding-left:4px;padding-right:4px" class="${lt===v?'on':''}" data-a="lodgeT" data-v="${v}">${t}</button>`).join('')}</div>`:'';
-  return head+`<div class="sub" style="margin:-4px 0 10px">${T[k][0]}</div>`+lseg+pseg+shrUI(UI.sheet,shrCfg(UI.sheet))}
+  return head+`<div class="sub" style="margin:-4px 0 10px">${T[k][0]}</div>`+lseg+pseg+nseg+shrUI(UI.sheet,shrCfg(UI.sheet))}
 function wsDoc(w,l,k){return k==='private'?docPrivate(w,l):k==='travel'?docTravel(w,l):k==='full'?docWs(w,l):k==='rounds'?docWsRounds(w,l):k==='howto'?docWsHow(w,l):k==='policy'?docWsPolicy(w,l):docWsSched(w,l)}
+/* รอบถัดไป: ข้อความตอบแชท วัน + ราคา + ถามจำนวนคน (ไม่เอารอบ private / เต็ม / เริ่มแล้ว) */
+const nextRounds=ws=>sellRounds(ws).filter(r=>!r.private&&!r.full&&seats(r.id).left>0);
+function nextText(w,lang,rid){const en=lang==='en',rs=nextRounds(w.id),r=rs.find(x=>x.id===rid)||rs[0],N=w.name.toUpperCase();
+  if(!r)return en?[`${N} has no open round right now.`,'Groups of 4–10 can pick their own dates (Private group).','','How many people are you, and which dates suit you?'].join('\n'):[`${N} ตอนนี้ยังไม่มีรอบที่เปิดค่ะ`,'ถ้ามากัน 4–10 คน เลือกวันเองได้ (Private group) ค่ะ','','มากี่ท่าน และสะดวกช่วงไหนคะ'].join('\n');
+  const D=en?DEN:DTH,dn=D[pd(r.start).getDay()]+'–'+D[pd(r.end).getDay()],o=rs.find(x=>x.start>r.start),t=tagOf(r,en);
+  return (en?[`Next ${N} round: ${frange(r,'en',true)} (${dn})${t?' · '+t.toLowerCase():''}`,`${durEn(w)} · ${f0(w.price)} THB per person, meals and lodging included`,`Own lodging: ${f0(w.price-w.own)} THB per person`,...(o?['',`If that does not suit you, the round after is ${frange(o,'en',true)}`]:[]),'','How many people are you? We will check which lodging is free.']
+   :[`${N} รอบถัดไป ${frange(r,'th',true)} (${dn}) ค่ะ${t?' · '+t:''}`,`${durTh(w)} ${f0(w.price)} บาท/ท่าน รวมอาหารและที่พัก`,`ถ้าหาที่พักเอง ${f0(w.price-w.own)} บาท/ท่านค่ะ`,...(o?['',`ถ้าไม่สะดวก รอบต่อไป ${frange(o,'th',true)} ค่ะ`]:[]),'','มากี่ท่านคะ เดี๋ยวเช็กที่พักว่างให้ค่ะ']).join('\n')}
 function wsTextK(w,lang,k){const en=lang==='en',L=en?w.en:w.th,rs=pubRounds(w.id);
   if(k==='rounds')return [w.name.toUpperCase()+(en?' · open rounds':' · รอบที่เปิด'),'',...rs.map(r=>{const t=tagOf(r,en);return '• '+frange(r,lang,true)+(t?' ('+t+')':'')}),'',`${en?durEn(w):durTh(w)} · ${f0(w.price)} / ${f0(w.price-w.own)} THB`,'',en?'Private group: groups of 4–10 pick their own dates · ask us in chat':'Private group: กลุ่ม 4–10 คน เลือกวันเองได้ · ทักถามในแชท'].join('\n');
   if(k==='policy')return polText(lang);
@@ -1639,6 +1647,7 @@ const FMT={png:['รูปภาพ','แชร์รูปภาพ','ส่ง
 const A4K=['qt','inv','rc'];
 function shrCfg(st){if(!st)return null;const l=st.lang||'th';
   if(st.t==='ws'&&st.k==='lodge'){const lt=st.lt||'all',L=LDET[lt];return{fmts:['png','pdf','text'],html:()=>[{h:lt==='all'?docLodgeAll(l):docLodge(lt,l),name:'ที่พัก'+(lt==='all'?'':' '+L.th.t)+(l==='en'?' EN':'')}],text:()=>lodgeShareText(l,lt)}}
+  if(st.t==='ws'&&st.k==='next')return{fmts:['text'],text:()=>nextText(WSM[st.id],l,st.nrd)};
   if(st.t==='ws'&&st.k==='prep'){const w=WSM[st.id],r=st.rd?RM[st.rd]:null;return{fmts:['png','pdf','text'],html:()=>[{h:docPrep(w,l,r),name:w.name+' การเตรียมตัว'+(l==='en'?' EN':'')}],text:()=>prepText(w,l,r)}}
   if(st.t==='prep'){const o=S.orders.find(x=>x.id===st.id),P=o&&prepOf(o);if(!P||!P.w)return null;return{fmts:['png','pdf','text'],html:()=>[{h:docPrep(P.w,l,P.r),name:P.w.name+' การเตรียมตัว'+(l==='en'?' EN':'')}],text:()=>prepText(P.w,l,P.r)}}
   if(st.t==='ws'&&st.k){const w=WSM[st.id],k=st.k,nm={full:'',rounds:' รอบที่เปิด',sched:' ตารางกิจกรรม',howto:' วิธีสมัคร',policy:' เงื่อนไขการสมัคร',travel:' การเดินทาง',private:' Private group'}[k];return{fmts:['png','pdf','text'],html:()=>[{h:wsDoc(w,l,k),name:w.name+nm+(l==='en'?' EN':'')}],text:()=>wsTextK(w,l,k)}}
@@ -1829,6 +1838,7 @@ const A={
   restore:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);o.status=o.rc?'paid':'unsent';delete o.refundAt;delete o.refundAmt;save();render()},
   shareWs:e=>{UI.sheet={t:'ws',id:e.dataset.v,lang:'th'};renderSheet()},wsLang:e=>{UI.sheet.lang=e.dataset.v;renderSheet()},
   lodgeT:e=>{UI.sheet.lt=e.dataset.v;renderSheet()},
+  nextRd:e=>{UI.sheet.nrd=e.dataset.v;renderSheet()},
   wsPick:e=>{UI.sheet.k=e.dataset.v||null;renderSheet()},
   shrFmt:e=>{UI.sheet.f=e.dataset.v;renderSheet()},
   payExt:e=>{const o=S.orders.find(x=>x.id===e.dataset.v);const n=calcPayBy(Date.now());if(!confirm('ขยายเวลาชำระเป็น '+payByText({payBy:n},0)+'?\n(นับ 6 ชม. จากตอนนี้ ไม่นับ 00:00–10:00 แล้วแชร์สรุปใหม่ให้ลูกค้า)'))return;o.payBy=n;save();render();toast('ขยายเวลาแล้ว')},
