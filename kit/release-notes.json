@@ -112,24 +112,35 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.5",
-  "d": "22 ธ.ค. 2026",
-  "de": "22 Dec 2026",
-  "app_version": "2026-12-22.5",
+  "ver": "1.6",
+  "d": "27 ธ.ค. 2026",
+  "de": "27 Dec 2026",
+  "app_version": "2026-12-27.1",
   "new": [
    {
-    "i": "up",
+    "i": "chat",
     "th": [
-     "โทนสีเทาแบบใหม่",
-     "โหมดสว่างเป็นเทาอ่อน อ่านสบายตา สิ่งที่เลือกอยู่เป็นสีถ่าน เห็นชัดขึ้น"
+     "แชร์ \"รอบถัดไป\"",
+     "ออนไลน์ › เลือก workshop › แชร์ › รอบถัดไป · คัดลอกวันและราคาไปตอบแชทได้เลย"
     ],
     "en": [
-     "A new grey look",
-     "Light mode is now a soft grey, with your selection in charcoal."
+     "Share the next round",
+     "Online, pick a workshop, Share, Next round. Copy the date and price into the chat."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.5",
+    "d": "22 ธ.ค. 2026",
+    "th": [
+     "โทนสีเทาแบบใหม่"
+    ],
+    "de": "22 Dec 2026",
+    "en": [
+     "A new grey look"
+    ]
+   },
    {
     "ver": "1.4.2",
     "d": "22 ธ.ค. 2026",
