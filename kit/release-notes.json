@@ -112,24 +112,46 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.6",
+  "ver": "1.7",
   "d": "27 ธ.ค. 2026",
   "de": "27 Dec 2026",
-  "app_version": "2026-12-27.1",
+  "app_version": "2026-12-27.2",
   "new": [
    {
     "i": "chat",
     "th": [
-     "แชร์ \"รอบถัดไป\"",
-     "ออนไลน์ › เลือก workshop › แชร์ › รอบถัดไป · คัดลอกวันและราคาไปตอบแชทได้เลย"
+     "ตอบแชท",
+     "ออนไลน์ › เลือก workshop › แชร์ › ตอบแชท · เลือกว่าลูกค้าถามอะไร แล้วคัดลอกไปวาง"
     ],
     "en": [
-     "Share the next round",
-     "Online, pick a workshop, Share, Next round. Copy the date and price into the chat."
+     "Chat replies",
+     "Online, pick a workshop, Share, Chat replies. Choose the question, then copy."
+    ]
+   },
+   {
+    "i": "up",
+    "th": [
+     "แก้ข้อความเองได้",
+     "กด \"แก้ข้อความ\" ใต้ปุ่มคัดลอก · วันและราคายังเปลี่ยนตามรอบให้"
+    ],
+    "en": [
+     "Edit the wording",
+     "Tap edit under the copy button. Dates and prices still update."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.6",
+    "d": "27 ธ.ค. 2026",
+    "th": [
+     "แชร์ \"รอบถัดไป\""
+    ],
+    "de": "27 Dec 2026",
+    "en": [
+     "Share the next round"
+    ]
+   },
    {
     "ver": "1.5",
     "d": "22 ธ.ค. 2026",
