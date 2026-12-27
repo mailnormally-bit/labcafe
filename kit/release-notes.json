@@ -112,35 +112,48 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.7",
+  "ver": "1.8",
   "d": "27 ธ.ค. 2026",
   "de": "27 Dec 2026",
-  "app_version": "2026-12-27.2",
+  "app_version": "2026-12-27.3",
   "new": [
    {
-    "i": "chat",
+    "i": "photo",
     "th": [
-     "ตอบแชท",
-     "ออนไลน์ › เลือก workshop › แชร์ › ตอบแชท · เลือกว่าลูกค้าถามอะไร แล้วคัดลอกไปวาง"
+     "แชร์บนคอม คัดลอกรูปได้",
+     "กด \"คัดลอกรูป\" แล้วไปวางในแชทได้เลย"
     ],
     "en": [
-     "Chat replies",
-     "Online, pick a workshop, Share, Chat replies. Choose the question, then copy."
+     "Copy the picture on a computer",
+     "Press Copy, then paste it into the chat."
     ]
    },
    {
     "i": "up",
     "th": [
-     "แก้ข้อความเองได้",
-     "กด \"แก้ข้อความ\" ใต้ปุ่มคัดลอก · วันและราคายังเปลี่ยนตามรอบให้"
+     "บันทึกลงเครื่องได้",
+     "รูปและ PDF ไปอยู่ใน Downloads · มือถือและ iPad แชร์เหมือนเดิม"
     ],
     "en": [
-     "Edit the wording",
-     "Tap edit under the copy button. Dates and prices still update."
+     "Save to the computer",
+     "Pictures and PDFs go to Downloads. Phones and iPads share as before."
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.7",
+    "d": "27 ธ.ค. 2026",
+    "th": [
+     "ตอบแชท",
+     "แก้ข้อความเองได้"
+    ],
+    "de": "27 Dec 2026",
+    "en": [
+     "Chat replies",
+     "Edit the wording"
+    ]
+   },
    {
     "ver": "1.6",
     "d": "27 ธ.ค. 2026",
