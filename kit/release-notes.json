@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.9",
-  "d": "26 ธ.ค. 2026",
-  "app_version": "2026-12-26.h84",
+  "ver": "1.10",
+  "d": "29 ธ.ค. 2026",
+  "app_version": "2026-12-29.h85",
   "new": [
    {
     "i": "box",
     "th": [
-     "วิธีทำทีละขั้น HOW TO",
-     "กดลูกศรกลางเมนูล่าง › วิธีทำทีละขั้น · มีภาพทุกเรื่อง เปิดดูคู่กับลูกค้าได้"
+     "HOW TO มีเรื่องการกลั่นและวิธีจด LOG",
+     "เมนู › โน้ต › วิธีทำทีละขั้น › แท็บ LOG · บอกว่าต้องจดอะไร ตอนไหน ครบ 6 เรื่อง"
     ],
     "en": [
-     "HOW TO, step by step",
-     "Open the menu tray, then HOW TO. Pictures for every topic, the same pages customers see."
+     "HOW TO adds distilling and LOG guides",
+     "Menu, notes, HOW TO, then the LOG tab: what to record and when, for 6 topics"
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.9",
+    "d": "26 ธ.ค. 2026",
+    "th": [
+     "วิธีทำทีละขั้น HOW TO"
+    ]
+   },
    {
     "ver": "1.8",
     "d": "26 ธ.ค. 2026",
