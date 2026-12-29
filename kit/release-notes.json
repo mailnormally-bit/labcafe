@@ -1,23 +1,30 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.10",
+  "ver": "1.11",
   "d": "29 ธ.ค. 2026",
-  "app_version": "2026-12-29.h85",
+  "app_version": "2026-12-29.h86",
   "new": [
    {
-    "i": "box",
+    "i": "up",
     "th": [
-     "HOW TO มีเรื่องการกลั่นและวิธีจด LOG",
-     "เมนู › โน้ต › วิธีทำทีละขั้น › แท็บ LOG · บอกว่าต้องจดอะไร ตอนไหน ครบ 6 เรื่อง"
+     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น",
+     "ถ้าแชร์ไม่ขึ้น จะมีรูปให้แตะค้างเพื่อบันทึก"
     ],
     "en": [
-     "HOW TO adds distilling and LOG guides",
-     "Menu, notes, HOW TO, then the LOG tab: what to record and when, for 6 topics"
+     "Saving and sharing on phones is more reliable",
+     "If sharing fails, press and hold the picture to save it"
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.10",
+    "d": "29 ธ.ค. 2026",
+    "th": [
+     "HOW TO มีเรื่องการกลั่นและวิธีจด LOG"
+    ]
+   },
    {
     "ver": "1.9",
     "d": "26 ธ.ค. 2026",
@@ -119,35 +126,48 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.8",
-  "d": "27 ธ.ค. 2026",
-  "de": "27 Dec 2026",
-  "app_version": "2026-12-27.3",
+  "ver": "1.9",
+  "d": "29 ธ.ค. 2026",
+  "de": "29 Dec 2026",
+  "app_version": "2026-12-29.1",
   "new": [
    {
-    "i": "photo",
+    "i": "up",
     "th": [
-     "แชร์บนคอม คัดลอกรูปได้",
-     "กด \"คัดลอกรูป\" แล้วไปวางในแชทได้เลย"
+     "เปิดบน iPhone รุ่นเก่าได้แล้ว",
+     "ก่อนหน้านี้ค้างที่กำลังโหลด"
     ],
     "en": [
-     "Copy the picture on a computer",
-     "Press Copy, then paste it into the chat."
+     "Opens on older iPhones",
+     "It used to get stuck on loading"
     ]
    },
    {
     "i": "up",
     "th": [
-     "บันทึกลงเครื่องได้",
-     "รูปและ PDF ไปอยู่ใน Downloads · มือถือและ iPad แชร์เหมือนเดิม"
+     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น",
+     "ถ้าแชร์ไม่ขึ้น จะมีรูปให้แตะค้างเพื่อบันทึก"
     ],
     "en": [
-     "Save to the computer",
-     "Pictures and PDFs go to Downloads. Phones and iPads share as before."
+     "Saving and sharing on phones is more reliable",
+     "If sharing fails, press and hold the picture to save it"
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.8",
+    "d": "27 ธ.ค. 2026",
+    "th": [
+     "แชร์บนคอม คัดลอกรูปได้",
+     "บันทึกลงเครื่องได้"
+    ],
+    "de": "27 Dec 2026",
+    "en": [
+     "Copy the picture on a computer",
+     "Save to the computer"
+    ]
+   },
    {
     "ver": "1.7",
     "d": "27 ธ.ค. 2026",
@@ -245,23 +265,30 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.7",
-  "d": "24 ธ.ค. 2026",
-  "app_version": "2026-12-24.c12",
+  "ver": "1.8",
+  "d": "29 ธ.ค. 2026",
+  "app_version": "2026-12-29.c13",
   "new": [
    {
     "i": "box",
     "th": [
-     "แผงใหญ่ แผงเล็ก ไม่งงแล้ว",
-     "บอกครั้งเดียวว่า 1 แผงมีกี่ฟอง ครั้งหน้าแตะเลือกได้เลย · เทียบราคาเป็นต่อฟอง"
+     "ปุ่มและสีขึ้นครบบน iPhone รุ่นเก่า",
+     "ก่อนหน้านี้ปุ่มไม่มีพื้นหลัง"
     ],
     "en": [
-     "Pack sizes",
-     "Tell the app once how many are in a pack. Prices compare per piece."
+     "Buttons and colours show on older iPhones",
+     "They used to have no background"
     ]
    }
   ],
   "old": [
+   {
+    "ver": "1.7",
+    "d": "24 ธ.ค. 2026",
+    "th": [
+     "แผงใหญ่ แผงเล็ก ไม่งงแล้ว"
+    ]
+   },
    {
     "ver": "1.6",
     "d": "24 ธ.ค. 2026",
