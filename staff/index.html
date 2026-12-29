@@ -1302,6 +1302,7 @@ button.tchip{min-height:0;cursor:pointer;color:var(--ink)!important}
 [data-app=house] .lgfrm{gap:14px}[data-app=house] .lgsec{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}[data-app=house] .lgsec>*{grid-column:1/-1}[data-app=house] .lgsec>.half{grid-column:auto}
 [data-app=house] .lgen{font:500 9px var(--disp);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 [data-app=house] .lgbar{background:var(--ink);color:var(--bg);font:500 12px/1 var(--disp);letter-spacing:.22em;text-align:center;padding:9px 0 8px;border-radius:6px;margin-top:6px}
+[data-app=house] .lgbar:has(svg){display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 0}.lgbar svg{width:20px;height:20px;fill:none;stroke:#e8764e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.lgdoc .lbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:8px}
 [data-app=house] .lgin{display:flex;align-items:center;gap:8px}[data-app=house] .lgin input{flex:1;min-width:0}[data-app=house] .lgin em{font-style:normal;color:var(--mute);font-size:13px;flex:none}
 [data-app=house] .lgch{display:flex;flex-wrap:wrap;gap:8px}[data-app=house] .lgch button{min-height:40px;padding:6px 14px;font-size:14px}
 [data-app=house] .lgch button.on{background:var(--acc)!important;color:var(--on-acc,#fff)!important;box-shadow:inset 2px 2px 5px rgba(0,0,0,.25)!important}
@@ -4206,6 +4207,8 @@ const LGI={
   doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>',
   share:'<svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7.5h14V12"/></svg>'
 };
+// ไอคอนหัวข้อในบันทึก = ชุดเดียวกับ HOME/LAB. (29 ธ.ค. 2026)
+const LGH=(()=>{const g=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,stir=g('<path d="M15 2l-5 13M5 14h14l-1.5 7h-11z"/>'),lab=g('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/>');return {'PRE DISTILLATION':stir,DISTILLATION:lab}})();
 // ชนิดช่อง: text · num(u=หน่วย) · date · area · chk(เลือกได้หลายข้อ) · one(เลือกข้อเดียว) · rows(ตาราง)
 const LOGT={
   distill:{th:'กลั่น',en:'DISTILLATION',doc:'บันทึกการกลั่น',raw:'raw',secs:[
@@ -4271,7 +4274,7 @@ function vLogForm(){const s=sheet,T=LOGT[s.d.t],v=s.d.v;
   const calc=lgCalc(s.d.t,v);
   return `<div class="sh"><div><span class="small mute">LAB LOG · ${esc(T.en)}</span><h3>${s.d.id?'แก้บันทึก':s.d.dup?'batch ถัดไป':'บันทึกใหม่'} · ${esc(T.th)}</h3>${s.d.dup?'<span class="tiny mute">คัดลอกค่าจาก batch ก่อน · ล้างผลผลิตกับโน้ตให้แล้ว</span>':''}</div><button class="ib" data-a="close" aria-label="ปิด">✕</button></div>
     <div class="frm lgfrm">${cli}<div class="lgsec">${head.map(fld).join('')}</div>
-    ${T.secs.map(sc=>`${sc.h?`<div class="lgbar">${esc(sc.h)}</div>`:''}<div class="lgsec">${sc.f.map(fld).join('')}</div>`).join('')}
+    ${T.secs.map(sc=>`${sc.h?`<div class="lgbar">${LGH[sc.h]||''}${esc(sc.h)}</div>`:''}<div class="lgsec">${sc.f.map(fld).join('')}</div>`).join('')}
     ${calc.length?`<div class="card" style="padding:10px 16px">${calc.map(([a,b])=>`<p class="small" style="margin:4px 0"><span class="mute">${esc(a)}</span> <b style="font-weight:500">${esc(b)}</b></p>`).join('')}<p class="tiny mute" style="margin:2px 0 0">คำนวณให้อัตโนมัติ</p></div>`:''}
     ${maker}<p class="tiny mute" style="margin:0">ช่องที่เว้นว่าง จะเป็นช่องว่างในเอกสารที่แชร์</p></div>
     <div class="acts"><button data-a="close" style="flex:0 0 auto">ยกเลิก</button><button class="pri" data-a="lgsave" ${busy?'disabled':''}>${busy?'<span class="spin"></span>':'บันทึก'}</button></div>`;
@@ -4305,7 +4308,7 @@ function logDocHtml(n){const d=logData(n),T=LOGT[d.t];if(!T)return '';const v=d.
   return `<div class="lgdoc"><div class="lt0"><div class="ltt"><span class="hic">${LGI[d.t]||LGI.doc}<em>/</em>${esc(T.en)}</span><i>${esc(T.doc||'')}</i></div><div class="lno"><small>BATCH</small><b>${esc(v.batch||'–')}</b></div></div>
     <div class="lhd">${[[{l:'Client',dth:'ลูกค้า'},v.client,'w'],[{l:'Date',dth:'วันที่'},lgDate(v.date),'w']].map(([f,x,c])=>`<div class="hc">${lab(f,'sl')}${box({},c,x)}</div>`).join('')}</div>
     <div class="ls">${T.secs[0].f.map(fld).join('')}</div>
-    ${T.secs.slice(1).map(sc=>`<div class="lbar"><span>${esc(sc.h)}</span>${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?calc.map(([a,b])=>row({l:a,dth:CTH[a]},box({},'n',b))).join(''):''}</div>`).join('')}
+    ${T.secs.slice(1).map(sc=>`<div class="lbar"><span>${LGH[sc.h]||''}${esc(sc.h)}</span>${sc.hth?`<i>${esc(sc.hth)}</i>`:''}</div><div class="ls">${sc.f.map(fld).join('')}${sc.h==='RESULT'&&calc.length?calc.map(([a,b])=>row({l:a,dth:CTH[a]},box({},'n',b))).join(''):''}</div>`).join('')}
     <div class="lft"><b>Oldlab.</b><span>${v.name?`Recorded by ${esc(v.name)} · `:''}Old Laboratory · oldlab.co</span></div></div>`;
 }
 function vLogView(){lgFonts();const n=D.notes.find(y=>y.id===sheet.id);if(!n)return '';const T=logTpl(n)||{th:'',en:''},s=sheet;
