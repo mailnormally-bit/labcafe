@@ -2,10 +2,11 @@
 """สร้าง cart/index.html (LAB/CART.) จาก staff/index.html + cart/cart.src.html
 LAB/CART. ใช้โค้ดกลาง หน้าตา และ API ชุดเดียวกับ LAB/HOUSE. · ห้ามแก้ cart/index.html ตรงๆ ให้แก้ cart.src.html แล้วรันไฟล์นี้
 release.py เรียกไฟล์นี้ให้เองท้ายสุดทุกครั้ง · เปลี่ยนเวอร์ชันที่ release-notes.json > cart"""
-import re, json, pathlib
+import re, json, pathlib, sys
 K = pathlib.Path(__file__).resolve().parent; R = K.parent
 s = (R / 'staff/index.html').read_text()
-n = dict(json.loads((K / 'release-notes.json').read_text())['cart']); av = n.pop('app_version')
+sys.path.insert(0, str(K)); from lognote import full
+n = full(json.loads((K / 'release-notes.json').read_text())['cart']); av = n.pop('app_version')
 n.update(app='house', key='cart', v=n['ver'] + '-' + av)
 def sub(a, b, count=1):
     global s

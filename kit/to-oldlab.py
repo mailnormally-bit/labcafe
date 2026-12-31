@@ -16,7 +16,7 @@ M = {'store': [('href="online/"', 'href="../online/"', 1), ("f.src='online/?", "
      'house': HS, 'cart': HS}
 def go_off(m):   # บนที่อยู่ใหม่ไม่ต้องมีปุ่ม "เปิดที่ใหม่"
     n = json.loads(m.group(2))
-    for x in n.get('new', []):
+    for x in n.get('new', []) + n.get('show', []):
         if x.get('go', {}).get('u', '').startswith('https://oldlab.co/' ): x.pop('go')
     return m.group(1) + json.dumps(n, ensure_ascii=False).replace('<', '\\u003c') + m.group(3)
 for app, (src, files) in A.items():
