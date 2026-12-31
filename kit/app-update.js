@@ -40,3 +40,11 @@ addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(()=>{if(U.nv)bar()}).observe(document.body,{childList:true,subtree:true});
  setTimeout(quiet,4000);setInterval(()=>{if(!document.hidden)quiet()},9e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)quiet()})});
 })();
+/* ที่อยู่เดิมบน GitHub: แถบพาไป oldlab.co (31 ธ.ค. 2026) · ไม่ขึ้นบน oldlab.co */
+(()=>{if(!/github\.io$/.test(location.hostname)||(/[?&]embed=1/.test(location.search)&&parent!==window))return;
+const cart=/\/cart\//.test(location.pathname),app=cart?'cart':/\/staff\//.test(location.pathname)?'house':/\/online\//.test(location.pathname)?'online':'store',u='https://oldlab.co/'+app+'/';
+const put=()=>{const m=document.querySelector('main'),en=document.documentElement.lang==='en';let e=document.getElementById('mvb');if(!m)return;if(e&&e.nextElementSibling===m)return;if(e)e.remove();
+ e=document.createElement('div');e.id='mvb';e.style.cssText='max-width:520px;width:100%;box-sizing:border-box;margin:'+(app==='house'?42:12)+'px auto 0;padding:0 16px;position:relative;z-index:3;font-family:"Jost","IBM Plex Sans Thai",-apple-system,sans-serif';
+ e.innerHTML='<div style="display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 8px 8px 18px;border-radius:20px;color:#f1f0ec;background:linear-gradient(165deg,#32312f,#222220);box-shadow:0 6px 16px rgba(0,0,0,.22);text-align:left"><div style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:14.5px;line-height:1.35">'+(en?'This app moved to oldlab.co':'แอปนี้ย้ายไป oldlab.co แล้ว')+'</b><span style="display:block;color:#a9a7a1;font-size:13px;line-height:1.4">'+(en?'Open it, then add to home screen':'เปิดแล้วเพิ่มไว้หน้าจอโฮม')+'</span></div><a href="'+u+'" target="_blank" rel="noopener" style="flex:none;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#C24A24;color:#fff;font-weight:600;font-size:14px;text-decoration:none">'+(en?'Open':'เปิดที่ใหม่')+'</a></div>';
+ m.before(e)};
+addEventListener('DOMContentLoaded',()=>{put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true})})})();

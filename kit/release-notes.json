@@ -1,23 +1,35 @@
 {
  "house": {
   "name": "LAB/HOUSE.",
-  "ver": "1.11",
-  "d": "29 ธ.ค. 2026",
-  "app_version": "2026-12-29.h86",
+  "ver": "1.12",
+  "d": "31 ธ.ค. 2026",
+  "app_version": "2026-12-31.h87",
   "new": [
    {
-    "i": "up",
+    "i": "link",
     "th": [
-     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น",
-     "ถ้าแชร์ไม่ขึ้น จะมีรูปให้แตะค้างเพื่อบันทึก"
+     "ย้ายมาอยู่ที่ oldlab.co แล้ว",
+     "ข้อมูลเดิมครบ เปิดที่ใหม่แล้วเพิ่มไว้หน้าจอโฮม เข้าด้วยชื่อและ PIN เดิม"
     ],
     "en": [
-     "Saving and sharing on phones is more reliable",
-     "If sharing fails, press and hold the picture to save it"
-    ]
+     "Now at oldlab.co",
+     "Same data. Open the new address, add it to your home screen, and use the same name and PIN"
+    ],
+    "go": {
+     "th": "เปิดที่ใหม่",
+     "en": "Open the new address",
+     "u": "https://oldlab.co/house/"
+    }
    }
   ],
   "old": [
+   {
+    "ver": "1.11",
+    "d": "29 ธ.ค. 2026",
+    "th": [
+     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น"
+    ]
+   },
    {
     "ver": "1.10",
     "d": "29 ธ.ค. 2026",
@@ -126,35 +138,42 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.9",
-  "d": "29 ธ.ค. 2026",
-  "de": "29 Dec 2026",
-  "app_version": "2026-12-29.1",
+  "ver": "1.10",
+  "d": "31 ธ.ค. 2026",
+  "de": "31 Dec 2026",
+  "app_version": "2026-12-31.1",
   "new": [
    {
-    "i": "up",
+    "i": "link",
     "th": [
-     "เปิดบน iPhone รุ่นเก่าได้แล้ว",
-     "ก่อนหน้านี้ค้างที่กำลังโหลด"
+     "ย้ายมาอยู่ที่ oldlab.co แล้ว",
+     "ข้อมูลเดิมครบ เปิดที่ใหม่แล้วเพิ่มไว้หน้าจอโฮม เข้าด้วยชื่อและ PIN เดิม"
     ],
     "en": [
-     "Opens on older iPhones",
-     "It used to get stuck on loading"
-    ]
-   },
-   {
-    "i": "up",
-    "th": [
-     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น",
-     "ถ้าแชร์ไม่ขึ้น จะมีรูปให้แตะค้างเพื่อบันทึก"
+     "Now at oldlab.co",
+     "Same data. Open the new address, add it to your home screen, and use the same name and PIN"
     ],
-    "en": [
-     "Saving and sharing on phones is more reliable",
-     "If sharing fails, press and hold the picture to save it"
-    ]
+    "go": {
+     "th": "เปิดที่ใหม่",
+     "en": "Open the new address",
+     "u": "https://oldlab.co/store/"
+    }
    }
   ],
   "old": [
+   {
+    "ver": "1.9",
+    "d": "29 ธ.ค. 2026",
+    "th": [
+     "เปิดบน iPhone รุ่นเก่าได้แล้ว",
+     "บันทึกและแชร์รูปบนมือถือได้แน่นอนขึ้น"
+    ],
+    "de": "29 Dec 2026",
+    "en": [
+     "Opens on older iPhones",
+     "Saving and sharing on phones is more reliable"
+    ]
+   },
    {
     "ver": "1.8",
     "d": "27 ธ.ค. 2026",
@@ -265,23 +284,35 @@
  },
  "cart": {
   "name": "LAB/CART.",
-  "ver": "1.8",
-  "d": "29 ธ.ค. 2026",
-  "app_version": "2026-12-29.c13",
+  "ver": "1.9",
+  "d": "31 ธ.ค. 2026",
+  "app_version": "2026-12-31.c14",
   "new": [
    {
-    "i": "box",
+    "i": "link",
     "th": [
-     "ปุ่มและสีขึ้นครบบน iPhone รุ่นเก่า",
-     "ก่อนหน้านี้ปุ่มไม่มีพื้นหลัง"
+     "ย้ายมาอยู่ที่ oldlab.co แล้ว",
+     "ข้อมูลเดิมครบ เปิดที่ใหม่แล้วเพิ่มไว้หน้าจอโฮม เข้าด้วยชื่อและ PIN เดิม"
     ],
     "en": [
-     "Buttons and colours show on older iPhones",
-     "They used to have no background"
-    ]
+     "Now at oldlab.co",
+     "Same data. Open the new address, add it to your home screen, and use the same name and PIN"
+    ],
+    "go": {
+     "th": "เปิดที่ใหม่",
+     "en": "Open the new address",
+     "u": "https://oldlab.co/cart/"
+    }
    }
   ],
   "old": [
+   {
+    "ver": "1.8",
+    "d": "29 ธ.ค. 2026",
+    "th": [
+     "ปุ่มและสีขึ้นครบบน iPhone รุ่นเก่า"
+    ]
+   },
    {
     "ver": "1.7",
     "d": "24 ธ.ค. 2026",
