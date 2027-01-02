@@ -36,35 +36,13 @@
  },
  "store": {
   "name": "LAB/STORE.",
-  "ver": "1.10",
-  "d": "31 ธ.ค. 2026",
-  "de": "31 Dec 2026",
-  "app_version": "2026-12-31.1",
-  "show": [
-   {
-    "i": "link",
-    "th": [
-     "ย้ายมาอยู่ที่ oldlab.co แล้ว",
-     "ข้อมูลเดิมครบ เปิดที่ใหม่แล้วเพิ่มไว้หน้าจอโฮม เข้าด้วยชื่อและ PIN เดิม"
-    ],
-    "en": [
-     "Now at oldlab.co",
-     "Same data. Open the new address, add it to your home screen, and use the same name and PIN"
-    ],
-    "go": {
-     "th": "เปิดที่ใหม่",
-     "en": "Open the new address",
-     "u": "https://oldlab.co/store/"
-    }
-   }
-  ],
+  "ver": "1.11",
+  "d": "2 ม.ค. 2027",
+  "de": "2 Jan 2027",
+  "app_version": "2027-01-02.1",
   "log": [
    [
-    "SYS",
-    1
-   ],
-   [
-    "UI",
+    "ORD",
     1
    ]
   ]
